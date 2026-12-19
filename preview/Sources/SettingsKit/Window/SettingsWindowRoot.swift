@@ -31,7 +31,7 @@ struct SettingsWindowRoot: View {
             HStack(spacing: 0) {
                 SidebarCard(nav: nav, transfer: transfer) { next in withAnimation(look.fade) { nav.section = next } }
                     .frame(width: SettingsWindowMetrics.sidebar)
-                pane(content: SettingsWindowMetrics.contentWidth(window: width))
+                pane(window: width)
                     // The pane's room starts at the card's edge, not at the end of the sidebar's strip: its column is
                     // centred between that edge and the window's (`SettingsWindowMetrics.columnLeft`).
                     .padding(.leading, -SettingsWindowMetrics.inset)
@@ -54,8 +54,11 @@ struct SettingsWindowRoot: View {
 
     // MARK: the pane
 
-    private func pane(content width: CGFloat) -> some View {
+    /// The title, the page and the foot's card in one column, `columnInset` from the pane's leading edge, whatever room
+    /// the page's scroller takes (`SettingsWindowMetrics.columnInset`).
+    private func pane(window: CGFloat) -> some View {
         let section = nav.section
+        let width = SettingsWindowMetrics.contentWidth(window: window), inset = SettingsWindowMetrics.columnInset(window: window)
         return VStack(alignment: .leading, spacing: 0) {
             // The section's name in the title bar's strip, where the window is dragged.
             Text(section.title)
@@ -64,7 +67,9 @@ struct SettingsWindowRoot: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(width: width, alignment: .leading)
-                .frame(maxWidth: .infinity, alignment: .center)
+                .tellsWhere(section.title)
+                .padding(.leading, inset)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: SettingsWindowMetrics.titleBar, alignment: .bottom)
                 .padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
@@ -75,7 +80,10 @@ struct SettingsWindowRoot: View {
                     .frame(width: width, alignment: .topLeading)
                     .padding(.top, 10)
                     .padding(.bottom, 24)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    // From the pane's edge, not centred in the scroll view's clip: a mouse's legacy scroller takes its
+                    // width from the clip while the page scrolls, and the column would move half of it off its title.
+                    .padding(.leading, inset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .id(section)
                     .transition(.opacity)
             }
@@ -101,7 +109,8 @@ struct SettingsWindowRoot: View {
             // stands here only while there is something to say, and takes its room from the page while it does.
             TransferFoot(transfer: transfer)
                 .frame(width: width + 20)
-                .frame(maxWidth: .infinity)
+                .padding(.leading, inset - 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.readingGroup, .footCard)
         }
         .padding(.bottom, SettingsWindowMetrics.inset)

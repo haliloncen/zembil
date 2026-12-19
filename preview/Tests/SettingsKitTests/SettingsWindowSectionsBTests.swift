@@ -33,7 +33,7 @@ import Testing
     }
 
     private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize, service: AccountService? = nil,
-                        editors: [(Editor, URL)] = SettingsWindowSectionsBTests.editors,
+                        editors: [(Editor, URL)] = SettingsWindowSectionsBTests.editors, scrollers: NSScroller.Style = .overlay,
                         model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
         var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: Self.mascots)
         context.showTour = {}
@@ -51,6 +51,7 @@ import Testing
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
+        view.pinScrollers(scrollers)
         settle(view)
         return (view, window)
     }
@@ -341,6 +342,55 @@ import Testing
                         #expect((frame.minX > left + column / 2 - 1) == split, "\(note): \(probe) \(frame)")
                         #expect((frame.minY < other.maxY) == split, "\(note): \(probe) \(frame) beside \(beside) \(other)")
                     }
+                }
+            }
+        }
+    }
+
+    /// `accountsStandsInThePane` with a mouse's legacy scrollers (or "Show scroll bars: Always"): with the cards and "More"
+    /// open the page scrolls at every width, and the scroller takes 17 pt of the scroll view's clip. The same controls at
+    /// the same frames as with a trackpad's overlay scrollers, inside the column and clear of the scroller, and the cards
+    /// and the note on the lines where they were (a hosted CI runner, which has no trackpad, saw them 8 pt left of the
+    /// column). In English and the pseudo language.
+    @Test func accountsStaysPutBesideALegacyScroller() throws {
+        let (service, _) = Self.accountService()
+        defer { service.stop() }
+        for code in ["en", "pseudo"] {
+            try inLanguage(code) {
+                for width in Self.widths {
+                    var pages: [SettingsWindowView] = []
+                    var holders: [NSWindow] = []
+                    defer { holders.forEach { $0.close() } }
+                    for scrollers in [NSScroller.Style.overlay, .legacy] {
+                        let (view, holder) = window(.accounts, size: CGSize(width: width, height: 1000), service: service, scrollers: scrollers) {
+                            $0.claudeAccounts = true; $0.accountsMenuBar = true
+                        }
+                        holders.append(holder)
+                        #expect(try control(view, AccountStrings.more).accessibilityPerformPress())
+                        settle(view)
+                        #expect(view.paneScrollViewForTesting?.scrollerStyle == scrollers, "\(code) \(scrollers) at \(width)")
+                        pages.append(view)
+                    }
+                    let (trackpad, mouse) = (pages[0], pages[1])
+                    let note: Comment = "\(code) at \(width)"
+                    let scroller = try #require(mouse.legacyScrollerFrameForTesting, "\(note): the page scrolls, the legacy scroller takes its room")
+                    let (left, column) = column(window: width)
+                    let a = paneControls(mouse), b = paneControls(trackpad)
+                    #expect(a.count == 18 && a.map(\.label) == b.map(\.label), "\(note): \(a.map(\.label))")
+                    for ((label, frame), (_, other)) in zip(a, b) {
+                        let moved = max(abs(frame.minX - other.minX), abs(frame.minY - other.minY), abs(frame.width - other.width), abs(frame.height - other.height))
+                        #expect(moved <= 0.5, "\(note): \(label) \(frame) with a legacy scroller, \(other) with an overlay one")
+                        #expect(frame.maxX <= scroller.minX - 8, "\(note): \(label) \(frame) beside the scroller \(scroller)")
+                    }
+                    expectInsideTheColumn(mouse, "\(code) at \(width), legacy")
+                    let cards = try #require(mouse.accountCards, note), others = try #require(trackpad.accountCards, note)
+                    let block = cards.convert(cards.bounds, to: mouse.host), otherBlock = others.convert(others.bounds, to: trackpad.host)
+                    #expect(abs(block.minX - otherBlock.minX) <= 0.5 && abs(block.width - otherBlock.width) <= 0.5, "\(note): cards \(block), \(otherBlock)")
+                    #expect(block.minX >= left - 1 && block.maxX <= left + column + 1, "\(note): cards \(block) in \(left)…\(left + column)")
+                    let lines = try #require(text(mouse, AccountStrings.linesOnlyWhatItHas), note)
+                    let otherLines = try #require(text(trackpad, AccountStrings.linesOnlyWhatItHas), note)
+                    #expect(abs(lines.minX - otherLines.minX) <= 0.5 && lines.minX >= left - 1 && lines.maxX <= left + column + 1,
+                            "\(note): the note on the lines \(lines), \(otherLines) in \(left)…\(left + column)")
                 }
             }
         }
