@@ -379,7 +379,7 @@ class PassView: NSView {
 
     /// Reduce Motion: no growing, the contents fade.
     private func reduced() {
-        guard ChromeMotion.isReduced, let layer = glass.layer else { return }
+        guard ChromeMotion.isReduced(in: glass.window), let layer = glass.layer else { return }
         let fade = CATransition()
         fade.type = .fade
         fade.duration = 0.18
@@ -578,7 +578,7 @@ final class MiniScreen: NSView {
 
     /// The small panel folds into the notch and drops out again.
     func replay() {
-        guard !ChromeMotion.isReduced else { return }
+        guard !ChromeMotion.isReduced(in: window) else { return }
         across.jump(to: 0)
         down.jump(to: 0)
         across.animate(to: 1)
