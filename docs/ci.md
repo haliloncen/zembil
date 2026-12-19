@@ -98,7 +98,11 @@ fixed, or moved to the skip list in a reviewed pull request with the reason next
 **The hosted runner** (learnt on the first hosted run, 2026-12-19, 7 suites and 1,000+ issues, all of them the tests
 reading the machine; the step "Runner facts" prints these facts on every run):
 
-- *Legacy scrollers.* The runner has no trackpad, so `NSScroller.preferredScrollerStyle` is `.legacy`. That exposed a
+- *Legacy scrollers in the test processes.* The Settings window's scroll views behaved on the runner as with legacy
+  scrollers: every failing frame, including the half points rounded on its 1x screen, reproduces exactly on a Mac
+  with the style set to `.legacy`. The step "Runner facts", a plain process without the test's windows, reports
+  `preferredScrollerStyle` overlay there, so the style a process gets is not only the system setting; the tests pin
+  it either way. That exposed a
   real bug for every Mac with a mouse or "Show scroll bars: Always": the Settings pane's column, centred in its
   scroll view's clip, moved 8.5 pt left of its title whenever a page scrolled (17 pt scroller). Fixed in SettingsKit
   (`SettingsWindowMetrics.columnInset`: the title, page and foot card stand at the same inset, the scroller sits in
@@ -112,7 +116,7 @@ reading the machine; the step "Runner facts" prints these facts on every run):
   setting in-process and never reads the system: PanelKit chrome through `ChromeMotion.framesByHand(in:reduceMotion:)`
   (per window), AccountViewKit through `AccountStyle(theme:options:)`. Each has a twin with the setting on
   (`GaugeHoverTests.withReduceMotion…`, `SettingsPresentationTests.withReduceTransparencyTheCardsAreSolid`).
-- *A small main display without a notch* ("Apple Virtual", 1024 pt wide, 1x). `PerchWatchTests` gave the edge and
+- *A small main display without a notch* ("Apple Virtual", 1024 × 768 pt, 1x, measured by "Runner facts"). `PerchWatchTests` gave the edge and
   windows of a 16-inch MacBook Pro but the watch read the real main display's top; the watch now takes it from
   `mainTopForTesting`, set by every test, and `theNotchNeedNotBeOnTheMainDisplay` covers a MacBook beside a small main
   display and below a big one. In the app the edge and the main display come from the same real screens.
