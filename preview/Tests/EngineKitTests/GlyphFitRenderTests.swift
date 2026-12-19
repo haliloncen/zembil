@@ -104,7 +104,7 @@ struct GlyphFitRenderTests {
           arguments: [(Float(13), 2.0), (14, 2.0), (13, 1.0), (14, 1.0)])
     func ownersWorkflowBar(size: Float, scale: Double) throws {
         let family = "Fira Code"
-        try #require(offeredHere.contains(family), "the owner's font")
+        try #require(offeredHere.contains(family), "the owner's font; \(TestFonts.note)")
         let font = EngineFont(family: family, size: size, lineHeight: 1.4)
         for symbols in [false, true] {
             let host = try host(font, symbols: symbols, scale: scale)
@@ -168,7 +168,7 @@ struct GlyphFitRenderTests {
     /// fresh terminals of its own: in one terminal the scripts would take each other's fonts.
     @Test("Scripts the font lacks look the same after every mapped font was loaded", arguments: ["Fira Code", "PT Mono"])
     func scriptsKeepTheirFonts(family: String) throws {
-        try #require(offeredHere.contains(family))
+        try #require(offeredHere.contains(family), "\(TestFonts.note)")
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         let entries = SymbolFallback.map(family: family, size: 14)
         let preload = entries.compactMap { $0.codepoints.first.flatMap(Unicode.Scalar.init).map(String.init) }.joined(separator: " ")
@@ -199,7 +199,7 @@ struct GlyphFitRenderTests {
     @Test("A font with whole scripts, once mapped, takes Chinese over (the case the safety rule prevents)")
     func takeoverIsVisible() throws {
         let family = "Fira Code"
-        try #require(offeredHere.contains(family) && SymbolFallback.Face(family: "Arial Unicode MS", size: 14) != nil)
+        try #require(offeredHere.contains(family) && SymbolFallback.Face(family: "Arial Unicode MS", size: 14) != nil, "\(TestFonts.note)")
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         var frames: [[UInt8]] = []
         for mapped in [false, true] {
@@ -217,7 +217,7 @@ struct GlyphFitRenderTests {
     /// is checked in `SymbolFallbackTests` only).
     @Test("Emoji-capable symbols with U+FE0F stay colour emoji", arguments: ["Fira Code", "PT Mono"])
     func emojiStayColour(family: String) throws {
-        try #require(offeredHere.contains(family))
+        try #require(offeredHere.contains(family), "\(TestFonts.note)")
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         let host = try host(font, symbols: true, scale: 2)
         defer { host.close() }
