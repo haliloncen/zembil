@@ -79,7 +79,11 @@ everything except that short skip list, so a test target added later runs in CI 
   `emojiStayColour`): without it 7 test cases fail. The hosted image installs no font (runner-images
   `toolset-xcode-27.json`: `cask_packages` is empty), so the `swift` job installs Fira Code 6.2 first: the release zip
   from `github.com/tonsky/FiraCode`, SHA-256 `0949915b…3e79` pinned in `ci.yml`, its `ttf/*.ttf` into
-  `~/Library/Fonts`. Each of those six .ttf files has the same SHA-256 as the copy on the owner's Mac, so the runner
+  `$RUNNER_TEMP/test-fonts`. The Tests step sets `ZEMBIL_TEST_FONTS` to that folder, and `EngineKitTests` registers
+  every font file in it for its own process (`CTFontManagerRegisterFontsForURL`, process scope;
+  `Tests/EngineKitTests/TestFonts.swift`) before `offeredHere` opens a family. The requirement stays; its message says
+  where the run's fonts came from. Without the variable the run uses the fonts installed for the user, as on the
+  owner's Mac. Each of those six .ttf files has the same SHA-256 as the copy on the owner's Mac, so the runner
   measures the same glyphs (the pinned overrun of ⧉ was measured there). The font is OFL-1.1 and only used by the test
   run; it is not part of the app.
 - The picture suites (`ZEMBIL_*_PICTURES`, `UPDATE_PICTURES`, `GLYPH_PICTURES`, `ZEMBIL_GPU_CHECK`, …) skip themselves
@@ -90,6 +94,33 @@ everything except that short skip list, so a test target added later runs in CI 
 
 A test that fails only on the runner (the hosted M1 has 3 CPUs and 7 GB, timing tests may feel it) is reported and
 fixed, or moved to the skip list in a reviewed pull request with the reason next to it. Never loosened.
+
+**The hosted runner** (learnt on the first hosted run, 2026-12-19, 7 suites and 1,000+ issues, all of them the tests
+reading the machine; the step "Runner facts" prints these facts on every run):
+
+- *Legacy scrollers.* The runner has no trackpad, so `NSScroller.preferredScrollerStyle` is `.legacy`. That exposed a
+  real bug for every Mac with a mouse or "Show scroll bars: Always": the Settings pane's column, centred in its
+  scroll view's clip, moved 8.5 pt left of its title whenever a page scrolled (17 pt scroller). Fixed in SettingsKit
+  (`SettingsWindowMetrics.columnInset`: the title, page and foot card stand at the same inset, the scroller sits in
+  the right margin). The window's layout tests pin the style on the window they make (`pinScrollers`, overlay unless a
+  test asks for legacy) and legacy has explicit twins (`thePaneColumnIsCentred(scrollers:)`,
+  `theColumnStaysPutBesideALegacyScroller`, `accountsStaysPutBesideALegacyScroller`,
+  `theRightMarginHoldsALegacyScroller`). The all-language sweeps run with overlay scrollers; the twins prove the
+  frames are the same under both.
+- *Reduce Motion and Reduce Transparency are on* (runner-images `configure-system.sh` writes
+  `com.apple.universalaccess` `reduceMotion` and `reduceTransparency`). A test about motion or translucency pins the
+  setting in-process and never reads the system: PanelKit chrome through `ChromeMotion.framesByHand(in:reduceMotion:)`
+  (per window), AccountViewKit through `AccountStyle(theme:options:)`. Each has a twin with the setting on
+  (`GaugeHoverTests.withReduceMotion…`, `SettingsPresentationTests.withReduceTransparencyTheCardsAreSolid`).
+- *A small main display without a notch* ("Apple Virtual", 1024 pt wide, 1x). `PerchWatchTests` gave the edge and
+  windows of a 16-inch MacBook Pro but the watch read the real main display's top; the watch now takes it from
+  `mainTopForTesting`, set by every test, and `theNotchNeedNotBeOnTheMainDisplay` covers a MacBook beside a small main
+  display and below a big one. In the app the edge and the main display come from the same real screens.
+- *No user fonts in test processes.* A font copied into `~/Library/Fonts` reached no test process (`offeredHere` held
+  only Menlo, Monaco, Andale Mono, Courier New and PT Mono); a user font reaches a process only through the font
+  daemon, a font registered for the process needs none (Fira Code above). To see it on a Mac: run
+  `swift test --disable-sandbox --skip-build --filter EngineKitTests` under `sandbox-exec` with a profile that denies
+  `mach-lookup` of `com.apple.fonts`, then again with `ZEMBIL_TEST_FONTS=<folder>`.
 
 **Caching.** Only what SwiftPM downloads (`.build/artifacts`, `checkouts`, `repositories`, `workspace-state.json`,
 `~/Library/Caches/org.swift.swiftpm`, ~310 MB), keyed on `Package.resolved`. Build products are not cached: a fresh
@@ -105,7 +136,7 @@ when it is started on the tag `v<version>` itself (re-running a release from its
 | Job | Environment | Permissions | Does |
 |---|---|---|---|
 | `prepare` | – | `contents: read` | Version from the tag; a real release must be on its tag and the tag on `main` (`git merge-base --is-ancestor`); `preview/bundle/Info.plist` must carry `vars.BUNDLE_ID` (dry runs too); notes via `release-notes.sh` → artifact `release-notes` |
-| `build` | `release` (dry run: `release-dry-run`) | `contents: read` | `swift package --force-resolved-versions resolve` (release.sh needs Sparkle's `sign_update` before it builds), keychain, keys (all four notary and Sparkle secrets checked before the build: the key, its ID, the team key's issuer ID and the update key), `release.sh` (`NOTARY_TIMEOUT=40m`), `verify-release.sh`, `brew audit --cask --strict` on the cask in a throwaway local tap (`HOMEBREW_DEVELOPER=1`, so a deprecated stanza fails), artifact `zembil-<version>` (`-dry-run` suffix for a dry run; 30 / 7 days), keys and keychain removed (`if: always()`). Runner `vars.RELEASE_MACOS_RUNNER`, default `xcode-27`; `timeout-minutes: 150` (the build plus two notarizations of at most 40 minutes) |
+| `build` | `release` (dry run: `release-dry-run`) | `contents: read` | `swift package --force-resolved-versions resolve` (release.sh needs Sparkle's `sign_update` before it builds), keychain, keys (all four notary and Sparkle secrets checked before the build: the key, its ID, the team key's issuer ID and the update key), `release.sh` (`NOTARY_TIMEOUT=40m`), `verify-release.sh`, `brew audit --cask --strict` on the cask in a throwaway local tap (`HOMEBREW_DEVELOPER=1`, so a deprecated stanza fails; the cask trusted with `brew trust --cask` first), artifact `zembil-<version>` (`-dry-run` suffix for a dry run; 30 / 7 days), keys and keychain removed (`if: always()`). Runner `vars.RELEASE_MACOS_RUNNER`, default `xcode-27`; `timeout-minutes: 150` (the build plus two notarizations of at most 40 minutes) |
 | `publish` | `release` | `contents: write`, `actions: write`, `id-token: write`, `attestations: write` | Build provenance for the DMG and zip; GitHub release created as a draft, every file uploaded, then published and marked latest; `gh workflow run pages.yml --ref main`; the cask committed to the tap |
 | `check` | – | `contents: read` | Polls `https://zembil.halil.works/appcast.xml` (15 min at most) for the new `shortVersionString`; reads `Casks/zembil.rb` from the tap |
 
@@ -378,7 +409,9 @@ The first release is **1.0.0** (tag `v1.0.0`; notes in `docs/release-notes/1.0.0
    `haliloncen/homebrew-tap` and its deploy key, the `release` and `release-dry-run` environments, the tag and branch
    rulesets. `main` is the one-commit public history made from `release/1.0.0`'s tree (step 1); `release/1.0.0`
    itself is never pushed and never merged through a pull request.
-2. **The first hosted runs** (step 12, then the tag): nothing here has run on GitHub yet. Unproven until then: the
+2. **The first hosted runs** (step 12, then the tag). The first test run on the hosted runner and the first dry run
+   are done (2026-12-19): the tests' fixes are under "The hosted runner" above, the dry run's one fix is the tap trust in the cask check (Homebrew 6 and later load nothing from a tap that is not trusted, so `release.yml` trusts the throwaway tap's cask with `brew trust --cask` before `brew audit` and drops the trust after).
+   As written before them: the
    hosted runner run of the tests (timing on 3 CPUs, AppKit in the runner's GUI session, the engine's Metal drawing on
    the VM's paravirtual GPU, the Fira Code step), the resolve step on a fresh runner, `brew audit --cask --strict` in
    the throwaway tap (not run locally either: it installs Homebrew's style gems and a tap, which would change the
