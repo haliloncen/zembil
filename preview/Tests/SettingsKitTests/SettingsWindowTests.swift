@@ -30,7 +30,7 @@ import Testing
     static let mascots = [MascotChoice(id: "bat", name: "Yarasa", canHang: true), MascotChoice(id: "cat", name: "Tekir"),
                           MascotChoice(id: "flame", name: "Alev"), MascotChoice(id: "zembil", name: "Zembil", canHang: true)]
 
-    private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize,
+    private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize, scrollers: NSScroller.Style = .overlay,
                         model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
         var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: Self.mascots)
         context.showTour = {}
@@ -47,6 +47,7 @@ import Testing
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
+        view.pinScrollers(scrollers)
         settle(view)
         return (view, window)
     }

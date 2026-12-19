@@ -45,6 +45,13 @@ public enum SettingsWindowMetrics {
         ((paneLeading + width - contentWidth(window: width)) / 2).rounded(.down)
     }
 
+    /// The column's left edge from the pane's (`paneLeading`). The title, the page and the foot's card all stand there,
+    /// whatever the scroll view's clip has: with a mouse (or "Show scroll bars: Always") the page's scroller is a legacy
+    /// one, which takes its width (17 pt) from the clip while the page scrolls. It stands in the column's right margin,
+    /// never narrower than 32 pt. Centred in the clip instead, the column moved half a scroller left of its title and the
+    /// foot's card whenever the page scrolled, and back when it no longer did.
+    static func columnInset(window width: CGFloat) -> CGFloat { columnLeft(window: width) - paneLeading }
+
     /// The pane's top fade after the page has scrolled by `offset`: none at rest, so the first caption is never dimmed;
     /// the whole fade from `fade` points on.
     static func topFade(scrolledBy offset: CGFloat) -> CGFloat { min(fade, max(0, offset.rounded())) }

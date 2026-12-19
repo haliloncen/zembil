@@ -38,7 +38,7 @@ import Testing
 
     private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize, language code: String = "en",
                         theme: String = ThemeCatalog.defaultID, screen: SettingsScreen = Self.screen, tallest: Tallest = Tallest(),
-                        model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
+                        scrollers: NSScroller.Style = .overlay, model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
         var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: Self.mascots)
         context.showTour = {}
         context.functionKeysNeedFn = true
@@ -59,6 +59,7 @@ import Testing
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
+        view.pinScrollers(scrollers)
         settle(view)
         return (view, window)
     }
@@ -418,16 +419,89 @@ import Testing
 
     /// The review: the pane's column stood `inset` further from the sidebar's card than from the window's edge. Now as much
     /// air on either side, at every width, measured on a control as wide as the column (Panel's backgrounds) and on the
-    /// section's title.
-    @Test func thePaneColumnIsCentred() throws {
+    /// section's title, with a trackpad's overlay scrollers and with a mouse's legacy ones: at 660 the page scrolls, and a
+    /// legacy scroller stands in the column's right margin, clear of it, without moving it (before, the column was centred
+    /// in what the scroller left of the pane and stood half a scroller left of its title: 23.5 and 40.5 pt of air).
+    @Test(arguments: [NSScroller.Style.overlay, .legacy]) func thePaneColumnIsCentred(scrollers: NSScroller.Style) throws {
+        var scrolled = 0
         for width in Self.widths {
-            let (view, window) = window(.panel, size: CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height))
+            let (view, window) = window(.panel, size: CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height), scrollers: scrollers)
             defer { window.close() }
+            let note: Comment = "\(scrollers) at \(width)"
+            #expect(view.paneScrollViewForTesting?.scrollerStyle == scrollers, note)
             let column = SettingsWindowMetrics.contentWidth(window: width)
-            let swatches = try #require(control(SettingsKitStrings.background, in: view))
+            let swatches = try #require(control(SettingsKitStrings.background, in: view), note)
             let card = SettingsWindowMetrics.paneLeading
-            #expect(abs(swatches.minX - SettingsWindowMetrics.columnLeft(window: width)) <= 1 && abs(swatches.width - column) <= 1, "\(width): \(swatches)")
-            #expect(abs((swatches.minX - card) - (width - swatches.maxX)) <= 1.5, "\(width): \(swatches.minX - card) and \(width - swatches.maxX)")
+            #expect(abs(swatches.minX - SettingsWindowMetrics.columnLeft(window: width)) <= 1 && abs(swatches.width - column) <= 1, "\(note): \(swatches)")
+            #expect(abs((swatches.minX - card) - (width - swatches.maxX)) <= 1.5, "\(note): \(swatches.minX - card) and \(width - swatches.maxX)")
+            let title = try #require(view.textFramesForTesting()[SettingsWindowSection.panel.title], note)
+            #expect(abs(title.minX - swatches.minX) <= 0.5 && abs(title.width - column) <= 0.5, "\(note): title \(title), swatches \(swatches)")
+            if let scroller = view.legacyScrollerFrameForTesting {
+                scrolled += 1
+                #expect(swatches.maxX <= scroller.minX - 8, "\(note): \(swatches) beside the scroller \(scroller)")
+            }
+        }
+        // The panel's page scrolls at 660 × 600: a legacy scroller takes its room there.
+        #expect((scrolled > 0) == (scrollers == .legacy), "\(scrollers): \(scrolled)")
+    }
+
+    /// At every width the window allows, the column's right margin holds a legacy scroller with 8 pt of air or more
+    /// (32 pt at the least; the scroller is 17 pt), so that the column never has to move for it.
+    @Test func theRightMarginHoldsALegacyScroller() {
+        let scroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
+        for width in stride(from: SettingsWindowMetrics.minimumSize.width, through: SettingsWindowMetrics.maximumSize.width, by: 1) {
+            let right = width - SettingsWindowMetrics.columnLeft(window: width) - SettingsWindowMetrics.contentWidth(window: width)
+            #expect(right >= scroller + 8, "\(width): \(right) pt beside the column, the scroller \(scroller)")
+        }
+    }
+
+    /// The column stands where it does whatever scrollers the Mac shows: overlay ones with a trackpad, legacy ones with a
+    /// mouse or "Show scroll bars: Always", where the scroller takes 17 pt of the scroll view's clip while the page
+    /// scrolls (a hosted CI runner, which has no trackpad, saw every control 8 pt left of the column wherever a page
+    /// scrolled). Every section at 660, 820 and 1180, at its tallest, in English and the pseudo language: the same controls
+    /// at the same frames with either, inside the column and under the title strip, the title over the column, and every
+    /// control clear of a legacy scroller.
+    @Test func theColumnStaysPutBesideALegacyScroller() throws {
+        var scrolled: [String] = []
+        for code in ["en", "pseudo"] {
+            try inLanguage(code) {
+                for section in SettingsWindowSection.allCases {
+                    for width in Self.widths {
+                        let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
+                        let (overlay, a) = window(section, size: size, language: code, scrollers: .overlay)
+                        defer { a.close() }
+                        let (legacy, b) = window(section, size: size, language: code, scrollers: .legacy)
+                        defer { b.close() }
+                        let note: Comment = "\(code) \(section) at \(width)"
+                        #expect(overlay.paneScrollViewForTesting?.scrollerStyle == .overlay && legacy.paneScrollViewForTesting?.scrollerStyle == .legacy, note)
+                        #expect(overlay.nav.paneScrolls == legacy.nav.paneScrolls, note)
+                        let mouse = paneControls(legacy), trackpad = paneControls(overlay)
+                        #expect(mouse.map(\.label) == trackpad.map(\.label), note)
+                        for ((label, frame), (_, other)) in zip(mouse, trackpad) {
+                            let moved = max(abs(frame.minX - other.minX), abs(frame.minY - other.minY), abs(frame.width - other.width), abs(frame.height - other.height))
+                            #expect(moved <= 0.5, "\(note): \(label) \(frame) with a legacy scroller, \(other) with an overlay one")
+                        }
+                        expectInsideTheColumn(legacy, window: width, "\(code) \(section) at \(width), legacy")
+                        let left = SettingsWindowMetrics.columnLeft(window: width), column = SettingsWindowMetrics.contentWidth(window: width)
+                        for view in [overlay, legacy] {
+                            let title = try #require(view.textFramesForTesting()[section.title], note)
+                            #expect(abs(title.minX - left) <= 0.5 && abs(title.width - column) <= 0.5, "\(note): title \(title) over \(left)…\(left + column)")
+                        }
+                        if let scroller = legacy.legacyScrollerFrameForTesting {
+                            scrolled.append("\(code) \(section) \(Int(width))")
+                            #expect(legacy.nav.paneScrolls, note)
+                            for (label, frame) in mouse {
+                                #expect(frame.maxX <= scroller.minX - 8, "\(note): \(label) \(frame) beside the scroller \(scroller)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        print("Legacy scroller shown: \(scrolled.joined(separator: ", "))")
+        // Appearance at 660 and 1180, Notch, Panel and Shortcuts at 660 scroll at 600 pt (their tallest), in both.
+        for page in ["appearance 660", "appearance 1180", "notch 660", "panel 660", "shortcuts 660"] {
+            #expect(scrolled.contains("en \(page)") && scrolled.contains("pseudo \(page)"), "\(page) no longer scrolls: a legacy scroller is not measured there")
         }
     }
 

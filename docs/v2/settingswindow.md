@@ -96,7 +96,11 @@ id 84, zh 74, ko/hi 70. All fit at full size; a 0.85 minimum scale is only a saf
 - **Width**: column = min(780, window − 214 − 2 × 28), **centred between the sidebar card's edge (206) and the
   window's edge** (`SettingsWindowMetrics.columnLeft(window:)`; before, between the sidebar's 214 pt frame and the edge,
   which left 8 pt more air on the left). **Two columns from 520 pt**, one below (the minimum window gives 390). At
-  820 × 600 the column is 550 pt, from x = 238; the surface's was 340.
+  820 × 600 the column is 550 pt, from x = 238; the surface's was 340. The title, the page and the foot's card stand
+  `columnInset` from the pane's edge, not centred in the scroll view's clip: with a mouse (or "Show scroll bars:
+  Always") the scroller is a legacy one and takes 17 pt of the clip while the page scrolls. It stands in the column's
+  right margin (32 pt at the least), clear of every control; centred in the clip, the column stood 8.5 pt left of its
+  title wherever the page scrolled, and moved back when it no longer did.
 - **Slider thumbs on a light look** have a grey edge (black at 53 % of the glaze, 1 pt; 70 % with Increase Contrast)
   and a closer, darker shadow (`GlassDrop(outlined:)`, `GlassSlider`'s thumb only): the white thumb was lost on its
   pale track and page. The edge stands at 3.1:1 or more from the track and 3.4:1 from the page on Gün, Kağıt, Gacık and
@@ -283,7 +287,10 @@ door (nil: the section the user chose last); every way in is a `SettingsDoor`:
 
 `SettingsWindowTests` (23 tests). "No scrolling" is measured two
 ways: the pane's scroll view says its content fits (`paneScrolls` false), and the lowest control ends above the fade at
-the pane's lower edge (≤ 600 − 8 − 12 = 580); `aShortWindowScrolls` shows the first measure is live.
+the pane's lower edge (≤ 600 − 8 − 12 = 580); `aShortWindowScrolls` shows the first measure is live. The layout tests
+of `SettingsWindowTests`, `SettingsWindowSectionsTests` and `SettingsWindowSectionsBTests` pin the scrollers of the
+window they make (the test helper `pinScrollers`): a trackpad's overlay ones unless a test asks for a mouse's legacy
+ones, never the machine's (a hosted CI runner has no trackpad: its scrollers are legacy).
 
 | Test | Budget |
 |---|---|
@@ -352,7 +359,9 @@ event is gone), its checks are unchanged.
 | `theNewSectionsReadColumnByColumn` | The exact Tab order of the three at 660, 820 and 1180 |
 | `theShortcutColumnsAreTheFirstHalfAndTheRest` | 7 → 4 + 3; one column keeps all |
 | `everyTileReadsApart` | Nine symbols, all in the system, none an Apple logo, no shared word but fill and the like; nine colours ≥ 20 ΔE apart in both looks (now ≥ 25), the symbol readable on each |
-| `thePaneColumnIsCentred` | As much air left of the column (from the card's edge) as right of it, at 660, 820, 1180 |
+| `thePaneColumnIsCentred` (overlay, legacy scrollers) | As much air left of the column (from the card's edge) as right of it, at 660, 820, 1180, the title over the column; with legacy scrollers the scroller shows at 660 and stands ≥ 8 pt clear of the column |
+| `theRightMarginHoldsALegacyScroller` | At every width from 660 to 1180 the column's right margin holds a legacy scroller (17 pt) with ≥ 8 pt of air |
+| `theColumnStaysPutBesideALegacyScroller` | Every section at 660, 820, 1180 in en and pseudo, at its tallest: the same controls at the same frames with overlay and legacy scrollers, inside the column, the title over it, every control ≥ 8 pt clear of a legacy scroller; the scroller shows for Appearance at 660 and 1180, Notch, Panel and Shortcuts at 660 |
 | `theTopFadeWaitsForTheScroll` | No top fade at rest; the scrolled distance up to 12 pt |
 | `theThumbStandsOutFromItsTrack` | Off screen at 2x on the twelve featured themes: the thumb's edge ≥ 3:1 from the track beside it and from the page above it |
 | `pictures` | With `ZEMBIL_SETTINGS_PICTURES`: the three sections in en dark and light, tr dark and light, de and ru dark, en at the minimum and wide, the calm states, and the thumb per theme |
@@ -368,6 +377,7 @@ event is gone), its checks are unchanged.
 | `accountsFitsTheFirstSize` (20 + pseudo) | No scrolling at 820 × 600 but for the account cards (feat/acct-settings: the lowest control less the cards' block, 535 in uk, of 580); every control and the note "A line counts only for the limits an account has." inside the column and above the fade; with "More" open at 820 × 945 |
 | `everyRuleFitsALaptopScreen` (20) | The card with "More" open fits the laptop's visible height, less the cards' block |
 | `accountsStandsInThePane` (20 + pseudo) | At 660, 820, 1180 in every language and the pseudo one: every control and the note inside the column and under the title strip (the note's frame from `tellsWhere`, `SurfaceState.textFrames`); the card's columns side by side from 520 pt |
+| `accountsStaysPutBesideALegacyScroller` | `accountsStandsInThePane` with legacy scrollers in en and pseudo (the page scrolls at every width): the controls, the cards and the note at the frames they have with overlay ones, inside the column, ≥ 8 pt clear of the scroller |
 | `theRulesTakeTheKeyboard` | Return on a focused "More" opens it; ← on a focused 5-hour line steps it down a point |
 | `accountsWordsAreWhole` (20) | Rule names ≤ 2 lines, no word cut; the segments' words whole |
 | `theRulesCardChangesTheRules` | Each rule reaches the service (`setRules`), the forecast changes, "Go back to priority" hides with its strategy |
