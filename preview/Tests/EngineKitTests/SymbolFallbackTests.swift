@@ -5,9 +5,13 @@ import Foundation
 import Testing
 
 // Font family names and symbols, not words. l10n-scan: off
-/// Fonts that come with macOS, and Fira Code when it is installed (the settings offer every installed monospaced family).
+/// Fonts that come with macOS, and Fira Code when it is installed or registered for the run (the settings offer every
+/// installed monospaced family). The run's own fonts (`TestFonts`) are registered before the first family is opened.
 let systemMonospaced = ["Menlo", "Monaco", "Andale Mono", "Courier New", "PT Mono"]
-let offeredHere = (["Fira Code"] + systemMonospaced).filter { SymbolFallback.Face(family: $0, size: 14) != nil }
+let offeredHere: [String] = {
+    _ = TestFonts.registration
+    return (["Fira Code"] + systemMonospaced).filter { SymbolFallback.Face(family: $0, size: 14) != nil }
+}()
 
 func scalar(_ character: Character) -> UInt32 { character.unicodeScalars.first!.value }
 
@@ -163,6 +167,28 @@ struct SymbolFallbackTests {
         #expect(SymbolFallback.Face(family: "Menlo", size: 14)?.family == "Menlo")
         // A font's own name is not a family name.
         #expect(SymbolFallback.Face(family: "Menlo-Bold", size: 14) == nil)
+    }
+
+    /// CI's Fira Code reaches the run this way (`TestFonts`); without the variable there is nothing to register.
+    @Test("The run's own fonts (ZEMBIL_TEST_FONTS) are registered for this process and open by their family name")
+    func runFontsAreRegistered() throws {
+        let registration = TestFonts.registration
+        #expect(registration.failures.isEmpty, "\(TestFonts.note)")
+        guard let folder = TestFonts.folder else {
+            #expect(registration.registered.isEmpty)
+            return
+        }
+        #expect(!registration.registered.isEmpty, "\(TestFonts.note)")
+        for name in registration.registered {
+            let url = URL(fileURLWithPath: folder).appendingPathComponent(name)
+            let descriptors = try #require(CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor], "\(name)")
+            #expect(!descriptors.isEmpty, "\(name)")
+            for descriptor in descriptors {
+                let family = try #require(CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute) as? String, "\(name)")
+                #expect(SymbolFallback.Face(family: family, size: 14) != nil, "\(name): \(family) does not open by its family name")
+                #expect(offeredHere.contains(family) || !(["Fira Code"] + systemMonospaced).contains(family), "\(name): \(family)")
+            }
+        }
     }
 
     /// Cost: about 100 ms in a debug build on its own (the font catalogue loaded), about 15 ms in release; with the other

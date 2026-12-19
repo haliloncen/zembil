@@ -189,13 +189,37 @@ private func look(_ s: MascotStance) -> MascotLook {
     }
 }
 
-/// The watch without its event monitors: pointer and windows are pretended.
+/// The watch without its event monitors: pointer, windows and the main display are pretended.
 @MainActor @Suite struct PerchWatchTests {
     private final class Log { var up: [Bool] = [], spots: [CGFloat] = [], noticed = 0 }
 
-    private func watch(_ log: Log, edge: CGPoint = CGPoint(x: 864, y: 1085), pointer: CGPoint = CGPoint(x: 200, y: 200), windows: [CGRect] = []) -> PerchWatch {
+    /// The edge (864, 1085) and the windows below are on a 16-inch MacBook Pro at its default size, 1728 × 1117 pt with a
+    /// 32 pt notch, as the main display. The watch is told so: the machine running the tests may have any other main
+    /// display (a hosted CI runner's is a virtual one without a notch, and there no button lay under the bat).
+    private static let mainTop: CGFloat = 1117
+
+    /// Where the MacBook's display stands among the others. Window frames, as the window server gives them, count y down
+    /// from the top of the main display.
+    struct Desk: Sendable, CustomTestStringConvertible {
+        var name: String, main: CGRect, macBook: CGRect
+        /// Beside a main display without a notch, 1024 × 768 like a hosted CI runner's virtual one.
+        static let beside = Desk(name: "beside a small main display", main: CGRect(x: 0, y: 0, width: 1024, height: 768),
+                                 macBook: CGRect(x: 1024, y: 0, width: 1728, height: 1117))
+        /// Under a big external main display.
+        static let below = Desk(name: "below a big main display", main: CGRect(x: 0, y: 0, width: 2560, height: 1440),
+                                macBook: CGRect(x: 416, y: -1117, width: 1728, height: 1117))
+        var testDescription: String { name }
+        /// The middle of the notch's lower edge, AppKit global.
+        var edge: CGPoint { CGPoint(x: macBook.minX + 864, y: macBook.maxY - 32) }
+        /// A window placed from the top left of the MacBook's display.
+        func window(_ r: CGRect) -> CGRect { r.offsetBy(dx: macBook.minX, dy: main.maxY - macBook.maxY) }
+    }
+
+    private func watch(_ log: Log, edge: CGPoint = CGPoint(x: 864, y: 1085), mainTop: CGFloat = Self.mainTop, pointer: CGPoint = CGPoint(x: 200, y: 200),
+                       windows: [CGRect] = []) -> PerchWatch {
         let w = PerchWatch()
         w.edge = { edge }
+        w.mainTopForTesting = mainTop
         w.pointerForTesting = pointer
         w.windowsForTesting = windows
         w.onChange = { log.up.append($0); log.spots.append($1) }
@@ -240,6 +264,7 @@ private func look(_ s: MascotStance) -> MascotLook {
         let log = Log(), w = PerchWatch()
         var way = (0...6).map { CGPoint(x: 864, y: 700 + 60 * Double($0)) }
         w.edge = { CGPoint(x: 864, y: 1085) }
+        w.mainTopForTesting = Self.mainTop
         w.windowsForTesting = []
         w.onChange = { up, _ in log.up.append(up) }
         w.locate = { way.count > 1 ? way.removeFirst() : way[0] }
@@ -265,6 +290,7 @@ private func look(_ s: MascotStance) -> MascotLook {
         var edge = CGPoint(x: 864, y: 1085)
         let w = PerchWatch()
         w.edge = { edge }
+        w.mainTopForTesting = Self.mainTop
         w.windowsForTesting = []
         w.pointerForTesting = CGPoint(x: 870, y: 935)
         w.start(listening: false)
@@ -301,6 +327,28 @@ private func look(_ s: MascotStance) -> MascotLook {
         w.look()
         w.apply()
         #expect(log.up.count == 3 && w.spot == -58)
+        w.stop()
+    }
+
+    /// The notch need not be on the main display: the window server counts the windows' y from the main display's top, and
+    /// the bat still finds the buttons of the windows on its own display, and only those.
+    @Test(arguments: [Desk.beside, Desk.below]) func theNotchNeedNotBeOnTheMainDisplay(_ desk: Desk) async throws {
+        let buttons = [905.0, 850, 790].map { desk.window(CGRect(x: $0, y: 33, width: 400, height: 500)) }
+        let crowded = Log(), c = watch(crowded, edge: desk.edge, mainTop: desk.main.maxY, windows: buttons)
+        #expect(crowded.up == [true] && c.reason == "window buttons")
+        c.stop()
+        // A window as far below the main display's top as the MacBook's menu bar is tall is somewhere else.
+        let elsewhere = Log(), e = watch(elsewhere, edge: desk.edge, mainTop: desk.main.maxY,
+                                         windows: [CGRect(x: desk.edge.x - 40, y: 33, width: 400, height: 500)])
+        #expect(elsewhere.up == [false] && e.spot == 0)
+        e.stop()
+        let log = Log(), w = watch(log, edge: desk.edge, mainTop: desk.main.maxY)
+        w.windowsForTesting = [desk.window(CGRect(x: 864, y: 33, width: 864, height: 1084))]
+        w.look()
+        w.apply()
+        #expect(log.up == [false, true] && w.spot == 0)
+        for _ in 0..<40 where w.away { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(log.up == [false, true, false] && log.spots.last == -58)
         w.stop()
     }
 }

@@ -6,7 +6,8 @@ import ToolKit
 
 /// The pointer on a tab's resource dial, with the events the window server sends for the tracking areas (`TrackingPointer`)
 /// and the glass moving frame by frame (`ChromeMotion.advanceFrames`), as on screen: the card grows out of the dial, under
-/// the pointer, and away from it. The pointer never rests quite still, as a hand on a mouse does not.
+/// the pointer, and away from it. The pointer never rests quite still, as a hand on a mouse does not. Reduce Motion is off
+/// in the rig's window whatever the Mac says (hosted CI runners have it on, and with it nothing grows); its twins pin it on.
 @MainActor @Suite(.language("tr")) struct GaugeHoverTests {
     struct Setup: Sendable, CustomTestStringConvertible {
         var name: String
@@ -42,7 +43,7 @@ import ToolKit
         var selected: [Int] = [], cards: [String] = []
         let ids: [String]
 
-        init(_ s: Setup = Setup(name: ""), clip: TrackingPointer.Clip = .asReported) {
+        init(_ s: Setup = Setup(name: ""), clip: TrackingPointer.Clip = .asReported, reduceMotion: Bool = false) {
             window = NSWindow(contentRect: CGRect(x: -30000, y: 0, width: s.width, height: 520), styleMask: .borderless, backing: .buffered, defer: true)
             window.isReleasedWhenClosed = false
             chrome = ChromeView(dark: s.dark)
@@ -73,8 +74,8 @@ import ToolKit
             strip.update(items, selected: 0, animated: false)
             strip.show(loads: Dictionary(uniqueKeysWithValues: ids.map { ($0, TabLoad(level: 0.3, spoken: "CPU yüzde 40")) }))
             chrome.layoutSubtreeIfNeeded()
-            // From here on the glass moves only frame by frame.
-            ChromeMotion.framesByHand(in: window)
+            // From here on the glass moves only frame by frame, or, with Reduce Motion, arrives at once.
+            ChromeMotion.framesByHand(in: window, reduceMotion: reduceMotion)
             pointer.settle()
         }
 
@@ -167,6 +168,23 @@ import ToolKit
         #expect(r.cardExits >= 1, "\(r.pointer.log)")
     }
 
+    /// The same rest with Reduce Motion: nothing grows, the card stands at its place below the strip at once, the pointer
+    /// on the dial is never in it, and it stays.
+    @Test(arguments: clips) func withReduceMotionACardOpenedByRestingStaysToo(clip: TrackingPointer.Clip) async throws {
+        let r = Rig(clip: clip, reduceMotion: true)
+        let dial = try r.dial(1)
+        let start = ContinuousClock.now
+        await r.rest(at: dial, until: { r.isOpen })
+        #expect(r.isOpen)
+        #expect(ContinuousClock.now - start >= .seconds(CardIntent.openDelay))
+        #expect(abs(r.card.width - CardPlan.width) < 1 && r.card.maxY < dial.y - GaugePlace.targetHalfHeight, "\(r.card)")
+        await r.rest(at: dial, frames: 45, seconds: CardIntent.closeDelay + 0.3)
+        #expect(r.isOpen)
+        #expect(r.cards == ["t1"], "\(r.pointer.log)")
+        #expect(r.tip == "-")
+        #expect(r.cardExits == 0, "\(r.pointer.log)")
+    }
+
     @Test(arguments: clips) func fromTheDialIntoTheCardAndOutOfBoth(clip: TrackingPointer.Clip) async throws {
         let r = Rig(clip: clip)
         let dial = try r.dial(1)
@@ -249,6 +267,22 @@ import ToolKit
         await r.rest(at: dial, until: { r.isOpen })
         r.frame()
         #expect(r.card.contains(dial))
+        r.pointer.click()
+        #expect(r.isOpen && r.isPinned && r.selected.isEmpty, "\(r.pointer.log)")
+        let away = CGPoint(x: dial.x, y: 120)
+        r.sweep(from: dial, to: away, step: 12)
+        await r.rest(at: away, frames: 40, seconds: CardIntent.closeDelay + 0.2)
+        #expect(r.isOpen && r.isPinned)
+    }
+
+    /// With Reduce Motion nothing grows over the dial: a click right after the card opened lands on the dial, and pins the
+    /// card all the same.
+    @Test func withReduceMotionAClickOnTheDialPinsIt() async throws {
+        let r = Rig(reduceMotion: true)
+        let dial = try r.dial(1)
+        await r.rest(at: dial, until: { r.isOpen })
+        r.frame()
+        #expect(!r.card.contains(dial) && abs(r.card.width - CardPlan.width) < 1, "\(r.card)")
         r.pointer.click()
         #expect(r.isOpen && r.isPinned && r.selected.isEmpty, "\(r.pointer.log)")
         let away = CGPoint(x: dial.x, y: 120)
