@@ -147,14 +147,17 @@ final class PerchWatch {
     /// Looks at the windows under the edge. Called before every gesture as well.
     func look() {
         lastLook = CACurrentMediaTime()
-        guard let edge = edge?(), let main = NSScreen.screens.first else { return }
+        guard let edge = edge?(), let mainTop = mainTopForTesting ?? NSScreen.screens.first?.frame.maxY else { return }
         // It only moves over when it has to; once it is out of sight the middle comes first again.
-        let free = PerchZone(edge: edge).freeSpot(windows: windowsForTesting ?? Self.windows(), mainTop: main.frame.maxY, first: away || spot == 0 ? nil : spot)
+        let free = PerchZone(edge: edge).freeSpot(windows: windowsForTesting ?? Self.windows(), mainTop: mainTop, first: away || spot == 0 ? nil : spot)
         blocked = free == nil
         wanted = free ?? spot
     }
 
     var windowsForTesting: [CGRect]?
+    /// The top of the main display, where the windows' y is counted from. The tests put in the display their edge and
+    /// windows belong to: the machine running them may have any other.
+    var mainTopForTesting: CGFloat?
 
     /// Frames of other apps' windows, front to back, y down. Bounds need no screen recording permission.
     private static func windows() -> [CGRect] {
