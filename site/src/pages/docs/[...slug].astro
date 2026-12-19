@@ -1,0 +1,17 @@
+---
+// The documentation in English: /docs/ and /docs/<slug>/.
+import type { GetStaticPaths } from 'astro';
+import DocsPage from '../../components/docs/DocsPage.astro';
+import { docsPages, homeSlug, type DocPage } from '../../data/docs';
+import { translator } from '../../i18n/t';
+import { defaultLocale } from '../../i18n/locales.mjs';
+
+export const getStaticPaths = (async () => {
+  const pages = await docsPages(defaultLocale);
+  return pages.map((page) => ({ params: { slug: page.slug === homeSlug ? undefined : page.slug }, props: { page, pages } }));
+}) satisfies GetStaticPaths;
+
+const { page, pages } = Astro.props as { page: DocPage; pages: DocPage[] };
+Astro.locals.i18n = translator(defaultLocale, 'docs');
+---
+<DocsPage page={page} pages={pages} />

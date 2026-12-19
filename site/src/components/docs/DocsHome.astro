@@ -1,0 +1,26 @@
+---
+// The docs home's map: one card per section with its pages and what each one tells.
+import T from '../T.astro';
+import { docsHref, homeSlug, sections, type DocPage } from '../../data/docs';
+import { defaultLocale } from '../../i18n/locales.mjs';
+
+interface Props { pages: DocPage[] }
+const { pages } = Astro.props;
+const { lang } = Astro.locals.i18n;
+const groups = sections.map((id) => ({ id, pages: pages.filter((p) => p.slug !== homeSlug && p.entry.data.section === id) })).filter((g) => g.pages.length);
+---
+<div class="dhome">
+  {groups.map((g) => (
+    <section class="dhome-g glass" id={g.id} aria-labelledby={`dh-${g.id}`} data-light>
+      <h2 id={`dh-${g.id}`}><T k={`docs.sections.${g.id}`} /></h2>
+      <ul>
+        {g.pages.map((p) => (
+          <li lang={p.translated ? undefined : defaultLocale}>
+            <a href={docsHref(lang, p.slug)}>{p.entry.data.title}</a>
+            <span>{p.entry.data.description}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>

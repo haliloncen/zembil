@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Page from '../../components/Page.astro';
+import { translator } from '../../i18n/t';
+import { locales, defaultLocale } from '../../i18n/locales.mjs';
+
+export const getStaticPaths = (() =>
+  locales.filter((l) => l.path !== defaultLocale).map((l) => ({ params: { lang: l.path } }))) satisfies GetStaticPaths;
+
+Astro.locals.i18n = translator(Astro.params.lang!);
+---
+<Page />

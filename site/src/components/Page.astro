@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/hero.css';
+import '../styles/sections.css';
+import '../styles/features.css';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Tabs from './sections/Tabs.astro';
+import Paths from './sections/Paths.astro';
+import Themes from './sections/Themes.astro';
+import Notch from './sections/Notch.astro';
+import Running from './sections/Running.astro';
+import Agents from './sections/Agents.astro';
+import MenuBar from './sections/MenuBar.astro';
+import Accounts from './sections/Accounts.astro';
+import Mascots from './sections/Mascots.astro';
+import Settings from './sections/Settings.astro';
+import Sounds from './sections/Sounds.astro';
+import Transfer from './sections/Transfer.astro';
+import Languages from './sections/Languages.astro';
+import Privacy from './sections/Privacy.astro';
+import Install from './sections/Install.astro';
+import Faq from './sections/Faq.astro';
+import Footer from './Footer.astro';
+---
+<Base>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Tabs />
+    <Paths />
+    <Themes />
+    <Notch />
+    <Running />
+    <Agents />
+    <MenuBar />
+    <Accounts />
+    <Mascots />
+    <Settings />
+    <Sounds />
+    <Transfer />
+    <Languages />
+    <Privacy />
+    <Install />
+    <Faq />
+  </main>
+  <Footer />
+  <script>
+    import '../scripts/site';
+  </script>
+</Base>

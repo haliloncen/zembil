@@ -1,0 +1,313 @@
+Last login: Fri Dec 18 00:44:56 on ttys015
+[1m[7m%[27m[1m[0m                                                                                                                          ]7;file://localhost/Users/bench/Develop/work/benchrun/tmp/smart/text/claude-work\[0m[27m[24m[J]133;A\bench@mac claude-work % ]133;B\[K[?2004h[7mexport PATH=/Users/bench/Develop/work/benchrun/tmp/smart/text/bin:$PATH; clear[27m[78D[27me[27mx[27mp[27mo[27mr[27mt[27m [27mP[27mA[27mT[27mH[27m=[27m/[27mU[27ms[27me[27mr[27ms[27m/[27mb[27me[27mn[27mc[27mh[27m/[27mD[27me[27mv[27me[27ml[27mo[27mp[27m/[27mw[27mo[27mr[27mk[27m/[27mb[27me[27mn[27mc[27mh[27mr[27mu[27mn[27m/[27mt[27mm[27mp[27m/[27ms[27mm[27ma[27mr[27mt[27m/[27mt[27me[27mx[27mt[27m/[27mb[27mi[27mn[27m:[27m$[27mP[27mA[27mT[27mH[27m;[27m [27mc[27ml[27me[27ma[27mr[?2004l
+]133;C;cmdline_url=export%20PATH%3D/Users/bench/Develop/work/benchrun/tmp/smart/text/bin%3A%24PATH%3B%20clear\[3J[H[2J[1m[7m%[27m[1m[0m                                                                                                                          ]133;D;0\]7;file://localhost/Users/bench/Develop/work/benchrun/tmp/smart/text/claude-work\[0m[27m[24m[J]133;A\bench@mac claude-work % ]133;B\[K[?2004h[7msandbox-exec -f /Users/bench/Develop/work/benchrun/tmp/smart/text/no-open.sb /Users/bench/.local/b[7mi[7mn/claude --model haiku --strict-mcp-config --settings '{"tui":"default"}'[27m[K[A[50D[27ms[27ma[27mn[27md[27mb[27mo[27mx[27m-[27me[27mx[27me[27mc[27m [27m-[27mf[27m [27m/[27mU[27ms[27me[27mr[27ms[27m/[27mb[27me[27mn[27mc[27mh[27m/[27mD[27me[27mv[27me[27ml[27mo[27mp[27m/[27mw[27mo[27mr[27mk[27m/[27mb[27me[27mn[27mc[27mh[27mr[27mu[27mn[27m/[27mt[27mm[27mp[27m/[27ms[27mm[27ma[27mr[27mt[27m/[27mt[27me[27mx[27mt[27m/[27mn[27mo[27m-[27mo[27mp[27me[27mn[27m.[27ms[27mb[27m [27m/[27mU[27ms[27me[27mr[27ms[27m/[27mb[27me[27mn[27mc[27mh[27m/[27m.[27ml[27mo[27mc[27ma[27ml[27m/[27mbi[27mn[27m/[27mc[27ml[27ma[27mu[27md[27me[27m [27m-[27m-[27mm[27mo[27md[27me[27ml[27m [27mh[27ma[27mi[27mk[27mu[27m [27m-[27m-[27ms[27mt[27mr[27mi[27mc[27mt[27m-[27mm[27mc[27mp[27m-[27mc[27mo[27mn[27mf[27mi[27mg[27m [27m-[27m-[27ms[27me[27mt[27mt[27mi[27mn[27mg[27ms[27m [27m'[27m{[27m"[27mt[27mu[27mi[27m"[27m:[27m"[27md[27me[27mf[27ma[27mu[27ml[27mt[27m"[27m}[27m'[?2004l
+]133;C;cmdline_url=sandbox-exec%20-f%20/Users/bench/Develop/work/benchrun/tmp/smart/text/no-open.sb%20/Users/bench/.local/bin/claude%20--model%20haiku%20--strict-mcp-config%20--settings%20%27%7B%22tui%22%3A%22default%22%7D%27\7[r8[?25h[?25l[?2004h[?2031h[?1004h]0;Claude Code[38;2;215;119;87m ▐[48;2;0;0;0m▛███▛█[12G[39m[49m[1mClaude[19GCode[24G[22m[38;2;168;168;168mv2.1.352[39m
+[38;2;215;119;87m▝▜[48;2;0;0;0m█████[49m█▀[12G[38;2;168;168;168mHaiku[18G5.5[22Gwith[27Gmedium[34Geffort[41G·[43GClaude[50GPlan[39m
+[38;2;215;119;87m ▝▝[7G▝▝[12G[38;2;168;168;168m~/Develop/work/benchrun/tmp/smart/text/claude-work[39m
+
+
+[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+❯ [2mTry[7G"fix[12Gtypecheck[22Gerrors"[22m
+[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[39m
+[2C[3A[?25h]0;✳ Claude Code[?25l[2D[3B[17C[1A[38;2;168;168;168m (shift+tab to cycle) · ← for agents[39m
+[2C[3A[?25h[>0q[?u]7501;?[c[<u[>5u[>4;2m[?2026$p_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\[16t[?1016$p[c]7501;state=idle:app=claude-code]0;Claude Code[?2026h[?25l[2D[3B[1A[K[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2m[66G [65G⏱️[67G [69G<1m[22m |[75G[2mCost[80G$0.0000[22m[39m
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[40G·[42G←[44Gfor[48Gagents[39m
+[2C[4A[?25h[?2026l[?2026h[?25l[2D[4B[2A[K[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[90G35m[94G/[96G5h)[100G|[102G[2m[103G [102G⏱️[104G [106G<1m[22m[39m[2C[1B[38;2;168;168;168m[2mCost $0.0000[22m[39m[K
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[40G·[42G←[44Gfor[48Gagents[39m
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[38C[1A[K
+[2C[5A[?25h[?2026l(B[?2004h[<u[>5u[>4;2m[?2026h[?25l[2D[5B[2C[5ARun: cat yollar.txt - then[30Ganswer[37Gwith[42Gone[46Gline[51Gnaming[58G`src/a.swift:2`,[75G[readme](README.md)[95Gand[1B  [site](https://example.com/bir/iki?x=1)[K[1B[K[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m[1B[K[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[90G35m[94G/[96G5h)[100G|[102G[2m[103G [102G⏱️[104G [106G<1m[22m[39m[2C[1B[38;2;168;168;168m[2mCost $0.0000[22m[39m[K
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[39m
+[41C[5A[?25h[?2026l]7501;state=working:app=claude-code[?2026h[?25l[41D[5B[7A[48;2;50;50;50m[38;2;168;168;168m❯ [38;2;255;255;255mRun: cat yollar.txt - then answer with one line naming [38;2;177;185;249msrc/a.swift:2[38;2;255;255;255m, [readme](README.md) and [39m                          [1B  [38;2;255;255;255m[site](https://example.com/bir/iki?x=1)[39m                                                                                 [2C[1B[49m[K[1B[38;2;215;119;87m✻[39m [38;2;215;119;87mCerebrating… [39m[K[1B[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[1B[38;2;168;168;168m❯ [39m[K
+[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[90G35m[94G/[96G5h)[100G|[102G[2m[103G [102G⏱️[104G [106G<1m[22m[39m
+[3G[38;2;168;168;168m[2mCost[8G$0.0000[22m[39m
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[40G·[42Gesc[46Gto[49Ginterrupt[39m
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✽[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l]0;src/a.swift:2, README ve site bağlantısı[?2026h[?25l[2D[5B[15C[8A[38;2;168;168;168m(0s · [38;2;184;184;184mthinking[38;2;168;168;168m)[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✻[22G[38;2;190;190;190mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✶[22G[38;2;168;168;168m↓[39m [38;2;168;168;168m18 tokens · [38;2;193;193;193mthinking[38;2;168;168;168m)[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[3A[K[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2msrc/a.swift:2,[80GREADME[87Gve[90Gsite[95Gbağlantısı[22m[39m[1B[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✳[24G[38;2;168;168;168m43[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✢[24G[38;2;168;168;168m81[36G[38;2;190;190;190mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;168;168;168m⏺[3G[39mReading [1m1[22m file… [38;2;168;168;168m(ctrl+o[29G [31Gxpand)[39m[K[1B[38;2;168;168;168m  ⎿  $ cat yollar.txt[1B[39m[K[1B[38;2;215;119;87m✢[39m [38;2;215;119;87mCerebrating… [38;2;168;168;168m(0s · ↓[24G81 tokens · [38;2;190;190;190mthinking[38;2;168;168;168m)[1B[39m[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m[1B[K[38;2;168;168;168m❯ [39m[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m[2m░░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2msrc/a.swift:2,[80GREADME[87Gve[90Gsite[95Gbağlantısı[22m[39m
+[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[40G·[42Gesc[46Gto[49Ginterrupt[39m
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[16C[8A[38;2;168;168;168m1[24G106 tokens · [38;2;190;190;190mthinking[38;2;168;168;168m)[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m·[25G[38;2;168;168;168m31[37G[38;2;184;184;184mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[11A[38;2;168;168;168m [39m
+
+
+
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[24C[8A[38;2;168;168;168m56[37G[38;2;181;181;181mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[8A[38;2;225;139;107mCerebrating…[34G[38;2;168;168;168m)[39m[K
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[23C[3A[32m█[35G8[39m
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[8A[38;2;228;144;112mCerebrating…[26G[38;2;168;168;168m4[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✢[3G[38;2;233;154;122mCerebrating…[26G[38;2;168;168;168m2[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[25C[8A[38;2;168;168;168m1[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✳[3G[38;2;235;159;127mCerebrating…[25G[38;2;168;168;168m49[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✶[26G[38;2;168;168;168m7[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[11A[38;2;168;168;168m⏺[39m
+
+
+
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✻[3G[38;2;233;154;122mCerebrating…[26G[38;2;168;168;168m5[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[16C[8A[38;2;168;168;168m2[34G · [38;2;171;171;171mthinking[38;2;168;168;168m)[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[25C[8A[38;2;168;168;168m4[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✽[3G[38;2;228;144;112mCerebrating…[26G[38;2;168;168;168m2[37G[38;2;177;177;177mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[8A[38;2;225;139;107mCerebrating…[37G[38;2;181;181;181mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[8A[38;2;223;134;102mCerebrating…[37G[38;2;184;184;184mthinking[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[8A[38;2;215;119;87mCerebratin[38;2;235;159;127mg…[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2A[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[11A[38;2;168;168;168m [39m
+
+
+
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[36C[8A[38;2;168;168;168mthought for 1s)[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[8A[38;2;215;119;87m✻[12G[38;2;235;159;127mn[39m
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[11A [3G[38;2;168;168;168mRead [1m1[22m file (ctrl+o to expand)[39m[K[1B[K[1B[38;2;255;255;255m⏺[1B[39m[K[1B[38;2;215;119;87m✻[3GCerebrati[38;2;235;159;127mng…[38;2;215;119;87m [38;2;168;168;168m(2s · ↓[24G142 tokens · thought for 1s)[1B[39m[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[1B[38;2;168;168;168m❯ [39m[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m[1B[K[3G[36m[Haiku[10G5.5[14G◔[16Gmedium][38;2;168;168;168m [32m█[2m░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m |[40G[33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m |[65G[2msrc/a.swift:2,[80GREADME[87Gve[90Gsite[95Gbağlantısı[22m[39m[1B[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+[3G[38;2;255;193;7m⏵⏵[6Gauto[11Gmode[16Gon[38;2;168;168;168m (shift+tab[30Gto[33Gcycle)[40G·[42Gesc[46Gto[49Ginterrupt[39m
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[10A[38;2;177;185;249msrc/a.swift:2[39m,[18Greadme[25G(README.md)[37Gve[40Gsite[45G(]8;id=1v0j3jj;https://example.com/bir/iki?x=1https://example.com/bir/iki?x=1]8;;)
+
+
+
+
+
+
+
+
+
+[2C[5A[?25h[?2026l]7501;state=done:app=claude-code[?2026h[?25l[2D[5B[8A[38;2;168;168;168m✻[3GBrewed for 2s · done 0:46[39m[K[3B❯ [38C[4B[K
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2A[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+
+[2C[5A[?25h[?2026l(B[?2004h[<u[>5u[>4;2m[?2026h[?25l[2D[5B[12A[38;2;78;186;101m⏺[3G[39m[1mBash[22m(cat yollar.txt)[K[1B[38;2;168;168;168m  ⎿  [39msrc/a.swift:2:5:[23Gwarning:[32Gunused[1B [3G   /Users/bench/Develop/work/benchrun/tmp/smart/text/claude-work/README.md[K[5C[1B/Users/bench/Develop/work/benchrun/tmp/smart/text/claude-work/src/bilesenler/cok/uzun/bir/klasor/adi/altinda/CokUzunB[1B [3G   irDosyaAdiGorunumDenetleyicisi.swift[5C[1Bbosluklu[15Gklasor/ornek[28Gdosya.txt[1B     çalışma/ışık.md[K[1B  [6G]8;id=1v0j3jj;https://example.com/bir/iki?x=1https://example.com/bir/iki?x=1]8;;[1B[K[2C[1B                                                                                              [38;2;168;168;168m12:46 AM[106Gclaude-haiku-5-5[39m[1B[K[38;2;255;255;255m⏺[3G[38;2;177;185;249msrc/a.swift:2[39m,[18Greadme[25G(README.md)[37Gve[40Gsite[45G(]8;id=1v0j3jj;https://example.com/bir/iki?x=1https://example.com/bir/iki?x=1]8;;)[2C[1B[K
+[38;2;168;168;168m✻[3GBrewed[10Gfor[14G2s[17G·[19Gdone[24G0:46[39m
+
+[2m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[22m
+[3G[38;2;168;168;168mShowing[11Gdetailed[20Gtranscript[31G·[33Gctrl+o[40Gto[43Gtoggle[50G·[52Gctrl+e[59Gto[62Gshow[67Gall[115Gverbose[39m
+[?2026l(B[?2004h[<u[>5u[>4;2m[?2026h[2K[1A[2K[1A[2K[1A[2K[G[1A[12A [3G[38;2;168;168;168mRead [1m1[22m file (ctrl+o to expand)[1B[39m[K[1B[38;2;255;255;255m⏺[3G[38;2;177;185;249msrc/a.swift:2[39m, readme (README.md) ve site (]8;id=1v0j3jj;https://example.com/bir/iki?x=1https://example.com/bir/iki?x=1]8;;)[5C[1B[K[1B[38;2;168;168;168m✻[3GBrewed for 2s · done 0:46[39m[K[5C[1B[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[1B[39m❯ [6G[K[1B[38;2;136;136;136m──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────[2C[1B[36m[Haiku 5.5 ◔ medium][38;2;168;168;168m [32m█[2m░░░░░░░░░[22m[38;2;168;168;168m [32m0%[38;2;168;168;168m | [33mclaude-work[38;2;168;168;168m [35mgit:([36mmain[35m)[38;2;168;168;168m | [2msrc/a.swift:2, README ve site bağlantısı[106G[22m[39m[K[1B[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m[2C[1B[38;2;255;193;7m⏵⏵ auto mode on[38;2;168;168;168m (shift+tab to cycle)[1B[39m[K[1B[K[1B[K[1B[K[3A[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2A[K[3G[38;2;168;168;168m[2mUsage[22m [95m████████[2m░░[22m[38;2;168;168;168m [95m00%[38;2;168;168;168m (1h[28G34m[32G/[34G5h)[38G|[40G[2m[41G [40G⏱️[42G [44G<1m[22m |[50G[2mCost[55G$0.0000[22m[39m
+
+[2C[5A[?25h[?2026l[?2026h[?25l[2D[5B[2C[5A/[2C[2B[38;2;177;185;249m❯ /dataviz                      Chart and dashboard design guidance[39m[K[1B[K[3G[38;2;168;168;168m [5G/workflow-authoring[35GLoad[40Gthe[44Greference[54Gfor[58Gwriting[66GWorkflow[75Gtool[80Gscripts[39m[2C[1B[38;2;168;168;168m  /claude-api  [19G          [30G  [33G  Build and debug apps that use the Claude API[39m
+[3G[38;2;168;168;168m [5G/update-config[35GChange[42Gsettings:[52Ghooks,[59Gpermissions,[72Genvironment[84Gvariables[39m
+[3G[38;2;168;168;168m [5G/sidebar-tile-layout-helper[35GExamples[44Gfor[48Gformatting,[60Galigning,[70Gresizing[79Gand[83Gstyling[91Ga[93GSwift[99G6[101Gsample[108Gview[113Gon[116Gthe[120G…[39m
+[3G[38;2;168;168;168m [5G/access[35GView[40Gthe[44Gverification[57Gprograms[66Gyour[71Gaccount[79Gis[82Gin[39m
+[3G[38;2;168;168;168m [5G/add-dir[35GAdd[39Ga[41Gworking[49Gdirectory[39m
+[3G[38;2;168;168;168m [5G/advisor[35GLet[39GClaude[46Gconsult[54Ga[56Gstronger[65Gmodel[71Gat[74Gkey[78Gmoments[39m
+[3G[38;2;168;168;168m [5G/auto-mode-setup[35GTeach[41Gauto[46Gmode[51Gabout[57Gyour[62Genvironment[39m
+[3G[38;2;168;168;168m [5G/autocompact[35GSet[39Ghow[43Gfull[48Gthe[52Gcontext[60Ggets[65Gbefore[72Gauto-summarizing[39m
+[3G[38;2;168;168;168m [5G/autofix-pr[35GMonitor[43Gand[47Gautofix[55Gany[59Gissues[66Gwith[71Gthe[75Gcurrent[83GPR[39m
+[3G[38;2;168;168;168m [5G/background[35GSend[40Gthis[45Gsession[53Gto[56Gthe[60Gbackground[71Gand[75Gfree[80Gthe[84Gterminal[39m
+[3G[38;2;168;168;168m [5G/branch[35GCreate[42Ga[44Gbranch[51Gof[54Gthe[58Gcurrent[66Gconversation[79Gat[82Gthis[87Gpoint[39m
+[3G[38;2;168;168;168m [5G/btw[35GAsk[39Ga[41Gside[46Gquestion[55Gwithout[63Ginterrupting[76GClaude[39m
+[3G[38;2;168;168;168m [5G/bug[35GReport[42Ga[44Gbug[48Gor[51Gshare[57Gyour[62Gsession[39m
+[3G[38;2;168;168;168m [5G/cd[35GMove[40Gthis[45Gsession[53Gto[56Ga[58Gnew[62Gworking[70Gdirectory[39m
+[3G[38;2;168;168;168m [5G/changelog[35GView[40Grelease[48Gnotes[39m
+[3G[38;2;168;168;168m [5G/chrome[35GOpen[40GClaude[47Gin[50GChrome[57Gsettings[39m
+[3G[38;2;168;168;168m [5G/clear[35GStart[41Ga[43Gnew[47Gsession[55Gwith[60Gempty[66Gcontext;[75Gloops[81Gcarry[87Gover,[93Gand[97Gthe[101Gold[105Gone[109Gstays[115Gin[118G/r…[39m
+[5G[38;2;168;168;168m↓[7G89[10Gmore[39m
+[3C[22A[?25h[?2026l[?2026h[?25l[3D[22B[3C[22Ae[5C[2B[38;2;177;185;249m[1me[22mxit   [35G[1mE[22mxit the CLI[39m[K[5C[1B[1me[22m[38;2;168;168;168mffort            [35GS[39m[1me[22m[38;2;168;168;168mt the model's effort[58Glevel[39m[K[5C[1B[1me[22m[38;2;168;168;168mxport    [35G[39m[1mE[22m[38;2;168;168;168mxport this session to [59G fil[65Gor clipboard[39m[K[5C[1B[1me[22m[38;2;168;168;168mval-builder [35GM[39m[1me[38G[22m[38;2;168;168;168msure how well[52G/c[55Gde-review and Appro[75Gals classifiers work on this repo[5C[1Bclaud[39m[1me[22m[38;2;168;168;168m-ap[16G                [35GBuild and d[39m[1me[22m[38;2;168;168;168mbug apps that [62Gse the Claude API[39m[K[5C[1B[38;2;168;168;168mupdat[39m[1me[22m[38;2;168;168;168m-config[35GChang[39m[1me[22m[38;2;168;168;168m settings: ho[55Gks, pe[62Gmi[65Gsi[68Gns, environment variables[5C[1Bsi[9Gebar-til[39m[1me[22m[38;2;168;168;168m-layout-helper[35GExamples for format[55Ging, aligning, resizing and styling a Swift 6 sampl[39m[1me[22m[38;2;168;168;168m view on the …[5C[1Bcod[39m[1me[22m[38;2;168;168;168m-review[35GR[39m[1me[22m[38;2;168;168;168mview th[47Gurren[54Gdiff [60Gr a PR for[71Gbugs[39m[K[5C[1B[38;2;168;168;168mclaud[39m[1me[22m[38;2;168;168;168m-hud:setup[35G(claud[39m[1me[22m[38;2;168;168;168m-hud) Config[55Gre claude-hud as your statusline[5C[1Bclaud[39m[1me[22m[38;2;168;168;168m-hud:configure[35G(claud[39m[1me[22m[38;2;168;168;168m-h[45Gd)[48GConfigur[57G HUD display options (layout, language, presets, display elemen…[5C[1Bstatuslin[39m[1me[35G[22m[38;2;168;168;168mS[39m[1me[22m[38;2;168;168;168mt up the sta[50Gus line[39m[K[5C[1B[38;2;168;168;168mdo[9Gto[12G    [35GH[39m[1me[22m[38;2;168;168;168malth-check your[53Gsetup and fix issues:[75Ginstallation, unused extensions, duplicated o…[5C[1Bch[10Gg[39m[1me[22m[38;2;168;168;168mlog[35GVi[39m[1me[22m[38;2;168;168;168mw release notes[39m[K[5C[1B[38;2;168;168;168mr[39m[1me[22m[38;2;168;168;168mmote-env[35GChoos[39m[1me[22m[38;2;168;168;168m th[46Gdefault envir[60Gnment fo[69G cloud[76Gagents[5C[1Bd[39m[1me[22m[38;2;168;168;168mep-research[35G[dynamic[44Gworkflow] D[39m[1me[22m[38;2;168;168;168mep research harness — fan-out web searches, fetch sources, adver…[5C[1Bf[39m[1me[22m[38;2;168;168;168mwer-permission-prompts[35GPr[39m[1me[22m[38;2;168;168;168m-approve [48Gafe read-o[59Gly[62Gc[64Gmma[68Gds based on your usage[5C[1Bs[39m[1me[22m[38;2;168;168;168mcurity-review[35GCompl[39m[1me[22m[38;2;168;168;168mte [45G security review of the pending changes on the current branch[5C[1Bt[39m[1me[9G[22m[38;2;168;168;168mminal-setup[35GS[39m[1me[22m[38;2;168;168;168mt up Shift+Ente[53G for newlines[5C[1Bw[39m[1me[22m[38;2;168;168;168mb-setup[36G[39m[1me[22m[38;2;168;168;168mt up cloud se[51Gsions with your Gi[70GHub acc[78Gunt[39m[K[6C[1B[38;2;168;168;168m53[39m
+[4C[22A[?25h[?2026l[?2026h[?25l[4D[22B[4C[22Ax[6C[2B[38;2;177;185;249m[1mx[36Gx[6C[1B[39mx[22m[38;2;168;168;168mp[35G[39m[1mEx[22m[38;2;168;168;168mport this se[50Gsion to[58Ga fi[63Ge or clipboard[5C[1Bcont[39m[1mex[22m[38;2;168;168;168mt[35GShow what fill[50G the[55Gc[57Gnt[39m[1mex[22m[38;2;168;168;168mt[39m[K[5C[1B[38;2;168;168;168mupdate-config[35GCh[38Gnge settings:[52Gho[55Gks, permissions, en[75Gironment variables[39m[K[5C[1B[38;2;168;168;168mverify    [35GTry your change[52Gnd report if[65Git works[39m[K[5C[1B[38;2;168;168;168mworkflow-authoring[35GLo[38Gd the reference for writing W[68Grkflow to[78Gl scripts[39m[K[5C[1B[38;2;168;168;168mclaude-ap[16G                [35GBuild and debug apps that [62Gse the Claude API[39m[K[8C[1B[38;2;168;168;168me[36Ge[5C[1Bdoctor          [35GHealth-c[44Geck[48Gy[50Gur setup and fix issues: in[80Gllat[85Gon, unused [39m[1mex[22m[38;2;168;168;168mtensions, duplicated or[2C[1B[39m                                [38;2;168;168;168mblo[39Gted memory files, slow[62Ghooks, updates,[78Gpermissions[39m[K[5C[1B[38;2;168;168;168mbatch     [35GPlan a[42Glarge change; background agents each open a PR[5C[1Bclaude-approvals[35GEdit, [39m[1mex[22m[38;2;168;168;168mplain, o[53Gtune a Claude[67GApprovals policy file[89Gor classifier[39m[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[4C[1B[K
+[5C[22A[?25h[?2026l[?2026h[?25l[5D[22B[5C[22Ai[7C[2B[38;2;177;185;249m[1mi[37Gi[5C[1B[22m[38;2;168;168;168mcode-review[35GReview[44Ge current diff or a PR for bugs[39m[K[5C[1B[38;2;168;168;168mverify [35GTry your change[51Gand[55Greport if it works[2C[1B[39m[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[2C[1B[K[34C[1B[K[2C[1B[K[2C[1B[K
+
+
+
+
+
+
+
+
+[6C[22A[?25h[?2026l

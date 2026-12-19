@@ -1,0 +1,106 @@
+Zembil
+Copyright 2026 Halil Öncen
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The name "Zembil", the app icon and the mascot characters and their artwork (Yarasa the
+bat, Tekir the cat, Alev the flame and Zembil the basket) are not licensed under the Apache
+License; the source code that draws the mascots is. See TRADEMARKS.md.
+
+------------------------------------------------------------------------------------------
+Third-party software
+------------------------------------------------------------------------------------------
+
+Zembil includes or links the following works. The full license texts are in
+preview/Sources/AboutKit/Licenses/ (the app shows them in About Zembil),
+preview/Resources/Licenses/ and next to the vendored files named below. Zembil.app carries
+all of them, with this file and Zembil's own LICENSE, in Contents/Resources/Licenses/.
+Versions are those pinned in preview/Package.resolved.
+
+Ghostty (libghostty), the terminal engine
+  https://ghostty.org, https://github.com/ghostty-org/ghostty
+  Copyright (c) 2024 Mitchell Hashimoto, Ghostty contributors
+  MIT License (preview/Sources/AboutKit/Licenses/ghostty.txt)
+  Linked statically, as the prebuilt GhosttyKit.xcframework of libghostty-spm
+  2.2.2026121401 (Ghostty revision e92100b9874c33aa8a1d6b27304a19758ca42e04, named in the
+  xcframework's Headers/Licenses/manifest.json). Ghostty's build of libghostty in turn
+  contains, under their own licenses (texts in preview/Resources/Licenses/; the linker
+  leaves out what the app never calls, so not every one of them ends up in the app):
+    - libxev, Ghostty's event loop: MIT License. Copyright (c) 2023 Mitchell Hashimoto.
+      (libxev.txt)
+    - z2d, a 2D graphics library Ghostty draws with: Mozilla Public License 2.0.
+      Copyright (c) 2024-2026 Chris Marchesi. Its source code is at
+      https://github.com/vancluever/z2d (the revision Ghostty's build.zig.zon pins).
+      (z2d.txt)
+    - FreeType: FreeType License (FTL). Portions of this software are copyright
+      (c) The FreeType Project (https://freetype.org). All rights reserved.
+      (freetype-FTL.txt)
+    - zlib: zlib License. Copyright (c) Jean-loup Gailly and Mark Adler. (zlib.txt)
+    - libpng: PNG Reference Library License version 2. (libpng.txt)
+    - Oniguruma: BSD 2-Clause License. Copyright (c) K.Kosako. (oniguruma.txt)
+    - simdutf: Apache License 2.0 or MIT License, used here under the MIT License.
+      Copyright The simdutf authors. (simdutf-MIT.txt)
+    - Highway: Apache License 2.0 or BSD 3-Clause License, used here under the BSD
+      3-Clause License. Copyright The Highway Project Authors. (highway-BSD-3-Clause.txt)
+    - Wuffs: Apache License 2.0 or MIT License, used here under the MIT License.
+      Copyright The Wuffs Authors. (wuffs-MIT.txt)
+    - stb: MIT License or public domain (Unlicense). Copyright (c) Sean Barrett. (stb.txt)
+    - Fonts embedded by Ghostty: JetBrains Mono (SIL Open Font License 1.1, Copyright
+      The JetBrains Mono Project Authors; jetbrains-mono-OFL.txt), Symbols Nerd Font
+      (MIT License, Copyright Ryan L McIntyre; nerd-fonts.txt), Kawkab Mono (SIL Open
+      Font License 1.1, Copyright Abdullah Arif; kawkab-mono-OFL.txt) and Inconsolata
+      (SIL Open Font License 1.1, Copyright The Inconsolata Project Authors;
+      inconsolata-OFL.txt).
+
+libghostty-spm, the Swift package of libghostty and its GhosttyTerminal sources
+  https://github.com/Lakr233/libghostty-spm
+  Copyright (c) 2026 @Lakr233
+  MIT License (preview/Sources/AboutKit/Licenses/libghostty-spm.txt)
+  preview/Sources/GhosttyTerminalFixed/ is a modified copy of its GhosttyTerminal
+  sources (preview/Sources/GhosttyTerminalFixed/LICENSE-libghostty-spm, PATCHES.md), and
+  so is spikes/engine/Sources/GhosttyTerminalFixed/. Its shell integration scripts in
+  Resources/Ghostty/shell-integration/ are MIT-licensed and written for libghostty-spm;
+  they are not Ghostty's or kitty's GPL-licensed scripts. The terminfo entries in
+  Resources/terminfo/ come from Ghostty (MIT License).
+
+bash-preexec
+  https://github.com/rcaloras/bash-preexec
+  Copyright (c) 2017 Ryan Caloras and contributors
+  MIT License (preview/Sources/GhosttyTerminalFixed/Resources/Ghostty/shell-integration/
+  bash/LICENSE-bash-preexec.md)
+
+DisplayLink
+  https://github.com/Lakr233/DisplayLink
+  Copyright (c) 2024 Lakr Aream
+  MIT License (preview/Sources/AboutKit/Licenses/displaylink.txt)
+
+SwiftHighlight, syntax highlighting in the preview card
+  https://github.com/CreatureSurvive/SwiftHighlight
+  Copyright (c) 2026 CreatureSurvive
+  MIT License (preview/Sources/AboutKit/Licenses/swifthighlight.txt)
+
+Sparkle, the updater (Sparkle.framework is embedded in the app)
+  https://sparkle-project.org
+  Copyright (c) 2006-2013 Andy Matuschak, (c) 2009-2013 Elgato Systems GmbH,
+  (c) 2011-2014 Kornel Lesiński, (c) 2015-2017 Mayur Pawashe, (c) 2014 C.W. Betts,
+  (c) 2014 Petroules Corporation, (c) 2014 Big Nerd Ranch, and others
+  MIT License, with the external licenses of the code Sparkle includes (bsdiff,
+  sais-lite, ed25519 and others) (preview/Sources/AboutKit/Licenses/sparkle.txt)
+
+iTerm2-Color-Schemes, the colours of the themes
+  https://github.com/mbadolato/iTerm2-Color-Schemes
+  Copyright (c) 2011-present Mark Badolato
+  MIT License (preview/Resources/LICENSE-themes, preview/Sources/AboutKit/Licenses/themes.txt)
+
+SynthWave '84, the colours of that theme
+  https://github.com/robb0wen/synthwave-vscode
+  Copyright (c) Robb Owen
+  MIT License (preview/Sources/AboutKit/Licenses/themes.txt)
+
+------------------------------------------------------------------------------------------
+The website (site/)
+------------------------------------------------------------------------------------------
+
+The website is built with Astro (MIT License) and the npm packages in
+site/package-lock.json; they run only during the build. The published site (site/dist)
+holds only this project's own HTML, CSS, JavaScript and pictures. See site/README.md.

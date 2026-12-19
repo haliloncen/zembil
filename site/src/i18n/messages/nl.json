@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Nederlands",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · de terminal die uit de notch zakt",
+    "description": "Een native macOS-terminal die over elk venster omlaag zakt. Liquid Glass, tabbladen en splits, 40 thema’s en een klein wezentje in je notch dat laat weten wanneer je agents je nodig hebben. Gratis en open source.",
+    "ogAlt": "Het glazen paneel van Zembil hangt aan de notch van een Mac, met de vleermuis-mascotte onder de notch."
+  },
+  "nav": {
+    "skip": "Naar de inhoud",
+    "home": "Zembil-startpagina",
+    "features": "Functies",
+    "themes": "Thema’s",
+    "mascots": "Mascottes",
+    "faq": "FAQ",
+    "download": "Download",
+    "language": "Taal",
+    "languageList": "Kies een taal",
+    "appearance": "Weergave",
+    "appearanceDark": "Donker",
+    "appearanceLight": "Licht",
+    "appearanceAuto": "Zoals mijn Mac",
+    "untranslated": "Deze pagina is nog niet vertaald in het {language}. Je leest de Engelse tekst.",
+    "docs": "Docs"
+  },
+  "hero": {
+    "eyebrow": "Gratis en open source · Mac met Apple-chip · macOS 26 en later",
+    "title": "De terminal die uit de notch zakt.",
+    "lead": "Zembil woont boven je vensters. Eén toets, en een laag Liquid Glass glijdt omlaag met je tabbladen, splits en shells. Nog een keer, en hij is weg. Terwijl je ergens anders werkt, vertelt een kleine vleermuis in de notch wat je terminal aan het doen is.",
+    "download": "Download voor Mac",
+    "brew": "of met Homebrew",
+    "caption": "<kbd>F1</kbd> haalt Zembil omlaag uit de notch. Nog eens <kbd>F1</kbd> en hij is weg."
+  },
+  "tabs": {
+    "kicker": "Tabbladen en splits",
+    "title": "Sleep een tabblad naar een rand. Nu is het een split.",
+    "body": "Zet tabbladen in een andere volgorde door ze te slepen. Trek er een naar de linker-, rechter-, boven- of onderkant van de terminal en er komt ruimte voor vrij. Splits binnen een split zo diep als je wilt, en pas de grootte van elk paneel, en van het paneel zelf, aan vanaf de randen."
+  },
+  "themes": {
+    "kicker": "Thema’s",
+    "title": "Veertig thema’s. Het glas gaat mee.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula en onze eigen Grafit, Gün, Kâğıt en Buz: 40 in totaal, 28 donkere en 12 lichte. Tekst die slecht leesbaar zou zijn, wordt opgehaald tot hij dat niet meer is, en elk bedieningselement neemt het eigen blauw van het thema over."
+  },
+  "notch": {
+    "kicker": "Het notch-eiland",
+    "title": "Je agents melden zich bij de notch.",
+    "body": "Terwijl Claude Code of een lang commando bezig is, draait er een lichtring in de notch. Heeft hij een antwoord nodig, dan kleurt hij oranje en vraagt het je. Is hij klaar, dan zie je dat, ook als het paneel verborgen is. Beweeg de aanwijzer erover voor alles wat er draait.",
+    "stateLabel": "Toon het eiland in een status",
+    "working": "Bezig",
+    "waiting": "Wacht",
+    "done": "Klaar",
+    "failed": "Mislukt",
+    "capsuleTitle": "Geen notch? Een capsule.",
+    "capsuleBody": "Op een scherm zonder notch zit een kleine capsule van donker glas midden in de menubalk, met dezelfde statussen, dezelfde timer en hetzelfde wezentje. Hij blijft netjes uit de buurt van de menu’s van andere apps.",
+    "list": "Alles wat draait",
+    "capsule": "Geen notch"
+  },
+  "running": {
+    "kicker": "Terwijl hij werkt",
+    "title": "Zie wat elk tabblad doet.",
+    "body": "Een teken voor wat er draait en een meter voor wat het kost."
+  },
+  "resources": {
+    "kicker": "Wat een tabblad kost",
+    "title": "Een meter op elk tabblad.",
+    "body": "Een kleine meter aan het eind van een tabblad vult zich met wat de processen erin gebruiken. Beweeg erover voor de laatste minuut aan CPU, geheugen, GPU en de gulzigste processen, paneel voor paneel. Hij meet alleen als je hem kunt zien, en een rustig tabblad laat helemaal niets zien."
+  },
+  "tools": {
+    "kicker": "Hij weet wat er draait",
+    "title": "Elke tool krijgt zijn teken.",
+    "body": "Zembil herkent wat er in een tabblad draait, een agent, een devserver, tests, een build, een container of een externe shell, en geeft het een klein teken dat we zelf hebben getekend, in het tabblad, de notch en de lijst.",
+    "agent": "Agent",
+    "tests": "Tests",
+    "build": "Build",
+    "container": "Container",
+    "remote": "Externe shell",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Agentsdashboard",
+    "numbersOnly": "Alleen cijfers. Je berichten blijven waar ze zijn.",
+    "title": "Wat je agents deden, in één deelvenster.",
+    "body": "Druk op <kbd>⇧⌘A</kbd> en het dashboard opent naast je tabbladen, als een splitsing. Overzicht telt alle agents op; elke agent heeft een eigen tabblad met zijn modellen, projecten en langste sessies. Bekijk vandaag, de afgelopen 30 dagen of alles.",
+    "summary": "Overzicht"
+  },
+  "accounts": {
+    "kicker": "Claude-accounts",
+    "title": "Twee Claude-accounts, één klik uit elkaar.",
+    "body": "Houd je Claude-account voor werk en je privéaccount naast elkaar. Zembil laat zien hoeveel je van de limieten van elk account hebt gebruikt, en wisselt voor je als er een bijna op is. Het staat uit tot je het aanzet.",
+    "f1": "Beide limieten in één oogopslag: het venster van 5 uur en de week.",
+    "f2": "Wisselt vanzelf vlak voor een limiet, ook terwijl Claude antwoordt.",
+    "f3": "Logins blijven in je sleutelhanger; Zembil leest alleen de limieten.",
+    "f4": "Geef elk account een bijnaam; de menubalk kan die tonen.",
+    "f5": "Een geschiedenis toont elke wissel, handmatig of automatisch, met de limieten op dat moment."
+  },
+  "mascots": {
+    "kicker": "Mascottes",
+    "title": "Er woont iemand in je notch.",
+    "moodLabel": "Stemming",
+    "idle": "Inactief",
+    "busy": "Bezig",
+    "waiting": "Wacht",
+    "done": "Klaar",
+    "failed": "Mislukt",
+    "asleep": "Slaapt",
+    "bat": "Vleermuis",
+    "batText": "Zwart als de notch, met mintgroene ogen. Het icoon van de app.",
+    "cat": "Tekir",
+    "catText": "Een cyperse kater met zijn pootjes over de rand en een bol wol voor drukke dagen.",
+    "flame": "Alev",
+    "flameText": "Een klein levend vlammetje. Hoe meer er te doen is, hoe hoger hij brandt.",
+    "basket": "Zembil",
+    "basketText": "Een gevlochten mand aan een touw. Hij zakt omlaag met een kaartje als je nodig bent.",
+    "body": "De vleermuis hangt aan de notch terwijl je werkt. Hij dommelt als er niets gebeurt, zendt echo's uit als er iets loopt, opent een vleugel als hij je nodig heeft en allebei als het klaar is. Zijn ogen volgen je aanwijzer, en blijf je hangen, dan gaat hij spelen. Liever een kat, een vlammetje of een mand? Kies een ander, of geen."
+  },
+  "settings": {
+    "kicker": "Instellingen",
+    "title": "Instellingen van glas, niet van formulieren.",
+    "body": "Geen pop-upmenu’s en geen kale aankruisvakjes. De knop van een schuifregelaar is een lens, thema’s zijn miniatuurterminals, de grootte van het paneel stel je in op een miniatuur van je scherm, en de sneltoets is een toetskapje dat ter plekke opneemt.",
+    "sections": {
+      "appearance": "Weergave",
+      "panel": "Paneel",
+      "shortcuts": "Sneltoetsen",
+      "notch": "Notch"
+    }
+  },
+  "transfer": {
+    "kicker": "Instellingenbestand",
+    "title": "Neem je set-up mee.",
+    "body": "Exporteer alle instellingen naar één klein bestand en importeer het op een andere Mac. Voordat er iets verandert, zie je precies wat er gaat veranderen. Pas het daarna toe, of draai het binnen 20 seconden terug."
+  },
+  "more": {
+    "title": "En de kleine dingen",
+    "layouts": "Kant-en-klare indelingen tijdens het slepen, of ⌥⌘1 tot ⌥⌘8.",
+    "rename": "Geef een tabblad ter plekke een nieuwe naam; titels volgen de map of het programma.",
+    "ask": "Vraagt het eerst als je een tabblad sluit waarin nog iets draait.",
+    "tour": "Een korte rondleiding bij de eerste start, met de vleermuis als gezelschap.",
+    "screens": "Opent op het scherm waar je aanwijzer is, ook over schermvullende apps.",
+    "login": "Kan openen bij inloggen en wachten in de menubalk."
+  },
+  "languages": {
+    "kicker": "Talen",
+    "title": "Spreekt jouw taal.",
+    "body": "Zembil is er in 20 talen. Hij volgt de taal van je Mac, of de taal die je in de instellingen kiest.",
+    "site": "Deze site is er voorlopig in het {languages}.",
+    "current": "Je bent hier"
+  },
+  "privacy": {
+    "kicker": "Privacy",
+    "p1t": "Geen telemetrie",
+    "p1": "Geen analytics, geen crashrapporten die worden verstuurd, geen account.",
+    "p2t": "Cijfers, geen woorden",
+    "p2": "Agentstatistieken worden uit lokale bestanden gelezen, en alleen de cijfers worden bewaard.",
+    "p3t": "Geen speciale rechten",
+    "p3": "De globale toets heeft geen toegang tot toegankelijkheid nodig en blijft werken in wachtwoordvelden.",
+    "p4t": "Open source",
+    "p4": "Elke regel staat op GitHub onder de Apache 2.0-licentie.",
+    "site": "Deze site heeft geen cookies, geen trackers en geen webfonts.",
+    "title": "Je werk blijft op je Mac.",
+    "net": "Zembil gaat alleen online om naar updates te kijken en, als je Claude-accounts aanzet, om hun limieten bij Anthropic op te vragen."
+  },
+  "install": {
+    "kicker": "Installeren",
+    "title": "Haal Zembil in huis.",
+    "body": "Ondertekend met een Developer ID en notarieel bekrachtigd door Apple, dus hij opent zoals elke andere Mac-app.",
+    "dmg": "Download de .dmg",
+    "dmgNote": "Via GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Kopieer",
+    "copied": "Gekopieerd",
+    "copyLabel": "Kopieer het commando",
+    "requires": "Vereist een Mac met Apple-chip en macOS 26 of later.",
+    "then": "Druk daarna op <kbd>F1</kbd>.",
+    "docs": "Lees de gids om te beginnen"
+  },
+  "faq": {
+    "title": "Vragen",
+    "freeQ": "Is het gratis?",
+    "freeA": "Ja. Zembil is open source onder de Apache 2.0-licentie. De naam Zembil, het icoon en de mascottes zijn van de maker en vallen niet onder de licentie.",
+    "keyQ": "Met welke toets open je hem?",
+    "permQ": "Heeft hij speciale rechten nodig?",
+    "permA": "Nee. De globale toets gebruikt de sneltoetsdienst van het systeem, die om geen toestemming vraagt en ook werkt als een wachtwoordveld het toetsenbord heeft.",
+    "engineQ": "Waarop is hij gebouwd?",
+    "engineA": "De terminal-engine van Ghostty, libghostty, onder AppKit en Core Animation. Het is een native Mac-app, zonder webview erin.",
+    "notchQ": "Mijn Mac heeft geen notch.",
+    "notchA": "Dan wordt het eiland een kleine glazen capsule midden in de menubalk, op elk scherm zonder notch.",
+    "storeQ": "Waarom niet in de Mac App Store?",
+    "storeA": "Een terminal moet je echte shell kunnen starten, en de sandbox van de App Store staat dat niet toe. Net als Ghostty, iTerm2 en WezTerm komt Zembil via GitHub, ondertekend en notarieel bekrachtigd.",
+    "nameQ": "Wat betekent ‘zembil’?",
+    "nameA": "Een zembil is een gevlochten mand. In het oude Istanbul lieten mensen er een aan een touw uit het raam zakken om brood te kopen zonder naar beneden te hoeven. Zembil komt op dezelfde manier van boven je scherm omlaag.",
+    "agentsQ": "Welke agents begrijpt de notch?",
+    "agentsA": "Claude Code meldt zijn status rechtstreeks aan Zembil. Bij elk ander commando zie je wanneer het start, hoe lang het loopt en hoe het afloopt, en programma’s die hun voortgang doorgeven vullen de ring.",
+    "more": "Meer antwoorden in de documentatie",
+    "keyA": "In het begin F1, of F2 als een andere app F1 al gebruikt. Klik in de instellingen op de toets en druk op een toets of combinatie naar keuze.",
+    "updateQ": "Hoe werkt hij zichzelf bij?",
+    "updateA": "Vanzelf. Zembil kijkt één keer per dag of er een nieuwe versie is, downloadt die op de achtergrond en installeert hem als je stopt. Zet je dat uit bij Over, dan meldt hij het alleen en installeer je wanneer je wilt."
+  },
+  "footer": {
+    "madeBy": "Gemaakt door",
+    "role": "Softwareontwikkelaar",
+    "license": "Code onder Apache 2.0. De naam Zembil, het icoon en de mascottes vallen niet onder de licentie.",
+    "thanks": "Met dank aan Ghostty, libghostty-spm, DisplayLink en de makers van de thema’s.",
+    "source": "Broncode op GitHub",
+    "top": "Naar boven",
+    "tagline": "In een mandje uit de lucht komen vallen.",
+    "docs": "Documentatie"
+  },
+  "rec": {
+    "panel-drop": "F1 op een echte Mac: het paneel zakt over schermvullende apps omlaag en gaat weer omhoog.",
+    "split-drag": "Tabbladen naar splits slepen in de app.",
+    "notch-states": "De notch terwijl een agent werkt, iets vraagt en klaar is.",
+    "settings-tour": "De glazen instellingen, opgenomen in de app.",
+    "bat-life": "De vleermuis onder een echte notch: dommelend, echo's uitzendend, spelend met de aanwijzer."
+  },
+  "a11y": {
+    "mascotBat": "De vleermuis, {mood}",
+    "mascotCat": "Tekir de kat, {mood}",
+    "mascotFlame": "Alev het vlammetje, {mood}",
+    "mascotBasket": "Zembil de mand, {mood}"
+  },
+  "trailer": {
+    "play": "Speel de video af",
+    "playLabel": "Speel de video af. Hij laadt van YouTube.",
+    "frameTitle": "Zembil, de video",
+    "note": "De video laadt van YouTube als je op Afspelen drukt. Tot dan vraagt deze pagina er niets van.",
+    "english": "Hij is in het Engels."
+  },
+  "paths": {
+    "kicker": "Slimme paden en links",
+    "title": "Houd ⌘ ingedrukt en de uitvoer wordt klikbaar.",
+    "body": "Zembil markeert de bestanden, mappen en adressen waarvan het heeft gecontroleerd dat ze echt bestaan. <kbd>⌘</kbd>-klik op een bestand en het opent in een voorvertoningskaart, recht boven de terminal. Een map opent in Finder, een link in je browser.",
+    "cmdLabel": "Houd ⌘ ingedrukt",
+    "list": "<kbd>⌘Y</kbd> zet elk pad en elke link in de uitvoer op een rij, de nieuwste bovenaan.",
+    "editor": "<kbd>⌘O</kbd> in de kaart opent het bestand in je editor, op de juiste regel.",
+    "folder": "<kbd>⌥⌘</kbd>-klik op een map om erin te kijken zonder de terminal te verlaten.",
+    "ssh": "Via <code>ssh</code> werken links nog steeds; paden op de andere machine blijven met rust.",
+    "optCard": "Voorvertoning",
+    "optFolder": "Map",
+    "optList": "⌘Y-lijst"
+  },
+  "menubar": {
+    "kicker": "Menubalk",
+    "title": "Zembil in je menubalk.",
+    "body": "Klik op de vleermuis in de menubalk voor een klein paneel: toon of verberg de terminal, open een nieuw tabblad, de instellingen of de agents, en zie wat elk tabblad doet. Je Claude-accounts en updates staan er ook. Klik met rechts voor het klassieke menu.",
+    "click": "Klik",
+    "rightClick": "Rechtsklik"
+  },
+  "pics": {
+    "tabsSplit": "Het Zembil-paneel met een tabblad gesplitst in twee terminals, terwijl een ander tabblad naar de onderste helft van de rechter wordt gesleept; een glazen plaat toont waar de nieuwe split opent.",
+    "pathsMarks": "Het Zembil-paneel met de uitvoer van Claude Code terwijl ⌘ is ingedrukt: elk gecontroleerd bestand, elke map en link is onderstreept.",
+    "pathsCard": "De voorvertoningskaart die Zembil boven de terminal opent voor een bestand in de uitvoer.",
+    "pathsFolder": "Een map uit de uitvoer, geopend in de kaart: de nieuwste bestanden met grootte en leeftijd, en een knop Toon in Finder.",
+    "pathsList": "De ⌘Y-lijst boven de terminal: elk pad en elke link in de uitvoer, wat net veranderde bovenaan.",
+    "settingsAppearance": "De weergave-instellingen van Zembil: donkere en lichte thema’s als kleine terminals, met Wombat gekozen en een voorvertoning van de terminal erin.",
+    "notchWorking": "Het Zembil-eiland in de notch terwijl Claude Code werkt: links een draaiende ring, rechts het teken van Claude Code.",
+    "notchWaiting": "De kaart van het eiland onder de notch: Claude Code vraagt toestemming om een commando uit te voeren, met een knop die zijn tabblad opent.",
+    "notchDone": "De kaart van het eiland als een commando goed afloopt: pnpm test, 214 tests geslaagd.",
+    "notchFailed": "De kaart van het eiland als een commando mislukt: cargo test, 3 tests mislukt.",
+    "notchList": "Het eiland, geopend met de aanwijzer: alles wat draait, elk met zijn tijd.",
+    "notchCapsule": "Op een scherm zonder notch: de Zembil-capsule midden in de menubalk terwijl Claude Code werkt.",
+    "runningCard": "De tabbladbalk van Zembil met een meter op elk bezig tabblad en de bronnenkaart van het eerste: CPU van de laatste minuut, geheugen, processen en de hongerigste.",
+    "tabsStrip": "De tabbladbalk van Zembil, met op elk tabblad een teken voor wat erin draait.",
+    "agentsSummary": "Het agentsdashboard op het tabblad Overzicht.",
+    "agentsClaude": "Het agentsdashboard op het tabblad Claude Code: tokens, cache, sessies, de totalen en de laatste 30 dagen.",
+    "agentsCodex": "Het agentsdashboard op het tabblad Codex: tokens, cache, sessies, de totalen en de laatste 30 dagen.",
+    "menuPanel": "Het paneel van Zembil onder zijn menubalkonderdeel.",
+    "menuClassic": "Het klassieke menu dat opent als je met rechts op de vleermuis in de menubalk klikt.",
+    "accountsItem": "Het menubalkonderdeel van de Claude-accounts in drie toestanden: rustig, amber bij de limiet en rood met de week op.",
+    "accountsPanel": "Het paneel met Claude-accounts: het gebruik over 5 uur en over de week van het actieve account, drie accounts op volgorde van voorrang en automatisch wisselen.",
+    "settingsPanel": "De paneelinstellingen van Zembil: een kleine kopie van het scherm voor plaats en grootte van het paneel, schuifknoppen en de achtergronden van het paneel.",
+    "settingsShortcuts": "De sneltoetsinstellingen van Zembil: de F1-toets die het paneel toont en verbergt, en de sneltoetsen van de app.",
+    "settingsNotch": "De notch-instellingen van Zembil: een voorvertoning van de notch met de vleermuis, de mascottekeuze en de notch-opties.",
+    "settingsSounds": "De geluidsinstellingen van Zembil: een macOS-geluid voor elke gebeurtenis, zoals wacht op jou, agent klaar of fout.",
+    "updateReady": "De melding van het eiland als een update klaarstaat, met de knoppen Herstart nu en Release-notities.",
+    "settingsFile": "Het instellingenvenster van Zembil na het lezen van een instellingenbestand: een kaart toont wat het bestand zou wijzigen, met Annuleer en Pas toe."
+  },
+  "sounds": {
+    "kicker": "Geluiden en updates",
+    "title": "Hij laat het je weten, en houdt zichzelf bij.",
+    "cardKicker": "Geluiden",
+    "cardTitle": "Een geluid als iets je nodig heeft.",
+    "body": "Als een agent op je wacht of klaar is, een lange opdracht eindigt of iets mislukt. Elke gebeurtenis heeft een eigen macOS-geluid, of je eigen geluid uit ~/Library/Sounds. Het blijft stil zolang je naar dat tabblad kijkt."
+  },
+  "updates": {
+    "kicker": "Updates",
+    "title": "Nieuwe versies komen naar jou.",
+    "body": "Zembil kijkt één keer per dag, downloadt op de achtergrond en installeert als je stopt. De notch laat je weten wanneer er een klaarstaat."
+  },
+  "docs": {
+    "title": "Documentatie van Zembil",
+    "pageTitle": "{title} · Documentatie van Zembil",
+    "home": "Docs",
+    "nav": "Documentatie",
+    "menu": "Menu",
+    "search": "Zoeken",
+    "searchLabel": "Zoek in de documentatie",
+    "searchKey": "Druk op / om te zoeken",
+    "searchNone": "Niets gevonden voor “{query}”.",
+    "searchCount": "Resultaten: {count}",
+    "onThisPage": "Op deze pagina",
+    "breadcrumbs": "Je bent hier",
+    "prev": "Vorige",
+    "next": "Volgende",
+    "copy": "Kopieer",
+    "copied": "Gekopieerd",
+    "copyLabel": "Kopieer de code",
+    "note": "Opmerking",
+    "tip": "Tip",
+    "warning": "Waarschuwing",
+    "draft": "Aan deze pagina wordt nog gewerkt. De opzet hieronder laat zien wat erin komt.",
+    "sections": {
+      "start": "Aan de slag",
+      "terminal": "De terminal",
+      "look": "Uiterlijk en geluid",
+      "agents": "AI-agents",
+      "app": "Menubalk en instellingen",
+      "help": "Hulp"
+    }
+  }
+}

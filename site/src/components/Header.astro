@@ -1,0 +1,78 @@
+---
+import T from './T.astro';
+import Bat from './mascots/Bat.astro';
+import { locales, localeHref } from '../i18n/locales.mjs';
+import { docsHref } from '../data/docs';
+
+interface Props {
+  /** On a documentation page: its links lead back to the homepage, and the Docs link is the current one. */
+  docs?: boolean;
+  /** The same page in other languages, for the language list: [lang path, address]. The homepages when left out. */
+  languages?: [string, string][];
+  /** Whether to say that the page is not in this language yet. By default: when some of the homepage's words are missing. */
+  untranslated?: boolean;
+}
+const { docs = false, languages } = Astro.props;
+const { t, lang, missing, fallback } = Astro.locals.i18n;
+const here = locales.find((l) => l.path === lang)!;
+const home = localeHref(lang);
+// On the homepage its sections are a jump away; elsewhere they are on the homepage.
+const at = docs ? home : '';
+const hrefIn = (path: string) => languages?.find(([l]) => l === path)?.[1] ?? localeHref(path);
+const untranslated = Astro.props.untranslated ?? (missing.length > 0 && lang !== 'en');
+const docsIcon = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.6C6.6 2.7 4.6 2.4 2 2.6v9.8c2.6-.2 4.6.1 6 1 1.4-.9 3.4-1.2 6-1V2.6c-2.6-.2-4.6.1-6 1Zm0 0v9.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>';
+---
+<header class="top">
+  <nav class="bar glass" aria-label="Zembil" data-light>
+    <a class="brand" href={home} aria-label={t('nav.home')}>
+      <img src="/img/icon-64.png" width="30" height="30" alt="" />
+      <span>Zembil</span>
+    </a>
+    <ul class="links">
+      <li><a href={`${at}#tabs`}><T k="nav.features" /></a></li>
+      <li><a href={`${at}#themes`}><T k="nav.themes" /></a></li>
+      <li><a href={`${at}#mascots`}><T k="nav.mascots" /></a></li>
+      <li><a href={`${at}#faq`}><T k="nav.faq" /></a></li>
+      <li><a href={docsHref(lang)} aria-current={docs ? 'page' : undefined}><T k="nav.docs" /></a></li>
+    </ul>
+    <div class="tools">
+      <div class="seg appearance glass" role="radiogroup" aria-label={t('nav.appearance')} style="--n:3;--i:0">
+        <span class="lens" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-pref="auto" title={t('nav.appearanceAuto')} aria-label={t('nav.appearanceAuto')}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-pref="dark" title={t('nav.appearanceDark')} aria-label={t('nav.appearanceDark')}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor" /></svg>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-pref="light" title={t('nav.appearanceLight')} aria-label={t('nav.appearanceLight')}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor" /><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <button class="lang-btn btn small glass" type="button" popovertarget="langs" aria-label={`${t('nav.language')}: ${here.name}`}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M1.8 8h12.4M8 1.7c2 2 2 10.6 0 12.6M8 1.7c-2 2-2 10.6 0 12.6" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+        <span class="lang-name">{here.name}</span>
+      </button>
+      <a class="docs-btn btn small glass" href={docsHref(lang)} aria-label={t('nav.docs')} title={t('nav.docs')} aria-current={docs ? 'page' : undefined}><Fragment set:html={docsIcon} /></a>
+      <a class="btn small primary dl" href={`${at}#install`}>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v8M3.5 6.2 7 9.7l3.5-3.5M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span><T k="nav.download" /></span>
+      </a>
+    </div>
+    <div class="head-bat" id="head-bat" aria-hidden="true" data-alive><Bat mood="idle" decorative class="hb" /></div>
+  </nav>
+  <div id="langs" class="langs glass" popover aria-label={t('nav.languageList')}>
+    <p class="langs-title"><T k="nav.languageList" /></p>
+    <ul>
+      {locales.map((l) => (
+        <li>
+          <a href={hrefIn(l.path)} hreflang={l.tag} lang={l.tag} aria-current={l.path === lang ? 'page' : undefined} data-lang={l.path}>
+            <span>{l.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  {untranslated && (
+    <p class="untranslated glass"><T k="nav.untranslated" vars={{ language: fallback('nav.untranslated') ? here.english : here.name }} /></p>
+  )}
+</header>

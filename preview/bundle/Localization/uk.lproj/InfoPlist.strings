@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · uk (Ukrainian)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до папки «Робочий стіл».";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до папки «Документи».";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до папки «Завантаження».";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до знімного диска.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до мережевого диска.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до вашої локальної мережі.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Команда, яку ви запустили в терміналі, хоче керувати іншою програмою.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до мікрофона.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Команда, яку ви запустили в терміналі, хоче отримати доступ до камери.";

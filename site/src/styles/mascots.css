@@ -1,0 +1,32 @@
+/* The characters the site still draws itself (the header's bat, the footer's cat and basket). Each drawing holds only the moods the page uses; data-mood shows the right parts. */
+.mascot { display: block; overflow: visible; }
+.mascot * { transform-box: view-box; }
+.mascot [class^='m-eyes-'], .mascot .b-echo, .mascot .k-lids { display: none; }
+
+/* The header's bat sleeps (idle) and wakes with its echoes while the page moves (busy); the footer's cat and basket look on. */
+.bat[data-mood='idle'] .m-eyes-sleepy, .bat[data-mood='busy'] :is(.m-eyes-open, .b-echo), .cat .m-eyes-open, .basket :is(.m-eyes-open, .k-lids) { display: inline; }
+.bat .m-sway { transform-origin: 0 -1px; }
+.cat .c-tail { transform-origin: 40px 26px; }
+.basket .k-tip { transform-origin: 22px 17px; }
+
+/* moving between moods */
+[data-motion='full'] .mascot :is(.m-body, .k-tip, .c-ear, .m-pupil) {
+  transition: transform .55s var(--spring);
+}
+
+/* life: only while on screen (.alive is set by an IntersectionObserver), never under reduced motion */
+[data-motion='full'] .alive .bat .m-sway, [data-motion='full'] .bat.alive .m-sway { animation: m-sway 5.2s ease-in-out infinite; }
+[data-motion='full'] .alive .m-eye, [data-motion='full'] .alive.mascot .m-eye { animation: m-blink 6.4s infinite; transform-box: fill-box; transform-origin: center; }
+[data-motion='full'] :is(.alive .bat, .bat.alive)[data-mood='busy'] .b-echo path { animation: b-echo 1.6s ease-out infinite; transform-origin: 0 12.3px; }
+[data-motion='full'] :is(.alive .bat, .bat.alive)[data-mood='busy'] .b-echo .e2 { animation-delay: .35s; }
+[data-motion='full'] :is(.alive .cat, .cat.alive) .c-tail { animation: c-tail 3.8s ease-in-out infinite; }
+[data-motion='full'] :is(.alive .basket, .basket.alive) .k-tip { animation: k-swing 4.6s ease-in-out infinite; }
+
+@keyframes m-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes m-blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes b-echo { 0% { opacity: 0; transform: scale(.8); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes c-tail { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes k-swing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+
+/* light pages: a thin dark edge keeps the black bat and the white paws apart from the ground */
+[data-appearance='light'] .mascot.bat, [data-appearance='light'] .mascot.cat { filter: drop-shadow(0 0 .6px rgba(0, 0, 0, .55)) drop-shadow(0 2px 4px rgba(0, 0, 0, .12)); }

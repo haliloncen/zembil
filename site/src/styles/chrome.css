@@ -1,0 +1,107 @@
+/* What every page wears around its content: the header bar with its languages, and the footer with the developer card.
+   Shared by the homepage and the documentation. */
+
+/* Header */
+.top { position: fixed; inset: 12px 0 auto; z-index: 50; pointer-events: none; }
+.top .bar {
+  --r: 20px; --blur: 24px;
+  pointer-events: auto;
+  width: min(100% - 24px, 1180px); margin-inline: auto;
+  display: flex; align-items: center; gap: 18px;
+  height: 58px; padding: 0 9px 0 14px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 18px/1 var(--display); letter-spacing: -.01em; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; }
+.links { display: flex; gap: 4px; margin: 0 0 0 8px; padding: 0; list-style: none; }
+.links a { display: block; padding: 8px 12px; border-radius: 12px; color: var(--text-2); text-decoration: none; font-size: 15px; font-weight: 500; transition: color .2s, background-color .2s; }
+.links a:hover { color: var(--text); background: rgba(127, 127, 127, .12); }
+.top .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.appearance { --r: 999px; height: 38px; }
+.appearance button { min-height: 32px; padding: 0 10px; display: grid; place-items: center; }
+.lang-btn { --r: 999px; min-height: 38px; }
+.lang-btn .lang-name { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
+.top .dl { min-height: 38px; }
+.links a[aria-current='page'] { color: var(--text); background: rgba(127, 127, 127, .14); }
+/* the Docs link as an icon, where the links do not fit */
+.docs-btn { --r: 999px; display: none; min-height: 38px; padding: 0 11px; color: var(--text-2); }
+.docs-btn:hover, .docs-btn[aria-current='page'] { color: var(--text); }
+/* "Read the guide →": a quiet text link into the documentation */
+.more-link { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; text-decoration: none; text-underline-offset: 3px; }
+.more-link:hover { text-decoration: underline; }
+.more-link span { transition: transform .4s var(--spring); }
+.more-link:hover span { transform: translateX(3px); }
+
+.langs {
+  --r: 22px;
+  /* The list lives inside .top, which lets clicks through to the page; without this a click on a language fell
+     through the list, the browser took it for a click outside and closed the list. */
+  pointer-events: auto;
+  position: fixed; inset: 80px 12px auto auto; margin: 0;
+  width: min(560px, calc(100vw - 24px));
+  padding: 16px; border: 0; color: var(--text);
+  max-height: calc(100vh - 100px); overflow: auto;
+  --tint: rgba(16, 20, 26, .78);
+}
+[data-appearance='light'] .langs { --tint: rgba(255, 255, 255, .86); }
+.langs::backdrop { background: rgba(0, 0, 0, .18); }
+.langs-title { font-size: 13px; color: var(--text-3); margin: 2px 6px 10px; }
+.langs ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.langs a { display: block; padding: 9px 12px; border-radius: 12px; text-decoration: none; font-size: 15px; color: var(--text-2); transition: background-color .2s, color .2s; }
+.langs a:hover { background: rgba(127, 127, 127, .14); color: var(--text); }
+.langs a[aria-current='page'] { background: color-mix(in oklab, var(--accent) 22%, transparent); color: var(--text); font-weight: 600; }
+[data-motion='full'] .langs:popover-open { animation: pop-in .45s var(--spring); transform-origin: top right; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
+.untranslated {
+  --r: 14px; pointer-events: auto;
+  width: fit-content; max-width: min(100% - 24px, 720px); margin: 10px auto 0; padding: 9px 16px;
+  font-size: 14px; color: var(--text-2); text-align: center;
+}
+
+/* footer and the developer card */
+.foot { padding: clamp(90px, 12vw, 160px) 0 60px; overflow: clip; }
+.dev-stage { position: relative; display: grid; justify-items: center; padding-top: 170px; }
+.rope-basket { position: absolute; top: 0; left: 50%; width: 86px; translate: -50% 0; z-index: 2; transform-origin: 50% 0; }
+.rope-basket .mascot { width: 86px; }
+[data-motion='full'] .dev-stage .rope-basket { transform: translateY(-260px); opacity: 0; }
+[data-motion='full'] .dev-stage.alive .rope-basket, [data-motion='full'] .dev-stage.came .rope-basket { transform: none; opacity: 1; transition: transform 1.6s var(--spring-soft), opacity .4s; }
+.dev { --r: 30px; position: relative; display: flex; align-items: center; gap: 22px; padding: 26px 30px; width: min(100%, 560px); }
+.dev-cat { position: absolute; right: 26px; top: -47px; width: 78px; z-index: 4; }
+.dev-cat .mascot { width: 78px; }
+.monogram { flex: none; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 30px/1 var(--display); background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .12) 0 4px, transparent 4px 8px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, .1) 0 4px, transparent 4px 8px), linear-gradient(160deg, #7ab8f5, #3c7dd0); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 10px 24px rgba(0, 0, 0, .3); }
+.dev-by { font-size: 13px; color: var(--text-3); }
+.dev-name { font: 700 26px/1.15 var(--display); letter-spacing: -.01em; }
+.dev-role { color: var(--text-2); }
+.dev-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+.dev-links a, .foot-links a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.dev-links a:hover, .foot-links a:hover { text-decoration: underline; }
+.foot-meta { margin-top: 54px; display: grid; gap: 8px; justify-items: center; text-align: center; font-size: 14px; color: var(--text-3); }
+.foot-brand { display: flex; align-items: center; gap: 10px; color: var(--text-2); }
+.foot-brand b { color: var(--text); font-size: 16px; }
+/* on a phone the links wrap as a whole, never inside a word ("ドキュ/メント") */
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; margin-top: 6px; }
+.foot-links a { white-space: nowrap; }
+
+/* the bat under the header bar: it flies up when the pointer comes near, as in the app */
+.top .head-bat { position: absolute; z-index: 1; top: calc(100% - 2px); left: 128px; width: 36px; pointer-events: none; transition: transform .6s var(--spring), opacity .3s; transform-origin: 50% 0; }
+.head-bat .mascot { width: 36px; }
+.top .head-bat.up { transform: translateY(-34px) scale(.6); opacity: 0; transition: transform .35s var(--ease), opacity .2s .05s; }
+
+@media (max-width: 860px) {
+  .links { display: none; }
+  .docs-btn { display: inline-flex; }
+}
+@media (max-width: 640px) {
+  .top { inset: 8px 0 auto; }
+  .top .bar { height: 52px; gap: 8px; padding: 0 7px 0 12px; }
+  .brand span { display: none; }
+  .appearance button { padding: 0 7px; }
+  .lang-btn .lang-name { display: none; }
+  .lang-btn { padding: 0 11px; }
+  .docs-btn { padding: 0 10px; }
+  .top .dl span { display: none; }
+  .top .dl { padding: 0 12px; }
+  .dev { flex-direction: column; text-align: center; }
+  .dev-links { justify-content: center; }
+  .top .head-bat { left: 26px; width: 30px; }
+  .head-bat .mascot { width: 30px; }
+}

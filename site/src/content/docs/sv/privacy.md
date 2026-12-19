@@ -1,0 +1,71 @@
+---
+title: Integritet
+description: Vad Zembil läser, vad det sparar och vad som lämnar din Mac.
+section: help
+order: 1
+---
+
+<!--
+Writer notes (not shown on the page).
+Sources in the app repository: docs/v2/agents.md (what is read, the index); docs/v2/accounts.md (storage, keychain, usage
+endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.md (menubar.log); preview/bundle/Info.plist
+(usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
+preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift.
+Site: src/components/sections/Privacy.astro.
+-->
+
+Zembil är en terminal, så det ser vad du skriver och vad dina kommandon skriver ut. Det stannar på din Mac. Den här sidan listar allt som Zembil läser, sparar och skickar.
+
+## Ingen spårning
+
+Zembil har ingen analys, ingen telemetri, inga kraschuppladdningar, ingen reklam och ingen registrering. Det räknar inte hur du använder det, och det skickar inte vad som händer i din terminal någonstans.
+
+## Inga särskilda behörigheter
+
+Zembil ber inte om åtkomst till Hjälpmedel, Indataövervakning eller Skärminspelning. Den [globala tangenten](/sv/docs/global-key/) fungerar utan dem.
+
+Kommandon som du kör i Zembil körs som en del av Zembil. Så när ett kommando vill komma åt mappen Skrivbord, Dokument eller Hämtade filer, en nätverksskiva eller flyttbar skiva, ditt lokala nätverk, kameran, mikrofonen eller en annan app frågar macOS i Zembils namn, till exempel ”Ett kommando som du körde i terminalen vill komma åt mappen Skrivbord.” Det du tillåter där gäller för kommandona som du kör i Zembil.
+
+## Det här går över nätverket
+
+Bara två saker, och den andra bara om du slår på den.
+
+**Uppdateringar.** En gång om dagen frågar Zembil `zembil.halil.works` om det finns en nyare version. Förfrågan berättar för servern vilken version av Zembil du har; den valfria systemprofil som uppdateraren (Sparkle) kan skicka är avstängd. En ny version hämtas från Zembils versioner på GitHub, och Zembil kontrollerar signaturen innan den packas upp. Du kan välja att installera uppdateringar själv: se [Uppdateringar](/sv/docs/updates/).
+
+**Claude-konton**, bara medan du har slagit på dem i Inställningar → **Claude-konton**. Zembil frågar då Anthropic, med varje sparat kontos egen inloggning:
+
+- `api.anthropic.com` efter varje kontos användningsgränser och plan,
+- `platform.claude.com` för att förnya inloggningen för ett sparat konto som inte används, när dess användning läses av eller du byter till det.
+
+Zembil förnyar aldrig inloggningen som Claude Code använder; det gör Claude Code själv. Med Claude-konton avstängda läser Zembil ingen inloggning och skickar ingenting till Anthropic. Se [Claude-konton](/sv/docs/claude-accounts/).
+
+Allt annat du ser i Zembil, som notchen, översikten och förhandsvisningskortet, skapas på din Mac.
+
+## Det här läser Zembil på din Mac
+
+- **Det som körs i terminalen**, för att visa det och veta vad en flik gör: texten, kommandot som körs, dess mapp och när det slutar. Zembil startar zsh med en liten egen integration som rapporterar detta; dina egna zsh-filer läses som vanligt och ändras inte. Inget av det skrivs till disk eller loggas.
+- **Agenternas sessionsfiler**, för [agentöversikten](/sv/docs/agents-dashboard/), och bara medan översikten visas: Claude Code (`~/.claude/projects`), Codex (`~/.codex/sessions`), OpenCode (`~/.local/share/opencode`), Gemini CLI (`~/.gemini/tmp`) och Cursor Agent (`~/.cursor/chats`). Zembil tar bara ut tal ur dem: token, tider, modellnamn, sessions-id:n och projektmappar. Det hoppar över texten i dina konversationer: den avkodas, sparas eller visas aldrig.
+- **Listan över processer som körs**, för att visa vilka agentsessioner som körs nu och vad en fliks kommandon använder (CPU, minne).
+- **Filer och mappar som visas i terminalen**, när du pekar på dem: om de finns och vad de är för slag, och för listan för <kbd>⌘</kbd><kbd>Y</kbd> när de senast ändrades. En fils innehåll läses bara när du öppnar den i [förhandsvisningskortet](/sv/docs/preview-card/). Se [Smarta sökvägar och länkar](/sv/docs/smart-paths/).
+- **Med Claude-konton på**: Claude Codes inloggning i din nyckelring (eller i `~/.claude/.credentials.json`, om Claude Code sparar den där) och kontot som den är inloggad med i `~/.claude.json`, för att spara konton och, när du byter, för att ändra dem.
+
+## Det här sparar Zembil
+
+| Vad | Var |
+|---|---|
+| Dina inställningar | `~/Library/Preferences/works.halil.zembil.plist` |
+| Översiktens index: hur långt varje agentfil har lästs och dess tal, aldrig text | `~/Library/Application Support/Zembil/agents-index.plist` |
+| Med Claude-konton på: namn, e-postadresser, planer, användningsavläsningar och kontonas ordning, aldrig en inloggning | `~/Library/Application Support/Zembil/accounts.json` |
+| Med Claude-konton på: kontonas historik (byten med tid, orsak och procent), aldrig en inloggning | `~/Library/Application Support/Zembil/accounts-history.json` |
+| Med Claude-konton på: inloggningarna för dina sparade konton | Din inloggningsnyckelring, ett objekt per konto under `works.halil.zembil.accounts` |
+| Klick på symbolerna i menyraden, för att hitta problem med menyraden: tider, platser på skärmen och vad Zembil beslutade, aldrig en fliktitel, sökväg, ett konto eller skriven text | `~/Library/Logs/Zembil/menubar.log`, högst 64 kB och en äldre fil |
+| Hämtade uppdateringar tills de är installerade | `~/Library/Caches/works.halil.zembil` |
+| En tom fil som hindrar en andra kopia av Zembil från att starta | `~/Library/Application Support/Zembil/running.lock` |
+
+macOS kan också spara en liten webbcache för uppdateringssökningen i `~/Library/HTTPStorages/works.halil.zembil`. Zembil skriver några rader om sig självt i macOS systemlogg, till exempel när det startar och vilken global tangent det tog, aldrig vad som händer i ett skal.
+
+Om du vill ta bort allt, se [Avinstallera](/sv/docs/uninstall/).
+
+## Den här webbplatsen
+
+Den här webbplatsen har inga cookies, inga spårare och inga webbtypsnitt, och den läser inte in något från andra servrar. Där webbplatsen visar en video läses YouTubes spelare in från `youtube-nocookie.com` först när du trycker på Spela upp.

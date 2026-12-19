@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · zh-Hant (Chinese, Traditional)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "你在終端機中執行的指令想要取用「桌面」檔案夾。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "你在終端機中執行的指令想要取用「文件」檔案夾。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "你在終端機中執行的指令想要取用「下載項目」檔案夾。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "你在終端機中執行的指令想要取用卸除式磁碟。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "你在終端機中執行的指令想要取用網路磁碟。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "你在終端機中執行的指令想要取用區域網路。";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "你在終端機中執行的指令想要控制另一個 App。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "你在終端機中執行的指令想要取用麥克風。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "你在終端機中執行的指令想要取用相機。";

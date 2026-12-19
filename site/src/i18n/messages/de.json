@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Deutsch",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · das Terminal, das aus der Notch kommt",
+    "description": "Ein natives macOS-Terminal, das über jedes Fenster herunterfährt. Liquid Glass, Tabs und Splits, 40 Themes und ein kleines Wesen in deiner Notch, das dir sagt, wann deine Agents dich brauchen. Kostenlos und Open Source.",
+    "ogAlt": "Das gläserne Panel von Zembil hängt an der Notch eines Mac, darunter das Fledermaus-Maskottchen."
+  },
+  "nav": {
+    "skip": "Zum Inhalt springen",
+    "home": "Zembil Startseite",
+    "features": "Funktionen",
+    "themes": "Themes",
+    "mascots": "Maskottchen",
+    "faq": "FAQ",
+    "download": "Download",
+    "language": "Sprache",
+    "languageList": "Sprache wählen",
+    "appearance": "Erscheinungsbild",
+    "appearanceDark": "Dunkel",
+    "appearanceLight": "Hell",
+    "appearanceAuto": "Wie mein Mac",
+    "untranslated": "Diese Seite ist noch nicht auf {language} übersetzt. Du liest den englischen Text.",
+    "docs": "Doku"
+  },
+  "hero": {
+    "eyebrow": "Kostenlos und Open Source · Mac mit Apple Chip · ab macOS 26",
+    "title": "Das Terminal, das aus der Notch kommt.",
+    "lead": "Zembil wohnt über deinen Fenstern. Eine Taste, und eine Scheibe Liquid Glass gleitet herunter – mit deinen Tabs, Splits und Shells. Noch einmal, und sie ist weg. Während du woanders arbeitest, verrät dir eine kleine Fledermaus in der Notch, was dein Terminal gerade treibt.",
+    "download": "Für Mac laden",
+    "brew": "oder mit Homebrew",
+    "caption": "<kbd>F1</kbd> holt Zembil aus der Notch herunter. Noch einmal <kbd>F1</kbd>, und es ist weg."
+  },
+  "tabs": {
+    "kicker": "Tabs und Splits",
+    "title": "Zieh einen Tab an den Rand. Schon ist es ein Split.",
+    "body": "Sortiere Tabs per Drag-and-drop. Zieh einen nach links, rechts, oben oder unten ins Terminal, und der Platz öffnet sich für ihn. Teile einen Split so tief, wie du willst, und ändere die Größe jedes Bereichs – und des Panels selbst – an seinen Rändern."
+  },
+  "themes": {
+    "kicker": "Themes",
+    "title": "Vierzig Themes. Das Glas zieht mit.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula und unsere eigenen Grafit, Gün, Kâğıt und Buz: 40 insgesamt, 28 dunkle und 12 helle. Schwer lesbarer Text wird angehoben, bis er gut lesbar ist, und jedes Bedienelement übernimmt das Blau des Themes."
+  },
+  "notch": {
+    "kicker": "Die Notch-Insel",
+    "title": "Deine Agents melden sich in der Notch.",
+    "body": "Während Claude Code oder ein langer Befehl arbeitet, dreht sich ein Lichtring in der Notch. Braucht er eine Antwort, wird er orange und fragt nach. Ist er fertig, siehst du es – auch bei ausgeblendetem Panel. Fahr mit dem Zeiger darüber, und du siehst alles, was gerade läuft.",
+    "stateLabel": "Insel in einem Zustand zeigen",
+    "working": "Arbeitet",
+    "waiting": "Wartet",
+    "done": "Fertig",
+    "failed": "Fehler",
+    "capsuleTitle": "Keine Notch? Eine Kapsel.",
+    "capsuleBody": "Auf einem Display ohne Notch sitzt eine kleine Kapsel aus dunklem Glas mitten in der Menüleiste – mit denselben Zuständen, demselben Timer und demselben Wesen. Den Menüs anderer Apps kommt sie nicht in die Quere.",
+    "list": "Alles, was läuft",
+    "capsule": "Ohne Notch"
+  },
+  "running": {
+    "kicker": "Während es arbeitet",
+    "title": "Sieh, was jeder Tab gerade macht.",
+    "body": "Ein Zeichen für das, was läuft, und eine Anzeige für das, was es kostet."
+  },
+  "resources": {
+    "kicker": "Was ein Tab kostet",
+    "title": "Eine Anzeige an jedem Tab.",
+    "body": "Eine kleine Anzeige am Ende eines Tabs füllt sich mit dem, was seine Prozesse verbrauchen. Fahr darüber, und du siehst die letzte Minute CPU, Speicher, GPU und die hungrigsten Prozesse, Bereich für Bereich. Gemessen wird nur, solange du sie siehst, und ein ruhiger Tab zeigt gar nichts."
+  },
+  "tools": {
+    "kicker": "Es weiß, was läuft",
+    "title": "Jedes Tool bekommt sein Symbol.",
+    "body": "Zembil erkennt, was in einem Tab läuft – ein Agent, ein Dev-Server, Tests, ein Build, ein Container oder eine Remote-Shell – und gibt ihm ein kleines, selbst gezeichnetes Symbol: im Tab, in der Notch und in der Liste.",
+    "agent": "Agent",
+    "tests": "Tests",
+    "build": "Build",
+    "container": "Container",
+    "remote": "Remote-Shell",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Agent-Dashboard",
+    "numbersOnly": "Nur Zahlen. Deine Nachrichten bleiben, wo sie sind.",
+    "title": "Was deine Agenten getan haben, in einem Bereich.",
+    "body": "Drück <kbd>⇧⌘A</kbd>, und die Agentenübersicht öffnet sich wie eine Teilung neben deinen Tabs. Die Übersicht zählt alle Agenten zusammen; jeder Agent hat seinen eigenen Tab mit seinen Modellen, Projekten und längsten Sitzungen. Sieh dir heute, die letzten 30 Tage oder alles an.",
+    "summary": "Übersicht"
+  },
+  "accounts": {
+    "kicker": "Claude-Accounts",
+    "title": "Zwei Claude-Accounts, nur einen Klick auseinander.",
+    "body": "Behalte deinen beruflichen und deinen privaten Claude-Account nebeneinander. Zembil zeigt, wie viel von den Limits jedes Accounts du verbraucht hast, und wechselt für dich, wenn einer knapp wird. Die Funktion ist aus, bis du sie einschaltest.",
+    "f1": "Beide Limits auf einen Blick: das 5-Stunden-Fenster und die Woche.",
+    "f2": "Wechselt von selbst kurz vor einem Limit, auch während Claude antwortet.",
+    "f3": "Anmeldungen bleiben in deinem Schlüsselbund; Zembil liest nur die Limits.",
+    "f4": "Gib jedem Account einen Spitznamen; die Menüleiste kann ihn zeigen.",
+    "f5": "Ein Verlauf zeigt jeden Wechsel, von Hand oder automatisch, mit den Limits in diesem Moment."
+  },
+  "mascots": {
+    "kicker": "Maskottchen",
+    "title": "In deiner Notch wohnt jemand.",
+    "moodLabel": "Stimmung",
+    "idle": "Ruht",
+    "busy": "Beschäftigt",
+    "waiting": "Wartet",
+    "done": "Fertig",
+    "failed": "Fehler",
+    "asleep": "Schläft",
+    "bat": "Fledermaus",
+    "batText": "Schwarz wie die Notch, mit mintgrünen Augen. Das Icon der App.",
+    "cat": "Tekir",
+    "catText": "Ein getigerter Kater, die Pfoten über der Kante, mit einem Wollknäuel für volle Tage.",
+    "flame": "Alev",
+    "flameText": "Eine kleine lebendige Flamme. Je mehr zu tun ist, desto höher lodert sie.",
+    "basket": "Zembil",
+    "basketText": "Ein geflochtener Korb an einem Seil. Er kommt mit einer Karte herunter, wenn du gebraucht wirst.",
+    "body": "Die Fledermaus hängt an der Notch, während du arbeitest. Sie döst, wenn nichts passiert, sendet Echos, wenn etwas läuft, öffnet einen Flügel, wenn sie dich braucht, und beide, wenn etwas fertig ist. Ihre Augen folgen deinem Zeiger, und wenn du verweilst, spielt sie. Lieber eine Katze, eine Flamme oder einen Korb? Wähl ein anderes Maskottchen oder keins."
+  },
+  "settings": {
+    "kicker": "Einstellungen",
+    "title": "Einstellungen aus Glas statt Formularen.",
+    "body": "Keine Pop-up-Menüs und keine schlichten Checkboxen. Der Regler eines Schiebereglers ist eine Linse, Themes sind Mini-Terminals, die Panelgröße stellst du auf einer Miniatur deines Bildschirms ein, und das Kürzel ist eine Tastenkappe, die direkt aufnimmt.",
+    "sections": {
+      "appearance": "Darstellung",
+      "panel": "Panel",
+      "shortcuts": "Kurzbefehle",
+      "notch": "Notch"
+    }
+  },
+  "transfer": {
+    "kicker": "Einstellungsdatei",
+    "title": "Nimm dein Setup mit.",
+    "body": "Exportiere alle Einstellungen in eine kleine Datei und importiere sie auf einem anderen Mac. Bevor sich etwas ändert, siehst du genau, was sich ändert. Dann übernimm es – oder nimm es 20 Sekunden lang zurück."
+  },
+  "more": {
+    "title": "Und die kleinen Dinge",
+    "layouts": "Fertige Layouts beim Ziehen oder per ⌥⌘1 bis ⌥⌘8.",
+    "rename": "Tabs direkt umbenennen; Titel folgen dem Ordner oder Programm.",
+    "ask": "Fragt nach, bevor ein Tab schließt, in dem noch etwas läuft.",
+    "tour": "Eine kurze Tour beim ersten Start, mit der Fledermaus als Begleitung.",
+    "screens": "Öffnet sich auf dem Display, auf dem dein Zeiger ist – auch über Apps im Vollbild.",
+    "login": "Kann bei der Anmeldung starten und in der Menüleiste warten."
+  },
+  "languages": {
+    "kicker": "Sprachen",
+    "title": "Spricht deine Sprache.",
+    "body": "Zembil gibt es in 20 Sprachen. Es folgt der Sprache deines Mac oder der, die du in den Einstellungen wählst.",
+    "site": "Diese Website gibt es vorerst auf {languages}.",
+    "current": "Du bist hier"
+  },
+  "privacy": {
+    "kicker": "Datenschutz",
+    "p1t": "Keine Telemetrie",
+    "p1": "Keine Analytics, keine Absturzberichte, die hochgeladen werden, kein Account.",
+    "p2t": "Zahlen, keine Worte",
+    "p2": "Agent-Statistiken werden aus lokalen Dateien gelesen, und nur die Zahlen bleiben.",
+    "p3t": "Keine besonderen Rechte",
+    "p3": "Die globale Taste braucht keinen Bedienungshilfen-Zugriff und funktioniert auch in Passwortfeldern.",
+    "p4t": "Open Source",
+    "p4": "Jede Zeile liegt auf GitHub, unter der Apache 2.0-Lizenz.",
+    "site": "Diese Website hat keine Cookies, keine Tracker und keine Webfonts.",
+    "title": "Deine Arbeit bleibt auf deinem Mac.",
+    "net": "Zembil geht nur online, um nach Updates zu suchen und, wenn du die Claude-Accounts einschaltest, ihre Limits bei Anthropic abzufragen."
+  },
+  "install": {
+    "kicker": "Installieren",
+    "title": "Hol dir Zembil.",
+    "body": "Mit einer Developer ID signiert und von Apple notarisiert – es öffnet sich also wie jede andere Mac-App.",
+    "dmg": "Die .dmg laden",
+    "dmgNote": "Von GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyLabel": "Befehl kopieren",
+    "requires": "Erfordert einen Mac mit Apple Chip und macOS 26 oder neuer.",
+    "then": "Dann drück <kbd>F1</kbd>.",
+    "docs": "Lies die Anleitung für den Einstieg"
+  },
+  "faq": {
+    "title": "Fragen",
+    "freeQ": "Ist es kostenlos?",
+    "freeA": "Ja. Zembil ist Open Source unter der Apache 2.0-Lizenz. Der Name Zembil, das Icon und die Maskottchen gehören ihrem Urheber und fallen nicht unter die Lizenz.",
+    "keyQ": "Mit welcher Taste öffnet es sich?",
+    "permQ": "Braucht es besondere Rechte?",
+    "permA": "Nein. Die globale Taste nutzt den Hotkey-Dienst des Systems. Der fragt nach keiner Erlaubnis und funktioniert auch, während ein Passwortfeld die Tastatur hat.",
+    "engineQ": "Worauf baut es auf?",
+    "engineA": "Auf der Terminal-Engine von Ghostty, libghostty, mit AppKit und Core Animation darüber. Eine native Mac-App, ohne Web-View im Inneren.",
+    "notchQ": "Mein Mac hat keine Notch.",
+    "notchA": "Dann wird die Insel zu einer kleinen Glaskapsel mitten in der Menüleiste, auf jedem Display ohne Notch.",
+    "storeQ": "Warum nicht im Mac App Store?",
+    "storeA": "Ein Terminal muss deine echte Shell starten, und die Sandbox des App Store erlaubt das nicht. Wie Ghostty, iTerm2 und WezTerm kommt Zembil von GitHub – signiert und notarisiert.",
+    "nameQ": "Was bedeutet „Zembil“?",
+    "nameA": "Ein Zembil ist ein geflochtener Korb. Im alten Istanbul ließen die Leute ihn an einem Seil aus dem Fenster, um Brot zu kaufen, ohne die Treppe hinunterzugehen. Genauso kommt Zembil vom oberen Rand deines Bildschirms herunter.",
+    "agentsQ": "Welche Agents versteht die Notch?",
+    "agentsA": "Claude Code meldet seinen Zustand direkt an Zembil. Bei jedem anderen Befehl siehst du, wann er startet, wie lange er läuft und wie er endet, und Programme, die ihren Fortschritt melden, füllen den Ring.",
+    "more": "Weitere Antworten in der Dokumentation",
+    "keyA": "Anfangs F1, oder F2, wenn eine andere App F1 schon nutzt. Klick in den Einstellungen auf die Taste und drück eine beliebige Taste oder Kombination.",
+    "updateQ": "Wie aktualisiert es sich?",
+    "updateA": "Von selbst. Zembil sucht einmal am Tag nach einer neuen Version, lädt sie im Hintergrund und installiert sie, wenn du beendest. Schaltest du das unter „Über“ aus, sagt es dir nur Bescheid, und du installierst, wann du willst."
+  },
+  "footer": {
+    "madeBy": "Gemacht von",
+    "role": "Softwareentwickler",
+    "license": "Code unter Apache 2.0. Der Name Zembil, das Icon und die Maskottchen fallen nicht unter die Lizenz.",
+    "thanks": "Danke an Ghostty, libghostty-spm, DisplayLink und die Autorinnen und Autoren der Themes.",
+    "source": "Quellcode auf GitHub",
+    "top": "Nach oben",
+    "tagline": "Im Korb vom Himmel gekommen.",
+    "docs": "Dokumentation"
+  },
+  "rec": {
+    "panel-drop": "F1 auf einem echten Mac: Das Panel kommt über Apps im Vollbild herunter und fährt wieder hoch.",
+    "split-drag": "Tabs in der App zu Splits ziehen.",
+    "notch-states": "Die Notch, während ein Agent arbeitet, fragt und fertig wird.",
+    "settings-tour": "Die gläsernen Einstellungen, in der App aufgenommen.",
+    "bat-life": "Die Fledermaus unter einer echten Notch: dösend, mit Echos, beim Spielen mit dem Zeiger."
+  },
+  "a11y": {
+    "mascotBat": "Die Fledermaus: {mood}",
+    "mascotCat": "Tekir, der Kater: {mood}",
+    "mascotFlame": "Alev, die Flamme: {mood}",
+    "mascotBasket": "Zembil, der Korb: {mood}"
+  },
+  "trailer": {
+    "play": "Video abspielen",
+    "playLabel": "Video abspielen. Es wird von YouTube geladen.",
+    "frameTitle": "Zembil, das Video",
+    "note": "Das Video wird von YouTube geladen, wenn du auf Abspielen drückst. Bis dahin fragt diese Seite dort nichts an.",
+    "english": "Es ist auf Englisch."
+  },
+  "paths": {
+    "kicker": "Intelligente Pfade und Links",
+    "title": "Halte ⌘, und die Ausgabe wird zu Links.",
+    "body": "Zembil markiert die Dateien, Ordner und Adressen, die es als echt geprüft hat. <kbd>⌘</kbd>-Klick auf eine Datei, und sie öffnet sich in einer Vorschaukarte direkt über dem Terminal. Ein Ordner öffnet sich im Finder, ein Link in deinem Browser.",
+    "cmdLabel": "⌘ halten",
+    "list": "<kbd>⌘Y</kbd> listet alle Pfade und Links der Ausgabe auf, die neuesten zuerst.",
+    "editor": "<kbd>⌘O</kbd> in der Karte öffnet die Datei in deinem Editor, an der richtigen Zeile.",
+    "folder": "<kbd>⌥⌘</kbd>-Klick auf einen Ordner zeigt seinen Inhalt, ohne das Terminal zu verlassen.",
+    "ssh": "Über <code>ssh</code> funktionieren Links weiterhin; Pfade auf dem anderen Rechner bleiben unberührt.",
+    "optCard": "Vorschaukarte",
+    "optFolder": "Ordner",
+    "optList": "⌘Y-Liste"
+  },
+  "menubar": {
+    "kicker": "Menüleiste",
+    "title": "Zembil in deiner Menüleiste.",
+    "body": "Klick auf die Fledermaus in der Menüleiste für ein kleines Panel: Terminal ein- oder ausblenden, einen neuen Tab, die Einstellungen oder die Agenten öffnen und sehen, was jeder Tab gerade tut. Auch deine Claude-Accounts und Updates findest du dort. Ein Rechtsklick öffnet das klassische Menü.",
+    "click": "Klick",
+    "rightClick": "Rechtsklick"
+  },
+  "pics": {
+    "tabsSplit": "Das Zembil-Panel mit einem in zwei Terminals geteilten Tab, während ein weiterer Tab auf die untere Hälfte des rechten gezogen wird; eine Glasplatte zeigt, wo der neue Bereich aufgeht.",
+    "pathsMarks": "Das Zembil-Panel mit der Ausgabe von Claude Code bei gedrückter ⌘-Taste: Jede geprüfte Datei, jeder Ordner und Link ist unterstrichen.",
+    "pathsCard": "Die Vorschaukarte, die Zembil für eine Datei aus der Ausgabe über dem Terminal öffnet.",
+    "pathsFolder": "Ein Ordner aus der Ausgabe, in der Karte geöffnet: seine neuesten Dateien mit Größe und Alter und eine Taste „Im Finder anzeigen“.",
+    "pathsList": "Die ⌘Y-Liste über dem Terminal: alle Pfade und Links der Ausgabe, die gerade geänderten zuerst.",
+    "settingsAppearance": "Die Darstellungs-Einstellungen von Zembil: dunkle und helle Themes als kleine Terminals, Wombat ausgewählt, dazu eine Vorschau des Terminals darin.",
+    "notchWorking": "Die Zembil-Insel in der Notch, während Claude Code arbeitet: links ein drehender Ring, rechts das Symbol von Claude Code.",
+    "notchWaiting": "Die Karte der Insel unter der Notch: Claude Code bittet um Erlaubnis für einen Befehl, mit einer Taste, die seinen Tab öffnet.",
+    "notchDone": "Die Karte der Insel, wenn ein Befehl gut endet: pnpm test, 214 Tests bestanden.",
+    "notchFailed": "Die Karte der Insel, wenn ein Befehl fehlschlägt: cargo test, 3 Tests fehlgeschlagen.",
+    "notchList": "Die Insel, mit dem Zeiger geöffnet: alles, was läuft, jeweils mit seiner Zeit.",
+    "notchCapsule": "Auf einem Bildschirm ohne Notch: die Zembil-Kapsel in der Mitte der Menüleiste, während Claude Code arbeitet.",
+    "runningCard": "Die Tableiste von Zembil mit einer Anzeige an jedem beschäftigten Tab und die Ressourcenkarte des ersten Tabs: CPU der letzten Minute, Speicher, Prozesse und die hungrigsten davon.",
+    "tabsStrip": "Die Tableiste von Zembil, mit einem Symbol an jedem Tab für das, was darin läuft.",
+    "agentsSummary": "Die Agentenübersicht auf ihrem Tab Übersicht.",
+    "agentsClaude": "Die Agentenübersicht auf ihrem Tab Claude Code: Tokens, Cache, Sitzungen, die Summen und die letzten 30 Tage.",
+    "agentsCodex": "Die Agentenübersicht auf ihrem Tab Codex: Tokens, Cache, Sitzungen, die Summen und die letzten 30 Tage.",
+    "menuPanel": "Das Panel von Zembil unter seinem Menüleistensymbol.",
+    "menuClassic": "Das klassische Menü, das ein Rechtsklick auf die Fledermaus in der Menüleiste öffnet.",
+    "accountsItem": "Das Menüleistensymbol der Claude-Accounts in drei Zuständen: ruhig, bernsteinfarben nahe am Limit und rot mit aufgebrauchter Woche.",
+    "accountsPanel": "Das Panel der Claude-Accounts: die Nutzung des aktiven Accounts in 5 Stunden und in der Woche, drei Accounts nach Priorität und automatisches Wechseln.",
+    "settingsPanel": "Die Panel-Einstellungen von Zembil: eine kleine Kopie des Bildschirms für Ort und Größe des Panels, Schieberegler und die Hintergründe des Panels.",
+    "settingsShortcuts": "Die Kurzbefehl-Einstellungen von Zembil: die F1-Taste, die das Panel ein- und ausblendet, und die Tastaturkurzbefehle der App.",
+    "settingsNotch": "Die Notch-Einstellungen von Zembil: eine Vorschau der Notch mit der Fledermaus, die Wahl des Maskottchens und die Notch-Optionen.",
+    "settingsSounds": "Die Ton-Einstellungen von Zembil: ein macOS-Ton für jedes Ereignis, etwa wartet auf dich, Agent fertig oder Fehler.",
+    "updateReady": "Der Hinweis der Insel, wenn ein Update bereit ist, mit den Tasten Neu starten und Versionshinweise.",
+    "settingsFile": "Das Einstellungsfenster von Zembil nach dem Lesen einer Einstellungsdatei: Eine Karte listet auf, was die Datei ändern würde, mit Abbrechen und Anwenden."
+  },
+  "sounds": {
+    "kicker": "Töne und Updates",
+    "title": "Es sagt dir Bescheid und hält sich selbst aktuell.",
+    "cardKicker": "Töne",
+    "cardTitle": "Ein Ton, wenn dich etwas braucht.",
+    "body": "Wenn ein Agent auf dich wartet oder fertig ist, ein langer Befehl endet oder etwas fehlschlägt. Jedes Ereignis hat seinen eigenen macOS-Ton oder einen eigenen aus ~/Library/Sounds. Solange du auf diesen Tab schaust, bleibt es still."
+  },
+  "updates": {
+    "kicker": "Updates",
+    "title": "Neue Versionen kommen zu dir.",
+    "body": "Zembil sucht einmal am Tag, lädt im Hintergrund und installiert beim Beenden. Die Notch sagt dir, wenn eine Version bereit ist."
+  },
+  "docs": {
+    "title": "Zembil-Dokumentation",
+    "pageTitle": "{title} · Zembil-Dokumentation",
+    "home": "Doku",
+    "nav": "Dokumentation",
+    "menu": "Menü",
+    "search": "Suchen",
+    "searchLabel": "Dokumentation durchsuchen",
+    "searchKey": "Drück / zum Suchen",
+    "searchNone": "Nichts gefunden für „{query}“.",
+    "searchCount": "Ergebnisse: {count}",
+    "onThisPage": "Auf dieser Seite",
+    "breadcrumbs": "Du bist hier",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyLabel": "Code kopieren",
+    "note": "Hinweis",
+    "tip": "Tipp",
+    "warning": "Warnung",
+    "draft": "Diese Seite wird noch geschrieben. Die Gliederung unten zeigt, was sie behandeln wird.",
+    "sections": {
+      "start": "Erste Schritte",
+      "terminal": "Das Terminal",
+      "look": "Aussehen und Töne",
+      "agents": "KI-Agenten",
+      "app": "Menüleiste und Einstellungen",
+      "help": "Hilfe"
+    }
+  }
+}

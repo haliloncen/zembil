@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · id (Indonesian)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses folder Desktop Anda.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses folder Dokumen Anda.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses folder Unduhan Anda.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses disk yang dapat dilepas.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses disk jaringan.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses jaringan lokal Anda.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengontrol app lain.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses mikrofon.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Perintah yang Anda jalankan di terminal ingin mengakses kamera.";

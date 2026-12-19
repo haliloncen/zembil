@@ -1,0 +1,98 @@
+---
+// One documentation page: header, the sidebar with search and the sections, the page with its outline, previous and
+// next, footer. The docs home (slug "index") shows the sections as cards under its own text.
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import T from '../T.astro';
+import DocsSide from './DocsSide.astro';
+import DocsHome from './DocsHome.astro';
+import { docsHref, homeSlug, textLang, type DocPage } from '../../data/docs';
+import { shapeDocs } from '../../data/docs-html';
+import { defaultLocale, locales } from '../../i18n/locales.mjs';
+import '../../styles/docs.css';
+
+interface Props { page: DocPage; pages: DocPage[] }
+const { page, pages } = Astro.props;
+const { t, lang, fallback } = Astro.locals.i18n;
+const here = locales.find((l) => l.path === lang)!;
+const { entry } = page;
+const home = page.slug === homeSlug;
+const textIn = textLang(page);
+const english = textIn !== lang;
+
+const words = { note: t('docs.note'), tip: t('docs.tip'), warning: t('docs.warning'), copy: t('docs.copy'), copied: t('docs.copied'), copyLabel: t('docs.copyLabel') };
+const body = shapeDocs(entry.rendered?.html ?? '', { textLang: textIn, pageLang: lang, words });
+const outline = (entry.rendered?.metadata?.headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
+
+const others = pages.filter((p) => p.slug !== homeSlug);
+const at = others.findIndex((p) => p.slug === page.slug);
+const prev = home ? undefined : at > 0 ? others[at - 1] : pages.find((p) => p.slug === homeSlug);
+const next = home ? others[0] : others[at + 1];
+
+const title = home ? t('docs.title') : t('docs.pageTitle', { title: entry.data.title });
+const sectionName = home ? '' : t(`docs.sections.${entry.data.section}`);
+const alternates = page.languages.map((l) => [l, docsHref(l, page.slug)] as [string, string]);
+// In the language list every language leads to this page; where it is not written yet, the English text waits there.
+const everyLanguage = locales.map((l) => [l.path, docsHref(l.path, page.slug)] as [string, string]);
+---
+<Base title={title} description={entry.data.description} path={docsHref(lang, page.slug)} alternates={alternates} indexable={page.translated && !page.draft}>
+  <Header docs untranslated={false} languages={everyLanguage} />
+  <div class="docs wrap">
+    <DocsSide pages={pages} current={page.slug} />
+    <main id="main" class="dmain">
+      {english && (
+        <p class="untranslated glass"><T k="nav.untranslated" vars={{ language: fallback('nav.untranslated') ? here.english : here.name }} /></p>
+      )}
+      {!home && (
+        <nav class="crumbs" aria-label={t('docs.breadcrumbs')}>
+          <ol>
+            <li><a href={docsHref(lang)}><T k="docs.home" /></a></li>
+            <li><a href={`${docsHref(lang)}#${entry.data.section}`}><T k={`docs.sections.${entry.data.section}`} /></a></li>
+            <li><span aria-current="page" lang={english ? defaultLocale : undefined}>{entry.data.title}</span></li>
+          </ol>
+        </nav>
+      )}
+      <article class="doc" lang={english ? defaultLocale : undefined}>
+        <header class="doc-head">
+          {!home && <p class="kicker" lang={english ? lang : undefined}>{sectionName}</p>}
+          <h1 class="doc-title">{home ? t('docs.title') : entry.data.title}</h1>
+          <p class="doc-lead">{entry.data.description}</p>
+        </header>
+        {page.draft && <div class="callout note draft" role="note" lang={english ? lang : undefined}><p><T k="docs.draft" /></p></div>}
+        {outline.length > 1 && (
+          <nav class="toc fold" aria-labelledby="toc-title" data-fold lang={english ? lang : undefined}>
+            <button type="button" class="fold-btn" aria-expanded="false" aria-controls="toc-list">
+              <span id="toc-title"><T k="docs.onThisPage" /></span>
+              <svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 7 9 11.5 13.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <p class="toc-title" aria-hidden="true"><T k="docs.onThisPage" /></p>
+            <ol class="fold-body" id="toc-list" lang={english ? defaultLocale : undefined}>
+              {outline.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </nav>
+        )}
+        <div class="prose" set:html={body} />
+        {home && <DocsHome pages={pages} />}
+      </article>
+      <nav class="pn" aria-label={`${t('docs.prev')} / ${t('docs.next')}`}>
+        {prev && (
+          <a class="pn-a prev glass" href={docsHref(lang, prev.slug)} rel="prev" data-light>
+            <span class="pn-l"><span aria-hidden="true">← </span><T k="docs.prev" /></span>
+            <span class="pn-t" lang={prev.translated ? undefined : defaultLocale}>{prev.slug === homeSlug ? t('docs.home') : prev.entry.data.title}</span>
+          </a>
+        )}
+        {next && (
+          <a class="pn-a next glass" href={docsHref(lang, next.slug)} rel="next" data-light>
+            <span class="pn-l"><T k="docs.next" /><span aria-hidden="true"> →</span></span>
+            <span class="pn-t" lang={next.translated ? undefined : defaultLocale}>{next.entry.data.title}</span>
+          </a>
+        )}
+      </nav>
+    </main>
+  </div>
+  <Footer />
+  <script>
+    import '../../scripts/docs';
+  </script>
+</Base>

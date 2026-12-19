@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "简体中文",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · 从刘海里降下来的终端",
+    "description": "一款原生 macOS 终端，覆盖在所有窗口之上降下。Liquid Glass 设计、标签页与分屏、40 款主题，刘海里还住着一个小家伙，智能体需要你时它会告诉你。免费开源。",
+    "ogAlt": "Zembil 的玻璃面板从 Mac 的刘海垂下，刘海下方挂着蝙蝠吉祥物。"
+  },
+  "nav": {
+    "skip": "跳到正文",
+    "home": "Zembil 首页",
+    "features": "功能",
+    "themes": "主题",
+    "mascots": "吉祥物",
+    "faq": "常见问题",
+    "download": "下载",
+    "language": "语言",
+    "languageList": "选择语言",
+    "appearance": "外观",
+    "appearanceDark": "深色",
+    "appearanceLight": "浅色",
+    "appearanceAuto": "跟随 Mac",
+    "untranslated": "此页面尚未翻译成{language}，你正在阅读英文原文。",
+    "docs": "文档"
+  },
+  "hero": {
+    "eyebrow": "免费开源 · 搭载 Apple 芯片的 Mac · macOS 26 及更高版本",
+    "title": "从刘海里​降下来的​终端。",
+    "lead": "Zembil 待在所有窗口之上。按一个键，一片 Liquid Glass 便带着你的标签页、分屏和 shell 滑落下来；再按一次，它就消失了。你在别处忙的时候，刘海里的小蝙蝠会告诉你终端在做什么。",
+    "download": "下载 Mac 版",
+    "brew": "或使用 Homebrew",
+    "caption": "按 <kbd>F1</kbd>，Zembil 从刘海降下；再按 <kbd>F1</kbd>，它就消失了。"
+  },
+  "tabs": {
+    "kicker": "标签页与分屏",
+    "title": "把标签页​拖到边缘，​它就成了​分屏。",
+    "body": "拖动标签页即可调整顺序。把它拖到终端的左、右、上或下边缘，空间就会为它让开。分屏里还能再分屏，想分多深都行；每个窗格乃至面板本身，都能从边缘拖动调整大小。"
+  },
+  "themes": {
+    "kicker": "主题",
+    "title": "四十款主题，​玻璃随之变色。",
+    "body": "Wombat、Nord、Gruvbox、Tokyo Night、Catppuccin、Rosé Pine、Dracula，还有我们自己的 Grafit、Gün、Kâğıt 和 Buz：共 40 款，28 款深色、12 款浅色。难以辨认的文字会被自动提亮到清晰可读，所有控件也都会换上主题自己的蓝色。"
+  },
+  "notch": {
+    "kicker": "刘海岛",
+    "title": "你的智能体​向刘海汇报。",
+    "body": "Claude Code 或耗时的命令运行时，刘海里会转起一圈光环。需要你回答时，它会变成橙色向你发问；任务完成时，即使面板已收起，你也能看到。把指针悬停在上面，就能看到所有正在运行的任务。",
+    "stateLabel": "查看刘海岛的各种状态",
+    "working": "运行中",
+    "waiting": "等待中",
+    "done": "已完成",
+    "failed": "失败",
+    "capsuleTitle": "没有刘海？​那就用胶囊。",
+    "capsuleBody": "在没有刘海的显示器上，菜单栏正中会出现一枚深色玻璃小胶囊，状态、计时和小家伙都一模一样。它还会自动避开其他应用的菜单。",
+    "list": "所有运行中的任务",
+    "capsule": "没有刘海"
+  },
+  "running": {
+    "kicker": "运行之时",
+    "title": "每个标签页​在做什么，​一目了然。",
+    "body": "一个标记告诉你在运行什么，一个仪表告诉你占用多少资源。"
+  },
+  "resources": {
+    "kicker": "标签页的开销",
+    "title": "每个标签页​都有一个表盘。",
+    "body": "标签页末端的小表盘会根据其进程的占用情况填满。悬停其上，即可逐个窗格查看最近一分钟的 CPU、内存、GPU 占用，以及最耗资源的进程。它只在你看得见时才测量，闲着的标签页什么也不显示。"
+  },
+  "tools": {
+    "kicker": "它知道在运行什么",
+    "title": "每种工具​都有自己的标记。",
+    "body": "Zembil 能识别标签页里在运行什么：智能体、开发服务器、测试、构建、容器或远程 shell，并在标签页、刘海和列表中为它配上我们亲手绘制的小标记。",
+    "agent": "智能体",
+    "tests": "测试",
+    "build": "构建",
+    "container": "容器",
+    "remote": "远程 shell",
+    "git": "Git",
+    "cluster": "集群",
+    "editor": "编辑器"
+  },
+  "agents": {
+    "kicker": "智能体面板",
+    "numbersOnly": "只记数字，你的消息原地不动。",
+    "title": "智能体做了什么，一个窗格全看到。",
+    "body": "按 <kbd>⇧⌘A</kbd>，智能体面板就会像分屏一样在标签页旁边打开。“汇总”把所有智能体加在一起；每个智能体都有自己的标签，列出它的模型、项目和最长会话。可以看今天、最近 30 天或全部时间。",
+    "summary": "汇总"
+  },
+  "accounts": {
+    "kicker": "Claude 账户",
+    "title": "两个 Claude 账户，一键切换。",
+    "body": "把工作和个人的 Claude 账户放在一起。Zembil 会显示每个账户的上限已用了多少，并在某个账户快用完时替你切换。在你打开之前，这个功能一直是关闭的。",
+    "f1": "两个上限一眼看清：5 小时窗口和每周。",
+    "f2": "接近上限时自动切换，Claude 回答期间也照样切换。",
+    "f3": "登录信息留在你的钥匙串中；Zembil 只读取上限。",
+    "f4": "给每个账户起个昵称；菜单栏可以显示它。",
+    "f5": "历史会列出每次切换，无论手动还是自动，并附上当时的上限用量。"
+  },
+  "mascots": {
+    "kicker": "吉祥物",
+    "title": "你的刘海里​住着一位房客。",
+    "moodLabel": "心情",
+    "idle": "空闲",
+    "busy": "忙碌",
+    "waiting": "等待中",
+    "done": "已完成",
+    "failed": "失败",
+    "asleep": "睡着了",
+    "bat": "蝙蝠",
+    "batText": "和刘海一样黑，长着一双薄荷绿的眼睛。也是应用的图标。",
+    "cat": "Tekir",
+    "catText": "一只虎斑猫，爪子搭在边沿上，忙的时候还有一团毛线陪它玩。",
+    "flame": "Alev",
+    "flameText": "一簇活泼的小火苗。要做的事越多，它烧得越旺。",
+    "basket": "Zembil",
+    "basketText": "一只挂在绳子上的编织篮。需要你时，它会带着一张卡片降下来。",
+    "body": "你工作时，蝙蝠倒挂在刘海上。没事时它打瞌睡，有东西在运行时它发出回声，需要你时张开一只翅膀，完成时张开两只。它的眼睛跟着你的指针转，你多停留一会儿，它就会和你玩。更喜欢猫、火苗或篮子？换一个，或者一个都不要。"
+  },
+  "settings": {
+    "kicker": "设置",
+    "title": "设置是玻璃做的，​不是表单。",
+    "body": "没有弹出菜单，也没有朴素的复选框。滑块的拇指是一枚透镜，主题是一个个迷你终端，面板大小在你屏幕的缩略图上设定，快捷键则是一枚就地录制的键帽。",
+    "sections": {
+      "appearance": "外观",
+      "panel": "面板",
+      "shortcuts": "快捷键",
+      "notch": "刘海"
+    }
+  },
+  "transfer": {
+    "kicker": "设置文件",
+    "title": "随身带走​你的配置。",
+    "body": "把所有设置导出为一个小文件，再导入到另一台 Mac 上。任何改动生效前，你都能清楚看到会变什么。然后应用它，或在 20 秒内撤回。"
+  },
+  "more": {
+    "title": "还有这些小细节",
+    "layouts": "拖动时提供现成布局，也可用 ⌥⌘1 到 ⌥⌘8。",
+    "rename": "就地重命名标签页；标题会跟随所在文件夹或程序。",
+    "ask": "关闭仍有任务在运行的标签页前会先询问你。",
+    "tour": "首次启动时有一段简短导览，蝙蝠全程陪同。",
+    "screens": "在指针所在的显示器上打开，全屏应用上方也不例外。",
+    "login": "可以在登录时打开，在菜单栏中待命。"
+  },
+  "languages": {
+    "kicker": "语言",
+    "title": "说你的语言。",
+    "body": "Zembil 支持 20 种语言。它会跟随你 Mac 的语言，也可以在设置中自行选择。",
+    "site": "本网站目前提供{languages}版本。",
+    "current": "当前语言"
+  },
+  "privacy": {
+    "kicker": "隐私",
+    "p1t": "没有遥测",
+    "p1": "没有分析统计，不上传崩溃报告，也无需账户。",
+    "p2t": "只要数字，​不要内容",
+    "p2": "智能体统计数据读取自本地文件，且只保留数字。",
+    "p3t": "无需特殊权限",
+    "p3": "全局快捷键无需辅助功能权限，在密码输入框中也照常可用。",
+    "p4t": "开放源代码",
+    "p4": "每一行代码都在 GitHub 上，采用 Apache 2.0 许可证。",
+    "site": "本网站没有 Cookie、没有跟踪器，也不加载网络字体。",
+    "title": "你的工作留在你的 Mac 上。",
+    "net": "Zembil 只在检查更新时联网；如果你打开了 Claude 账户功能，还会向 Anthropic 读取账户的上限。"
+  },
+  "install": {
+    "kicker": "安装",
+    "title": "获取 Zembil。",
+    "body": "使用 Developer ID 签名并经过 Apple 公证，打开方式和其他 Mac 应用没什么两样。",
+    "dmg": "下载 .dmg",
+    "dmgNote": "来自 GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "拷贝",
+    "copied": "已拷贝",
+    "copyLabel": "拷贝命令",
+    "requires": "需要搭载 Apple 芯片、装有 macOS 26 或更高版本的 Mac。",
+    "then": "然后按下 <kbd>F1</kbd>。",
+    "docs": "阅读入门指南"
+  },
+  "faq": {
+    "title": "常见问题",
+    "freeQ": "免费吗？",
+    "freeA": "免费。Zembil 以 Apache 2.0 许可证开源。Zembil 这个名称、图标和吉祥物归作者所有，不在许可证范围内。",
+    "keyQ": "用哪个键打开？",
+    "permQ": "需要特殊权限吗？",
+    "permA": "不需要。全局快捷键使用系统的热键服务，无需任何权限，即使键盘焦点在密码输入框中也能正常工作。",
+    "engineQ": "它基于什么构建？",
+    "engineA": "Ghostty 的终端引擎 libghostty，外加 AppKit 和 Core Animation。它是一款原生 Mac 应用，内部没有任何网页视图。",
+    "notchQ": "我的 Mac 没有刘海。",
+    "notchA": "那么在每台没有刘海的显示器上，刘海岛都会变成菜单栏正中的一枚玻璃小胶囊。",
+    "storeQ": "为什么不上架 Mac App Store？",
+    "storeA": "终端必须启动你真正的 shell，而 App Store 的沙盒不允许这样做。和 Ghostty、iTerm2、WezTerm 一样，Zembil 通过 GitHub 发布，已签名并经过公证。",
+    "nameQ": "“zembil”是什么意思？",
+    "nameA": "zembil 是一种编织篮。在老伊斯坦布尔，人们会用绳子把它从窗口放下去买面包，省得下楼。Zembil 也是这样从屏幕顶端降下来的。",
+    "agentsQ": "刘海能看懂​哪些智能体？",
+    "agentsA": "Claude Code 会直接向 Zembil 报告自己的状态。其他任何命令都会显示何时开始、运行了多久以及如何结束；会报告进度的程序还会填满那圈光环。",
+    "more": "更多解答请看文档",
+    "keyA": "一开始是 F1；如果 F1 已被其他 App 占用，则是 F2。在设置中点按那个按键，然后按下你喜欢的任意按键或组合键。",
+    "updateQ": "它如何更新？",
+    "updateA": "自动更新。Zembil 每天检查一次新版本，在后台下载，并在你退出时安装。在“关于”中关闭这个选项后，它只会通知你，由你随时自己安装。"
+  },
+  "footer": {
+    "madeBy": "作者",
+    "role": "软件开发者",
+    "license": "代码采用 Apache 2.0 许可证。Zembil 这个名称、图标和吉祥物不在许可证范围内。",
+    "thanks": "感谢 Ghostty、libghostty-spm、DisplayLink 以及各款主题的作者。",
+    "source": "在 GitHub 上查看源代码",
+    "top": "回到顶部",
+    "tagline": "坐着篮子从天而降。",
+    "docs": "文档"
+  },
+  "rec": {
+    "panel-drop": "在真实的 Mac 上按下 F1：面板在全屏应用上方降下，再收回去。",
+    "split-drag": "在应用中把标签页拖成分屏。",
+    "notch-states": "智能体运行、提问和完成时的刘海。",
+    "settings-tour": "玻璃质感的设置界面，在应用中录制。",
+    "bat-life": "真实刘海下的蝙蝠：打瞌睡、发回声、和指针玩耍。"
+  },
+  "a11y": {
+    "mascotBat": "蝙蝠，{mood}",
+    "mascotCat": "猫咪 Tekir，{mood}",
+    "mascotFlame": "火苗 Alev，{mood}",
+    "mascotBasket": "篮子 Zembil，{mood}"
+  },
+  "trailer": {
+    "play": "播放视频",
+    "playLabel": "播放视频。视频从 YouTube 加载。",
+    "frameTitle": "Zembil 视频",
+    "note": "视频会在你按下播放时从 YouTube 加载。在此之前，本页不会向它请求任何内容。",
+    "english": "视频为英语。"
+  },
+  "paths": {
+    "kicker": "智能路径和链接",
+    "title": "按住 ⌘，输出就变成了链接。",
+    "body": "Zembil 会标出它确认真实存在的文件、文件夹和地址。按住 <kbd>⌘</kbd> 点按文件，它就会在终端上方的预览卡片中打开。文件夹在访达中打开，链接在浏览器中打开。",
+    "cmdLabel": "按住 ⌘",
+    "list": "<kbd>⌘Y</kbd> 列出输出中的所有路径和链接，最新的排在最前。",
+    "editor": "在卡片中按 <kbd>⌘O</kbd>，会在编辑器中打开文件，并定位到对应的行。",
+    "folder": "按住 <kbd>⌥⌘</kbd> 点按文件夹，不离开终端就能看看里面有什么。",
+    "ssh": "通过 <code>ssh</code> 时，链接照常可用；另一台机器上的路径则不做处理。",
+    "optCard": "预览卡片",
+    "optFolder": "文件夹",
+    "optList": "⌘Y 列表"
+  },
+  "menubar": {
+    "kicker": "菜单栏",
+    "title": "Zembil 就在你的菜单栏里。",
+    "body": "点按菜单栏中的蝙蝠，会打开一个小面板：显示或隐藏终端，打开新标签页、设置或智能体面板，还能看到每个标签页在做什么。你的 Claude 账户和更新也在这里。右键点按它会打开经典菜单。",
+    "click": "点按",
+    "rightClick": "右键点按"
+  },
+  "pics": {
+    "tabsSplit": "Zembil 面板中一个标签页分成两个终端，另一个标签页正被拖到右侧终端的下半部分，一块玻璃板标出新分屏将出现的位置。",
+    "pathsMarks": "按住 ⌘ 时显示 Claude Code 输出的 Zembil 面板：每个核实过的文件、文件夹和链接都带下划线。",
+    "pathsCard": "Zembil 为输出中的文件在终端上方打开的预览卡片。",
+    "pathsFolder": "在卡片中打开的输出里的文件夹：最新的文件连同大小和时间，还有“在访达中显示”按钮。",
+    "pathsList": "终端上方的 ⌘Y 列表：输出中的所有路径和链接，刚改动过的排在最前。",
+    "settingsAppearance": "Zembil 的外观设置：深色和浅色主题以小终端的样子排列，选中了 Wombat，并有终端在该主题下的预览。",
+    "notchWorking": "Claude Code 工作时刘海中的 Zembil 岛：左边是转动的光环，右边是 Claude Code 的标记。",
+    "notchWaiting": "刘海下方的岛卡片：Claude Code 请求批准运行一条命令，并有一个打开其标签页的按钮。",
+    "notchDone": "命令顺利结束时的岛卡片：pnpm test，214 项测试通过。",
+    "notchFailed": "命令失败时的岛卡片：cargo test，3 项测试失败。",
+    "notchList": "指针悬停时展开的岛：所有正在运行的任务，各自带着用时。",
+    "notchCapsule": "在没有刘海的显示器上，Claude Code 工作时菜单栏正中的 Zembil 胶囊。",
+    "runningCard": "Zembil 的标签栏，每个忙碌的标签页上都有一个小表盘，下方是第一个标签页的资源卡片：最近一分钟的 CPU、内存、进程和最耗资源的进程。",
+    "tabsStrip": "Zembil 的标签栏，每个标签页上都有表示其中运行内容的标记。",
+    "agentsSummary": "停在“汇总”标签上的智能体面板。",
+    "agentsClaude": "停在“Claude Code”标签上的智能体面板：令牌、缓存、会话、总计和最近 30 天。",
+    "agentsCodex": "停在“Codex”标签上的智能体面板：令牌、缓存、会话、总计和最近 30 天。",
+    "menuPanel": "菜单栏项目下方的 Zembil 面板。",
+    "menuClassic": "右键点按菜单栏中的蝙蝠时打开的经典菜单。",
+    "accountsItem": "菜单栏中 Claude 账户项的三种状态：平稳、接近上限时的琥珀色，以及本周额度用完时的红色。",
+    "accountsPanel": "Claude 账户面板：当前账户 5 小时和每周的用量、按优先级排列的三个账户，以及自动切换。",
+    "settingsPanel": "Zembil 的面板设置：用于设置面板位置和大小的屏幕缩影、滑块，以及面板的背景。",
+    "settingsShortcuts": "Zembil 的快捷键设置：显示和隐藏面板的 F1 键，以及应用的键盘快捷键。",
+    "settingsNotch": "Zembil 的刘海设置：带蝙蝠的刘海预览、吉祥物选择和刘海选项。",
+    "settingsSounds": "Zembil 的声音设置：为每个事件选一个 macOS 声音，例如等你回应、智能体完成或出错。",
+    "updateReady": "更新准备就绪时岛上的通知，带有“立即重新启动”和“发行说明”按钮。",
+    "settingsFile": "读取设置文件后的 Zembil 设置窗口：一张卡片列出文件将改动的内容，并有“取消”和“应用”按钮。"
+  },
+  "sounds": {
+    "kicker": "声音和更新",
+    "title": "它会提醒你，也会自己保持最新。",
+    "cardKicker": "声音",
+    "cardTitle": "有事需要你时，响一声。",
+    "body": "智能体在等你或已完成、长命令结束，或者有什么失败了。每个事件都有自己的 macOS 声音，也可以用你放在 ~/Library/Sounds 中的声音。你正看着那个标签页时，它保持安静。"
+  },
+  "updates": {
+    "kicker": "更新",
+    "title": "新版本会自己找上门。",
+    "body": "Zembil 每天检查一次，在后台下载，并在你退出时安装。有新版本就绪时，刘海会告诉你。"
+  },
+  "docs": {
+    "title": "Zembil 文档",
+    "pageTitle": "{title} · Zembil 文档",
+    "home": "文档",
+    "nav": "文档",
+    "menu": "菜单",
+    "search": "搜索",
+    "searchLabel": "搜索文档",
+    "searchKey": "按 / 搜索",
+    "searchNone": "没有找到与“{query}”相关的内容。",
+    "searchCount": "结果：{count}",
+    "onThisPage": "本页内容",
+    "breadcrumbs": "当前位置",
+    "prev": "上一页",
+    "next": "下一页",
+    "copy": "拷贝",
+    "copied": "已拷贝",
+    "copyLabel": "拷贝代码",
+    "note": "注",
+    "tip": "提示",
+    "warning": "警告",
+    "draft": "本页仍在撰写中。下面的提纲列出了它将涵盖的内容。",
+    "sections": {
+      "start": "入门",
+      "terminal": "终端",
+      "look": "外观和声音",
+      "agents": "AI 智能体",
+      "app": "菜单栏和设置",
+      "help": "帮助"
+    }
+  }
+}

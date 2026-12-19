@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · vi (Vietnamese)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập thư mục Màn hình nền của bạn.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập thư mục Tài liệu của bạn.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập thư mục Tải về của bạn.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập ổ đĩa rời.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập ổ đĩa mạng.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập mạng cục bộ của bạn.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Một lệnh bạn chạy trong terminal muốn điều khiển một ứng dụng khác.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập micrô.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Một lệnh bạn chạy trong terminal muốn truy cập camera.";

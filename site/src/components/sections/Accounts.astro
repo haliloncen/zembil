@@ -1,0 +1,22 @@
+---
+// Claude accounts: the app's own menu bar item in three states and its accounts panel (PICTURES.md, accounts-item and
+// accounts-panel). Made-up accounts, from the app's demo.
+import T from '../T.astro';
+import AppShot from '../AppShot.astro';
+---
+<section id="accounts" class="sec" aria-labelledby="accounts-title">
+  <div class="wrap sec-grid flip">
+    <div class="sec-text reveal">
+      <p class="kicker"><T k="accounts.kicker" /></p>
+      <h2 class="title" id="accounts-title"><T k="accounts.title" /></h2>
+      <p class="lead"><T k="accounts.body" /></p>
+      <ul class="facts">
+        {['f1', 'f2', 'f3', 'f4', 'f5'].map((k) => <li><T k={`accounts.${k}`} /></li>)}
+      </ul>
+    </div>
+    <div class="acc-shots reveal" style="--d:.1s">
+      <figure class="item-shot"><AppShot id="accounts-item" alt="pics.accountsItem" /></figure>
+      <figure class="panel-shot"><AppShot id="accounts-panel" alt="pics.accountsPanel" /></figure>
+    </div>
+  </div>
+</section>

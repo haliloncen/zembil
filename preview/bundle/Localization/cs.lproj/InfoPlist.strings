@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · cs (Czech)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat ke složce Plocha.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat ke složce Dokumenty.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat ke složce Stažené soubory.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat k vyměnitelnému disku.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat k síťovému disku.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat k místní síti.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Příkaz, který jste spustili v terminálu, chce ovládat jinou aplikaci.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat k mikrofonu.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Příkaz, který jste spustili v terminálu, chce přistupovat ke kameře.";

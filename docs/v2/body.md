@@ -1,0 +1,170 @@
+# v2 · body lane
+
+The panel itself: geometry, resizing by hand, movement between positions, theme and corner radius live, and the clock all of it
+runs on. Branch `feat/v2-body`. Files: `preview/Sources/PanelKit` (without `TabStripView`, `ChromeView`), `EngineKit`,
+`GhosttyTerminalFixed`, `body-demo`, `Tests/PanelKitTests/Body*`, `docs/v2/body-scripts`.
+
+## What exists
+
+- **Resizing.** Both sides, the bottom edge and both bottom corners. Sides are mirrored around the middle; in Orta top and bottom are, too. The width sticks to the pointer, the height clicks from row to row on a short spring. Past a limit the sheet gives up to 10 pt and comes back. Limits: 28…100 % and never fewer than 40 columns × 6 rows, also with a huge font. Pulling the bottom of Tam makes it an Üst of the same width. Double click on the bottom edge: Üst ↔ Tam.
+- **Grip.** A drop of glass that appears at the edge under the pointer, slides along the outline and bends around the corners. The pulled edges lie in the empty margins around the grid (11 pt, corners 34 pt), never on text and never on the tab capsule; a surface of the chrome that reaches into a margin goes first. System resize cursors.
+- **Readout.** Glass capsule with columns × rows, from the engine when `gridSize` is set.
+- **Positions.** Üst, Orta, Tam glide from the frame on screen to the new one. Show, hide, glide and pull are springs on one clock and interrupt each other with position and speed kept; a position change during the drop changes where the drop goes. Reduce Motion: cross-fade.
+- **Sizes** per position in percent of the display's usable area, so the same setting fits both displays. Points ↔ percent round-trips exactly for every size that can be shown.
+- **Theme** live: background, blur or glass, rim, shadow, grip, readout, black ink. Dark themes drop out of the notch in full black, light ones only with a black head of 30 pt. Displays without a notch have no ink.
+- **Corner radius** 14…34 live. Blur mask, rim and shadow are images cut in nine, so a new radius costs one redraw and a moving sheet none. `PanelMetrics.concentric(_:inset:height:)` gives the radius of things inside.
+- **Engine.** Theme, opacity, font, size and line height reach every open surface, hidden tabs too, without a restart.
+- **Symbols the font lacks** (▱ ▰ ⎿ ※ ⧉ …) are pinned to one font each, whatever was drawn before them: libghostty's own first pick when its glyph fits the cell, else one that fits. Claude Code's workflow bar (▱) no longer runs together in Fira Code. See "Symbols the font lacks" below.
+
+## API
+
+`docs/v2.md` fixes the base. Added:
+
+```swift
+// BodyPanelController
+public var cellSize: CGSize                       // one character in points; heights snap to it
+public var onThemeChange: ((PanelTheme) -> Void)? // for parts with their own palette
+public var isMoving: Bool; public var restingRect: CGRect
+public var wantsShadow, pacesDisplay, resizesWindowEveryFrame   // the last two only for measurements
+public func sendPull(_ phase: NSEvent.EventType, at: CGPoint, clicks: Int)  // synthetic pointer, our window only
+PanelSize.clamped, PanelPreset.defaultSize, PanelArea (frame, grid, fitted, percent, points …), ResizeEdge
+PanelMetrics.concentric(_:inset:height:), cornerRadii
+// EngineTab
+public var grid: (columns: Int, rows: Int)?; public var cellSize: CGSize?; public var onCellSizeChange: (() -> Void)?
+// EngineFont
+public init(family: String, size: Float, lineHeight: Double)   // lineHeight 1.4 = 1.4 × the font size
+```
+
+Wiring:
+
+```swift
+panel.sizes = stored; panel.onSizeChange = { preset, size, finished in if finished { store(preset, size) } }
+panel.gridSize = { currentTab.grid }
+tab.onCellSizeChange = { panel.cellSize = tab.cellSize ?? panel.cellSize }   // also when the selected tab changes
+panel.setTheme(panelTheme); EngineAppearance.apply(theme: engineTheme, to: engine)
+```
+
+`primeFrames` is 0 by default now: the first frame is made after the turn of the run loop that took the keyboard anyway.
+
+## How the window moves
+
+The panel is as wide as the display and starts at its top edge. Its top left corner never moves, its bottom edge moves at most
+twice per movement (down before, up after). The sheet inside moves as layers. Our own shadow lies in a second window below, which
+ignores the mouse; the panel's empty pixels are fully transparent, so clicks beside the sheet go to whatever is there.
+
+Compared with a window that is resized in every frame (`drag.sh`, `roomy off`, two runs each, three pulls and three glides per run,
+built-in display):
+
+| | window large from the start | window resized per frame |
+|---|---|---|
+| pulls: main loop turns over 8.3 ms | 7 of 986 frames | 13 of 992 |
+| glides: turns over 4 ms | 17 | 57 |
+| glides: turns over 8.3 ms, longest | 0, 6.6 ms | 6, 17.9 ms |
+
+Resizing per frame is not a disaster, but it costs frames in the glides. The window stays large. Checked with
+`preview-probe scan` on both displays: below the sheet, in its shadow, beside it and in the menu bar no point belongs to our
+windows.
+
+## Late frames: what they were
+
+M0 counted intervals of the display link. With xctrace (`Display` instrument, works headless, `body-scripts/trace.sh`) one can
+see when the window server composites and what the panel shows. Four different things came out:
+
+1. **Half rate.** A tiny test window without Metal and without a terminal (40 × 60 pt, one layer) has the problem as well: in 13 of 41 movements after a pause the display went down to 60 Hz and stayed there, while the display link went on calling at 120 Hz. In all these cases the second display was being composited about 2 ms before ours: a page was animating there at 60 Hz. With a distance of 4 to 5 ms the rate stayed at 120. Range of the link, keeping a link alive, committing later and a timer of our own changed nothing (measured one at a time). An animation that the window server runs by itself did: 0 of 24.
+2. **Two frames in one composite, none in the next.** Our commit and the composite fell into the same millisecond (both 1…3 ms after the refresh), and their order changed from frame to frame. Shifting the commit to 4 ms after the refresh ended it.
+3. **The one interval of 12.5 or 20.8 ms at 85…125 ms** that M0 reported as the late frame. The display does not skip anything there: after a pause the link runs half a refresh beside the real one and corrects itself. Our clock ignores that.
+4. **A costly frame half way through**, when the chrome's glass became visible for the first time. It is laid out from the first frame on now.
+
+Memory of the hidden engine was not the reason: the main thread was idle in all late intervals of the baseline.
+
+All of it is in `PanelKit/Pacer.swift`: a strict timer that takes its phase from the link, starts each frame as early as the last
+ones needed, and runs a 1 × 1 pt animation on the window server for as long as something moves.
+
+@@LATE@@
+
+## Resizing: what it costs
+
+`drag.sh`, built-in display, two runs, three pulls each (corner, left, bottom) with a screenful of text. A turn of the main loop
+over 8.3 ms is a missed frame at 120 Hz.
+
+| | now | terminal drawing on the main thread, as before |
+|---|---|---|
+| turns over 8.3 ms in the pulls | 7 of 986 frames | 96 of 879 |
+| glides | 0 | 5 |
+| same, second and third pull only | 0 of 604 | 19 of 555 |
+
+All 7 fall into the first pull of the process. One of them, 43…46 ms, is AppKit loading its text cursor and Writing Tools
+libraries at the first click into a text view of the process (seen with `sample`; `dlopen` below `NSTextInputContext activate`).
+It happens once per start, at the first click, whatever that click is for.
+
+Two changes made the difference. Ghostty's layer drew itself on the main thread whenever its size changed and waited for the GPU
+(patch 5 in `GhosttyTerminalFixed/PATCHES.md`); now its render thread does it and the old picture stays unscaled at the top left
+until then. And the digits of the readout are ready-made images; rolling digits from SwiftUI cost more than the terminal.
+While an edge is pulled the grid changes at most every 28 ms, the sheet itself in every frame.
+
+## Symbols the font lacks
+
+The owner's report (Fira Code): the boxes of Claude Code's workflow progress bar run into each other; Menlo is fine. The bar is twenty ▱ (U+25B1). Fira Code lacks ▱, so libghostty draws it with a fallback font, and which one depends on what was drawn before (Ghostty e92100b, `CodepointResolver.zig`, `Collection.zig`, `discovery.zig`):
+
+1. For a codepoint the font lacks, libghostty first asks the fonts it already holds, in load order: its own JetBrains Mono and Symbols Nerd Font, Apple Color Emoji, then every fallback found so far.
+2. Only when none has it does it search the system: monospace first, then the most glyphs. For ▱ that is Menlo, one cell wide.
+3. Claude Code draws ⏺ (U+23FA) before the bar. Only STIX Two Math has ⏺, so it is loaded, and from then on it answers ▱ too.
+4. libghostty scales a fallback to the font's x-height and shrinks it to the cell only in its "symbol" blocks (Arrows, Dingbats, Misc Symbols, Enclosed Alphanumerics, emoji, private use). ▱ is Geometric Shapes, so STIX Two Math's ▱ is drawn about two cells wide.
+
+Menlo has ▱ itself, which is why changing the font helped; PT Mono and Courier New lack it and show the same thing. libghostty has no option to fit these glyphs, so `SymbolFallback` (EngineKit) writes `font-codepoint-map` lines into both engine configs (the app's and the benches'). A map entry is asked before the loaded fonts, so the symbol no longer depends on order:
+
+- It covers the codepoints the chosen font lacks in Geometric Shapes, Misc Technical, General Punctuation, the math and supplemental arrow blocks, Misc Symbols and Arrows, Control Pictures and Geometric Shapes Extended.
+- Each one gets libghostty's own first pick (the font a fresh terminal uses) when that glyph, scaled the way libghostty scales it, stays inside the cell at 1× and 2× (two cells for the wide 〈 〉). So ▱ ▰ get Menlo, ※ Monaco, ⏵ STIX Two Math: what a fresh terminal shows.
+- Otherwise the first candidate that fits: Menlo, Monaco, PT Mono, Courier New, Andale Mono, STIX Two Math, Apple Symbols, STIX Two Text, Lucida Grande, Geneva, Zapf Dingbats. ⎿ gets STIX Two Math (libghostty's own pick, Hiragino Sans, runs over). When nothing fits, the one that spills least: ⧉ gets Apple Symbols.
+- A mapped font also answers later codepoints it has, ahead of libghostty's own search. So a font that has a script the chosen font lacks (中 한 か ก ب א क …) is named only when libghostty picks that same font for the script anyway. Arial Unicode MS (every script) is therefore never named; neither are Hiragino Sans or Apple SD Gothic Neo.
+
+The map leaves these alone:
+
+- glyphs the font has (Fira Code keeps its own glyphs and ligatures)
+- what libghostty draws itself (box drawing, blocks, braille, legacy computing, powerline) or takes from its own JetBrains Mono and Symbols Nerd Font (⏻ ⌘ ⎋ △ ▸ ⋯; checked against the fonts in `libghostty.a`)
+- the blocks libghostty already shrinks to the cell (→ ❯ ✻ ✗ ★ ☐ ①)
+- every emoji-capable codepoint (⏺ ⏸ ◼ ▶ ⤴ ‼): a map entry ignores U+FE0F and would turn "⤴️" into a black-and-white arrow. These keep libghostty's own choice. ◼ ◻ ▪ ▫ can still come from STIX Two Math after ⏺ and run a little into the next cell.
+
+For Fira Code at 14 pt that is 846 codepoints in five fonts (Menlo, Monaco, Courier New, STIX Two Math, Apple Symbols), down from 1645 in seven fonts (with Arial Unicode MS) in the first version.
+
+| Measured off screen, real engine (`EngineKitTests`) | Without the map | With it |
+|---|---|---|
+| The owner's bar after ⏺, Fira Code 13 and 14 pt, 1× and 2× | each ▱ about a cell into the next | 0 px |
+| ▱ ▰ in every offered font, normal and bold | 0 px when drawn first | 0 px in any order |
+| ※ after ⏺ (STIX Two Math), PT Mono / Fira Code | spills | ≤ 1 px (Monaco) |
+| ⧉ Fira Code / PT Mono / Courier New, 14 pt | about a cell | 5 / 4 / 2 pt (no font on macOS has a narrower one) |
+| 中 한 and every script a mapped font has, after one symbol of every mapped font | | same pixels as a fresh terminal |
+| ⤴ ⤵ ⏺ ⏸ ▶ ‼ + U+FE0F | colour | colour |
+
+Cost, release build: the first map takes about 75 ms (it reads the installed fonts, once per process), each later one about 15 ms. The app builds the maps for the chosen font at every slider size off the main thread at launch and after a font change; the main thread only waits when it asks before that is done. A config change reaches open surfaces too: libghostty rebuilds the font grid, and the map is part of its key.
+
+## Other measurements
+
+| What | Value |
+|---|---|
+| CPU, open and still, 12 s | 20 ms (0.17 %), both displays |
+| CPU, hidden, 12 s, and before the first opening | 0 ms |
+| Memory footprint, hidden | 32 MB (built-in), 34 MB (external); 312…363 MB while open and being resized |
+| Theme and font, three tabs of which two are hidden | each shell was asked by OSC 10/11/4 and `stty size` after `gun`, Menlo 18 × 1.5 and `tokyo`, Fira Code 14 × 1.4: same answer from all three, no restart |
+| Limits with real pulls | 28 % wide, full size, and 40 × 6 with a 40 pt font |
+
+## Scripts (`docs/v2/body-scripts`)
+
+| Script | What |
+|---|---|
+| `trace.sh <bin> <dir> <n> <hidden s> [setup…]` | openings with xctrace: new frames on the glass, one recording of 5 s per opening. The tables above come from its first form, which recorded all processes for up to a minute |
+| `record.sh <pid> <s> <dir>` | one recording: at most 10 s, our process only, the raw `.ktrace` deleted afterwards (owner's rule). **Never call `xctrace record` directly**: it leaves the raw file in `$TMPDIR`, 60 MB and more per second |
+| `late.sh`, `late.py` | the same by display link, as in M0 |
+| `drag.sh`, `busy.py` | pulls and glides, main-thread load |
+| `engine.sh` | theme and font on three surfaces, asked from inside the shells |
+| `shot.sh <bin> <log> <plate> <steps>` | captures over a neutral picture |
+
+body-demo listens on `body`; its commands are listed at the top of `DemoControl.swift`.
+
+## Known problems
+
+- The display link itself still reports a gap of 12.5 or 20.8 ms in about a quarter of the openings. Anyone who measures with M0's method sees no improvement there; see point 3 above.
+- All traces are from this desk with the external display attached and busy. Without it cause 1 should not appear; not measured.
+- The end of a hide has one turn of about 30 ms, after the sheet has left the screen: the engine gives its memory back.
+- Resize cursors were checked by code path only. They need the real pointer, and the owner was using it. The same goes for pulling with a real mouse: all pulls were synthetic events to our own window.
+- While an edge is pulled, text that does not fit yet is cut at the edge for up to 28 ms until the engine has reflowed.

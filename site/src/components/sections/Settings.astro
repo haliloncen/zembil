@@ -1,0 +1,22 @@
+---
+// Settings: the app's own settings window, one section at a time, chosen with the tabs above it (the docs' pictures
+// settings-<section>, light too). Appearance is also the Themes section's picture, so Panel is shown first.
+import T from '../T.astro';
+import Picker from '../Picker.astro';
+import Recording from '../Recording.astro';
+const sections = [['appearance', 'settings-appearance', 'pics.settingsAppearance'], ['panel', 'settings-panel', 'pics.settingsPanel'], ['shortcuts', 'settings-shortcuts', 'pics.settingsShortcuts'], ['notch', 'settings-notch', 'pics.settingsNotch']];
+---
+<section id="settings" class="sec" aria-labelledby="settings-title">
+  <div class="wrap sec-grid flip">
+    <div class="sec-text reveal">
+      <p class="kicker"><T k="settings.kicker" /></p>
+      <h2 class="title" id="settings-title"><T k="settings.title" /></h2>
+      <p class="lead"><T k="settings.body" /></p>
+    </div>
+    <div class="reveal" style="--d:.1s">
+      <Picker id="settings" label="settings.kicker" selected="panel" class="window"
+        options={sections.map(([value, pic, alt]) => ({ value, label: `settings.sections.${value}`, pic, set: 'docs' as const, alt }))} />
+    </div>
+  </div>
+  <div class="wrap"><Recording id="settings-tour" width={1600} height={1000} /></div>
+</section>

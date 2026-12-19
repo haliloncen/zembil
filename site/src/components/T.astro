@@ -1,0 +1,9 @@
+---
+// One message. Text still in English on a page of another language is marked lang="en", so that it is read right.
+interface Props { k: string; vars?: Record<string, string | number>; html?: boolean }
+const { k, vars, html = false } = Astro.props;
+const { t, fallback } = Astro.locals.i18n;
+const text = t(k, vars);
+const english = fallback(k);
+---
+{english ? (html ? <span lang="en" set:html={text} /> : <span lang="en">{text}</span>) : html ? <Fragment set:html={text} /> : text}

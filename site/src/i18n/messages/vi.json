@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Tiếng Việt",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · terminal thả xuống từ tai thỏ",
+    "description": "Terminal macOS gốc thả xuống phủ lên mọi cửa sổ. Liquid Glass, tab và chia khung, 40 chủ đề, cùng một sinh vật nhỏ trong tai thỏ báo cho bạn khi agent cần bạn. Miễn phí và mã nguồn mở.",
+    "ogAlt": "Bảng kính của Zembil treo từ tai thỏ của một chiếc Mac, linh vật dơi ngay bên dưới tai thỏ."
+  },
+  "nav": {
+    "skip": "Đến nội dung chính",
+    "home": "Trang chủ Zembil",
+    "features": "Tính năng",
+    "themes": "Chủ đề",
+    "mascots": "Linh vật",
+    "faq": "Hỏi đáp",
+    "download": "Tải về",
+    "language": "Ngôn ngữ",
+    "languageList": "Chọn ngôn ngữ",
+    "appearance": "Giao diện",
+    "appearanceDark": "Tối",
+    "appearanceLight": "Sáng",
+    "appearanceAuto": "Theo máy Mac",
+    "untranslated": "Trang này chưa được dịch sang {language}. Bạn đang đọc bản tiếng Anh.",
+    "docs": "Tài liệu"
+  },
+  "hero": {
+    "eyebrow": "Miễn phí, mã nguồn mở · Mac dùng chip Apple · macOS 26 trở lên",
+    "title": "Terminal thả xuống từ tai thỏ.",
+    "lead": "Zembil nằm phía trên các cửa sổ của bạn. Nhấn một phím, một tấm Liquid Glass trượt xuống cùng các tab, khung chia và shell của bạn. Nhấn lần nữa là nó biến mất. Khi bạn đang làm việc ở chỗ khác, một chú dơi nhỏ trong tai thỏ sẽ cho bạn biết terminal đang làm gì.",
+    "download": "Tải về cho Mac",
+    "brew": "hoặc qua Homebrew",
+    "caption": "<kbd>F1</kbd> đưa Zembil xuống từ tai thỏ. Nhấn <kbd>F1</kbd> lần nữa là nó biến mất."
+  },
+  "tabs": {
+    "kicker": "Tab và chia khung",
+    "title": "Kéo tab ra mép. Thế là thành khung chia.",
+    "body": "Kéo để sắp xếp lại các tab. Kéo một tab sang trái, phải, lên trên hay xuống dưới terminal, khoảng trống sẽ mở ra cho nó. Chia lồng trong khung chia sâu bao nhiêu tùy thích, và chỉnh kích thước từng khung, kể cả chính bảng, từ các mép."
+  },
+  "themes": {
+    "kicker": "Chủ đề",
+    "title": "Bốn mươi chủ đề. Lớp kính đổi theo.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula và các chủ đề nhà làm Grafit, Gün, Kâğıt, Buz: tổng cộng 40, gồm 28 tối và 12 sáng. Chữ nào khó đọc sẽ được làm rõ lên cho đến khi dễ đọc, và mọi điều khiển đều mang màu xanh riêng của chủ đề."
+  },
+  "notch": {
+    "kicker": "Đảo tai thỏ",
+    "title": "Agent của bạn báo cáo lên tai thỏ.",
+    "body": "Khi Claude Code hay một lệnh dài đang chạy, một vòng sáng xoay trong tai thỏ. Khi cần bạn trả lời, nó chuyển màu cam và hỏi. Khi xong việc, bạn sẽ thấy ngay, kể cả lúc bảng đang ẩn. Di chuột lên để xem mọi thứ đang chạy.",
+    "stateLabel": "Xem đảo ở một trạng thái",
+    "working": "Đang chạy",
+    "waiting": "Đang chờ",
+    "done": "Xong",
+    "failed": "Lỗi",
+    "capsuleTitle": "Không có tai thỏ? Có viên nang.",
+    "capsuleBody": "Trên màn hình không có tai thỏ, một viên nang kính tối nhỏ nằm giữa thanh menu, với cùng các trạng thái, cùng đồng hồ đếm giờ và cùng sinh vật nhỏ. Nó không chắn menu của các ứng dụng khác.",
+    "list": "Mọi thứ đang chạy",
+    "capsule": "Không có tai thỏ"
+  },
+  "running": {
+    "kicker": "Trong lúc chạy",
+    "title": "Biết từng tab đang làm gì.",
+    "body": "Một ký hiệu cho thứ đang chạy và một mặt đồng hồ cho mức nó tiêu tốn."
+  },
+  "resources": {
+    "kicker": "Một tab tốn bao nhiêu",
+    "title": "Mỗi tab một đồng hồ đo.",
+    "body": "Một đồng hồ nhỏ ở cuối tab đầy dần theo mức tài nguyên mà các tiến trình của nó dùng. Di chuột lên để xem CPU, bộ nhớ, GPU trong phút vừa qua và các tiến trình ngốn nhất, theo từng khung. Nó chỉ đo khi bạn đang nhìn thấy, còn tab yên tĩnh thì không hiện gì cả."
+  },
+  "tools": {
+    "kicker": "Biết thứ gì đang chạy",
+    "title": "Mỗi công cụ một biểu tượng.",
+    "body": "Zembil nhận ra thứ đang chạy trong tab, dù là agent, dev server, test, build, container hay shell từ xa, và gắn cho nó một biểu tượng nhỏ do chính chúng tôi vẽ, trên tab, trong tai thỏ và trong danh sách.",
+    "agent": "Agent",
+    "tests": "Test",
+    "build": "Build",
+    "container": "Container",
+    "remote": "Shell từ xa",
+    "git": "Git",
+    "cluster": "Cụm",
+    "editor": "Trình soạn thảo"
+  },
+  "agents": {
+    "kicker": "Bảng điều khiển agent",
+    "numbersOnly": "Chỉ có con số. Tin nhắn của bạn vẫn nằm yên chỗ cũ.",
+    "title": "Các tác nhân đã làm gì, gói trong một khung.",
+    "body": "Nhấn <kbd>⇧⌘A</kbd> và bảng tác nhân mở ra cạnh các tab như một khung chia. Tổng quan cộng dồn mọi tác nhân; mỗi tác nhân có tab riêng với các mô hình, dự án và phiên dài nhất. Xem hôm nay, 30 ngày qua hoặc toàn thời gian.",
+    "summary": "Tổng quan"
+  },
+  "accounts": {
+    "kicker": "Tài khoản Claude",
+    "title": "Hai tài khoản Claude, cách nhau một cú bấm.",
+    "body": "Giữ tài khoản Claude công việc và cá nhân cạnh nhau. Zembil cho biết bạn đã dùng bao nhiêu giới hạn của mỗi tài khoản và tự chuyển giúp bạn khi một tài khoản sắp cạn. Tính năng tắt cho đến khi bạn bật.",
+    "f1": "Cả hai giới hạn trong nháy mắt: khung 5 giờ và cả tuần.",
+    "f2": "Tự chuyển khi gần chạm giới hạn, kể cả khi Claude đang trả lời.",
+    "f3": "Thông tin đăng nhập nằm trong chuỗi khóa của bạn; Zembil chỉ đọc giới hạn.",
+    "f4": "Đặt biệt danh cho từng tài khoản; thanh menu có thể hiện biệt danh đó.",
+    "f5": "Lịch sử cho thấy mọi lần chuyển, thủ công hay tự động, cùng các giới hạn lúc đó."
+  },
+  "mascots": {
+    "kicker": "Linh vật",
+    "title": "Có ai đó sống trong tai thỏ của bạn.",
+    "moodLabel": "Tâm trạng",
+    "idle": "Rảnh",
+    "busy": "Bận",
+    "waiting": "Đang chờ",
+    "done": "Xong",
+    "failed": "Lỗi",
+    "asleep": "Đang ngủ",
+    "bat": "Dơi",
+    "batText": "Đen như tai thỏ, mắt xanh bạc hà. Chính là biểu tượng của ứng dụng.",
+    "cat": "Tekir",
+    "catText": "Một chú mèo mướp gác chân qua mép, có cuộn len cho những ngày bận rộn.",
+    "flame": "Alev",
+    "flameText": "Một ngọn lửa nhỏ biết sống. Càng nhiều việc, lửa càng cháy cao.",
+    "basket": "Zembil",
+    "basketText": "Một chiếc giỏ đan treo trên sợi dây. Nó thả xuống kèm một tấm thẻ khi cần đến bạn.",
+    "body": "Chú dơi treo mình ở tai thỏ trong lúc bạn làm việc. Nó ngủ gật khi không có gì xảy ra, phát sóng âm khi có thứ đang chạy, mở một cánh khi cần bạn và cả hai cánh khi xong việc. Mắt nó dõi theo con trỏ, và nếu bạn nán lại, nó sẽ chơi đùa. Thích mèo, ngọn lửa hay chiếc giỏ hơn? Hãy chọn con khác, hoặc không chọn con nào."
+  },
+  "settings": {
+    "kicker": "Cài đặt",
+    "title": "Cài đặt làm bằng kính, không phải biểu mẫu.",
+    "body": "Không có menu bật lên, không có ô đánh dấu nhàm chán. Núm thanh trượt là một thấu kính, chủ đề là những terminal thu nhỏ, kích thước bảng được chỉnh trên bản thu nhỏ màn hình của bạn, còn phím tắt là một nắp phím ghi lại ngay tại chỗ.",
+    "sections": {
+      "appearance": "Giao diện",
+      "panel": "Bảng",
+      "shortcuts": "Phím tắt",
+      "notch": "Tai thỏ"
+    }
+  },
+  "transfer": {
+    "kicker": "Tệp cài đặt",
+    "title": "Mang thiết lập của bạn theo.",
+    "body": "Xuất mọi cài đặt ra một tệp nhỏ và nhập vào máy Mac khác. Trước khi có gì thay đổi, bạn sẽ thấy chính xác những gì sẽ đổi. Sau đó áp dụng, hoặc hoàn tác trong vòng 20 giây."
+  },
+  "more": {
+    "title": "Và những điều nhỏ nhặt",
+    "layouts": "Bố cục dựng sẵn khi bạn kéo, hoặc ⌥⌘1 đến ⌥⌘8.",
+    "rename": "Đổi tên tab ngay tại chỗ; tiêu đề tự theo thư mục hoặc chương trình.",
+    "ask": "Hỏi trước khi đóng tab còn có thứ đang chạy.",
+    "tour": "Một vòng giới thiệu ngắn lần đầu mở, có chú dơi đi cùng.",
+    "screens": "Mở trên màn hình đang có con trỏ, kể cả đè lên ứng dụng toàn màn hình.",
+    "login": "Có thể mở khi đăng nhập và chờ sẵn trên thanh menu."
+  },
+  "languages": {
+    "kicker": "Ngôn ngữ",
+    "title": "Nói ngôn ngữ của bạn.",
+    "body": "Zembil có 20 ngôn ngữ. Nó theo ngôn ngữ của máy Mac, hoặc ngôn ngữ bạn chọn trong phần cài đặt của nó.",
+    "site": "Hiện trang web này có bằng {languages}.",
+    "current": "Bạn đang ở đây"
+  },
+  "privacy": {
+    "kicker": "Quyền riêng tư",
+    "p1t": "Không telemetry",
+    "p1": "Không phân tích, không gửi báo cáo sự cố, không cần tài khoản.",
+    "p2t": "Con số, không phải lời nói",
+    "p2": "Thống kê agent được đọc từ tệp trên máy, và chỉ giữ lại các con số.",
+    "p3t": "Không cần quyền đặc biệt",
+    "p3": "Phím toàn cục không cần quyền trợ năng và vẫn hoạt động trong ô nhập mật khẩu.",
+    "p4t": "Mã nguồn mở",
+    "p4": "Từng dòng mã đều có trên GitHub theo giấy phép Apache 2.0.",
+    "site": "Trang web này không có cookie, không có trình theo dõi và không có web font.",
+    "title": "Công việc của bạn ở lại trên máy Mac của bạn.",
+    "net": "Zembil chỉ lên mạng để tìm bản cập nhật và, nếu bạn bật Tài khoản Claude, để đọc giới hạn của chúng từ Anthropic."
+  },
+  "install": {
+    "kicker": "Cài đặt",
+    "title": "Tải Zembil.",
+    "body": "Được ký bằng Developer ID và được Apple công chứng, nên mở ra như mọi ứng dụng Mac khác.",
+    "dmg": "Tải tệp .dmg",
+    "dmgNote": "Từ GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Sao chép",
+    "copied": "Đã chép",
+    "copyLabel": "Sao chép lệnh",
+    "requires": "Yêu cầu máy Mac dùng chip Apple và macOS 26 trở lên.",
+    "then": "Rồi nhấn <kbd>F1</kbd>.",
+    "docs": "Đọc hướng dẫn bắt đầu"
+  },
+  "faq": {
+    "title": "Câu hỏi",
+    "freeQ": "Có miễn phí không?",
+    "freeA": "Có. Zembil là mã nguồn mở theo giấy phép Apache 2.0. Tên Zembil, biểu tượng và các linh vật thuộc về tác giả và không nằm trong phạm vi giấy phép.",
+    "keyQ": "Phím nào để mở?",
+    "permQ": "Có cần quyền đặc biệt không?",
+    "permA": "Không. Phím toàn cục dùng dịch vụ phím nóng của hệ thống, vốn không xin quyền nào và vẫn hoạt động khi ô mật khẩu đang nhận bàn phím.",
+    "engineQ": "Nó được xây dựng trên nền gì?",
+    "engineA": "Engine terminal của Ghostty, libghostty, chạy dưới AppKit và Core Animation. Đây là ứng dụng Mac gốc, bên trong không có web view nào.",
+    "notchQ": "Máy Mac của tôi không có tai thỏ.",
+    "notchA": "Khi đó đảo sẽ thành một viên nang kính nhỏ giữa thanh menu, trên mọi màn hình không có tai thỏ.",
+    "storeQ": "Sao không có trên Mac App Store?",
+    "storeA": "Terminal phải khởi chạy shell thật của bạn, mà sandbox của App Store không cho phép điều đó. Giống Ghostty, iTerm2 và WezTerm, Zembil được phát hành trên GitHub, có ký và công chứng.",
+    "nameQ": "“Zembil” nghĩa là gì?",
+    "nameA": "Zembil là một chiếc giỏ đan. Ở Istanbul ngày xưa, người ta thả giỏ từ cửa sổ xuống bằng sợi dây để mua bánh mì mà không phải xuống nhà. Zembil cũng thả xuống từ mép trên màn hình của bạn như thế.",
+    "agentsQ": "Tai thỏ hiểu được những agent nào?",
+    "agentsA": "Claude Code báo trạng thái trực tiếp cho Zembil. Mọi lệnh khác đều hiện lúc bắt đầu, chạy bao lâu và kết thúc ra sao, còn chương trình nào báo tiến độ thì sẽ làm đầy vòng sáng.",
+    "more": "Thêm câu trả lời trong tài liệu",
+    "keyA": "Ban đầu là F1, hoặc F2 nếu đã có ứng dụng khác dùng F1. Trong Cài đặt, bấm vào phím lớn rồi nhấn bất kỳ phím hay tổ hợp phím nào bạn thích.",
+    "updateQ": "Nó cập nhật thế nào?",
+    "updateA": "Tự động. Zembil tìm phiên bản mới mỗi ngày một lần, tải về ở chế độ nền và cài khi bạn thoát. Tắt tính năng đó trong Giới thiệu thì nó chỉ báo cho bạn; bạn cài khi nào tùy thích."
+  },
+  "footer": {
+    "madeBy": "Tác giả",
+    "role": "Lập trình viên",
+    "license": "Mã nguồn theo giấy phép Apache 2.0. Tên Zembil, biểu tượng và các linh vật không nằm trong phạm vi giấy phép.",
+    "thanks": "Cảm ơn Ghostty, libghostty-spm, DisplayLink và tác giả của các chủ đề.",
+    "source": "Mã nguồn trên GitHub",
+    "top": "Lên đầu trang",
+    "tagline": "Từ trên trời thả xuống trong một chiếc giỏ.",
+    "docs": "Tài liệu"
+  },
+  "rec": {
+    "panel-drop": "F1 trên máy Mac thật: bảng thả xuống đè lên ứng dụng toàn màn hình rồi thu lên lại.",
+    "split-drag": "Kéo tab thành khung chia trong ứng dụng.",
+    "notch-states": "Tai thỏ khi agent đang chạy, đặt câu hỏi và hoàn tất.",
+    "settings-tour": "Cài đặt bằng kính, quay trực tiếp trong ứng dụng.",
+    "bat-life": "Chú dơi dưới một tai thỏ thật: ngủ gật, phát sóng âm, chơi với con trỏ."
+  },
+  "a11y": {
+    "mascotBat": "Chú dơi, {mood}",
+    "mascotCat": "Mèo Tekir, {mood}",
+    "mascotFlame": "Ngọn lửa Alev, {mood}",
+    "mascotBasket": "Giỏ Zembil, {mood}"
+  },
+  "trailer": {
+    "play": "Phát video",
+    "playLabel": "Phát video. Video được tải từ YouTube.",
+    "frameTitle": "Zembil, video giới thiệu",
+    "note": "Video chỉ tải từ YouTube khi bạn nhấn Phát. Trước đó, trang này không gửi yêu cầu nào đến YouTube.",
+    "english": "Video bằng tiếng Anh."
+  },
+  "paths": {
+    "kicker": "Đường dẫn và liên kết thông minh",
+    "title": "Giữ ⌘ và đầu ra biến thành liên kết.",
+    "body": "Zembil đánh dấu những tệp, thư mục và địa chỉ mà nó đã kiểm tra là có thật. Giữ <kbd>⌘</kbd> và bấm vào một tệp, tệp sẽ mở trong thẻ xem trước ngay trên terminal. Thư mục mở trong Finder, liên kết mở trong trình duyệt.",
+    "cmdLabel": "Giữ ⌘",
+    "list": "<kbd>⌘Y</kbd> liệt kê mọi đường dẫn và liên kết trong đầu ra, mới nhất trước.",
+    "editor": "<kbd>⌘O</kbd> trong thẻ mở tệp trong trình sửa của bạn, đúng dòng.",
+    "folder": "Giữ <kbd>⌥⌘</kbd> và bấm vào thư mục để xem bên trong mà không rời terminal.",
+    "ssh": "Qua <code>ssh</code>, liên kết vẫn dùng được; đường dẫn trên máy kia thì được để yên.",
+    "optCard": "Thẻ xem trước",
+    "optFolder": "Thư mục",
+    "optList": "Danh sách ⌘Y"
+  },
+  "menubar": {
+    "kicker": "Thanh menu",
+    "title": "Zembil trên thanh menu của bạn.",
+    "body": "Bấm vào chú dơi trên thanh menu để mở một bảng nhỏ: hiện hoặc ẩn terminal, mở tab mới, Cài đặt hoặc bảng tác nhân, và xem mỗi tab đang làm gì. Tài khoản Claude và bản cập nhật cũng ở đó. Bấm chuột phải để mở menu cổ điển.",
+    "click": "Bấm",
+    "rightClick": "Bấm chuột phải"
+  },
+  "pics": {
+    "tabsSplit": "Bảng Zembil với một tab chia thành hai terminal, trong khi một tab khác được kéo vào nửa dưới của terminal bên phải; một tấm kính cho thấy khung mới sẽ mở ở đâu.",
+    "pathsMarks": "Bảng Zembil với đầu ra của Claude Code khi giữ ⌘: mọi tệp, thư mục và liên kết đã kiểm tra đều được gạch chân.",
+    "pathsCard": "Thẻ xem trước mà Zembil mở trên terminal cho một tệp trong đầu ra.",
+    "pathsFolder": "Một thư mục trong đầu ra được mở trong thẻ: các tệp mới nhất kèm kích thước và tuổi, cùng nút Hiển thị trong Finder.",
+    "pathsList": "Danh sách ⌘Y phía trên terminal: mọi đường dẫn và liên kết trong đầu ra, những thứ vừa thay đổi lên trước.",
+    "settingsAppearance": "Cài đặt Giao diện của Zembil: các chủ đề tối và sáng hiện như những terminal nhỏ, Wombat được chọn, kèm bản xem trước terminal với chủ đề đó.",
+    "notchWorking": "Đảo Zembil trong tai thỏ khi Claude Code đang làm việc: vòng xoay bên trái, biểu tượng Claude Code bên phải.",
+    "notchWaiting": "Thẻ của đảo dưới tai thỏ: Claude Code xin phép chạy một lệnh, kèm nút mở tab của nó.",
+    "notchDone": "Thẻ của đảo khi một lệnh chạy xong suôn sẻ: pnpm test, 214 test đạt.",
+    "notchFailed": "Thẻ của đảo khi một lệnh thất bại: cargo test, 3 test lỗi.",
+    "notchList": "Đảo mở ra khi di chuột lên: mọi thứ đang chạy, mỗi thứ kèm thời gian của nó.",
+    "notchCapsule": "Trên màn hình không có tai thỏ: viên nang Zembil ở giữa thanh menu khi Claude Code đang làm việc.",
+    "runningCard": "Dải tab của Zembil với một đồng hồ đo trên mỗi tab đang bận, và thẻ tài nguyên của tab đầu tiên: CPU trong phút vừa qua, bộ nhớ, tiến trình và những tiến trình ngốn nhiều nhất.",
+    "tabsStrip": "Dải tab của Zembil, mỗi tab có một biểu tượng cho thứ đang chạy trong đó.",
+    "agentsSummary": "Bảng tác nhân ở tab Tổng quan.",
+    "agentsClaude": "Bảng tác nhân ở tab Claude Code: token, bộ nhớ đệm, phiên, tổng số và 30 ngày qua.",
+    "agentsCodex": "Bảng tác nhân ở tab Codex: token, bộ nhớ đệm, phiên, tổng số và 30 ngày qua.",
+    "menuPanel": "Bảng của Zembil dưới mục của nó trên thanh menu.",
+    "menuClassic": "Menu cổ điển mở ra khi bạn bấm chuột phải vào chú dơi trên thanh menu.",
+    "accountsItem": "Mục tài khoản Claude trên thanh menu ở ba trạng thái: bình thường, màu hổ phách khi gần giới hạn và màu đỏ khi đã hết hạn mức tuần.",
+    "accountsPanel": "Bảng tài khoản Claude: mức dùng 5 giờ và cả tuần của tài khoản đang dùng, ba tài khoản theo thứ tự ưu tiên và tự động chuyển.",
+    "settingsPanel": "Cài đặt Bảng của Zembil: một bản sao nhỏ của màn hình để đặt vị trí và kích thước bảng, các thanh trượt và nền của bảng.",
+    "settingsShortcuts": "Cài đặt Phím tắt của Zembil: phím F1 để hiện và ẩn bảng, cùng các phím tắt của ứng dụng.",
+    "settingsNotch": "Cài đặt Tai thỏ của Zembil: bản xem trước tai thỏ với chú dơi, phần chọn linh vật và các tùy chọn tai thỏ.",
+    "settingsSounds": "Cài đặt Âm thanh của Zembil: một âm thanh macOS cho mỗi sự kiện, như đang chờ bạn, agent đã xong hoặc lỗi.",
+    "updateReady": "Thông báo của đảo khi bản cập nhật đã sẵn sàng, với nút Khởi động lại và Ghi chú phát hành.",
+    "settingsFile": "Cửa sổ cài đặt của Zembil sau khi đọc một tệp cài đặt: một thẻ liệt kê những gì tệp sẽ thay đổi, với nút Hủy và Áp dụng."
+  },
+  "sounds": {
+    "kicker": "Âm thanh và cập nhật",
+    "title": "Nó báo cho bạn, và tự giữ mình luôn mới.",
+    "cardKicker": "Âm thanh",
+    "cardTitle": "Một âm thanh khi có việc cần bạn.",
+    "body": "Khi một tác nhân chờ bạn hoặc làm xong, một lệnh dài kết thúc hoặc có gì đó thất bại. Mỗi sự kiện có âm riêng của macOS, hoặc âm của chính bạn trong ~/Library/Sounds. Nó im lặng khi bạn đang xem tab đó."
+  },
+  "updates": {
+    "kicker": "Cập nhật",
+    "title": "Phiên bản mới tự tìm đến bạn.",
+    "body": "Zembil kiểm tra mỗi ngày một lần, tải về ở chế độ nền và cài khi bạn thoát. Tai thỏ báo cho bạn khi có bản sẵn sàng."
+  },
+  "docs": {
+    "title": "Tài liệu Zembil",
+    "pageTitle": "{title} · Tài liệu Zembil",
+    "home": "Tài liệu",
+    "nav": "Tài liệu",
+    "menu": "Menu",
+    "search": "Tìm kiếm",
+    "searchLabel": "Tìm trong tài liệu",
+    "searchKey": "Nhấn / để tìm kiếm",
+    "searchNone": "Không tìm thấy gì cho “{query}”.",
+    "searchCount": "Kết quả: {count}",
+    "onThisPage": "Trên trang này",
+    "breadcrumbs": "Bạn đang ở đây",
+    "prev": "Trước",
+    "next": "Tiếp",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copyLabel": "Sao chép mã",
+    "note": "Lưu ý",
+    "tip": "Mẹo",
+    "warning": "Cảnh báo",
+    "draft": "Trang này vẫn đang được viết. Dàn ý bên dưới cho biết trang sẽ nói về những gì.",
+    "sections": {
+      "start": "Bắt đầu",
+      "terminal": "Terminal",
+      "look": "Giao diện và âm thanh",
+      "agents": "Tác nhân AI",
+      "app": "Thanh menu và cài đặt",
+      "help": "Trợ giúp"
+    }
+  }
+}

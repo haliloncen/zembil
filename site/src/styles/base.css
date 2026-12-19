@@ -1,0 +1,140 @@
+/* Tokens, page ground, type. Dark first; [data-appearance='light'] is the light page. */
+@property --m1 { syntax: '<color>'; inherits: true; initial-value: #2fbf9b; }
+@property --m2 { syntax: '<color>'; inherits: true; initial-value: #5da9f6; }
+@property --m3 { syntax: '<color>'; inherits: true; initial-value: #b07cff; }
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Fira Code', Menlo, Consolas, 'Liberation Mono', monospace;
+  --spring: linear(0, .054, .185, .357, .538, .708, .853, .967, 1.047, 1.097, 1.122, 1.126, 1.116, 1.098, 1.075, 1.053, 1.032, 1.015, 1.001, .992, .987, .984, .984, .986, .988, .991, .994, .997, .999, 1);
+  --spring-soft: linear(0, .054, .179, .333, .489, .631, .75, .844, .914, .964, .996, 1.015, 1.025, 1.028, 1.027, 1.024, 1.02, 1.015, 1.011, 1.008, 1.005, 1.003, 1.001, 1);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --mint: #6fe6c4;
+  --mint-deep: #1f9377;
+  --orange: #ff9f0a;
+  --green: #30d158;
+  --red: #ff453a;
+  --bg: #07090c;
+  --bg-2: #0c1016;
+  --text: rgba(255, 255, 255, .94);
+  --text-2: rgba(235, 240, 245, .7);
+  --text-3: rgba(235, 240, 245, .5);
+  --hair: rgba(255, 255, 255, .1);
+  --accent: color-mix(in oklab, var(--m2) 82%, white);
+  --accent-ink: #04121a;
+  --m1: #2fbf9b;
+  --m2: #5da9f6;
+  --m3: #b07cff;
+  --max: 1180px;
+  --pad: clamp(18px, 4vw, 40px);
+  color-scheme: dark;
+}
+
+[data-appearance='light'] {
+  --bg: #eef2f5;
+  --bg-2: #f7f9fb;
+  --text: rgba(10, 14, 20, .92);
+  --text-2: rgba(20, 28, 38, .7);
+  --text-3: rgba(20, 28, 38, .54);
+  --hair: rgba(10, 20, 30, .12);
+  --accent: color-mix(in oklab, var(--m2) 78%, black);
+  --accent-ink: #fff;
+  --mint: #12806a;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+[data-motion='reduce'] { scroll-behavior: auto; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color .5s var(--ease), color .5s var(--ease);
+}
+:lang(ja), :lang(zh-Hans), :lang(zh-Hant) { line-break: strict; word-break: normal; }
+/* Korean breaks between words, as Korean text does; a word wider than its box may still break. */
+:lang(ko) { line-break: strict; word-break: keep-all; }
+html:lang(ko) { overflow-wrap: break-word; }
+/* Japanese and Chinese headings break at punctuation and at the zero-width spaces the messages put between phrases,
+   not inside a word; a phrase wider than the line still breaks anywhere rather than overflow. */
+:is(:lang(ja), :lang(zh-Hans), :lang(zh-Hant)) :is(h1, h2, h3, summary) { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(hi) { line-height: 1.7; }
+/* Devanagari's headstroke joins the letters; negative tracking makes them collide. */
+:lang(hi) :is(h1, h2, h3) { letter-spacing: 0; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+img, svg { max-width: 100%; }
+button { font: inherit; color: inherit; }
+kbd {
+  font: 600 .82em/1 var(--font);
+  display: inline-grid; place-items: center;
+  min-width: 2.1em; height: 1.7em; padding: 0 .45em; margin: 0 .1em;
+  border-radius: .45em;
+  background: linear-gradient(var(--hair), transparent), rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px var(--hair), 0 1px 0 rgba(0, 0, 0, .35);
+  vertical-align: .08em;
+}
+code { font: .9em var(--mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+::selection { background: color-mix(in oklab, var(--m2) 45%, transparent); }
+
+.skip {
+  position: fixed; left: 16px; top: 12px; z-index: 100;
+  padding: 10px 16px; border-radius: 12px;
+  background: var(--bg-2); color: var(--text); text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .3s var(--ease);
+}
+.skip:focus { transform: none; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The ground: three soft lights in the colours of the chosen theme, drifting slowly. Gradients, no filters. */
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aurora i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+  opacity: .34; will-change: transform;
+  transition: background 1.2s var(--ease);
+}
+.aurora .a1 { left: -20vmax; top: -30vmax; background: radial-gradient(closest-side, var(--m1), transparent); }
+.aurora .a2 { right: -26vmax; top: 10vmax; background: radial-gradient(closest-side, var(--m2), transparent); opacity: .26; }
+.aurora .a3 { left: 10vmax; bottom: -40vmax; background: radial-gradient(closest-side, var(--m3), transparent); opacity: .22; }
+[data-appearance='light'] .aurora i { opacity: .3; }
+[data-appearance='light'] .aurora .a3 { opacity: .2; }
+[data-motion='full'] .aurora .a1 { animation: drift1 38s ease-in-out infinite alternate; }
+[data-motion='full'] .aurora .a2 { animation: drift2 46s ease-in-out infinite alternate; }
+[data-motion='full'] .aurora .a3 { animation: drift3 52s ease-in-out infinite alternate; }
+.paused .aurora i { animation-play-state: paused !important; }
+@keyframes drift1 { to { transform: translate(18vmax, 12vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vmax, 18vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(14vmax, -14vmax) scale(1.1); } }
+
+/* layout */
+.wrap { width: min(100% - 2 * var(--pad), var(--max)); margin-inline: auto; }
+main { display: block; }
+section { position: relative; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 13px/1 var(--font); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent);
+}
+:lang(ja) .kicker, :lang(ko) .kicker, :lang(zh-Hans) .kicker, :lang(zh-Hant) .kicker, :lang(hi) .kicker { letter-spacing: 0; text-transform: none; }
+.kicker::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: currentColor; opacity: .7; }
+.title { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -.025em; font-weight: 700; margin-top: 14px; }
+.lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--text-2); margin-top: 16px; max-width: 56ch; }
+
+/* reveal on scroll: only with scripts, never under reduced motion */
+.js[data-motion='full'] .reveal { opacity: 0; transform: translateY(28px) scale(.98); }
+.js[data-motion='full'] .reveal.in { opacity: 1; transform: none; transition: opacity .8s var(--ease), transform 1s var(--spring-soft); transition-delay: var(--d, 0s); }
+
+/* ?snap: pictures from a web view that is never on screen, where transitions do not advance. Not used by visitors. */
+.snap .reveal { opacity: 1 !important; transform: none !important; }
+.snap *, .snap *::before, .snap *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; animation-delay: 0s !important; }

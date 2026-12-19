@@ -1,0 +1,412 @@
+# Releases Zembil (docs/ci.md, "Cutting a release"). Pushing the tag v<version> (on a commit of main):
+#   prepare  version, notes and checks, before anyone is asked anything;
+#   build    (1st approval, environment "release") the release build with the final bundle id, signed with Developer
+#            ID, notarized and stapled; the DMG, also notarized and stapled; the update archive signed for Sparkle;
+#            the appcast with this release on top of the published one; the cask; all checked by verify-release.sh;
+#   publish  (2nd approval, environment "release") the GitHub release with the DMG, the update archive, the appcast and
+#            the checksums; the website (pages.yml) serves the new appcast; the cask goes into the tap;
+#   check    the website's appcast and the tap show the new version.
+# By hand (Actions → Release → Run workflow) it is a dry run by default: the same build and checks, signed ad hoc, the
+# update signed with a throwaway key, nothing sent to Apple, nothing published; the files are the run's artifact.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 1.0.0 (docs/release-notes/<version>.md is used when it exists)'
+        required: true
+        type: string
+      dry-run:
+        description: 'Dry run: signed ad hoc, not notarized, not published. A real run must be started on the tag v<version>.'
+        required: true
+        type: boolean
+        default: true
+
+permissions: {}
+
+# Real releases one at a time (each adds to the appcast the previous one published); dry runs side by side. A running
+# release is never cancelled; GitHub keeps one more run waiting in the group, and a newer tag run replaces that waiting
+# one (docs/ci.md, release.yml).
+concurrency:
+  group: ${{ inputs.dry-run == true && format('release-dry-run-{0}', github.run_id) || 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      dry-run: ${{ steps.meta.outputs.dry-run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Version, tag and mode
+        id: meta
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DRY_RUN: ${{ inputs.dry-run }}
+          BUNDLE_ID: ${{ vars.BUNDLE_ID || 'works.halil.zembil' }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = push ]; then
+            version=${REF_NAME#v}
+            dry=false
+          else
+            version=$INPUT_VERSION
+            dry=$INPUT_DRY_RUN
+          fi
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error title=Version::'$version' is not a version like 1.0.0 or 1.1"
+            exit 1
+          fi
+          tag="v$version"
+          if [ "$dry" != true ]; then
+            if [ "$REF_TYPE" != tag ] || [ "$REF_NAME" != "$tag" ]; then
+              echo "::error title=Release::A real release runs only on its tag $tag (push the tag, or start the workflow on it)."
+              exit 1
+            fi
+            # checkout may have turned an annotated tag into a lightweight one; its message can be the notes.
+            git fetch --force --no-tags origin "refs/tags/$tag:refs/tags/$tag"
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error title=Release::$tag points at a commit that is not on main."
+              exit 1
+            fi
+          fi
+          # Every build carries the release id since 1.0.0 (vars.BUNDLE_ID, default works.halil.zembil), so a dry run
+          # is held to it too; release.sh refuses the development id before 1.0.0 by itself.
+          id=$(python3 -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleIdentifier"])' preview/bundle/Info.plist)
+          if [ "$id" != "$BUNDLE_ID" ]; then
+            echo "::error title=Bundle id::preview/bundle/Info.plist says $id; a release must be $BUNDLE_ID (docs/ci.md, release.yml, Bundle id)."
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "dry-run=$dry"
+          } >> "$GITHUB_OUTPUT"
+          echo "Zembil $version, tag $tag, dry run: $dry"
+
+      - name: Release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          DRY_RUN: ${{ steps.meta.outputs.dry-run }}
+        run: |
+          placeholder=()
+          if [ "$DRY_RUN" = true ]; then placeholder=(--placeholder); fi
+          preview/scripts/ci/release-notes.sh "$VERSION" --tag "$TAG" --out "$RUNNER_TEMP/notes/release-notes.md" "${placeholder[@]}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes/release-notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Build, sign, notarize
+    needs: prepare
+    # Its own variable (docs/ci.md, "Runner"): a self-hosted label may only ever reach this job, never ci.yml.
+    runs-on: ${{ vars.RELEASE_MACOS_RUNNER || 'xcode-27' }}
+    # The release build on 3 CPUs plus Apple's notary service twice (NOTARY_TIMEOUT below, 40 minutes each at most).
+    timeout-minutes: 150
+    # A real release waits here for the first approval; only then does the job get the signing secrets. A dry run uses an
+    # environment without secrets or reviewers.
+    environment: ${{ needs.prepare.outputs.dry-run == 'true' && 'release-dry-run' || 'release' }}
+    permissions:
+      contents: read
+    env:
+      DEVELOPER_DIR: ${{ vars.RELEASE_XCODE_DEVELOPER_DIR || vars.XCODE_DEVELOPER_DIR || '/Applications/Xcode_27.0.app/Contents/Developer' }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      DRY_RUN: ${{ needs.prepare.outputs.dry-run }}
+      DIST: ${{ github.workspace }}/dist/${{ needs.prepare.outputs.version }}
+    steps:
+      # No SwiftPM cache here: a release builds from a clean checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          sdk=$(xcrun --sdk macosx --show-sdk-version)
+          echo "macOS SDK $sdk"
+          if [ "${sdk%%.*}" -lt 27 ]; then
+            echo "::error title=Toolchain::The package needs the macOS 27 SDK (Xcode 27); this runner has $sdk (docs/ci.md, Runner)."
+            exit 1
+          fi
+
+      # release.sh needs Sparkle's sign_update before it builds anything; on a fresh checkout only SwiftPM puts it there
+      # (.build/artifacts/sparkle/Sparkle/bin). Exactly Package.resolved, as in ci.yml.
+      - name: Resolve packages (Sparkle's tools for release.sh)
+        working-directory: preview
+        run: |
+          swift package --force-resolved-versions resolve
+          if [ ! -x .build/artifacts/sparkle/Sparkle/bin/sign_update ]; then
+            echo "::error title=Sparkle::swift package resolve left no .build/artifacts/sparkle/Sparkle/bin/sign_update"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/notes
+
+      - name: Signing keychain (Developer ID)
+        id: keychain
+        if: env.DRY_RUN != 'true'
+        env:
+          CERTIFICATE_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          CERTIFICATE_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: preview/scripts/ci/keychain.sh setup
+
+      - name: Keys (notary API key, Sparkle update key, tap deploy key)
+        if: env.DRY_RUN != 'true'
+        env:
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_API_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER_ID }}
+          SPARKLE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/keys"
+          # All of them now, before the release build: a missing one would otherwise show only at notarization (or, for
+          # the tap's deploy key, after the GitHub release is already out). The notary key is a team key (its issuer id
+          # is needed with it).
+          if [ -z "$NOTARY_KEY_P8" ] || [ -z "$NOTARY_KEY_ID" ] || [ -z "$NOTARY_ISSUER" ] || [ -z "$SPARKLE_KEY" ] ||
+             [ -z "$TAP_KEY" ]; then
+            echo "::error title=Secrets::NOTARY_API_KEY_P8, NOTARY_API_KEY_ID, NOTARY_API_ISSUER_ID, SPARKLE_ED_PRIVATE_KEY and HOMEBREW_TAP_DEPLOY_KEY must be set in the release environment (docs/ci.md)."
+            exit 1
+          fi
+          printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
+          printf '%s\n' "$SPARKLE_KEY" > "$RUNNER_TEMP/keys/sparkle-ed25519.key"
+
+      - name: Throwaway update key (dry run)
+        if: env.DRY_RUN == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          swift preview/scripts/ci/test-ed-key.swift "$RUNNER_TEMP/keys/sparkle-ed25519.key"
+
+      - name: Published appcast
+        id: appcast
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: preview/scripts/ci/fetch-appcast.sh --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/published/appcast.xml"
+
+      - name: release.sh
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          TAP: ${{ vars.HOMEBREW_TAP || 'haliloncen/tap' }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER_ID }}
+          # Each of the two notarizations waits at most this long; with the build it stays inside timeout-minutes, and
+          # the gap between two signing steps stays inside the signing keychain's lock time (keychain.sh, -lut 7200).
+          NOTARY_TIMEOUT: 40m
+          DMG_LAYOUT: ${{ vars.DMG_LAYOUT || 'finder' }}
+          IDENTITY: ${{ steps.keychain.outputs.identity }}
+          HAS_APPCAST: ${{ steps.appcast.outputs.found }}
+        run: |
+          args=("$VERSION" --notes "$RUNNER_TEMP/notes/release-notes.md" --ed-key-file "$RUNNER_TEMP/keys/sparkle-ed25519.key" --out "$DIST")
+          if [ "$DRY_RUN" = true ]; then
+            args+=(--dry-run)
+          else
+            export NOTARY_KEY="$RUNNER_TEMP/keys/AuthKey.p8"
+            args+=(--identity "$IDENTITY")
+          fi
+          if [ "$HAS_APPCAST" = true ]; then args+=(--appcast "$RUNNER_TEMP/published/appcast.xml"); fi
+          zsh preview/scripts/release.sh "${args[@]}"
+
+      - name: Verify
+        env:
+          BUNDLE_ID: ${{ vars.BUNDLE_ID || 'works.halil.zembil' }}
+        run: |
+          mode=()
+          if [ "$DRY_RUN" = true ]; then mode=(--dry-run); fi
+          preview/scripts/ci/verify-release.sh "$DIST" --version "$VERSION" --bundle-id "$BUNDLE_ID" --repo "$GITHUB_REPOSITORY" "${mode[@]}"
+          cp "$RUNNER_TEMP/notes/release-notes.md" "$DIST/release-notes.md"
+
+      # The cask goes to the tap unattended, so Homebrew itself reads it first: `brew audit` takes casks only from a tap,
+      # hence a throwaway local one. HOMEBREW_DEVELOPER turns Homebrew's deprecations into errors (a deprecated stanza
+      # becomes an install failure once Homebrew disables it). --strict adds the stricter checks and RuboCop's style; no
+      # --online, the release files are not public yet.
+      - name: Homebrew reads the cask (brew audit --strict)
+        env:
+          HOMEBREW_DEVELOPER: '1'
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_ANALYTICS: '1'
+          HOMEBREW_NO_ENV_HINTS: '1'
+          CHECK_TAP: zembil-release/check
+        run: |
+          brew untap "$CHECK_TAP" > /dev/null 2>&1 || true
+          brew tap-new --no-git "$CHECK_TAP"
+          tap=$(brew --repo "$CHECK_TAP")
+          mkdir -p "$tap/Casks"
+          cp "$DIST/zembil.rb" "$tap/Casks/zembil.rb"
+          code=0
+          brew audit --cask --strict "$CHECK_TAP/zembil" || code=$?
+          brew untap "$CHECK_TAP" > /dev/null 2>&1 || true
+          if [ "$code" != 0 ]; then
+            echo "::error title=Cask::brew audit --cask --strict rejects zembil.rb (preview/packaging/homebrew/zembil.rb)."
+            exit "$code"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zembil-${{ env.VERSION }}${{ env.DRY_RUN == 'true' && '-dry-run' || '' }}
+          path: |
+            dist/${{ env.VERSION }}/Zembil-${{ env.VERSION }}.dmg
+            dist/${{ env.VERSION }}/Zembil-${{ env.VERSION }}.zip
+            dist/${{ env.VERSION }}/appcast.xml
+            dist/${{ env.VERSION }}/zembil.rb
+            dist/${{ env.VERSION }}/SHA256SUMS.txt
+            dist/${{ env.VERSION }}/release-notes.md
+            dist/${{ env.VERSION }}/release-notes.html
+          if-no-files-found: error
+          retention-days: ${{ env.DRY_RUN == 'true' && 7 || 30 }}
+
+      - name: Remove the keys
+        if: always()
+        run: rm -rf "${RUNNER_TEMP:?}/keys"
+
+      - name: Remove the signing keychain
+        if: always() && env.DRY_RUN != 'true'
+        run: preview/scripts/ci/keychain.sh cleanup
+
+  publish:
+    name: Publish
+    needs: [prepare, build]
+    if: needs.prepare.outputs.dry-run != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The second approval: everything below is public. Between the two, the build's artifact can be downloaded and
+    # looked at.
+    environment:
+      name: release
+      url: https://github.com/${{ github.repository }}/releases/tag/${{ needs.prepare.outputs.tag }}
+    permissions:
+      contents: write      # the GitHub release
+      actions: write       # start pages.yml, which serves the new appcast
+      id-token: write      # build provenance (Sigstore)
+      attestations: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zembil-${{ needs.prepare.outputs.version }}
+          path: dist
+
+      - name: Build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/Zembil-${{ needs.prepare.outputs.version }}.dmg
+            dist/Zembil-${{ needs.prepare.outputs.version }}.zip
+
+      - name: GitHub release
+        run: |
+          set -euo pipefail
+          files=("dist/Zembil-$VERSION.dmg" "dist/Zembil-$VERSION.zip" dist/appcast.xml dist/SHA256SUMS.txt)
+          {
+            cat dist/release-notes.md
+            printf '\n### SHA-256\n\n```\n'
+            cat dist/SHA256SUMS.txt
+            printf '```\n'
+          } > "$RUNNER_TEMP/body.md"
+          if draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null); then
+            if [ "$draft" = false ]; then
+              # A re-run after a later step failed: the same files are fine, anything else is never replaced.
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt --output "$RUNNER_TEMP/published-sums.txt"
+              if cmp -s "$RUNNER_TEMP/published-sums.txt" dist/SHA256SUMS.txt; then
+                echo "$TAG is already published with these files; continuing."
+                exit 0
+              fi
+              echo "::error title=Release::$TAG is already published with other files. A published release is never changed: release a new version (docs/ci.md, Rolling back)."
+              exit 1
+            fi
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/body.md"
+          else
+            gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Zembil $VERSION" --notes-file "$RUNNER_TEMP/body.md"
+          fi
+          # Published only now, with every file in place: the appcast points at the update archive's URL.
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+      - name: Website (the new appcast)
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f reason="release $TAG"
+
+      - name: Homebrew tap checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.HOMEBREW_TAP_REPO || 'haliloncen/homebrew-tap' }}
+          # A deploy key with write access to the tap only (no personal token that expires or reaches other repos).
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: tap
+          fetch-depth: 1
+
+      - name: Homebrew tap (Casks/zembil.rb, a direct commit)
+        run: |
+          set -euo pipefail
+          mkdir -p tap/Casks
+          cp dist/zembil.rb tap/Casks/zembil.rb
+          cd tap
+          if git ls-files --error-unmatch Casks/zembil.rb > /dev/null 2>&1 && git diff --quiet -- Casks/zembil.rb; then
+            echo "The tap already has this cask."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/zembil.rb
+          git commit -m "zembil $VERSION"
+          git push origin HEAD
+
+  check:
+    name: Check the published release
+    needs: [prepare, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAP_REPO: ${{ vars.HOMEBREW_TAP_REPO || 'haliloncen/homebrew-tap' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: The website serves the new appcast
+        run: |
+          for attempt in $(seq 30); do
+            if curl -fsSL "https://zembil.halil.works/appcast.xml?run=$GITHUB_RUN_ID-$attempt" -o appcast.xml &&
+               grep -q "<sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>" appcast.xml; then
+              echo "https://zembil.halil.works/appcast.xml has $VERSION"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error title=Appcast::https://zembil.halil.works/appcast.xml does not show $VERSION after 15 minutes; see the Website workflow."
+          exit 1
+      - name: The tap has the new cask
+        run: |
+          gh api "repos/$TAP_REPO/contents/Casks/zembil.rb" --jq .content | base64 --decode > zembil.rb
+          grep -q "^  version \"$VERSION\"$" zembil.rb || { echo "::error title=Tap::$TAP_REPO's Casks/zembil.rb is not $VERSION"; exit 1; }
+          echo "$TAP_REPO has zembil $VERSION"

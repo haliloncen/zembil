@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · sv (Swedish)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt mappen Skrivbord.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt mappen Dokument.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt mappen Hämtade filer.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt en flyttbar skiva.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt en nätverksskiva.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt ditt lokala nätverk.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Ett kommando som du körde i terminalen vill styra en annan app.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt mikrofonen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Ett kommando som du körde i terminalen vill komma åt kameran.";

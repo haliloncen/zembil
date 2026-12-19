@@ -1,0 +1,29 @@
+---
+// Sounds and updates: the app's own Sounds settings (the docs' picture settings-sounds, light too) and the notice its
+// island shows when an update is ready (PICTURES.md, update-ready). This page never plays a sound.
+import T from '../T.astro';
+import AppShot from '../AppShot.astro';
+---
+<section id="sounds" class="sec" aria-labelledby="sounds-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="sounds.kicker" /></p>
+      <h2 class="title" id="sounds-title"><T k="sounds.title" /></h2>
+    </div>
+    <div class="bento">
+      <article class="bcard glass wide reveal" data-light aria-labelledby="snd-title">
+        <p class="kicker"><T k="sounds.cardKicker" /></p>
+        <h3 id="snd-title"><T k="sounds.cardTitle" /></h3>
+        <p class="btext"><T k="sounds.body" /></p>
+        <figure class="card-shot window"><AppShot id="settings-sounds" set="docs" alt="pics.settingsSounds" /></figure>
+      </article>
+
+      <article class="bcard glass reveal" style="--d:.08s" data-light aria-labelledby="updates-title" id="updates">
+        <p class="kicker"><T k="updates.kicker" /></p>
+        <h3 id="updates-title"><T k="updates.title" /></h3>
+        <p class="btext"><T k="updates.body" /></p>
+        <figure class="card-shot"><AppShot id="update-ready" alt="pics.updateReady" /></figure>
+      </article>
+    </div>
+  </div>
+</section>

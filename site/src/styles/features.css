@@ -1,0 +1,32 @@
+/* The trailer's facade, the smart paths' key cards, the accounts' facts and what goes online: the site's own parts
+   around the app's pictures. */
+.facts { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 8px; max-width: 54ch; }
+.facts li { position: relative; padding-left: 22px; color: var(--text-2); font-size: 15.5px; }
+.facts li::before { content: ''; position: absolute; left: 3px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); }
+
+/* the trailer: a poster and a button until the click (in the hero, hero.css) */
+.trailer { --r: 28px; padding: 10px 10px 12px; margin: 0 auto; }
+.yt { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: radial-gradient(70% 90% at 30% 110%, color-mix(in oklab, var(--m1) 50%, transparent), transparent 70%), linear-gradient(160deg, #11182a, #05070a); }
+.yt-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.yt-play { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #fff; text-decoration: none; font: 600 16px var(--font); text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+.yt-btn { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px; background: rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 14px 40px rgba(0, 0, 0, .45); transition: transform .5s var(--spring), background-color .25s; }
+.yt-play:hover .yt-btn, .yt-play:focus-visible .yt-btn { transform: scale(1.08); background: rgba(255, 255, 255, .28); }
+.yt-play:focus-visible { outline-offset: -6px; border-radius: 20px; }
+.yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-note { margin-top: 10px; font-size: 13px; color: var(--text-3); text-align: center; }
+@media (prefers-reduced-transparency: reduce) { .yt-btn { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 12, 16, .85); } }
+
+/* smart paths: the keys, in the site's words */
+.pk-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pk { --r: 18px; padding: 14px 16px; }
+.pk p { font-size: 14.5px; color: var(--text-2); }
+
+/* privacy: what goes online */
+.priv-net { max-width: 64ch; margin: 26px auto 0; text-align: center; font-size: 15px; color: var(--text-2); }
+
+@media (max-width: 1000px) {
+  .pk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .pk-grid { grid-template-columns: minmax(0, 1fr); }
+}

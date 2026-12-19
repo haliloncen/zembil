@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Čeština",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · terminál, který sjede z výřezu",
+    "description": "Nativní terminál pro macOS, který sjede přes všechna okna. Liquid Glass, panely a rozdělení, 40 motivů a malé stvoření ve výřezu, které ti dá vědět, když tě agenti potřebují. Zdarma a open source.",
+    "ogAlt": "Skleněný panel Zembilu visící z výřezu Macu, pod výřezem netopýří maskot."
+  },
+  "nav": {
+    "skip": "Přejít na obsah",
+    "home": "Zembil – úvod",
+    "features": "Funkce",
+    "themes": "Motivy",
+    "mascots": "Maskoti",
+    "faq": "Dotazy",
+    "download": "Stáhnout",
+    "language": "Jazyk",
+    "languageList": "Vyber jazyk",
+    "appearance": "Vzhled",
+    "appearanceDark": "Tmavý",
+    "appearanceLight": "Světlý",
+    "appearanceAuto": "Podle Macu",
+    "untranslated": "Tahle stránka zatím není přeložená do jazyka {language}. Čteš anglický text.",
+    "docs": "Dokumentace"
+  },
+  "hero": {
+    "eyebrow": "Zdarma a open source · Mac s čipem Apple · macOS 26 a novější",
+    "title": "Terminál, který sjede z výřezu.",
+    "lead": "Zembil bydlí nad tvými okny. Stiskni jednu klávesu a sjede tabule Liquid Glass s tvými panely, rozděleními a shelly. Stiskni ji znovu a je pryč. Zatímco děláš něco jiného, malý netopýr ve výřezu ti řekne, co tvůj terminál zrovna dělá.",
+    "download": "Stáhnout pro Mac",
+    "brew": "nebo přes Homebrew",
+    "caption": "<kbd>F1</kbd> stáhne Zembil z výřezu. Znovu <kbd>F1</kbd> a je pryč."
+  },
+  "trailer": {
+    "play": "Přehrát video",
+    "playLabel": "Přehrát video. Načte se z YouTube.",
+    "frameTitle": "Zembil, video",
+    "note": "Video se z YouTube načte, až stiskneš Přehrát. Do té doby si od něj tahle stránka nic nevyžádá.",
+    "english": "Je v angličtině."
+  },
+  "tabs": {
+    "kicker": "Panely a rozdělení",
+    "title": "Přetáhni panel k okraji. A máš rozdělení.",
+    "body": "Pořadí panelů změníš přetažením. Táhni panel k levému, pravému, hornímu nebo dolnímu okraji terminálu a místo se pro něj otevře. Rozděluj v rozdělení, jak hluboko chceš, a měň velikost každé části i celého panelu tažením za okraje."
+  },
+  "paths": {
+    "kicker": "Chytré cesty a odkazy",
+    "title": "Podrž ⌘ a z výstupu se stanou odkazy.",
+    "body": "Zembil označí soubory, složky a adresy, u kterých ověřil, že opravdu existují. Klikni s <kbd>⌘</kbd> na soubor a otevře se na kartě náhledu přímo nad terminálem. Složka se otevře ve Finderu, odkaz v prohlížeči.",
+    "cmdLabel": "Podrž ⌘",
+    "list": "<kbd>⌘Y</kbd> vypíše všechny cesty a odkazy ve výstupu, nejnovější nahoře.",
+    "editor": "<kbd>⌘O</kbd> na kartě otevře soubor v tvém editoru, na správném řádku.",
+    "folder": "Klikni s <kbd>⌥⌘</kbd> na složku a nahlédneš do ní, aniž bys opustil terminál.",
+    "ssh": "Přes <code>ssh</code> odkazy fungují dál; cest na druhém počítači si Zembil nevšímá.",
+    "optCard": "Náhled",
+    "optFolder": "Složka",
+    "optList": "Seznam ⌘Y"
+  },
+  "themes": {
+    "kicker": "Motivy",
+    "title": "Čtyřicet motivů. Sklo jde s nimi.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula a naše vlastní Grafit, Gün, Kâğıt a Buz: celkem 40, z toho 28 tmavých a 12 světlých. Špatně čitelný text se zesvětlí, dokud není čitelný, a každý ovládací prvek převezme modrou daného motivu."
+  },
+  "notch": {
+    "kicker": "Ostrůvek ve výřezu",
+    "title": "Tvoji agenti hlásí stav do výřezu.",
+    "body": "Zatímco pracuje Claude Code nebo dlouhý příkaz, ve výřezu se točí světelný kroužek. Když potřebuje odpověď, zoranžoví a zeptá se. Když skončí, uvidíš to, i když je panel schovaný. Najeď myší a uvidíš všechno, co běží.",
+    "stateLabel": "Ukázat ostrůvek ve stavu",
+    "working": "Pracuje",
+    "waiting": "Čeká",
+    "done": "Hotovo",
+    "failed": "Selhalo",
+    "capsuleTitle": "Bez výřezu? Kapsle.",
+    "capsuleBody": "Na displeji bez výřezu sedí uprostřed řádku nabídek malá kapsle z tmavého skla, se stejnými stavy, stejným časovačem a stejným stvořením. Nabídkám ostatních aplikací se vyhne.",
+    "list": "Všechno, co běží",
+    "capsule": "Bez výřezu"
+  },
+  "running": {
+    "kicker": "Zatímco pracuje",
+    "title": "Vidíš, co dělá každý panel.",
+    "body": "Značka pro to, co běží, a ukazatel toho, kolik to stojí."
+  },
+  "resources": {
+    "kicker": "Co panel stojí",
+    "title": "Ukazatel na každém panelu.",
+    "body": "Malý ukazatel na konci panelu se plní podle toho, co spotřebovávají jeho procesy. Najeď na něj a uvidíš poslední minutu CPU, paměti, GPU a nejnáročnější procesy, část po části. Měří jen tehdy, když ho vidíš, a klidný panel neukazuje vůbec nic."
+  },
+  "tools": {
+    "kicker": "Ví, co běží",
+    "title": "Každý nástroj má svou značku.",
+    "body": "Zembil pozná, co v panelu běží – agenta, dev server, testy, build, kontejner nebo vzdálený shell – a dá mu malou značku, kterou jsme sami nakreslili, v panelu, ve výřezu i v seznamu.",
+    "agent": "Agent",
+    "tests": "Testy",
+    "build": "Build",
+    "container": "Kontejner",
+    "remote": "Vzdálený shell",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Přehled agentů",
+    "title": "Co tvoji agenti udělali, v jednom podokně.",
+    "body": "Stiskni <kbd>⇧⌘A</kbd> a vedle tvých panelů se jako rozdělení otevře přehled. Přehled sčítá všechny agenty; každý agent má vlastní kartu se svými modely, projekty a nejdelšími relacemi. Podívej se na dnešek, posledních 30 dní nebo celou dobu.",
+    "numbersOnly": "Jen čísla. Tvoje zprávy zůstanou, kde jsou.",
+    "summary": "Přehled"
+  },
+  "menubar": {
+    "kicker": "Řádek nabídek",
+    "title": "Zembil v řádku nabídek.",
+    "body": "Klikni na netopýra v řádku nabídek a otevře se malé okno: zobraz nebo skryj terminál, otevři nový panel, nastavení nebo agenty a podívej se, co který panel dělá. Najdeš tam i své účty Claude a aktualizace. Pravým kliknutím otevřeš klasickou nabídku.",
+    "click": "Kliknutí",
+    "rightClick": "Pravé kliknutí"
+  },
+  "accounts": {
+    "kicker": "Účty Claude",
+    "title": "Dva účty Claude, jedno kliknutí od sebe.",
+    "body": "Měj pracovní a osobní účet Claude vedle sebe. Zembil ukazuje, kolik z limitů každého účtu jsi využil, a když některému dochází, přepne za tebe. Dokud ho nezapneš, je vypnutý.",
+    "f1": "Oba limity na první pohled: pětihodinové okno i týden.",
+    "f2": "U limitu přepne sám, i když Claude právě odpovídá.",
+    "f3": "Přihlášení zůstávají v tvé Klíčence; Zembil čte jen limity.",
+    "f4": "Dej každému účtu přezdívku; řádek nabídek ji umí ukázat.",
+    "f5": "Historie ukazuje každé přepnutí, ruční i automatické, s limity v tu chvíli."
+  },
+  "mascots": {
+    "kicker": "Maskoti",
+    "title": "Ve tvém výřezu někdo bydlí.",
+    "body": "Netopýr visí z výřezu, zatímco pracuješ. Když se nic neděje, podřimuje, když něco běží, vysílá ozvěny, když tě potřebuje, otevře jedno křídlo, a když je hotovo, obě. Očima sleduje tvůj ukazatel, a když se zdržíš, začne si hrát. Radši kočku, plamínek nebo košík? Vyber si jiného, nebo žádného.",
+    "moodLabel": "Nálada",
+    "idle": "Nečinný",
+    "busy": "Zaneprázdněný",
+    "waiting": "Čeká",
+    "done": "Hotovo",
+    "failed": "Selhalo",
+    "asleep": "Spí",
+    "bat": "Netopýr",
+    "batText": "Černý jako výřez, s mátovýma očima. Ikona aplikace.",
+    "cat": "Tekir",
+    "catText": "Mourek s tlapkami přes okraj a klubkem vlny na rušné dny.",
+    "flame": "Alev",
+    "flameText": "Malý živý plamínek. Čím víc práce, tím výš hoří.",
+    "basket": "Zembil",
+    "basketText": "Pletený košík na provaze. Když tě někdo potřebuje, sjede dolů s kartičkou."
+  },
+  "settings": {
+    "kicker": "Nastavení",
+    "title": "Nastavení ze skla, ne z formulářů.",
+    "body": "Žádné vyskakovací nabídky ani obyčejná zaškrtávací políčka. Jezdec posuvníku je čočka, motivy jsou miniaturní terminály, velikost panelu nastavíš na zmenšenině své obrazovky a zkratka je klávesa, která se nahrává přímo na místě.",
+    "sections": {
+      "appearance": "Vzhled",
+      "panel": "Okno",
+      "shortcuts": "Zkratky",
+      "notch": "Výřez"
+    }
+  },
+  "pics": {
+    "tabsSplit": "Okno Zembilu s panelem rozděleným na dva terminály, zatímco jiný panel se přetahuje na dolní polovinu pravého; skleněná deska ukazuje, kde se otevře nové rozdělení.",
+    "pathsMarks": "Okno Zembilu s výstupem Claude Code při podržené ⌘: každý ověřený soubor, složka a odkaz je podtržený.",
+    "pathsCard": "Karta náhledu, kterou Zembil otevře nad terminálem pro soubor z výstupu.",
+    "pathsFolder": "Složka z výstupu otevřená v kartě: její nejnovější soubory s velikostí a stářím a tlačítko Zobrazit ve Finderu.",
+    "pathsList": "Seznam ⌘Y nad terminálem: všechny cesty a odkazy ve výstupu, nejdřív ty, které se právě změnily.",
+    "settingsAppearance": "Nastavení vzhledu Zembilu: tmavé a světlé motivy jako malé terminály, vybraný Wombat a náhled terminálu v něm.",
+    "notchWorking": "Ostrůvek Zembilu ve výřezu, zatímco pracuje Claude Code: vlevo točící se kroužek, vpravo značka Claude Code.",
+    "notchWaiting": "Karta ostrůvku pod výřezem: Claude Code žádá o souhlas se spuštěním příkazu, s tlačítkem, které otevře jeho panel.",
+    "notchDone": "Karta ostrůvku, když příkaz skončí dobře: pnpm test, 214 testů prošlo.",
+    "notchFailed": "Karta ostrůvku, když příkaz selže: cargo test, 3 testy selhaly.",
+    "notchList": "Ostrůvek otevřený najetím myší: všechno, co běží, každé se svým časem.",
+    "notchCapsule": "Na displeji bez výřezu: kapsle Zembilu uprostřed řádku nabídek, zatímco pracuje Claude Code.",
+    "runningCard": "Lišta panelů Zembilu s ukazatelem na každém zaneprázdněném panelu a karta prostředků prvního z nich: CPU za poslední minutu, paměť, procesy a ty nejnáročnější.",
+    "tabsStrip": "Lišta panelů Zembilu se značkou na každém panelu podle toho, co v něm běží.",
+    "agentsSummary": "Přehled agentů na kartě Přehled.",
+    "agentsClaude": "Přehled agentů na kartě Claude Code: tokeny, mezipaměť, relace, součty a posledních 30 dní.",
+    "agentsCodex": "Přehled agentů na kartě Codex: tokeny, mezipaměť, relace, součty a posledních 30 dní.",
+    "menuPanel": "Okno Zembilu pod jeho položkou v řádku nabídek.",
+    "menuClassic": "Klasická nabídka, která se otevře po kliknutí pravým tlačítkem na netopýra v řádku nabídek.",
+    "accountsItem": "Položka účtů Claude v řádku nabídek ve třech stavech: klidná, jantarová blízko limitu a červená s vyčerpaným týdnem.",
+    "accountsPanel": "Okno účtů Claude: pětihodinová a týdenní spotřeba aktivního účtu, tři účty podle priority a automatické přepínání.",
+    "settingsPanel": "Nastavení okna Zembilu: malá kopie obrazovky pro místo a velikost okna, posuvníky a pozadí okna.",
+    "settingsShortcuts": "Nastavení zkratek Zembilu: klávesa F1, která okno zobrazí a skryje, a klávesové zkratky aplikace.",
+    "settingsNotch": "Nastavení výřezu v Zembilu: náhled výřezu s netopýrem, výběr maskota a volby výřezu.",
+    "settingsSounds": "Nastavení zvuků Zembilu: zvuk macOS pro každou událost, třeba čeká na tebe, agent skončil nebo chyba.",
+    "updateReady": "Upozornění ostrůvku, když je aktualizace připravená, s tlačítky Restartovat a Poznámky k verzi.",
+    "settingsFile": "Okno nastavení Zembilu po načtení souboru nastavení: karta vypíše, co by soubor změnil, s tlačítky Zrušit a Použít."
+  },
+  "transfer": {
+    "kicker": "Soubor nastavení",
+    "title": "Vezmi si své nastavení s sebou.",
+    "body": "Vyexportuj všechna nastavení do jednoho malého souboru a naimportuj ho na jiném Macu. Než se cokoli změní, uvidíš přesně co. Pak to použij, nebo to do 20 sekund vrať zpět."
+  },
+  "more": {
+    "title": "A drobnosti",
+    "layouts": "Hotová rozložení při tažení, nebo ⌥⌘1 až ⌥⌘8.",
+    "rename": "Přejmenuj panel přímo na místě; názvy se jinak řídí složkou nebo programem.",
+    "ask": "Než zavře panel, ve kterém ještě něco běží, zeptá se.",
+    "tour": "Krátká prohlídka při prvním spuštění, netopýr jede s tebou.",
+    "screens": "Otevře se na displeji, kde je ukazatel, i přes aplikace na celé obrazovce.",
+    "login": "Umí se otevřít po přihlášení a čekat v řádku nabídek."
+  },
+  "sounds": {
+    "kicker": "Zvuky a aktualizace",
+    "title": "Dá ti vědět a sám se udržuje aktuální.",
+    "cardKicker": "Zvuky",
+    "cardTitle": "Zvuk, když tě něco potřebuje.",
+    "body": "Když na tebe agent čeká nebo skončí, doběhne dlouhý příkaz nebo něco selže. Každá událost má vlastní zvuk macOS, nebo tvůj vlastní z ~/Library/Sounds. Když se na ten panel díváš, zůstane potichu."
+  },
+  "updates": {
+    "kicker": "Aktualizace",
+    "title": "Nové verze přijdou za tebou.",
+    "body": "Zembil jednou denně zkontroluje aktualizace, stáhne je na pozadí a nainstaluje, až ho ukončíš. Až bude nová verze připravená, řekne ti to výřez."
+  },
+  "languages": {
+    "kicker": "Jazyky",
+    "title": "Mluví tvým jazykem.",
+    "body": "Zembil je ve 20 jazycích. Řídí se jazykem tvého Macu, nebo tím, který si vybereš v jeho nastavení.",
+    "site": "Tento web je zatím v těchto jazycích: {languages}.",
+    "current": "Jsi tady"
+  },
+  "privacy": {
+    "kicker": "Soukromí",
+    "title": "Tvoje práce zůstává na tvém Macu.",
+    "p1t": "Žádná telemetrie",
+    "p1": "Žádná analytika, žádné odesílání pádů, žádný účet.",
+    "p2t": "Čísla, ne slova",
+    "p2": "Statistiky agentů se čtou z místních souborů a ukládají se jen čísla.",
+    "p3t": "Žádná zvláštní oprávnění",
+    "p3": "Globální klávesa nepotřebuje oprávnění pro zpřístupnění a funguje i v polích pro heslo.",
+    "p4t": "Open source",
+    "p4": "Každý řádek je na GitHubu pod licencí Apache 2.0.",
+    "site": "Tento web nepoužívá cookies, sledovací kódy ani webová písma.",
+    "net": "Zembil jde online jen kvůli aktualizacím a, pokud zapneš účty Claude, kvůli načtení jejich limitů od Anthropicu."
+  },
+  "install": {
+    "kicker": "Instalace",
+    "title": "Pořiď si Zembil.",
+    "body": "Podepsaný přes Developer ID a notarizovaný Applem, takže se otevře jako kterákoli jiná aplikace pro Mac.",
+    "dmg": "Stáhnout .dmg",
+    "dmgNote": "Z GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "copyLabel": "Zkopírovat příkaz",
+    "requires": "Vyžaduje Mac s čipem Apple a macOS 26 nebo novější.",
+    "then": "Pak stiskni <kbd>F1</kbd>.",
+    "docs": "Přečti si úvodního průvodce"
+  },
+  "faq": {
+    "title": "Otázky",
+    "freeQ": "Je zdarma?",
+    "freeA": "Ano. Zembil je open source pod licencí Apache 2.0. Jméno Zembil, ikona a maskoti patří autorovi a licence se na ně nevztahuje.",
+    "keyQ": "Jakou klávesou se otevírá?",
+    "keyA": "Na začátku F1, nebo F2, pokud F1 už používá jiná aplikace. V Nastavení klikni na klávesu a stiskni libovolnou klávesu nebo kombinaci, která se ti hodí.",
+    "permQ": "Potřebuje zvláštní oprávnění?",
+    "permA": "Ne. Globální klávesa využívá systémovou službu klávesových zkratek, která o žádné oprávnění nežádá a funguje, i když má klávesnici pole pro heslo.",
+    "engineQ": "Na čem je postavený?",
+    "engineA": "Na terminálovém jádru Ghostty, libghostty, nad AppKitem a Core Animation. Je to nativní aplikace pro Mac, uvnitř žádný web view.",
+    "notchQ": "Můj Mac nemá výřez.",
+    "notchA": "Pak se z ostrůvku stane malá skleněná kapsle uprostřed řádku nabídek, na každém displeji bez výřezu.",
+    "storeQ": "Proč ne v Mac App Storu?",
+    "storeA": "Terminál musí spouštět tvůj skutečný shell, a to sandbox App Storu nedovolí. Stejně jako Ghostty, iTerm2 a WezTerm přichází Zembil z GitHubu, podepsaný a notarizovaný.",
+    "nameQ": "Co znamená „zembil“?",
+    "nameA": "Zembil je pletený košík. Ve starém Istanbulu ho lidé spouštěli z okna na provaze, aby si koupili chleba a nemuseli chodit dolů. Zembil sjíždí z horního okraje tvé obrazovky stejně.",
+    "agentsQ": "Kterým agentům výřez rozumí?",
+    "agentsA": "Claude Code hlásí Zembilu svůj stav přímo. U každého jiného příkazu uvidíš, kdy začal, jak dlouho běží a jak skončil, a programy, které hlásí průběh, plní kroužek.",
+    "more": "Další odpovědi v dokumentaci",
+    "updateQ": "Jak se aktualizuje?",
+    "updateA": "Sám. Zembil jednou denně hledá novou verzi, stáhne ji na pozadí a nainstaluje ji, až ho ukončíš. Když to v O aplikaci vypneš, jen ti dá vědět a nainstaluješ, kdy budeš chtít."
+  },
+  "footer": {
+    "madeBy": "Vytvořil",
+    "role": "Softwarový vývojář",
+    "license": "Kód pod licencí Apache 2.0. Jméno Zembil, ikona a maskoti licencí pokryté nejsou.",
+    "thanks": "Díky Ghostty, libghostty-spm, DisplayLink a autorům motivů.",
+    "source": "Zdroják na GitHubu",
+    "top": "Zpět nahoru",
+    "tagline": "Sjel z nebe v košíku.",
+    "docs": "Dokumentace"
+  },
+  "rec": {
+    "panel-drop": "F1 na skutečném Macu: panel sjede přes aplikace na celé obrazovce a zase vyjede nahoru.",
+    "split-drag": "Přetahování panelů do rozdělení v aplikaci.",
+    "notch-states": "Výřez, zatímco agent pracuje, ptá se a končí.",
+    "bat-life": "Netopýr pod skutečným výřezem: podřimuje, vysílá ozvěny, hraje si s ukazatelem.",
+    "settings-tour": "Skleněné nastavení, nahrané v aplikaci."
+  },
+  "a11y": {
+    "mascotBat": "Netopýr, {mood}",
+    "mascotCat": "Kočka Tekir, {mood}",
+    "mascotFlame": "Plamínek Alev, {mood}",
+    "mascotBasket": "Košík Zembil, {mood}"
+  },
+  "docs": {
+    "title": "Dokumentace Zembilu",
+    "pageTitle": "{title} · Dokumentace Zembilu",
+    "home": "Dokumentace",
+    "nav": "Dokumentace",
+    "menu": "Nabídka",
+    "search": "Hledat",
+    "searchLabel": "Hledat v dokumentaci",
+    "searchKey": "Stiskni / a hledej",
+    "searchNone": "Pro „{query}“ se nic nenašlo.",
+    "searchCount": "Výsledky: {count}",
+    "onThisPage": "Na této stránce",
+    "breadcrumbs": "Jsi tady",
+    "prev": "Předchozí",
+    "next": "Další",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "copyLabel": "Zkopírovat kód",
+    "note": "Poznámka",
+    "tip": "Tip",
+    "warning": "Upozornění",
+    "draft": "Tato stránka se ještě píše. Osnova níže ukazuje, co bude obsahovat.",
+    "sections": {
+      "start": "Začínáme",
+      "terminal": "Terminál",
+      "look": "Vzhled a zvuk",
+      "agents": "AI agenti",
+      "app": "Řádek nabídek a nastavení",
+      "help": "Nápověda"
+    }
+  }
+}

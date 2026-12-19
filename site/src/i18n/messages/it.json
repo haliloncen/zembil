@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Italiano",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · il terminale che scende dal notch",
+    "description": "Un terminale nativo per macOS che scende sopra ogni finestra. Liquid Glass, schede e split, 40 temi e una piccola creatura nel notch che ti avvisa quando i tuoi agenti hanno bisogno di te. Gratuito e open source.",
+    "ogAlt": "Il pannello di vetro di Zembil appeso al notch di un Mac, con la mascotte pipistrello sotto il notch."
+  },
+  "nav": {
+    "skip": "Vai al contenuto",
+    "home": "Home di Zembil",
+    "features": "Funzioni",
+    "themes": "Temi",
+    "mascots": "Mascotte",
+    "faq": "FAQ",
+    "download": "Scarica",
+    "language": "Lingua",
+    "languageList": "Scegli una lingua",
+    "appearance": "Aspetto",
+    "appearanceDark": "Scuro",
+    "appearanceLight": "Chiaro",
+    "appearanceAuto": "Come il Mac",
+    "untranslated": "Questa pagina non è ancora tradotta in {language}. Stai leggendo il testo inglese.",
+    "docs": "Guida"
+  },
+  "hero": {
+    "eyebrow": "Gratuito e open source · Mac con chip Apple · macOS 26 o successivo",
+    "title": "Il terminale che scende dal notch.",
+    "lead": "Zembil vive sopra le tue finestre. Premi un tasto e una lastra di Liquid Glass scende con le tue schede, i tuoi split e le tue shell. Premilo di nuovo e sparisce. Mentre lavori altrove, un piccolo pipistrello nel notch ti dice cosa sta combinando il terminale.",
+    "download": "Scarica per Mac",
+    "brew": "o con Homebrew",
+    "caption": "<kbd>F1</kbd> fa scendere Zembil dal notch. Ancora <kbd>F1</kbd> e sparisce."
+  },
+  "trailer": {
+    "play": "Riproduci il video",
+    "playLabel": "Riproduci il video. Viene caricato da YouTube.",
+    "frameTitle": "Zembil, il video",
+    "note": "Il video viene caricato da YouTube quando premi Play. Fino ad allora, questa pagina non gli chiede nulla.",
+    "english": "È in inglese."
+  },
+  "tabs": {
+    "kicker": "Schede e split",
+    "title": "Trascina una scheda su un bordo. Ed ecco uno split.",
+    "body": "Riordina le schede trascinandole. Portane una a sinistra, a destra, in alto o in basso nel terminale e lo spazio si apre per lei. Dividi dentro uno split quanto vuoi e ridimensiona ogni riquadro, e il pannello stesso, dai bordi."
+  },
+  "paths": {
+    "kicker": "Percorsi e link intelligenti",
+    "title": "Tieni premuto ⌘ e l’output diventa link.",
+    "body": "Zembil evidenzia i file, le cartelle e gli indirizzi che ha verificato essere reali. Fai <kbd>⌘</kbd>-clic su un file e si apre in un’anteprima proprio sopra il terminale. Una cartella si apre nel Finder, un link nel browser.",
+    "cmdLabel": "Tieni premuto ⌘",
+    "list": "<kbd>⌘Y</kbd> elenca tutti i percorsi e i link dell’output, dai più recenti.",
+    "editor": "<kbd>⌘O</kbd> nell’anteprima apre il file nel tuo editor, alla riga giusta.",
+    "folder": "Fai <kbd>⌥⌘</kbd>-clic su una cartella per guardarci dentro senza lasciare il terminale.",
+    "ssh": "Con <code>ssh</code> i link funzionano ancora; i percorsi sull’altra macchina vengono lasciati stare.",
+    "optCard": "Anteprima",
+    "optFolder": "Cartella",
+    "optList": "Elenco ⌘Y"
+  },
+  "themes": {
+    "kicker": "Temi",
+    "title": "Quaranta temi. Il vetro si adegua.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula e i nostri Grafit, Gün, Kâğıt e Buz: 40 in tutto, 28 scuri e 12 chiari. Il testo poco leggibile viene schiarito finché non lo è più, e ogni controllo prende il blu del tema."
+  },
+  "notch": {
+    "kicker": "L’isola nel notch",
+    "title": "I tuoi agenti fanno rapporto al notch.",
+    "body": "Mentre Claude Code o un comando lungo lavora, un anello di luce gira nel notch. Quando serve una risposta, diventa arancione e chiede. Quando ha finito, lo vedi, anche col pannello nascosto. Passaci sopra per vedere tutto quello che è in esecuzione.",
+    "stateLabel": "Mostra l’isola in uno stato",
+    "working": "Al lavoro",
+    "waiting": "In attesa",
+    "done": "Fatto",
+    "failed": "Fallito",
+    "capsuleTitle": "Niente notch? Una capsula.",
+    "capsuleBody": "Su uno schermo senza notch, una piccola capsula di vetro scuro si posa al centro della barra dei menu, con gli stessi stati, lo stesso timer e la stessa creatura. E non intralcia i menu delle altre app.",
+    "list": "Tutto ciò che gira",
+    "capsule": "Senza notch"
+  },
+  "running": {
+    "kicker": "Mentre lavora",
+    "title": "Guarda cosa fa ogni scheda.",
+    "body": "Un segno per ciò che gira e un indicatore per quanto consuma."
+  },
+  "resources": {
+    "kicker": "Quanto consuma una scheda",
+    "title": "Un indicatore su ogni scheda.",
+    "body": "Un piccolo indicatore in fondo alla scheda si riempie con ciò che usano i suoi processi. Passaci sopra per vedere l’ultimo minuto di CPU, memoria, GPU e i processi più affamati, riquadro per riquadro. Misura solo quando è visibile, e una scheda tranquilla non mostra proprio nulla."
+  },
+  "tools": {
+    "kicker": "Sa cosa gira",
+    "title": "Ogni strumento ha il suo simbolo.",
+    "body": "Zembil riconosce cosa gira in una scheda (un agente, un server di sviluppo, dei test, una build, un container o una shell remota) e gli dà un piccolo simbolo disegnato da noi, nella scheda, nel notch e nell’elenco.",
+    "agent": "Agente",
+    "tests": "Test",
+    "build": "Build",
+    "container": "Container",
+    "remote": "Shell remota",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Dashboard agenti",
+    "title": "Cosa hanno fatto i tuoi agenti, in un solo riquadro.",
+    "body": "Premi <kbd>⇧⌘A</kbd> e la dashboard si apre accanto alle tue schede come uno split. Riepilogo somma tutti gli agenti; ogni agente ha la sua scheda con i suoi modelli, progetti e sessioni più lunghe. Guarda oggi, gli ultimi 30 giorni o da sempre.",
+    "numbersOnly": "Solo numeri. I tuoi messaggi restano dove sono.",
+    "summary": "Riepilogo"
+  },
+  "menubar": {
+    "kicker": "Barra dei menu",
+    "title": "Zembil nella tua barra dei menu.",
+    "body": "Fai clic sul pipistrello nella barra dei menu per un piccolo pannello: mostra o nascondi il terminale, apri una nuova scheda, le impostazioni o gli agenti, e guarda cosa sta facendo ogni scheda. Ci sono anche i tuoi account Claude e gli aggiornamenti. Fai clic con il tasto destro per il menu classico.",
+    "click": "Clic",
+    "rightClick": "Clic destro"
+  },
+  "accounts": {
+    "kicker": "Account Claude",
+    "title": "Due account Claude, a un clic di distanza.",
+    "body": "Tieni fianco a fianco l’account Claude di lavoro e quello personale. Zembil mostra quanto hai usato dei limiti di ogni account e cambia account per te quando uno sta per esaurirsi. È disattivato finché non lo attivi.",
+    "f1": "Entrambi i limiti a colpo d’occhio: la finestra di 5 ore e la settimana.",
+    "f2": "Cambia da solo vicino a un limite, anche mentre Claude sta rispondendo.",
+    "f3": "Gli accessi restano nel tuo portachiavi; Zembil legge solo i limiti.",
+    "f4": "Dai a ogni account un soprannome; la barra dei menu può mostrarlo.",
+    "f5": "Una cronologia mostra ogni cambio, manuale o automatico, con i limiti di quel momento."
+  },
+  "mascots": {
+    "kicker": "Mascotte",
+    "title": "Qualcuno abita nel tuo notch.",
+    "body": "Il pipistrello pende dal notch mentre lavori. Sonnecchia quando non succede nulla, manda echi quando qualcosa gira, apre un’ala quando ha bisogno di te ed entrambe quando ha finito. I suoi occhi seguono il puntatore e, se ti trattieni, gioca. Preferisci un gatto, una fiamma o un cesto? Scegline un altro, o nessuno.",
+    "moodLabel": "Umore",
+    "idle": "Inattivo",
+    "busy": "Indaffarato",
+    "waiting": "In attesa",
+    "done": "Fatto",
+    "failed": "Fallito",
+    "asleep": "Dorme",
+    "bat": "Pipistrello",
+    "batText": "Nero come il notch, con gli occhi color menta. L’icona dell’app.",
+    "cat": "Tekir",
+    "catText": "Un gatto tigrato con le zampe oltre il bordo e un gomitolo per i giorni pieni.",
+    "flame": "Alev",
+    "flameText": "Una piccola fiamma viva. Più c’è da fare, più arde alta.",
+    "basket": "Zembil",
+    "basketText": "Un cesto intrecciato appeso a una corda. Scende con un biglietto quando servi tu."
+  },
+  "settings": {
+    "kicker": "Impostazioni",
+    "title": "Impostazioni di vetro, non moduli.",
+    "body": "Niente menu a comparsa e niente caselle anonime. Il cursore di uno slider è una lente, i temi sono terminali in miniatura, la dimensione del pannello si regola su una miniatura del tuo schermo e la scorciatoia è un tasto che registra sul posto.",
+    "sections": {
+      "appearance": "Aspetto",
+      "panel": "Pannello",
+      "shortcuts": "Tasti",
+      "notch": "Notch"
+    }
+  },
+  "pics": {
+    "tabsSplit": "Il pannello di Zembil con una scheda divisa in due terminali mentre un’altra scheda viene trascinata sulla metà inferiore di quello a destra; una lastra di vetro mostra dove si aprirà il nuovo split.",
+    "pathsMarks": "Il pannello di Zembil con l’output di Claude Code mentre ⌘ è premuto: ogni file, cartella e link verificato è sottolineato.",
+    "pathsCard": "L’anteprima che Zembil apre sopra il terminale per un file dell’output.",
+    "pathsFolder": "Una cartella dell’output aperta nell’anteprima: i suoi file più recenti con dimensioni ed età, e un pulsante Mostra nel Finder.",
+    "pathsList": "L’elenco ⌘Y sopra il terminale: tutti i percorsi e i link dell’output, prima quelli appena cambiati.",
+    "settingsAppearance": "Le impostazioni Aspetto di Zembil: i temi scuri e chiari come piccoli terminali, con Wombat scelto e un’anteprima del terminale.",
+    "notchWorking": "L’isola di Zembil nel notch mentre Claude Code lavora: un anello che gira a sinistra, il simbolo di Claude Code a destra.",
+    "notchWaiting": "Il riquadro dell’isola sotto il notch: Claude Code chiede il permesso di eseguire un comando, con un pulsante che apre la sua scheda.",
+    "notchDone": "Il riquadro dell’isola quando un comando finisce bene: pnpm test, 214 test superati.",
+    "notchFailed": "Il riquadro dell’isola quando un comando fallisce: cargo test, 3 test falliti.",
+    "notchList": "L’isola aperta passandoci sopra: tutto ciò che è in esecuzione, ognuno con il suo tempo.",
+    "notchCapsule": "Su uno schermo senza notch, la capsula di Zembil al centro della barra dei menu mentre Claude Code lavora.",
+    "runningCard": "La barra delle schede di Zembil con un indicatore su ogni scheda occupata e il riquadro delle risorse della prima: la CPU dell’ultimo minuto, la memoria, i processi e i più affamati.",
+    "tabsStrip": "La barra delle schede di Zembil, con un simbolo su ogni scheda per ciò che vi gira.",
+    "agentsSummary": "La dashboard degli agenti sulla scheda Riepilogo.",
+    "agentsClaude": "La dashboard degli agenti sulla scheda Claude Code: token, cache, sessioni, i totali e gli ultimi 30 giorni.",
+    "agentsCodex": "La dashboard degli agenti sulla scheda Codex: token, cache, sessioni, i totali e gli ultimi 30 giorni.",
+    "menuPanel": "Il pannello di Zembil sotto il suo elemento nella barra dei menu.",
+    "menuClassic": "Il menu classico che si apre facendo clic destro sul pipistrello nella barra dei menu.",
+    "accountsItem": "L’elemento degli account Claude nella barra dei menu in tre stati: tranquillo, ambra vicino al limite e rosso con la settimana esaurita.",
+    "accountsPanel": "Il pannello degli account Claude: l’uso delle 5 ore e della settimana dell’account attivo, tre account in ordine di priorità e il cambio automatico.",
+    "settingsPanel": "Le impostazioni Pannello di Zembil: una piccola copia dello schermo per posizione e dimensioni del pannello, i cursori e gli sfondi del pannello.",
+    "settingsShortcuts": "Le impostazioni Tasti di Zembil: il tasto F1 che mostra e nasconde il pannello, e le scorciatoie da tastiera dell’app.",
+    "settingsNotch": "Le impostazioni Notch di Zembil: un’anteprima del notch con il pipistrello, la scelta della mascotte e le opzioni del notch.",
+    "settingsSounds": "Le impostazioni Suoni di Zembil: un suono di macOS per ogni evento, come in attesa di te, agente finito o errore.",
+    "updateReady": "L’avviso dell’isola quando un aggiornamento è pronto, con i pulsanti Riavvia ora e Note di rilascio.",
+    "settingsFile": "La finestra delle impostazioni di Zembil dopo aver letto un file di impostazioni: un riquadro elenca cosa cambierebbe il file, con Annulla e Applica."
+  },
+  "transfer": {
+    "kicker": "File di impostazioni",
+    "title": "Porta la tua configurazione con te.",
+    "body": "Esporta tutte le impostazioni in un piccolo file e importalo su un altro Mac. Prima che cambi qualcosa, vedi esattamente cosa cambierà. Poi applica, oppure torna indietro entro 20 secondi."
+  },
+  "more": {
+    "title": "E le piccole cose",
+    "layouts": "Layout pronti mentre trascini, oppure da ⌥⌘1 a ⌥⌘8.",
+    "rename": "Rinomina una scheda sul posto; i titoli seguono la cartella o il programma.",
+    "ask": "Chiede conferma prima di chiudere una scheda in cui qualcosa è ancora in esecuzione.",
+    "tour": "Un breve tour al primo avvio, con il pipistrello come compagno di viaggio.",
+    "screens": "Si apre sullo schermo in cui si trova il puntatore, anche sopra le app a schermo intero.",
+    "login": "Può aprirsi al login e aspettare nella barra dei menu."
+  },
+  "sounds": {
+    "kicker": "Suoni e aggiornamenti",
+    "title": "Ti avvisa e si tiene aggiornato da solo.",
+    "cardKicker": "Suoni",
+    "cardTitle": "Un suono quando qualcosa ha bisogno di te.",
+    "body": "Quando un agente ti aspetta o finisce, un comando lungo termina o qualcosa fallisce. Ogni evento ha il suo suono di macOS, o uno tuo da ~/Library/Sounds. Resta in silenzio mentre guardi quella scheda."
+  },
+  "updates": {
+    "kicker": "Aggiornamenti",
+    "title": "Le nuove versioni arrivano da te.",
+    "body": "Zembil controlla una volta al giorno, scarica in background e installa quando esci. Il notch ti dice quando una versione è pronta."
+  },
+  "languages": {
+    "kicker": "Lingue",
+    "title": "Parla la tua lingua.",
+    "body": "Zembil è disponibile in 20 lingue. Segue la lingua del tuo Mac, o quella che scegli nelle sue impostazioni.",
+    "site": "Per ora questo sito è in {languages}.",
+    "current": "Sei qui"
+  },
+  "privacy": {
+    "kicker": "Privacy",
+    "title": "Il tuo lavoro resta sul tuo Mac.",
+    "p1t": "Nessuna telemetria",
+    "p1": "Niente analytics, niente invio di crash report, nessun account.",
+    "p2t": "Numeri, non parole",
+    "p2": "Le statistiche degli agenti vengono lette da file locali e si conservano solo i numeri.",
+    "p3t": "Nessun permesso speciale",
+    "p3": "Il tasto globale non richiede l’accesso ad Accessibilità e funziona anche nei campi password.",
+    "p4t": "Open source",
+    "p4": "Ogni riga di codice è su GitHub con licenza Apache 2.0.",
+    "site": "Questo sito non ha cookie, tracker né web font.",
+    "net": "Zembil va online solo per cercare aggiornamenti e, se attivi gli account Claude, per leggere i loro limiti da Anthropic."
+  },
+  "install": {
+    "kicker": "Installa",
+    "title": "Prendi Zembil.",
+    "body": "Firmato con un Developer ID e autenticato da Apple, quindi si apre come qualsiasi altra app per Mac.",
+    "dmg": "Scarica il .dmg",
+    "dmgNote": "Da GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyLabel": "Copia il comando",
+    "requires": "Richiede un Mac con chip Apple e macOS 26 o successivo.",
+    "then": "Poi premi <kbd>F1</kbd>.",
+    "docs": "Leggi la guida introduttiva"
+  },
+  "faq": {
+    "title": "Domande",
+    "freeQ": "È gratuito?",
+    "freeA": "Sì. Zembil è open source con licenza Apache 2.0. Il nome Zembil, l’icona e le mascotte appartengono al loro autore e non sono coperti dalla licenza.",
+    "keyQ": "Quale tasto lo apre?",
+    "keyA": "F1 all’inizio, oppure F2 se un’altra app usa già F1. Nelle Impostazioni fai clic sul tasto e premi qualsiasi tasto o combinazione ti piaccia.",
+    "permQ": "Servono permessi speciali?",
+    "permA": "No. Il tasto globale usa il servizio di scorciatoie del sistema, che non chiede alcun permesso e funziona anche quando la tastiera è in un campo password.",
+    "engineQ": "Su cosa si basa?",
+    "engineA": "Sul motore di terminale di Ghostty, libghostty, con AppKit e Core Animation. È un’app nativa per Mac, senza nessuna web view all’interno.",
+    "notchQ": "Il mio Mac non ha il notch.",
+    "notchA": "Allora l’isola diventa una piccola capsula di vetro al centro della barra dei menu, su ogni schermo senza notch.",
+    "storeQ": "Perché non sul Mac App Store?",
+    "storeA": "Un terminale deve avviare la tua vera shell, e la sandbox dell’App Store non lo permette. Come Ghostty, iTerm2 e WezTerm, Zembil arriva da GitHub, firmato e autenticato.",
+    "nameQ": "Cosa vuol dire “zembil”?",
+    "nameA": "Lo zembil è un cesto intrecciato. Nella vecchia Istanbul lo si calava dalla finestra con una corda per comprare il pane senza scendere le scale. Zembil scende dall’alto dello schermo allo stesso modo.",
+    "agentsQ": "Quali agenti capisce il notch?",
+    "agentsA": "Claude Code comunica il suo stato direttamente a Zembil. Per qualsiasi altro comando vedi quando parte, quanto dura e come finisce, e i programmi che segnalano l’avanzamento riempiono l’anello.",
+    "more": "Altre risposte nella documentazione",
+    "updateQ": "Come si aggiorna?",
+    "updateA": "Da solo. Zembil cerca una nuova versione una volta al giorno, la scarica in background e la installa quando esci. Disattiva questa opzione in Info e si limiterà ad avvisarti; installi tu quando vuoi."
+  },
+  "footer": {
+    "madeBy": "Creato da",
+    "role": "Sviluppatore software",
+    "license": "Codice con licenza Apache 2.0. Il nome Zembil, l’icona e le mascotte non sono coperti dalla licenza.",
+    "thanks": "Grazie a Ghostty, libghostty-spm, DisplayLink e agli autori dei temi.",
+    "source": "Codice su GitHub",
+    "top": "Torna su",
+    "tagline": "Sceso dal cielo in un cesto.",
+    "docs": "Documentazione"
+  },
+  "rec": {
+    "panel-drop": "F1 su un Mac vero: il pannello scende sopra le app a schermo intero e risale.",
+    "split-drag": "Schede trascinate negli split, nell’app.",
+    "notch-states": "Il notch mentre un agente lavora, chiede e finisce.",
+    "bat-life": "Il pipistrello sotto un vero notch: sonnecchia, manda echi, gioca con il puntatore.",
+    "settings-tour": "Le impostazioni di vetro, registrate nell’app."
+  },
+  "a11y": {
+    "mascotBat": "Il pipistrello, {mood}",
+    "mascotCat": "Tekir il gatto, {mood}",
+    "mascotFlame": "Alev la fiamma, {mood}",
+    "mascotBasket": "Zembil il cesto, {mood}"
+  },
+  "docs": {
+    "title": "Documentazione di Zembil",
+    "pageTitle": "{title} · Documentazione di Zembil",
+    "home": "Documentazione",
+    "nav": "Documentazione",
+    "menu": "Menu",
+    "search": "Cerca",
+    "searchLabel": "Cerca nella documentazione",
+    "searchKey": "Premi / per cercare",
+    "searchNone": "Nessun risultato per “{query}”.",
+    "searchCount": "Risultati: {count}",
+    "onThisPage": "In questa pagina",
+    "breadcrumbs": "Sei qui",
+    "prev": "Precedente",
+    "next": "Successiva",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copyLabel": "Copia il codice",
+    "note": "Nota",
+    "tip": "Suggerimento",
+    "warning": "Attenzione",
+    "draft": "Questa pagina è ancora in fase di scrittura. La struttura qui sotto mostra cosa tratterà.",
+    "sections": {
+      "start": "Per iniziare",
+      "terminal": "Il terminale",
+      "look": "Aspetto e suoni",
+      "agents": "Agenti AI",
+      "app": "Barra dei menu e impostazioni",
+      "help": "Aiuto"
+    }
+  }
+}

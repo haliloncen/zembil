@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Bahasa Indonesia",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · terminal yang turun dari notch",
+    "description": "Terminal macOS native yang turun di atas semua jendela. Liquid Glass, tab dan split, 40 tema, plus makhluk kecil di notch yang memberi tahu saat agen kamu butuh perhatian. Gratis dan open source.",
+    "ogAlt": "Panel kaca Zembil menggantung dari notch sebuah Mac, dengan maskot kelelawar di bawah notch."
+  },
+  "nav": {
+    "skip": "Langsung ke konten",
+    "home": "Beranda Zembil",
+    "features": "Fitur",
+    "themes": "Tema",
+    "mascots": "Maskot",
+    "faq": "FAQ",
+    "download": "Unduh",
+    "language": "Bahasa",
+    "languageList": "Pilih bahasa",
+    "appearance": "Tampilan",
+    "appearanceDark": "Gelap",
+    "appearanceLight": "Terang",
+    "appearanceAuto": "Ikuti Mac",
+    "untranslated": "Halaman ini belum diterjemahkan ke {language}. Kamu sedang membaca teks bahasa Inggris.",
+    "docs": "Dokumentasi"
+  },
+  "hero": {
+    "eyebrow": "Gratis dan open source · Mac dengan chip Apple · macOS 26 ke atas",
+    "title": "Terminal yang turun dari notch.",
+    "lead": "Zembil tinggal di atas jendela-jendelamu. Tekan satu tombol, selembar Liquid Glass meluncur turun lengkap dengan tab, split, dan shell-mu. Tekan lagi, ia menghilang. Saat kamu bekerja di tempat lain, seekor kelelawar kecil di notch memberi tahu apa yang sedang dikerjakan terminalmu.",
+    "download": "Unduh untuk Mac",
+    "brew": "atau lewat Homebrew",
+    "caption": "<kbd>F1</kbd> menurunkan Zembil dari notch. <kbd>F1</kbd> lagi, ia menghilang."
+  },
+  "tabs": {
+    "kicker": "Tab dan split",
+    "title": "Seret tab ke tepi. Jadilah split.",
+    "body": "Atur ulang urutan tab dengan menyeretnya. Tarik satu ke kiri, kanan, atas, atau bawah terminal, dan ruangnya langsung terbuka. Buat split di dalam split sedalam yang kamu mau, lalu ubah ukuran setiap panel, termasuk panel utamanya, dari tepinya."
+  },
+  "themes": {
+    "kicker": "Tema",
+    "title": "Empat puluh tema. Kacanya ikut menyesuaikan.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula, juga Grafit, Gün, Kâğıt, dan Buz buatan kami sendiri: total 40, 28 gelap dan 12 terang. Teks yang sulit dibaca dicerahkan sampai jelas, dan setiap kontrol memakai warna biru khas temanya."
+  },
+  "notch": {
+    "kicker": "Pulau notch",
+    "title": "Agenmu melapor ke notch.",
+    "body": "Saat Claude Code atau perintah panjang sedang berjalan, cincin cahaya berputar di notch. Saat butuh jawaban, cincinnya berubah oranye dan bertanya. Saat selesai, kamu langsung melihatnya, meski panel sedang tersembunyi. Arahkan kursor untuk melihat semua yang sedang berjalan.",
+    "stateLabel": "Tampilkan pulau dalam satu status",
+    "working": "Bekerja",
+    "waiting": "Menunggu",
+    "done": "Selesai",
+    "failed": "Gagal",
+    "capsuleTitle": "Tanpa notch? Jadi kapsul.",
+    "capsuleBody": "Di layar tanpa notch, kapsul kecil dari kaca gelap duduk di tengah bar menu, dengan status yang sama, timer yang sama, dan makhluk yang sama. Ia tidak menghalangi menu aplikasi lain.",
+    "list": "Semua yang berjalan",
+    "capsule": "Tanpa notch"
+  },
+  "running": {
+    "kicker": "Selama bekerja",
+    "title": "Lihat apa yang dikerjakan setiap tab.",
+    "body": "Tanda untuk apa yang berjalan, dan tombol putar untuk bebannya."
+  },
+  "resources": {
+    "kicker": "Biaya sebuah tab",
+    "title": "Indikator di setiap tab.",
+    "body": "Indikator kecil di ujung tab terisi sesuai pemakaian prosesnya. Arahkan kursor ke sana untuk melihat CPU, memori, GPU semenit terakhir, dan proses paling rakus, panel demi panel. Pengukuran hanya berjalan saat kamu melihatnya, dan tab yang tenang tidak menampilkan apa pun."
+  },
+  "tools": {
+    "kicker": "Tahu apa yang berjalan",
+    "title": "Setiap alat punya tandanya.",
+    "body": "Zembil mengenali apa yang berjalan di sebuah tab, entah agen, server dev, tes, build, kontainer, atau shell jarak jauh, lalu memberinya tanda kecil yang kami gambar sendiri, di tab, di notch, dan di daftar.",
+    "agent": "Agen",
+    "tests": "Tes",
+    "build": "Build",
+    "container": "Kontainer",
+    "remote": "Shell jarak jauh",
+    "git": "Git",
+    "cluster": "Kluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Dasbor agen",
+    "numbersOnly": "Hanya angka. Pesanmu tetap di tempatnya.",
+    "title": "Apa yang dikerjakan agen-agenmu, dalam satu bagian.",
+    "body": "Tekan <kbd>⇧⌘A</kbd>, dan dasbor terbuka di samping tab-tabmu seperti split. Ringkasan menjumlahkan semua agen; setiap agen punya tab sendiri dengan model, proyek, dan sesi terlamanya. Lihat hari ini, 30 hari terakhir, atau semua waktu.",
+    "summary": "Ringkasan"
+  },
+  "accounts": {
+    "kicker": "Akun Claude",
+    "title": "Dua akun Claude, cukup satu klik.",
+    "body": "Simpan akun Claude untuk kerja dan pribadi berdampingan. Zembil menunjukkan berapa banyak batas setiap akun yang sudah kamu pakai dan beralih untukmu saat salah satunya hampir habis. Fitur ini mati sampai kamu menyalakannya.",
+    "f1": "Kedua batas sekilas pandang: jendela 5 jam dan mingguan.",
+    "f2": "Beralih sendiri menjelang batas, bahkan saat Claude sedang menjawab.",
+    "f3": "Login tetap di rantai kuncimu; Zembil hanya membaca batasnya.",
+    "f4": "Beri setiap akun nama panggilan; bar menu bisa menampilkannya.",
+    "f5": "Riwayat menampilkan setiap peralihan, manual maupun otomatis, beserta batasnya saat itu."
+  },
+  "mascots": {
+    "kicker": "Maskot",
+    "title": "Ada yang tinggal di notch-mu.",
+    "moodLabel": "Suasana hati",
+    "idle": "Diam",
+    "busy": "Sibuk",
+    "waiting": "Menunggu",
+    "done": "Selesai",
+    "failed": "Gagal",
+    "asleep": "Tidur",
+    "bat": "Kelelawar",
+    "batText": "Hitam seperti notch, dengan mata hijau mint. Ikon aplikasinya.",
+    "cat": "Tekir",
+    "catText": "Kucing belang yang menjulurkan kaki ke tepi, dengan gulungan benang wol untuk hari-hari sibuk.",
+    "flame": "Alev",
+    "flameText": "Nyala api kecil yang hidup. Makin banyak kerjaan, makin tinggi apinya.",
+    "basket": "Zembil",
+    "basketText": "Keranjang anyaman bertali. Ia turun membawa kartu saat kamu dibutuhkan.",
+    "body": "Kelelawar bergantung di notch selama kamu bekerja. Ia terkantuk-kantuk saat tidak ada yang terjadi, memancarkan gema saat ada yang berjalan, membuka satu sayap saat membutuhkanmu, dan kedua sayap saat selesai. Matanya mengikuti penunjukmu, dan kalau kamu berlama-lama, ia mengajak bermain. Lebih suka kucing, api, atau keranjang? Pilih yang lain, atau tanpa maskot."
+  },
+  "settings": {
+    "kicker": "Pengaturan",
+    "title": "Pengaturan dari kaca, bukan formulir.",
+    "body": "Tanpa menu pop-up dan tanpa kotak centang biasa. Kenop slider berupa lensa, tema tampil sebagai terminal mini, ukuran panel diatur di miniatur layarmu, dan pintasan berupa tutup tombol yang langsung merekam di tempat.",
+    "sections": {
+      "appearance": "Tampilan",
+      "panel": "Panel",
+      "shortcuts": "Pintasan",
+      "notch": "Notch"
+    }
+  },
+  "transfer": {
+    "kicker": "File pengaturan",
+    "title": "Bawa setelanmu ke mana saja.",
+    "body": "Ekspor semua pengaturan ke satu file kecil, lalu impor di Mac lain. Sebelum ada yang berubah, kamu melihat persis apa yang akan berubah. Lalu terapkan, atau batalkan dalam 20 detik."
+  },
+  "more": {
+    "title": "Dan hal-hal kecil lainnya",
+    "layouts": "Tata letak siap pakai saat menyeret, atau ⌥⌘1 sampai ⌥⌘8.",
+    "rename": "Ganti nama tab di tempat; judulnya mengikuti folder atau program.",
+    "ask": "Bertanya dulu sebelum menutup tab yang masih menjalankan sesuatu.",
+    "tour": "Tur singkat saat pertama kali dibuka, ditemani si kelelawar.",
+    "screens": "Terbuka di layar tempat kursormu berada, termasuk di atas aplikasi layar penuh.",
+    "login": "Bisa terbuka saat login dan menunggu di bar menu."
+  },
+  "languages": {
+    "kicker": "Bahasa",
+    "title": "Bicara dalam bahasamu.",
+    "body": "Zembil tersedia dalam 20 bahasa. Ia mengikuti bahasa Mac-mu, atau bahasa yang kamu pilih di pengaturannya.",
+    "site": "Untuk saat ini, situs ini tersedia dalam {languages}.",
+    "current": "Kamu di sini"
+  },
+  "privacy": {
+    "kicker": "Privasi",
+    "p1t": "Tanpa telemetri",
+    "p1": "Tanpa analitik, tanpa unggahan laporan crash, tanpa akun.",
+    "p2t": "Angka, bukan kata-kata",
+    "p2": "Statistik agen dibaca dari file lokal, dan hanya angkanya yang disimpan.",
+    "p3t": "Tanpa izin khusus",
+    "p3": "Tombol global tidak butuh akses aksesibilitas dan tetap berfungsi di kolom kata sandi.",
+    "p4t": "Open source",
+    "p4": "Setiap baris kodenya ada di GitHub dengan lisensi Apache 2.0.",
+    "site": "Situs ini tanpa cookie, tanpa pelacak, dan tanpa font web.",
+    "title": "Pekerjaanmu tetap di Mac-mu.",
+    "net": "Zembil hanya terhubung ke internet untuk mencari pembaruan dan, jika kamu menyalakan Akun Claude, untuk membaca batasnya dari Anthropic."
+  },
+  "install": {
+    "kicker": "Instal",
+    "title": "Dapatkan Zembil.",
+    "body": "Ditandatangani dengan Developer ID dan dinotarisasi oleh Apple, jadi terbuka seperti aplikasi Mac lainnya.",
+    "dmg": "Unduh .dmg",
+    "dmgNote": "Dari GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "copyLabel": "Salin perintahnya",
+    "requires": "Butuh Mac dengan chip Apple dan macOS 26 atau yang lebih baru.",
+    "then": "Lalu tekan <kbd>F1</kbd>.",
+    "docs": "Baca panduan memulai"
+  },
+  "faq": {
+    "title": "Pertanyaan",
+    "freeQ": "Apakah gratis?",
+    "freeA": "Ya. Zembil adalah open source dengan lisensi Apache 2.0. Nama Zembil, ikon, dan maskotnya milik pembuatnya dan tidak termasuk dalam lisensi.",
+    "keyQ": "Tombol apa yang membukanya?",
+    "permQ": "Apakah butuh izin khusus?",
+    "permA": "Tidak. Tombol global memakai layanan hot key bawaan sistem, yang tidak meminta izin apa pun dan tetap berfungsi saat kolom kata sandi sedang memegang keyboard.",
+    "engineQ": "Dibangun di atas apa?",
+    "engineA": "Mesin terminal Ghostty, libghostty, di atas AppKit dan Core Animation. Ini aplikasi Mac native, tanpa web view di dalamnya.",
+    "notchQ": "Mac saya tidak punya notch.",
+    "notchA": "Kalau begitu, pulaunya berubah jadi kapsul kaca kecil di tengah bar menu, di setiap layar tanpa notch.",
+    "storeQ": "Kenapa tidak di Mac App Store?",
+    "storeA": "Terminal harus menjalankan shell aslimu, dan sandbox App Store tidak mengizinkannya. Seperti Ghostty, iTerm2, dan WezTerm, Zembil hadir dari GitHub, sudah ditandatangani dan dinotarisasi.",
+    "nameQ": "Apa arti “zembil”?",
+    "nameA": "Zembil adalah keranjang anyaman. Di Istanbul tempo dulu, orang menurunkannya dari jendela dengan tali untuk membeli roti tanpa harus turun tangga. Zembil turun dari atas layarmu dengan cara yang sama.",
+    "agentsQ": "Agen apa saja yang dipahami notch?",
+    "agentsA": "Claude Code melaporkan statusnya langsung ke Zembil. Perintah lain tetap terlihat kapan mulai, berapa lama berjalan, dan bagaimana berakhir, dan program yang melaporkan progres akan mengisi cincinnya.",
+    "more": "Jawaban lainnya ada di dokumentasi",
+    "keyA": "Awalnya F1, atau F2 jika aplikasi lain sudah memakai F1. Di Pengaturan, klik gambar tombolnya lalu tekan tombol atau kombinasi apa pun yang kamu suka.",
+    "updateQ": "Bagaimana cara memperbaruinya?",
+    "updateA": "Dengan sendirinya. Zembil mencari versi baru sekali sehari, mengunduhnya di latar belakang, dan memasangnya saat kamu keluar. Matikan itu di Tentang, dan Zembil hanya memberitahumu; kamu yang memasang kapan saja kamu mau."
+  },
+  "footer": {
+    "madeBy": "Dibuat oleh",
+    "role": "Pengembang perangkat lunak",
+    "license": "Kode dengan lisensi Apache 2.0. Nama Zembil, ikon, dan maskotnya tidak termasuk dalam lisensi.",
+    "thanks": "Terima kasih untuk Ghostty, libghostty-spm, DisplayLink, dan para pembuat tema.",
+    "source": "Kode sumber di GitHub",
+    "top": "Kembali ke atas",
+    "tagline": "Turun dari langit dalam sebuah keranjang.",
+    "docs": "Dokumentasi"
+  },
+  "rec": {
+    "panel-drop": "F1 di Mac sungguhan: panel turun di atas aplikasi layar penuh lalu naik kembali.",
+    "split-drag": "Menyeret tab menjadi split di aplikasi.",
+    "notch-states": "Notch saat agen bekerja, bertanya, dan selesai.",
+    "settings-tour": "Pengaturan kaca, direkam di aplikasi.",
+    "bat-life": "Kelelawar di bawah notch sungguhan: terkantuk-kantuk, memancarkan gema, bermain dengan penunjuk."
+  },
+  "a11y": {
+    "mascotBat": "Si kelelawar, {mood}",
+    "mascotCat": "Tekir si kucing, {mood}",
+    "mascotFlame": "Alev si api, {mood}",
+    "mascotBasket": "Zembil si keranjang, {mood}"
+  },
+  "trailer": {
+    "play": "Putar video",
+    "playLabel": "Putar video. Video dimuat dari YouTube.",
+    "frameTitle": "Zembil, videonya",
+    "note": "Video dimuat dari YouTube saat kamu menekan Putar. Sebelum itu, halaman ini tidak meminta apa pun darinya.",
+    "english": "Videonya berbahasa Inggris."
+  },
+  "paths": {
+    "kicker": "Jalur dan tautan pintar",
+    "title": "Tahan ⌘, dan keluaran berubah menjadi tautan.",
+    "body": "Zembil menandai file, folder, dan alamat yang sudah diperiksanya benar-benar ada. <kbd>⌘</kbd>-klik sebuah file, dan file itu terbuka di kartu pratinjau tepat di atas terminal. Folder terbuka di Finder, tautan di browser-mu.",
+    "cmdLabel": "Tahan ⌘",
+    "list": "<kbd>⌘Y</kbd> mendaftar setiap jalur dan tautan di keluaran, yang terbaru lebih dulu.",
+    "editor": "<kbd>⌘O</kbd> di kartu membuka file di editormu, pada baris yang tepat.",
+    "folder": "<kbd>⌥⌘</kbd>-klik sebuah folder untuk melihat isinya tanpa meninggalkan terminal.",
+    "ssh": "Lewat <code>ssh</code>, tautan tetap berfungsi; jalur di mesin lain dibiarkan apa adanya.",
+    "optCard": "Kartu pratinjau",
+    "optFolder": "Folder",
+    "optList": "Daftar ⌘Y"
+  },
+  "menubar": {
+    "kicker": "Bar menu",
+    "title": "Zembil di bar menumu.",
+    "body": "Klik kelelawar di bar menu untuk membuka panel kecil: tampilkan atau sembunyikan terminal, buka tab baru, pengaturan, atau agen, dan lihat apa yang sedang dikerjakan setiap tab. Akun Claude dan pembaruanmu juga ada di sana. Klik kanan untuk membuka menu klasik.",
+    "click": "Klik",
+    "rightClick": "Klik kanan"
+  },
+  "pics": {
+    "tabsSplit": "Panel Zembil dengan satu tab terbagi menjadi dua terminal, sementara tab lain diseret ke setengah bawah terminal kanan; pelat kaca menunjukkan tempat split baru akan terbuka.",
+    "pathsMarks": "Panel Zembil dengan keluaran Claude Code saat ⌘ ditahan: setiap file, folder, dan tautan yang sudah diperiksa digarisbawahi.",
+    "pathsCard": "Kartu pratinjau yang dibuka Zembil di atas terminal untuk sebuah file di keluaran.",
+    "pathsFolder": "Folder dari keluaran yang dibuka di kartu: file-file terbarunya dengan ukuran dan umurnya, serta tombol Tampilkan di Finder.",
+    "pathsList": "Daftar ⌘Y di atas terminal: setiap jalur dan tautan di keluaran, yang baru saja berubah lebih dulu.",
+    "settingsAppearance": "Pengaturan Tampilan Zembil: tema gelap dan terang sebagai terminal kecil, Wombat terpilih, dan pratinjau terminal dengan tema itu.",
+    "notchWorking": "Pulau Zembil di notch saat Claude Code bekerja: cincin berputar di kiri, tanda Claude Code di kanan.",
+    "notchWaiting": "Kartu pulau di bawah notch: Claude Code meminta izin menjalankan perintah, dengan tombol yang membuka tabnya.",
+    "notchDone": "Kartu pulau saat perintah selesai dengan baik: pnpm test, 214 tes lulus.",
+    "notchFailed": "Kartu pulau saat perintah gagal: cargo test, 3 tes gagal.",
+    "notchList": "Pulau yang terbuka saat kursor diarahkan: semua yang sedang berjalan, masing-masing dengan waktunya.",
+    "notchCapsule": "Di layar tanpa notch: kapsul Zembil di tengah bar menu saat Claude Code bekerja.",
+    "runningCard": "Strip tab Zembil dengan indikator di setiap tab yang sibuk, dan kartu sumber daya tab pertama: CPU semenit terakhir, memori, proses, dan yang paling rakus.",
+    "tabsStrip": "Strip tab Zembil, dengan tanda di setiap tab untuk apa yang berjalan di dalamnya.",
+    "agentsSummary": "Dasbor agen di tab Ringkasan.",
+    "agentsClaude": "Dasbor agen di tab Claude Code: token, cache, sesi, total, dan 30 hari terakhir.",
+    "agentsCodex": "Dasbor agen di tab Codex: token, cache, sesi, total, dan 30 hari terakhir.",
+    "menuPanel": "Panel Zembil di bawah item bar menunya.",
+    "menuClassic": "Menu klasik yang terbuka saat kamu mengklik kanan kelelawar di bar menu.",
+    "accountsItem": "Item akun Claude di bar menu dalam tiga keadaan: tenang, kuning tua mendekati batas, dan merah saat jatah minggu habis.",
+    "accountsPanel": "Panel akun Claude: pemakaian 5 jam dan mingguan akun aktif, tiga akun menurut prioritas, dan peralihan otomatis.",
+    "settingsPanel": "Pengaturan Panel Zembil: salinan kecil layar untuk letak dan ukuran panel, penggeser, dan latar panel.",
+    "settingsShortcuts": "Pengaturan Pintasan Zembil: tombol F1 yang menampilkan dan menyembunyikan panel, serta pintasan keyboard aplikasi.",
+    "settingsNotch": "Pengaturan Notch Zembil: pratinjau notch dengan kelelawar, pemilih maskot, dan opsi notch.",
+    "settingsSounds": "Pengaturan Suara Zembil: suara macOS untuk setiap kejadian, seperti menunggumu, agen selesai, atau galat.",
+    "updateReady": "Pemberitahuan pulau saat pembaruan siap, dengan tombol Mulai Ulang dan Catatan Rilis.",
+    "settingsFile": "Jendela pengaturan Zembil setelah membaca file pengaturan: sebuah kartu mendaftar apa yang akan diubah file itu, dengan Batal dan Terapkan."
+  },
+  "sounds": {
+    "kicker": "Suara dan pembaruan",
+    "title": "Ia memberitahumu, dan selalu memperbarui dirinya.",
+    "cardKicker": "Suara",
+    "cardTitle": "Suara saat ada yang membutuhkanmu.",
+    "body": "Saat agen menunggumu atau selesai, perintah panjang berakhir, atau sesuatu gagal. Setiap peristiwa punya suara macOS sendiri, atau suaramu sendiri dari ~/Library/Sounds. Zembil tetap diam selama kamu sedang melihat tab itu."
+  },
+  "updates": {
+    "kicker": "Pembaruan",
+    "title": "Versi baru datang sendiri kepadamu.",
+    "body": "Zembil memeriksa sekali sehari, mengunduh di latar belakang, dan memasang saat kamu keluar. Notch memberitahumu saat pembaruan siap."
+  },
+  "docs": {
+    "title": "Dokumentasi Zembil",
+    "pageTitle": "{title} · Dokumentasi Zembil",
+    "home": "Dokumentasi",
+    "nav": "Dokumentasi",
+    "menu": "Menu",
+    "search": "Cari",
+    "searchLabel": "Cari di dokumentasi",
+    "searchKey": "Tekan / untuk mencari",
+    "searchNone": "Tidak ada hasil untuk “{query}”.",
+    "searchCount": "Hasil: {count}",
+    "onThisPage": "Di halaman ini",
+    "breadcrumbs": "Kamu di sini",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "copy": "Salin",
+    "copied": "Tersalin",
+    "copyLabel": "Salin kodenya",
+    "note": "Catatan",
+    "tip": "Tips",
+    "warning": "Peringatan",
+    "draft": "Halaman ini masih ditulis. Kerangka di bawah menunjukkan apa saja yang akan dibahas.",
+    "sections": {
+      "start": "Memulai",
+      "terminal": "Terminal",
+      "look": "Tampilan dan suara",
+      "agents": "Agen AI",
+      "app": "Bar menu dan pengaturan",
+      "help": "Bantuan"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+---
+// Themes: the app's own Appearance settings, its gallery of themes drawn as small terminals (the docs' picture
+// settings-appearance, light too).
+import T from '../T.astro';
+import AppShot from '../AppShot.astro';
+---
+<section id="themes" class="sec" aria-labelledby="themes-title">
+  <div class="wrap sec-grid flip">
+    <div class="sec-text reveal">
+      <p class="kicker"><T k="themes.kicker" /></p>
+      <h2 class="title" id="themes-title"><T k="themes.title" /></h2>
+      <p class="lead"><T k="themes.body" /></p>
+    </div>
+    <figure class="shot-frame window reveal" style="--d:.1s">
+      <AppShot id="settings-appearance" set="docs" alt="pics.settingsAppearance" />
+    </figure>
+  </div>
+</section>

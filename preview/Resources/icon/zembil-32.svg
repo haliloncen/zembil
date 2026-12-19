@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+<title>Zembil, 32 px</title>
+<!-- Drawn on the 32 px grid, not shrunk: body 3 to 29 as in Apple's own icons, one rib per wing, larger eyes, no rings, no toes. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb996"/><stop offset=".5" stop-color="#6fe7c4"/><stop offset="1" stop-color="#e2fff6"/></linearGradient>
+<linearGradient id="w" x1="0" y1="6" x2="0" y2="15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0b1114"/><stop offset="1" stop-color="#26343a"/></linearGradient>
+<linearGradient id="e" x1="0" y1="14" x2="0" y2="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#72e3bf"/><stop offset=".5" stop-color="#b4fce3"/><stop offset="1" stop-color="#edfff9"/></linearGradient>
+<filter id="d" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation=".8"/></filter>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><path d="M13.35 3H18.65C21.63 3 23.12 3 24.72 3.51C26.48 4.14 27.86 5.52 28.49 7.28C29 8.88 29 10.37 29 13.35V18.65C29 21.63 29 23.12 28.49 24.72C27.86 26.48 26.48 27.86 24.72 28.49C23.12 29 21.63 29 18.65 29H13.35C10.37 29 8.88 29 7.28 28.49C5.52 27.86 4.14 26.48 3.51 24.72C3 23.12 3 21.63 3 18.65V13.35C3 10.37 3 8.88 3.51 7.28C4.14 5.52 5.52 4.14 7.28 3.51C8.88 3 10.37 3 13.35 3Z" fill="#fff"/></mask>
+</defs>
+<g fill="none" stroke="#000" stroke-opacity=".055" stroke-linejoin="round" transform="translate(0 .3)"><path d="M13.35 3H18.65C21.63 3 23.12 3 24.72 3.51C26.48 4.14 27.86 5.52 28.49 7.28C29 8.88 29 10.37 29 13.35V18.65C29 21.63 29 23.12 28.49 24.72C27.86 26.48 26.48 27.86 24.72 28.49C23.12 29 21.63 29 18.65 29H13.35C10.37 29 8.88 29 7.28 28.49C5.52 27.86 4.14 26.48 3.51 24.72C3 23.12 3 21.63 3 18.65V13.35C3 10.37 3 8.88 3.51 7.28C4.14 5.52 5.52 4.14 7.28 3.51C8.88 3 10.37 3 13.35 3Z" stroke-width="4"/><path d="M13.35 3H18.65C21.63 3 23.12 3 24.72 3.51C26.48 4.14 27.86 5.52 28.49 7.28C29 8.88 29 10.37 29 13.35V18.65C29 21.63 29 23.12 28.49 24.72C27.86 26.48 26.48 27.86 24.72 28.49C23.12 29 21.63 29 18.65 29H13.35C10.37 29 8.88 29 7.28 28.49C5.52 27.86 4.14 26.48 3.51 24.72C3 23.12 3 21.63 3 18.65V13.35C3 10.37 3 8.88 3.51 7.28C4.14 5.52 5.52 4.14 7.28 3.51C8.88 3 10.37 3 13.35 3Z" stroke-width="2"/></g>
+<g mask="url(#m)">
+<path d="M2 2H30V30H2Z" fill="url(#bg)"/>
+<path d="M13.35 3H18.65C21.63 3 23.12 3 24.72 3.51C26.48 4.14 27.86 5.52 28.49 7.28C29 8.88 29 10.37 29 13.35V18.65C29 21.63 29 23.12 28.49 24.72C27.86 26.48 26.48 27.86 24.72 28.49C23.12 29 21.63 29 18.65 29H13.35C10.37 29 8.88 29 7.28 28.49C5.52 27.86 4.14 26.48 3.51 24.72C3 23.12 3 21.63 3 18.65V13.35C3 10.37 3 8.88 3.51 7.28C4.14 5.52 5.52 4.14 7.28 3.51C8.88 3 10.37 3 13.35 3Z" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>
+<g fill="#02382d" fill-opacity=".36" filter="url(#d)" transform="translate(0 1)"><path d="M10 3H22V5H10Z"/><path d="M7.700 15C7.700 11 11 7 13 7H19C21 7 24.300 11 24.300 15L23.600 27L19 22H13L8.400 27Z"/></g>
+<path d="M9.200 3H22.800C22.200 3 22 3.300 22 3.800C22 4.700 21.600 5 20.800 5H11.200C10.400 5 10 4.700 10 3.800C10 3.300 9.800 3 9.200 3Z"/>
+<path d="M14 5H15V8H14ZM17 5H18V8H17Z"/><path d="M13.500 9C13.500 7.500 14.500 7 16 7S18.500 7.500 18.500 9Z"/>
+<path d="M8 17C7.700 20.800 8.200 24.600 9.200 26.800C9.400 27.200 9.700 27.200 10 27C12.200 25.700 14 23.700 15 21Z" fill="#05090b"/>
+<path d="M9.100 20C9.100 22.200 9.400 23.900 9.900 25.300C11.200 24.300 12.200 23.200 13 21.800Z" fill="#22a583"/>
+<g transform="matrix(-1 0 0 1 32 0)"><path d="M8 17C7.700 20.800 8.200 24.600 9.200 26.800C9.400 27.200 9.700 27.200 10 27C12.200 25.700 14 23.700 15 21Z" fill="#05090b"/>
+<path d="M9.100 20C9.100 22.200 9.400 23.900 9.900 25.300C11.200 24.300 12.200 23.200 13 21.800Z" fill="#22a583"/></g>
+<path d="M16 11C20.700 11 23.600 13.300 23.600 17S20.500 22.500 16 22.500S8.400 20.700 8.400 17S11.300 11 16 11Z" fill="#0a1012"/>
+<g><path d="M10 17C10 15 11 14 12.500 14S15 15 15 17S14 20 12.500 20S10 19 10 17Z" fill="url(#e)"/><rect x="11" y="15" width="3" height="4" rx="1.100" fill="#04140f"/><path d="M11 15H12V16H11Z" fill="#fff"/></g><g transform="translate(7 0)"><path d="M10 17C10 15 11 14 12.500 14S15 15 15 17S14 20 12.500 20S10 19 10 17Z" fill="url(#e)"/><rect x="11" y="15" width="3" height="4" rx="1.100" fill="#04140f"/><path d="M11 15H12V16H11Z" fill="#fff"/></g>
+<path d="M12.700 6.500C10 8 8 11 7.800 14.900C10.300 12.700 13 11.700 16.500 11.700V8.700C15.300 7 14 6 12.700 6.500Z" fill="url(#w)"/>
+<path d="M11.700 8.300C10.300 9.900 9.700 11.200 9.500 13" fill="none" stroke="#b5e6d9" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/>
+<g transform="matrix(-1 0 0 1 32 0)"><path d="M12.700 6.500C10 8 8 11 7.800 14.900C10.300 12.700 13 11.700 16.500 11.700V8.700C15.300 7 14 6 12.700 6.500Z" fill="url(#w)"/>
+<path d="M11.700 8.300C10.300 9.900 9.700 11.200 9.500 13" fill="none" stroke="#b5e6d9" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/></g>
+<path d="M7.700 15C10 12.600 12.800 11.500 16 11.500S22 12.600 24.300 15" fill="none" stroke="#d2f7ea" stroke-width="1" stroke-linecap="round"/>
+</g>
+</svg>

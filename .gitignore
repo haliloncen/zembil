@@ -1,0 +1,24 @@
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.claude/worktrees/
+/out/
+__pycache__/
+/dist/
+node_modules/
+.astro/
+# Signing material and secrets never go into the repository (docs/ci.md, Secrets).
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+.env*
+!.env.example
+# The developer's portrait for About (bundle.sh copies it when present); a personal photo, never committed.
+preview/Resources/developer.*

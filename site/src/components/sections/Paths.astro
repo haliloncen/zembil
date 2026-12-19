@@ -1,0 +1,27 @@
+---
+// Smart paths and links: the app's own pictures of the same terminal with ⌘ held, a file in the preview card, a folder
+// in the card and the ⌘Y list (PICTURES.md, paths-*), chosen with the tabs above them.
+import T from '../T.astro';
+import Picker from '../Picker.astro';
+const keys = ['list', 'editor', 'folder', 'ssh'];
+---
+<section id="paths" class="sec" aria-labelledby="paths-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="paths.kicker" /></p>
+      <h2 class="title" id="paths-title"><T k="paths.title" /></h2>
+      <p class="lead"><T k="paths.body" html /></p>
+    </div>
+    <div class="reveal" style="--d:.1s">
+      <Picker id="paths" label="paths.kicker" selected="card" options={[
+        { value: 'marks', label: 'paths.cmdLabel', pic: 'paths-marks', alt: 'pics.pathsMarks' },
+        { value: 'card', label: 'paths.optCard', pic: 'paths-card', alt: 'pics.pathsCard' },
+        { value: 'folder', label: 'paths.optFolder', pic: 'paths-folder', alt: 'pics.pathsFolder' },
+        { value: 'list', label: 'paths.optList', pic: 'paths-list', alt: 'pics.pathsList' },
+      ]} />
+    </div>
+    <ul class="pk-grid">
+      {keys.map((k, i) => <li class="pk glass reveal" style={`--d:${i * 0.05}s`} data-light><p><T k={`paths.${k}`} html /></p></li>)}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · hi (Hindi)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड आपके डेस्कटॉप फ़ोल्डर को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड आपके दस्तावेज़ फ़ोल्डर को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड आपके डाउनलोड फ़ोल्डर को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड किसी हटाने योग्य डिस्क को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड किसी नेटवर्क डिस्क को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड आपके स्थानीय नेटवर्क को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड किसी दूसरे ऐप को नियंत्रित करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड माइक्रोफ़ोन को ऐक्सेस करना चाहती है।";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "टर्मिनल में आपके द्वारा चलाई गई एक कमांड कैमरा को ऐक्सेस करना चाहती है।";

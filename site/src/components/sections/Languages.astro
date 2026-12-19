@@ -1,0 +1,33 @@
+---
+import T from '../T.astro';
+import { locales, localeHref } from '../../i18n/locales.mjs';
+import { translator } from '../../i18n/t';
+const { lang, tag, fallback } = Astro.locals.i18n;
+// The app has all 20; the site says honestly which languages it is written in so far, named in the language of the
+// sentence around them (English where this page still shows that sentence in English).
+const complete = locales.filter((l) => translator(l.path).missing.length === 0);
+const listTag = fallback('languages.site') ? 'en' : tag;
+const names = new Intl.DisplayNames([listTag], { type: 'language' });
+const siteLanguages = complete.length < locales.length ? new Intl.ListFormat(listTag, { type: 'conjunction' }).format(complete.map((l) => names.of(l.tag) ?? l.english)) : null;
+// "Hello" in each language of the site, for the turning word.
+const hello: Record<string, string> = { en: 'Hello', tr: 'Merhaba', de: 'Hallo', fr: 'Bonjour', es: 'Hola', it: 'Ciao', 'pt-br': 'Olá', nl: 'Hallo', pl: 'Cześć', ru: 'Привет', uk: 'Привіт', ja: 'こんにちは', ko: '안녕하세요', 'zh-hans': '你好', 'zh-hant': '你好', sv: 'Hej', cs: 'Ahoj', id: 'Halo', vi: 'Xin chào', hi: 'नमस्ते' };
+---
+<section id="languages" class="sec" aria-labelledby="lang-title">
+  <div class="wrap lang-wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="languages.kicker" /></p>
+      <h2 class="title" id="lang-title"><T k="languages.title" /></h2>
+      <p class="lead"><T k="languages.body" />{siteLanguages && <Fragment> <T k="languages.site" vars={{ languages: siteLanguages }} /></Fragment>}</p>
+    </div>
+    <div class="hello reveal" aria-hidden="true" data-alive id="hello">
+      {locales.map((l, i) => <span lang={l.tag} class={l.path === lang ? 'on' : ''} data-i={i}>{hello[l.path]}</span>)}
+    </div>
+    <ul class="lang-grid reveal">
+      {locales.map((l) => (
+        <li><a class="glass lchip" href={localeHref(l.path)} hreflang={l.tag} lang={l.tag} aria-current={l.path === lang ? 'page' : undefined} data-light>
+          <span>{l.name}</span>{l.path === lang && <small><T k="languages.current" /></small>}
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>works.halil.zembil</string>
+	<key>CFBundleName</key>
+	<string>Zembil</string>
+	<key>CFBundleDisplayName</key>
+	<string>Zembil</string>
+	<key>CFBundleExecutable</key>
+	<string>Zembil</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>CFBundleIconFile</key>
+	<string>Zembil</string>
+	<key>CFBundleIconName</key>
+	<string>Zembil</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>tr</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>it</string>
+		<string>pt-BR</string>
+		<string>nl</string>
+		<string>pl</string>
+		<string>ru</string>
+		<string>uk</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>sv</string>
+		<string>cs</string>
+		<string>id</string>
+		<string>vi</string>
+		<string>hi</string>
+	</array>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSSupportsSuddenTermination</key>
+	<false/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>A command you ran in the terminal wants to access your Desktop folder.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>A command you ran in the terminal wants to access your Documents folder.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>A command you ran in the terminal wants to access your Downloads folder.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>A command you ran in the terminal wants to access a removable disk.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>A command you ran in the terminal wants to access a network disk.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>A command you ran in the terminal wants to access your local network.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>A command you ran in the terminal wants to control another app.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>A command you ran in the terminal wants to access the microphone.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>A command you ran in the terminal wants to access the camera.</string>
+	<key>SUPublicEDKey</key>
+	<string>226ZXy2XK/kIYBk3N3rRtwTaT2QY88sMs/zJ9KjjCJk=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+</dict>
+</plist>

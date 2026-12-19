@@ -1,0 +1,29 @@
+---
+// Gradients and filters shared by every drawing on the page. Kept in the document (not display:none) so that
+// url(#…) references from other inline SVGs resolve in every browser.
+---
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- bat, after the app icon -->
+    <linearGradient id="bt-fur" x1="0" y1="2" x2="0" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" /><stop offset=".4" stop-color="#05070a" /><stop offset="1" stop-color="#1b242c" /></linearGradient>
+    <linearGradient id="bt-cloak" x1="0" y1="1" x2="4" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" /><stop offset=".45" stop-color="#0a0f13" /><stop offset="1" stop-color="#26333a" /></linearGradient>
+    <linearGradient id="bt-gloss" x1="6.5" y1="3" x2="1" y2="7" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9fff0" stop-opacity=".5" /><stop offset=".45" stop-color="#c9fff0" stop-opacity=".05" /><stop offset="1" stop-color="#c9fff0" stop-opacity="0" /></linearGradient>
+    <linearGradient id="bt-hem" x1="0" y1="2" x2="3" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9fff3" stop-opacity=".1" /><stop offset="1" stop-color="#d9fff3" stop-opacity=".9" /></linearGradient>
+    <linearGradient id="bt-ear" x1="0" y1="-1" x2="2" y2="5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0c3f36" /><stop offset="1" stop-color="#1f9377" /></linearGradient>
+    <radialGradient id="bt-eye" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#fff" /><stop offset=".5" stop-color="#d2fdec" /><stop offset="1" stop-color="#5fe6ba" /></radialGradient>
+    <radialGradient id="bt-glow"><stop offset="0" stop-color="#7af0cb" stop-opacity=".26" /><stop offset="1" stop-color="#7af0cb" stop-opacity="0" /></radialGradient>
+    <!-- Tekir -->
+    <linearGradient id="ct-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd3da" /><stop offset="1" stop-color="#a3a9b3" /></linearGradient>
+    <radialGradient id="ct-eye" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f1ffb0" /><stop offset=".6" stop-color="#c3e64e" /><stop offset="1" stop-color="#8fbf2a" /></radialGradient>
+    <!-- Zembil -->
+    <linearGradient id="bk-bowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4c072" /><stop offset="1" stop-color="#c7832f" /></linearGradient>
+    <linearGradient id="bk-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a3" /><stop offset="1" stop-color="#e2a24e" /></linearGradient>
+    <radialGradient id="bk-iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#7fd6e6" /><stop offset="1" stop-color="#1f6f86" /></radialGradient>
+    <clipPath id="bk-clip"><path d="M5 28.6H39C39 41 33 49.6 22 49.6C11 49.6 5 41 5 28.6Z" /></clipPath>
+    <!-- refraction at the edge of glass, used by browsers that take SVG filters in backdrop-filter -->
+    <filter id="zr" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage id="zr-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="28" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>

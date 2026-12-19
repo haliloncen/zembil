@@ -1,0 +1,36 @@
+---
+// While it works: the app's own resources card under its tab strip (PICTURES.md, running-card), and the app's own tool
+// marks, cut from its drawing (marks/<mark>.webp, worn through a CSS mask so that they take the text's colour), with
+// its tab strip where every tab wears one (the docs' tabs-strip, light too).
+import T from '../T.astro';
+import AppShot from '../AppShot.astro';
+// The app's families and the marks it gives them (ToolKit's ToolFamily and ToolMark).
+const tools = [['agent', 'agent'], ['tests', 'tests'], ['build', 'package'], ['container', 'container'], ['cluster', 'cluster'], ['git', 'branch'], ['remote', 'remote'], ['editor', 'pencil']];
+---
+<section id="running" class="sec" aria-labelledby="running-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="running.kicker" /></p>
+      <h2 class="title" id="running-title"><T k="running.title" /></h2>
+      <p class="lead"><T k="running.body" /></p>
+    </div>
+    <div class="bento">
+      <article class="bcard glass wide reveal" data-light aria-labelledby="res-title">
+        <p class="kicker"><T k="resources.kicker" /></p>
+        <h3 id="res-title"><T k="resources.title" /></h3>
+        <p class="btext"><T k="resources.body" /></p>
+        <figure class="card-shot"><AppShot id="running-card" alt="pics.runningCard" /></figure>
+      </article>
+
+      <article class="bcard glass reveal" style="--d:.08s" data-light aria-labelledby="tools-title">
+        <p class="kicker"><T k="tools.kicker" /></p>
+        <h3 id="tools-title"><T k="tools.title" /></h3>
+        <p class="btext"><T k="tools.body" /></p>
+        <ul class="tools-grid">
+          {tools.map(([k, mark]) => <li><span class="tm-tile" aria-hidden="true"><i class="tm-mark" style={`--m:url(/img/home/marks/${mark}.webp)`}></i></span><span><T k={`tools.${k}`} /></span></li>)}
+        </ul>
+        <figure class="strip-shot"><AppShot id="tabs-strip" set="docs" alt="pics.tabsStrip" /></figure>
+      </article>
+    </div>
+  </div>
+</section>

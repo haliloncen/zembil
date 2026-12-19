@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · pt-BR (Portuguese (Brazil))
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Um comando que você executou no terminal quer acessar sua pasta Mesa.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Um comando que você executou no terminal quer acessar sua pasta Documentos.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Um comando que você executou no terminal quer acessar sua pasta Downloads.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Um comando que você executou no terminal quer acessar um disco removível.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Um comando que você executou no terminal quer acessar um disco de rede.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Um comando que você executou no terminal quer acessar sua rede local.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Um comando que você executou no terminal quer controlar outro app.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Um comando que você executou no terminal quer acessar o microfone.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Um comando que você executou no terminal quer acessar a câmera.";

@@ -1,0 +1,22 @@
+---
+// The documentation in every other language: /<lang>/docs/ and /<lang>/docs/<slug>/. A page this language does not
+// have yet shows the English text, says so and stays out of search engines.
+import type { GetStaticPaths } from 'astro';
+import DocsPage from '../../../components/docs/DocsPage.astro';
+import { docsPages, homeSlug, type DocPage } from '../../../data/docs';
+import { translator } from '../../../i18n/t';
+import { defaultLocale, locales } from '../../../i18n/locales.mjs';
+
+export const getStaticPaths = (async () => {
+  const out = [];
+  for (const { path: lang } of locales.filter((l) => l.path !== defaultLocale)) {
+    const pages = await docsPages(lang);
+    for (const page of pages) out.push({ params: { lang, slug: page.slug === homeSlug ? undefined : page.slug }, props: { page, pages } });
+  }
+  return out;
+}) satisfies GetStaticPaths;
+
+const { page, pages } = Astro.props as { page: DocPage; pages: DocPage[] };
+Astro.locals.i18n = translator(Astro.params.lang!, 'docs');
+---
+<DocsPage page={page} pages={pages} />

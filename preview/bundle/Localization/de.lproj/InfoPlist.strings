@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · de (German)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf deinen Ordner „Schreibtisch“ zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf deinen Ordner „Dokumente“ zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf deinen Ordner „Downloads“ zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf ein Wechselmedium zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf ein Netzwerkvolume zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf dein lokales Netzwerk zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte eine andere App steuern.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf das Mikrofon zugreifen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Ein Befehl, den du im Terminal ausgeführt hast, möchte auf die Kamera zugreifen.";

@@ -1,0 +1,23 @@
+---
+// The agents dashboard: the app's own pictures of its Summary tab and of one agent's tab each (PICTURES.md,
+// agents-tab-*), chosen with the tabs above them. Made-up numbers, from the app's demo.
+import T from '../T.astro';
+import Picker from '../Picker.astro';
+---
+<section id="agents" class="sec" aria-labelledby="agents-title">
+  <div class="wrap sec-grid flip">
+    <div class="sec-text reveal">
+      <p class="kicker"><T k="agents.kicker" /></p>
+      <h2 class="title" id="agents-title"><T k="agents.title" /></h2>
+      <p class="lead"><T k="agents.body" html /></p>
+      <p class="lead small"><T k="agents.numbersOnly" /></p>
+    </div>
+    <div class="reveal" style="--d:.1s">
+      <Picker id="agents" label="agents.kicker" selected="summary" options={[
+        { value: 'summary', label: 'agents.summary', pic: 'agents-tab-summary', alt: 'pics.agentsSummary' },
+        { value: 'claude', text: 'Claude Code', pic: 'agents-tab-claude', alt: 'pics.agentsClaude' },
+        { value: 'codex', text: 'Codex', pic: 'agents-tab-codex', alt: 'pics.agentsCodex' },
+      ]} />
+    </div>
+  </div>
+</section>

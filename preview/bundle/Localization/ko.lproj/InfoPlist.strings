@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · ko (Korean)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "터미널에서 실행한 명령이 데스크탑 폴더에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "터미널에서 실행한 명령이 문서 폴더에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "터미널에서 실행한 명령이 다운로드 폴더에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "터미널에서 실행한 명령이 이동식 디스크에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "터미널에서 실행한 명령이 네트워크 디스크에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "터미널에서 실행한 명령이 로컬 네트워크에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "터미널에서 실행한 명령이 다른 앱을 제어하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "터미널에서 실행한 명령이 마이크에 접근하려고 합니다.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "터미널에서 실행한 명령이 카메라에 접근하려고 합니다.";

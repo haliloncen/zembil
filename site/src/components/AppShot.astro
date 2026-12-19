@@ -1,0 +1,32 @@
+---
+// A picture the app drew itself with its own demo tools (PICTURES.md): the page's language when it has words, the one
+// without words otherwise, and the light one beside it on light pages when the app drew one. Pictures are 2x, so they
+// are shown at half their pixel size; below the hero they load lazily. The words around it are the site's; nothing
+// here imitates the app.
+import { picture, type PictureSet } from '../data/pictures';
+
+interface Props {
+  id: string;
+  /** Message key of the alt text, and the values for its {placeholders}. */
+  alt: string;
+  vars?: Record<string, string | number>;
+  /** The homepage's own pictures, or the documentation's reused. */
+  set?: PictureSet;
+  /** The hero: loaded at once and first. */
+  eager?: boolean;
+  class?: string;
+}
+const { id, alt, vars, set = 'home', eager = false, class: cls } = Astro.props;
+const { t, lang } = Astro.locals.i18n;
+const pic = picture(id, lang, set);
+const common = {
+  width: Math.round(pic.width / 2),
+  height: Math.round(pic.height / 2),
+  alt: t(alt, vars),
+  loading: eager ? 'eager' : 'lazy',
+  decoding: 'async',
+  'data-pic': id,
+} as const;
+---
+<img class:list={['app-pic', pic.light && 'pic-dark', cls]} src={pic.src} {...common} fetchpriority={eager ? 'high' : undefined} />
+{pic.light && <img class:list={['app-pic', 'pic-light', cls]} src={pic.light} {...common} />}

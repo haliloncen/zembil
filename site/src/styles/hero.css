@@ -1,0 +1,81 @@
+/* Hero copy */
+.hero { padding: 128px 0 40px; }
+.hero-copy { text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.eyebrow {
+  display: inline-flex; padding: 7px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: var(--text-2);
+  background: rgba(127, 127, 127, .1); box-shadow: inset 0 0 0 1px var(--hair);
+}
+.hero-title {
+  margin-top: 20px; max-width: 18ch;
+  font-size: clamp(42px, 6.2vw, 80px); line-height: 1; letter-spacing: -.04em; font-weight: 750;
+  background: linear-gradient(180deg, #fff 35%, color-mix(in oklab, var(--m1) 40%, #cfd8e0));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-bottom: .06em;
+}
+:lang(ja) .hero-title, :lang(ko) .hero-title, :lang(zh-Hans) .hero-title, :lang(zh-Hant) .hero-title, :lang(hi) .hero-title { letter-spacing: -.01em; line-height: 1.12; max-width: 18ch; }
+[data-appearance='light'] .hero-title { background-image: linear-gradient(180deg, #0b1016 40%, color-mix(in oklab, var(--m1) 55%, #2a3440)); }
+.hero .lead { margin-inline: auto; text-align: center; max-width: 64ch; margin-top: 18px; }
+.cta { max-width: 100%; margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.copy-chip {
+  --r: 999px; --blur: 18px;
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 0 16px 0 18px; border: 0; cursor: pointer; color: var(--text);
+  font-size: 14px; max-width: 100%;
+}
+.copy-chip code { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.copy-chip .muted { color: var(--text-3); white-space: nowrap; }
+.copy-chip .ico-copy { color: var(--text-2); flex: none; }
+.copy-chip .copied { position: absolute; right: 12px; top: 50%; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600; opacity: 0; transform: translateY(-50%) scale(.8); transition: opacity .2s, transform .45s var(--spring); pointer-events: none; z-index: 4; }
+.copy-chip.done .copied { opacity: 1; transform: translateY(-50%); }
+
+/* the trailer (Trailer.astro, its facade in features.css) where the page's first picture is: as wide as the hero allows,
+   with a screen's depth, but no wider than lets its Play button and label show on the first screen. The button sits in
+   the middle of the video and its label ends about 60 px under that middle, so the video may be twice as tall as the
+   room left under the words above it (--above: their height up to the video, measured in the longest languages, de and
+   ja, plus that label and a margin). Never narrower than 560 px. tests/webkit/layout.js holds the fold at real laptop
+   viewports. */
+.hero { --above: 690px; }
+.hero-video { margin-top: 32px; }
+.hero-video .trailer { max-width: min(1180px, max(560px, calc((100svh - var(--above)) * 32 / 9 + 20px))); --shade: 0 50px 120px -30px rgba(0, 0, 0, .75), 0 20px 50px -20px color-mix(in oklab, var(--m2) 40%, transparent); }
+[data-appearance='light'] .hero-video .trailer { --shade: 0 50px 100px -40px rgba(20, 40, 60, .5), 0 18px 40px -20px rgba(20, 40, 60, .3), 0 0 0 .5px rgba(0, 0, 0, .06); }
+.hero-caption { margin-top: 18px; color: var(--text-2); font-size: 15px; text-align: center; }
+
+/* a laptop's browser window (about 1440 x 790 inside Safari): the words above the video close up and the title follows
+   the window's height, so the video keeps a useful size */
+@media (min-width: 641px) and (max-height: 1020px) {
+  .hero { padding-top: 96px; --above: calc(432px + 19svh); }
+  .hero-title { margin-top: 14px; font-size: clamp(40px, min(6.2vw, 8.4svh), 80px); }
+  .hero .lead { margin-top: 12px; max-width: 74ch; }
+  .cta { margin-top: 22px; }
+  .hero-video { margin-top: 22px; }
+}
+
+/* terminal colours for the little terminal-like boxes of the site (the brew command): Wombat when dark, Gün when light */
+.term-theme {
+  --t-bg: #171717; --t-fg: #cacaca; --t-cur: #bbbbbb;
+  --c0: #000000; --c1: #ff615a; --c2: #b1e969; --c3: #ebd99c; --c4: #5da9f6; --c5: #e86aff; --c6: #82fff7; --c7: #dedacf;
+  --c8: #8a8a8a; --c9: #f58c80; --c10: #ddf88f; --c11: #eee5b2; --c12: #a5c7ff; --c13: #ddaaff; --c14: #b7fff9; --c15: #ffffff;
+  --t-dark: 1;
+}
+[data-appearance='light'] .term-theme:not([style]) {
+  --t-bg: #fbfbfd; --t-fg: #1d1d1f; --t-cur: #1d1d1f;
+  --c0: #1d1d1f; --c1: #c4001a; --c2: #16702f; --c3: #7d5200; --c4: #0054bd; --c5: #9229a6; --c6: #006a78; --c7: #6e6e73;
+  --c8: #6e6e73; --c9: #c4001a; --c10: #16702f; --c11: #7d5200; --c12: #0054bd; --c13: #9229a6; --c14: #006a78; --c15: #1d1d1f;
+  --t-dark: 0;
+}
+.c2 { color: var(--c2); }
+.tl { display: flex; gap: 7px; }
+.tl i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
+.tl i:nth-child(2) { background: #febc2e; }
+.tl i:nth-child(3) { background: #28c840; }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 112px; }
+  .copy-chip .muted { display: none; }
+  .copy-chip code { font-size: 11.5px; }
+  .hero-video .trailer { --r: 20px; padding: 6px 6px 8px; }
+  .hero-video .yt { border-radius: 14px; }
+  .hero-video .yt-play:focus-visible { border-radius: 14px; }
+  .hero-video .yt-btn { width: 64px; height: 64px; }
+}

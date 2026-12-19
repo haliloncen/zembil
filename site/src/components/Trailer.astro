@@ -1,0 +1,42 @@
+---
+// The product trailer, once there is one (src/data/video.ts), at the top of the homepage under the hero's download
+// button: the page's first picture. A facade: our own poster and a Play button, and not a single request to YouTube
+// until the click, which puts a youtube-nocookie.com player in its place. Without scripts the button is a link to the
+// video's page on YouTube.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import T from './T.astro';
+import { trailer, trailerFor, embedSrc, watchHref } from '../data/video';
+import { imageSize } from '../data/image-size';
+
+interface Props { class?: string; style?: string }
+const { class: cls, style } = Astro.props;
+const { t, lang, tag } = Astro.locals.i18n;
+const video = trailerFor(lang);
+// The build runs in site/, so public/ is found from the working directory.
+const posterFile = join(process.cwd(), 'public', trailer.poster);
+const poster = video && existsSync(posterFile) ? imageSize(posterFile) : null;
+// WebP copies of the poster beside it, when they are there (<poster>-960.webp and <poster>.webp): phones take the small
+// one, everything else the full one; the JPEG stays for src. Made with cwebp, see README, "The trailer".
+const base = trailer.poster.replace(/\.\w+$/, '');
+const srcset = poster
+  ? [`${base}-960.webp`, `${base}.webp`]
+      .filter((src) => existsSync(join(process.cwd(), 'public', src)))
+      .map((src) => `${src} ${imageSize(join(process.cwd(), 'public', src))[0]}w`)
+      .join(', ')
+  : '';
+---
+{video && (
+  <div id="trailer" class:list={['trailer-box', cls]} style={style}>
+    <div class="trailer glass" data-light>
+      <div class="yt" data-embed={embedSrc(video.id, tag)} data-title={t('trailer.frameTitle')}>
+        {poster && <img class="yt-poster" src={trailer.poster} width={poster[0]} height={poster[1]} srcset={srcset || undefined} sizes={srcset ? '(max-width: 640px) 100vw, min(1160px, 100vw)' : undefined} loading="eager" fetchpriority="high" alt="" />}
+        <a class="yt-play" href={watchHref(video.id)} aria-label={t('trailer.playLabel')}>
+          <span class="yt-btn" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M11 8.2v13.6c0 .8.9 1.3 1.6.8l10.3-6.8a1 1 0 0 0 0-1.6L12.6 7.4c-.7-.5-1.6 0-1.6.8Z" fill="currentColor" /></svg></span>
+          <span class="yt-label"><T k="trailer.play" />{trailer.duration && <span class="yt-time"> · {trailer.duration}</span>}</span>
+        </a>
+      </div>
+      <p class="yt-note"><T k="trailer.note" />{!video.own && <Fragment> <T k="trailer.english" /></Fragment>}</p>
+    </div>
+  </div>
+)}

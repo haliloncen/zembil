@@ -1,0 +1,320 @@
+{
+  "meta": {
+    "title": "Zembil · the terminal that comes down from the notch",
+    "description": "A native macOS terminal that drops down over every window. Liquid Glass, tabs and splits, 40 themes, and a small creature in your notch that tells you when your agents need you. Free and open source.",
+    "ogAlt": "Zembil's glass panel hanging from the notch of a Mac, with the bat mascot below the notch."
+  },
+  "nav": {
+    "skip": "Skip to content",
+    "home": "Zembil home",
+    "features": "Features",
+    "themes": "Themes",
+    "mascots": "Mascots",
+    "faq": "FAQ",
+    "download": "Download",
+    "language": "Language",
+    "languageList": "Choose a language",
+    "appearance": "Appearance",
+    "appearanceDark": "Dark",
+    "appearanceLight": "Light",
+    "appearanceAuto": "Match my Mac",
+    "untranslated": "This page is not translated into {language} yet. You are reading the English text.",
+    "docs": "Docs"
+  },
+  "hero": {
+    "eyebrow": "Free and open source · Apple silicon · macOS 26 and later",
+    "title": "The terminal that comes down from the notch.",
+    "lead": "Zembil lives above your windows. Press one key and a sheet of Liquid Glass slides down with your tabs, splits and shells. Press it again and it is gone. While you work elsewhere, a small bat in the notch tells you what your terminal is up to.",
+    "download": "Download for Mac",
+    "brew": "or with Homebrew",
+    "caption": "<kbd>F1</kbd> brings Zembil down from the notch. <kbd>F1</kbd> again and it is gone."
+  },
+  "trailer": {
+    "play": "Play the video",
+    "playLabel": "Play the video. It loads from YouTube.",
+    "frameTitle": "Zembil, the video",
+    "note": "The video loads from YouTube when you press Play. Until then, this page asks nothing of it.",
+    "english": "It is in English."
+  },
+  "tabs": {
+    "kicker": "Tabs and splits",
+    "title": "Drag a tab to an edge. Now it is a split.",
+    "body": "Reorder tabs by dragging them. Pull one to the left, right, top or bottom of the terminal and the space opens for it. Split inside a split as deep as you like, and resize every pane, and the panel itself, from its edges."
+  },
+  "paths": {
+    "kicker": "Smart paths and links",
+    "title": "Hold ⌘ and the output turns into links.",
+    "body": "Zembil marks the files, folders and addresses it has checked are real. <kbd>⌘</kbd>-click a file and it opens in a preview card right over the terminal. A folder opens in Finder, a link in your browser.",
+    "cmdLabel": "Hold ⌘",
+    "list": "<kbd>⌘Y</kbd> lists every path and link in the output, newest first.",
+    "editor": "<kbd>⌘O</kbd> in the card opens the file in your editor, on the right line.",
+    "folder": "<kbd>⌥⌘</kbd>-click a folder to look inside it without leaving the terminal.",
+    "ssh": "Over <code>ssh</code>, links still work; paths on the other machine are left alone.",
+    "optCard": "Preview card",
+    "optFolder": "Folder",
+    "optList": "⌘Y list"
+  },
+  "themes": {
+    "kicker": "Themes",
+    "title": "Forty themes. The glass follows.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula and our own Grafit, Gün, Kâğıt and Buz: 40 in all, 28 dark and 12 light. Text that would be hard to read is lifted until it is not, and every control takes the theme's own blue."
+  },
+  "notch": {
+    "kicker": "The notch island",
+    "title": "Your agents report to the notch.",
+    "body": "While Claude Code or a long command works, a ring of light turns in the notch. When it needs an answer, it turns orange and asks. When it is done, you see it, even with the panel hidden. Hover for everything that is running.",
+    "stateLabel": "Show the island in a state",
+    "working": "Working",
+    "waiting": "Waiting",
+    "done": "Done",
+    "failed": "Failed",
+    "capsuleTitle": "No notch? A capsule.",
+    "capsuleBody": "On a display without a notch, a small capsule of dark glass sits in the middle of the menu bar, with the same states, the same timer and the same creature. It keeps clear of other apps' menus.",
+    "list": "Everything running",
+    "capsule": "No notch"
+  },
+  "running": {
+    "kicker": "While it works",
+    "title": "See what every tab is doing.",
+    "body": "A mark for what runs and a dial for what it costs."
+  },
+  "resources": {
+    "kicker": "What a tab costs",
+    "title": "A dial on every tab.",
+    "body": "A small dial at the end of a tab fills with what its processes use. Hover it for the last minute of CPU, memory, GPU and the hungriest processes, pane by pane. It only measures while you can see it, and a quiet tab shows nothing at all."
+  },
+  "tools": {
+    "kicker": "It knows what runs",
+    "title": "Every tool gets its mark.",
+    "body": "Zembil recognises what runs in a tab, an agent, a dev server, tests, a build, a container or a remote shell, and gives it a small mark we drew ourselves, in the tab, the notch and the list.",
+    "agent": "Agent",
+    "tests": "Tests",
+    "build": "Build",
+    "container": "Container",
+    "remote": "Remote shell",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Editor"
+  },
+  "agents": {
+    "kicker": "Agents dashboard",
+    "title": "What your agents did, in one pane.",
+    "body": "Press <kbd>⇧⌘A</kbd> and the dashboard opens beside your tabs like a split. Summary adds up every agent; each agent has its own tab with its models, projects and longest sessions. Look at today, the last 30 days or all time.",
+    "numbersOnly": "Numbers only. Your messages stay where they are.",
+    "summary": "Summary"
+  },
+  "menubar": {
+    "kicker": "Menu bar",
+    "title": "Zembil in your menu bar.",
+    "body": "Click the bat in the menu bar for a small panel: show or hide the terminal, open a new tab, the settings or the agents, and see what every tab is doing. Your Claude accounts and updates are there too. Right-click it for the classic menu.",
+    "click": "Click",
+    "rightClick": "Right-click"
+  },
+  "accounts": {
+    "kicker": "Claude accounts",
+    "title": "Two Claude accounts, one click apart.",
+    "body": "Keep your work and personal Claude accounts side by side. Zembil shows how much of each account's limits you have used and switches for you when one runs low. It is off until you turn it on.",
+    "f1": "Both limits at a glance: the 5-hour window and the week.",
+    "f2": "Switches by itself near a limit, even while Claude is answering.",
+    "f3": "Logins stay in your keychain; Zembil reads only the limits.",
+    "f4": "Give each account a nickname; the menu bar can show it.",
+    "f5": "A history shows every switch, by hand or automatic, with the limits at that moment."
+  },
+  "mascots": {
+    "kicker": "Mascots",
+    "title": "Someone lives in your notch.",
+    "body": "The bat hangs from the notch while you work. It dozes when nothing happens, sends out echoes when something runs, opens a wing when it needs you and both when it is done. Its eyes follow your pointer, and if you linger, it plays. Prefer a cat, a flame or a basket? Pick another, or none.",
+    "moodLabel": "Mood",
+    "idle": "Idle",
+    "busy": "Busy",
+    "waiting": "Waiting",
+    "done": "Done",
+    "failed": "Failed",
+    "asleep": "Asleep",
+    "bat": "Bat",
+    "batText": "Black as the notch, with mint eyes. The app's icon.",
+    "cat": "Tekir",
+    "catText": "A tabby with his paws over the edge and a ball of wool for busy days.",
+    "flame": "Alev",
+    "flameText": "A small living flame. The more there is to do, the higher it burns.",
+    "basket": "Zembil",
+    "basketText": "A woven basket on a rope. It comes down with a card when you are needed."
+  },
+  "settings": {
+    "kicker": "Settings",
+    "title": "Settings made of glass, not forms.",
+    "body": "No pop-up menus and no plain checkboxes. A slider's thumb is a lens, themes are miniature terminals, the panel's size is set on a miniature of your screen, and the shortcut is a key cap that records in place.",
+    "sections": {
+      "appearance": "Appearance",
+      "panel": "Panel",
+      "shortcuts": "Shortcuts",
+      "notch": "Notch"
+    }
+  },
+  "pics": {
+    "tabsSplit": "Zembil's panel with a tab split into two terminals while another tab is dragged onto the lower half of the right one; a glass plate shows where the new pane will open.",
+    "pathsMarks": "Zembil's panel with Claude Code's output while ⌘ is held: every file, folder and link it checked is underlined.",
+    "pathsCard": "The preview card Zembil opens over the terminal for a file in the output.",
+    "pathsFolder": "A folder from the output opened in the card: its newest files with their sizes and ages, and a Show in Finder button.",
+    "pathsList": "The ⌘Y list over the terminal: every path and link in the output, the ones just changed first.",
+    "settingsAppearance": "Zembil's Appearance settings: the dark and light themes as small terminals, with Wombat chosen, and a preview of the terminal in it.",
+    "notchWorking": "Zembil's island in the notch while Claude Code works: a turning ring on the left, Claude Code's mark on the right.",
+    "notchWaiting": "The island's card under the notch: Claude Code asks for approval to run a command, with a button that opens its tab.",
+    "notchDone": "The island's card when a command ends well: pnpm test, 214 tests passed.",
+    "notchFailed": "The island's card when a command fails: cargo test, 3 tests failed.",
+    "notchList": "The island opened by hovering: everything that is running, each with its time.",
+    "notchCapsule": "On a display without a notch, Zembil's capsule in the middle of the menu bar while Claude Code works.",
+    "runningCard": "Zembil's tab strip with a dial on each busy tab, and the first tab's resources card: CPU over the last minute, memory, processes and the hungriest ones.",
+    "tabsStrip": "Zembil's tab strip, with a mark on every tab for what runs in it.",
+    "agentsSummary": "The agents dashboard on its Summary tab.",
+    "agentsClaude": "The agents dashboard on its Claude Code tab: tokens, cache, sessions, the totals and the last 30 days.",
+    "agentsCodex": "The agents dashboard on its Codex tab: tokens, cache, sessions, the totals and the last 30 days.",
+    "menuPanel": "Zembil's panel under its menu bar item.",
+    "menuClassic": "The classic menu that opens when you right-click the bat in the menu bar.",
+    "accountsItem": "The Claude accounts menu bar item in three states: calm, near its limit in amber, and red with the week used up.",
+    "accountsPanel": "The Claude accounts panel: the active account's 5-hour and weekly use, three accounts in priority order and automatic switching.",
+    "settingsPanel": "Zembil's Panel settings: a small copy of the screen for the panel's place and size, sliders, and the panel's backgrounds.",
+    "settingsShortcuts": "Zembil's Shortcuts settings: the F1 key cap that shows and hides the panel, and the app's keyboard shortcuts.",
+    "settingsNotch": "Zembil's Notch settings: a preview of the notch with the bat, the mascot picker and the notch options.",
+    "settingsSounds": "Zembil's Sounds settings: a macOS sound for each event, such as waiting for you, agent finished or error.",
+    "updateReady": "The island's notice when an update is ready, with Restart Now and Release Notes buttons.",
+    "settingsFile": "Zembil's settings window after reading a settings file: a card lists what the file would change, with Cancel and Apply."
+  },
+  "transfer": {
+    "kicker": "Settings file",
+    "title": "Take your setup with you.",
+    "body": "Export every setting to one small file and import it on another Mac. Before anything changes you see exactly what will. Then apply it, or take it back for 20 seconds."
+  },
+  "more": {
+    "title": "And the small things",
+    "layouts": "Ready layouts while you drag, or ⌥⌘1 to ⌥⌘8.",
+    "rename": "Rename a tab in place; titles follow the folder or the program.",
+    "ask": "Asks before closing a tab where something still runs.",
+    "tour": "A short first-run tour, with the bat along for the ride.",
+    "screens": "Opens on the display your pointer is on, over full-screen apps too.",
+    "login": "Can open at login and wait in the menu bar."
+  },
+  "sounds": {
+    "kicker": "Sounds and updates",
+    "title": "It tells you, and keeps itself up to date.",
+    "cardKicker": "Sounds",
+    "cardTitle": "A sound when something needs you.",
+    "body": "When an agent waits for you or finishes, a long command ends or something fails. Each event has its own macOS sound, or your own from ~/Library/Sounds. It stays quiet while you are looking at that tab."
+  },
+  "updates": {
+    "kicker": "Updates",
+    "title": "New versions come to you.",
+    "body": "Zembil checks once a day, downloads in the background and installs when you quit. The notch tells you when one is ready."
+  },
+  "languages": {
+    "kicker": "Languages",
+    "title": "Speaks your language.",
+    "body": "Zembil comes in 20 languages. It follows your Mac's language, or the one you choose in its settings.",
+    "site": "This site is in {languages} for now.",
+    "current": "You are here"
+  },
+  "privacy": {
+    "kicker": "Privacy",
+    "title": "Your work stays on your Mac.",
+    "p1t": "No telemetry",
+    "p1": "No analytics, no crash uploads, no account.",
+    "p2t": "Numbers, not words",
+    "p2": "Agent statistics are read from local files, and only numbers are kept.",
+    "p3t": "No special permissions",
+    "p3": "The global key needs no accessibility access and keeps working in password fields.",
+    "p4t": "Open source",
+    "p4": "Every line is on GitHub under the Apache 2.0 licence.",
+    "site": "This site has no cookies, no trackers and no web fonts.",
+    "net": "Zembil goes online only to look for updates and, if you turn on Claude accounts, to read their limits from Anthropic."
+  },
+  "install": {
+    "kicker": "Install",
+    "title": "Get Zembil.",
+    "body": "Signed with a Developer ID and notarised by Apple, so it opens like any other Mac app.",
+    "dmg": "Download the .dmg",
+    "dmgNote": "From GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy the command",
+    "requires": "Requires a Mac with Apple silicon and macOS 26 or later.",
+    "then": "Then press <kbd>F1</kbd>.",
+    "docs": "Read the getting started guide"
+  },
+  "faq": {
+    "title": "Questions",
+    "freeQ": "Is it free?",
+    "freeA": "Yes. Zembil is open source under the Apache 2.0 licence. The name Zembil, the icon and the mascots belong to their author and are not covered by the licence.",
+    "keyQ": "Which key opens it?",
+    "keyA": "F1 to begin with, or F2 if another app already uses F1. In Settings, click the key cap and press any key or combination you like.",
+    "permQ": "Does it need special permissions?",
+    "permA": "No. The global key uses the system's hot key service, which asks for no permission and works while a password field has the keyboard.",
+    "engineQ": "What is it built on?",
+    "engineA": "Ghostty's terminal engine, libghostty, under AppKit and Core Animation. It is a native Mac app, with no web view inside.",
+    "notchQ": "My Mac has no notch.",
+    "notchA": "Then the island becomes a small glass capsule in the middle of the menu bar, on every display without a notch.",
+    "storeQ": "Why not the Mac App Store?",
+    "storeA": "A terminal has to start your real shell, and the App Store's sandbox does not allow that. Like Ghostty, iTerm2 and WezTerm, Zembil comes from GitHub, signed and notarised.",
+    "nameQ": "What does “zembil” mean?",
+    "nameA": "A zembil is a woven basket. In old Istanbul, people lowered one from the window on a rope to buy bread without going downstairs. Zembil comes down from the top of your screen the same way.",
+    "agentsQ": "Which agents does the notch understand?",
+    "agentsA": "Claude Code reports its state to Zembil directly. Any other command shows when it starts, how long it runs and how it ends, and programs that report progress fill the ring.",
+    "more": "More answers in the documentation",
+    "updateQ": "How does it update?",
+    "updateA": "By itself. Zembil looks for a new version once a day, downloads it in the background and installs it when you quit. Turn that off in About and it only tells you; you install when you like."
+  },
+  "footer": {
+    "madeBy": "Made by",
+    "role": "Software developer",
+    "license": "Code under Apache 2.0. The name Zembil, the icon and the mascots are not covered by the licence.",
+    "thanks": "Thanks to Ghostty, libghostty-spm, DisplayLink and the authors of the themes.",
+    "source": "Source on GitHub",
+    "top": "Back to top",
+    "tagline": "Came down from the sky in a basket.",
+    "docs": "Documentation"
+  },
+  "rec": {
+    "panel-drop": "F1 on a real Mac: the panel comes down over full-screen apps and goes back up.",
+    "split-drag": "Dragging tabs into splits in the app.",
+    "notch-states": "The notch while an agent works, asks and finishes.",
+    "bat-life": "The bat under a real notch: dozing, echoing, playing with the pointer.",
+    "settings-tour": "The glass settings, recorded in the app."
+  },
+  "a11y": {
+    "mascotBat": "The bat, {mood}",
+    "mascotCat": "Tekir the cat, {mood}",
+    "mascotFlame": "Alev the flame, {mood}",
+    "mascotBasket": "Zembil the basket, {mood}"
+  },
+  "docs": {
+    "title": "Zembil documentation",
+    "pageTitle": "{title} · Zembil documentation",
+    "home": "Docs",
+    "nav": "Documentation",
+    "menu": "Menu",
+    "search": "Search",
+    "searchLabel": "Search the documentation",
+    "searchKey": "Press / to search",
+    "searchNone": "Nothing found for “{query}”.",
+    "searchCount": "Results: {count}",
+    "onThisPage": "On this page",
+    "breadcrumbs": "You are here",
+    "prev": "Previous",
+    "next": "Next",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyLabel": "Copy the code",
+    "note": "Note",
+    "tip": "Tip",
+    "warning": "Warning",
+    "draft": "This page is still being written. The outline below shows what it will cover.",
+    "sections": {
+      "start": "Getting started",
+      "terminal": "The terminal",
+      "look": "Look and sound",
+      "agents": "AI agents",
+      "app": "Menu bar and settings",
+      "help": "Help"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+---
+import T from './T.astro';
+import Basket from './mascots/Basket.astro';
+import Cat from './mascots/Cat.astro';
+import { docsHref } from '../data/docs';
+const { lang } = Astro.locals.i18n;
+---
+<footer class="foot" aria-labelledby="foot-title">
+  <div class="wrap">
+    <div class="dev-stage" id="dev-stage" data-alive>
+      <div class="rope-basket" aria-hidden="true"><Basket mood="idle" decorative class="foot-basket" /></div>
+      <div class="dev glass" data-light>
+        <div class="dev-cat" aria-hidden="true"><Cat mood="idle" decorative class="foot-cat" /></div>
+        <h2 class="sr" id="foot-title">Zembil</h2>
+        <div class="monogram" aria-hidden="true"><span>HÖ</span></div>
+        <div class="dev-t">
+          <p class="dev-by"><T k="footer.madeBy" /></p>
+          <p class="dev-name">Halil Öncen</p>
+          <p class="dev-role"><T k="footer.role" /></p>
+          <p class="dev-links"><a href="https://halil.works">halil.works ↗</a><a href="https://github.com/haliloncen">github.com/haliloncen ↗</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <p class="foot-brand"><img src="/img/icon-64.png" width="28" height="28" alt="" loading="lazy" /><b>Zembil</b><span><T k="footer.tagline" /></span></p>
+      <p><T k="footer.license" /></p>
+      <p><T k="footer.thanks" /></p>
+      <p class="foot-links"><a href={docsHref(lang)}><T k="footer.docs" /></a><a href="https://github.com/haliloncen/zembil"><T k="footer.source" /> ↗</a><a href="#main"><T k="footer.top" /> ↑</a></p>
+    </div>
+  </div>
+</footer>

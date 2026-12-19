@@ -1,0 +1,33 @@
+---
+// The hero: what Zembil is, how to get it, right under that the trailer (Trailer.astro), the page's first picture, and
+// the key that brings Zembil down. Nothing here imitates the app. The trailer does not fade in with the words above it:
+// its poster is the page's largest picture (LCP), and a fade would hold it back.
+import T from './T.astro';
+import Trailer from './Trailer.astro';
+import Recording from './Recording.astro';
+const { t } = Astro.locals.i18n;
+const brew = 'brew install --cask haliloncen/tap/zembil';
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-copy">
+    <p class="eyebrow reveal"><T k="hero.eyebrow" /></p>
+    <h1 id="hero-title" class="hero-title reveal" style="--d:.08s"><T k="hero.title" /></h1>
+    <p class="lead reveal" style="--d:.16s"><T k="hero.lead" /></p>
+    <div class="cta reveal" style="--d:.24s">
+      <a class="btn primary" href="#install">
+        <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v8M3.5 6.2 7 9.7l3.5-3.5M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <T k="hero.download" />
+      </a>
+      <button class="copy-chip glass" type="button" data-copy={brew} aria-label={`${t('install.copyLabel')}: ${brew}`} data-light>
+        <span class="muted"><T k="hero.brew" /></span>
+        <code>{brew}</code>
+        <svg class="ico-copy" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M11 3.2V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.2" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+        <span class="copied" aria-hidden="true"><T k="install.copied" /></span>
+      </button>
+    </div>
+  </div>
+
+  <Trailer class="wrap hero-video" />
+  <p class="wrap hero-caption reveal" style="--d:.3s"><T k="hero.caption" html /></p>
+  <div class="wrap"><Recording id="panel-drop" width={1600} height={1000} /></div>
+</section>

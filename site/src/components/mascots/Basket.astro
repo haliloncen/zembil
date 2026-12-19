@@ -1,0 +1,24 @@
+---
+// Zembil, after the app's ZembilArt: a woven basket on a rope. The rope runs far up so that it can come down on it.
+interface Props { mood?: string; label?: string; class?: string; decorative?: boolean }
+const { mood = 'idle', label, class: cls = '', decorative = false } = Astro.props;
+const row = (y: number) => `M4 ${y}` + Array.from({ length: 12 }, (_, i) => ` l3 ${i % 2 ? -2.4 : 2.4}`).join('');
+---
+<svg class={`mascot basket ${cls}`} viewBox="0 0 44 54" data-mood={mood} data-kind="basket"
+  role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : label} aria-hidden={decorative ? 'true' : undefined}>
+  <g class="m-body">
+    <g class="k-rope"><path d="M22 -400V17" stroke="#ead7ab" stroke-width="2.2" /><path d="M22 -400V17" stroke="#b39459" stroke-width="2.2" stroke-dasharray="1.1 1.7" /></g>
+    <g class="k-tip">
+      <path d="M9.5 29C9.5 13.5 34.5 13.5 34.5 29" fill="none" stroke="#c98a3c" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M10.6 26.4C11.6 16.6 32.4 16.6 33.4 26.4" fill="none" stroke="#ffd89a" stroke-width=".9" stroke-linecap="round" />
+      <path class="k-bowl" d="M5 28.6H39C39 41 33 49.6 22 49.6C11 49.6 5 41 5 28.6Z" fill="url(#bk-bowl)" stroke="#9c6324" stroke-width=".5" />
+      <g clip-path="url(#bk-clip)" fill="none" stroke="#a66a26" stroke-width="1.1" stroke-linejoin="round"><path d={row(33.6)} /><path d={row(38.2)} /><path d={row(42.8)} /><path d={row(47.4)} /></g>
+      <rect class="k-rim" x="3.6" y="26.3" width="36.8" height="4.6" rx="2.3" fill="url(#bk-rim)" stroke="#a8692a" stroke-width=".5" />
+      <g class="m-eyes-open">
+        <g transform="translate(16.2 36.6)"><g class="m-eye"><circle r="5" fill="#fff" stroke="#6b4316" stroke-width=".5" /><g class="m-pupil"><circle r="3" fill="url(#bk-iris)" /><circle r="1.7" fill="#0b1d24" /><circle cx="-1" cy="-1.1" r=".9" fill="#fff" /></g></g></g>
+        <g transform="translate(27.8 36.6)"><g class="m-eye"><circle r="5" fill="#fff" stroke="#6b4316" stroke-width=".5" /><g class="m-pupil"><circle r="3" fill="url(#bk-iris)" /><circle r="1.7" fill="#0b1d24" /><circle cx="-1" cy="-1.1" r=".9" fill="#fff" /></g></g></g>
+        <path class="k-lids" d="M11.2 36.4A5 5 0 0 1 21.2 36.4ZM22.8 36.4A5 5 0 0 1 32.8 36.4Z" fill="#e9a956" stroke="#6b4316" stroke-width=".5" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · pl (Polish)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do folderu Biurko.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do folderu Dokumenty.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do folderu Pobrane rzeczy.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do dysku wymiennego.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do dysku sieciowego.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do sieci lokalnej.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Polecenie uruchomione w terminalu chce sterować inną aplikacją.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do mikrofonu.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Polecenie uruchomione w terminalu chce uzyskać dostęp do kamery.";

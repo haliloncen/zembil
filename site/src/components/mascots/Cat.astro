@@ -1,0 +1,29 @@
+---
+// Tekir, after the app's CatArt: a tabby lying on an edge, paws and tail over it. The edge is y = 27.
+interface Props { mood?: string; label?: string; class?: string; decorative?: boolean }
+const { mood = 'idle', label, class: cls = '', decorative = false } = Astro.props;
+const paw = (x: number) => `M${x} 25.2h6v6a3 3 0 0 1-6 0Z`;
+---
+<svg class={`mascot cat ${cls}`} viewBox="0 0 48 44" data-mood={mood} data-kind="cat"
+  role={decorative ? undefined : 'img'} aria-label={decorative ? undefined : label} aria-hidden={decorative ? 'true' : undefined}>
+  <g class="m-body">
+    <g class="c-tail"><path d="M39.5 25.5C42.4 27.6 43.4 31.4 42.9 35.6C42.6 38.4 40.8 39.6 39.6 38.2" fill="none" stroke="url(#ct-fur)" stroke-width="3.4" stroke-linecap="round" /><path d="M42.3 29.6l-2.6.8M43 33.2l-2.8.2M42.2 36.6l-2.4-.9" stroke="#6f757f" stroke-width="1.2" stroke-linecap="round" /></g>
+    <path d="M21 14.2C29.5 12.2 41 13.2 43.2 19.2C44.6 23.2 43.2 27 41 27H21Z" fill="url(#ct-fur)" stroke="#8b919b" stroke-width=".4" />
+    <path d="M30 14.2Q31 18 30 22M35 14.6Q36 18.6 35 23M40 16.2Q40.6 19.2 40 23" fill="none" stroke="#757b85" stroke-width="1.3" stroke-linecap="round" />
+    <g class="c-paw c-paw-l"><path d={paw(11)} fill="#f6f7f9" stroke="#c4c9d0" stroke-width=".5" /><path d="M13 29.6v1.8M15 29.6v1.8" stroke="#c4c9d0" stroke-width=".45" stroke-linecap="round" /></g>
+    <g class="c-paw c-paw-r"><path d={paw(23)} fill="#f6f7f9" stroke="#c4c9d0" stroke-width=".5" /><path d="M25 29.6v1.8M27 29.6v1.8" stroke="#c4c9d0" stroke-width=".45" stroke-linecap="round" /></g>
+    <g class="c-ears">
+      <g class="c-ear c-ear-l"><path d="M8.6 13.4L9 2.8L16.6 8.6Z" fill="url(#ct-fur)" stroke="#8b919b" stroke-width=".4" stroke-linejoin="round" /><path d="M10.2 10.8L10.4 5.6L14.4 8.9Z" fill="#f3a6b8" /></g>
+      <g class="c-ear c-ear-r"><path d="M31.4 13.4L31 2.8L23.4 8.6Z" fill="url(#ct-fur)" stroke="#8b919b" stroke-width=".4" stroke-linejoin="round" /><path d="M29.8 10.8L29.6 5.6L25.6 8.9Z" fill="#f3a6b8" /></g>
+    </g>
+    <path d="M7 18.6C7 10.6 12.5 7.2 20 7.2C27.5 7.2 33 10.6 33 18.6C33 24.9 27.6 28 20 28C12.4 28 7 24.9 7 18.6Z" fill="url(#ct-fur)" stroke="#8b919b" stroke-width=".4" />
+    <path d="M17.4 8Q17.8 10.6 17.2 12.4M20 7.6V12.6M22.6 8Q22.2 10.6 22.8 12.4M7.7 17.6H10.4M7.9 20.2H10.6M32.3 17.6H29.6M32.1 20.2H29.4" fill="none" stroke="#6f757f" stroke-width="1.15" stroke-linecap="round" />
+    <path d="M13.4 23.1C13.4 20.3 16.5 19.6 20 19.6C23.5 19.6 26.6 20.3 26.6 23.1C26.6 26.1 23.6 27.5 20 27.5C16.4 27.5 13.4 26.1 13.4 23.1Z" fill="#f4f5f7" />
+    <path d="M18.7 21.1H21.3L20 22.6Z" fill="#f08fa6" />
+    <path class="c-mouth" d="M17.6 23.6Q18.8 24.8 20 23.4Q21.2 24.8 22.4 23.6" fill="none" stroke="#565b63" stroke-width=".55" stroke-linecap="round" />
+    <g class="m-eyes-open">
+      <g transform="translate(14.8 16.6)"><g class="m-eye"><ellipse rx="2.7" ry="2.9" fill="url(#ct-eye)" stroke="#47561f" stroke-width=".3" /><g class="m-pupil"><ellipse rx="1.15" ry="2.1" fill="#111" /><circle cx="-.8" cy="-.9" r=".7" fill="#fff" /></g></g></g>
+      <g transform="translate(25.2 16.6)"><g class="m-eye"><ellipse rx="2.7" ry="2.9" fill="url(#ct-eye)" stroke="#47561f" stroke-width=".3" /><g class="m-pupil"><ellipse rx="1.15" ry="2.1" fill="#111" /><circle cx="-.8" cy="-.9" r=".7" fill="#fff" /></g></g></g>
+    </g>
+  </g>
+</svg>

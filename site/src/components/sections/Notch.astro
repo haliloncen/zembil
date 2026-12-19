@@ -1,0 +1,29 @@
+---
+// The notch island: the app's own pictures of the island while something works, waits, ends well or badly, the list
+// that opens on hover, and the capsule on a display without a notch (PICTURES.md, notch-*), chosen with the tabs.
+import T from '../T.astro';
+import Picker from '../Picker.astro';
+import Recording from '../Recording.astro';
+---
+<section id="notch" class="sec" aria-labelledby="notch-title">
+  <div class="wrap sec-grid">
+    <div class="sec-text reveal">
+      <p class="kicker"><T k="notch.kicker" /></p>
+      <h2 class="title" id="notch-title"><T k="notch.title" /></h2>
+      <p class="lead"><T k="notch.body" /></p>
+      <h3 class="sub"><T k="notch.capsuleTitle" /></h3>
+      <p class="lead small"><T k="notch.capsuleBody" /></p>
+    </div>
+    <div class="reveal" style="--d:.1s">
+      <Picker id="notch" label="notch.stateLabel" selected="waiting" options={[
+        { value: 'working', label: 'notch.working', pic: 'notch-working', alt: 'pics.notchWorking' },
+        { value: 'waiting', label: 'notch.waiting', pic: 'notch-waiting', alt: 'pics.notchWaiting' },
+        { value: 'done', label: 'notch.done', pic: 'notch-done', alt: 'pics.notchDone' },
+        { value: 'failed', label: 'notch.failed', pic: 'notch-failed', alt: 'pics.notchFailed' },
+        { value: 'list', label: 'notch.list', pic: 'notch-list', alt: 'pics.notchList' },
+        { value: 'capsule', label: 'notch.capsule', pic: 'notch-capsule', alt: 'pics.notchCapsule' },
+      ]} />
+    </div>
+  </div>
+  <div class="wrap"><Recording id="notch-states" width={1600} height={500} /></div>
+</section>

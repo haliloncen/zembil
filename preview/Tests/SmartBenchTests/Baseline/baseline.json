@@ -1,0 +1,4772 @@
+[
+  {
+    "columns" : 122,
+    "mouseCaptured" : true,
+    "rows" : 40,
+    "scenario" : "claude-fullscreen",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.start",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;12;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<0;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<0;12;7mESC[<0;12;7MESC[<0;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<32;18;7MESC[<0;18;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;12;7MESC[<2;12;7MESC[<2;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<65;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7MESC[<64;12;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.wheel",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-press",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-release",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<0;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<0;12;7mESC[<0;12;7MESC[<0;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;12;7MESC[<32;18;7MESC[<0;18;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-2",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;12;7M",
+        "engineOpens" : [
+          "engine unknown src/a.swift"
+        ],
+        "name" : "target.cmd-shift-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-3",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;12;7MESC[<2;12;7MESC[<2;12;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-o",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.leave",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.start",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;89;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<0;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<0;89;7mESC[<0;89;7MESC[<0;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<32;95;7MESC[<0;95;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;89;7MESC[<2;89;7MESC[<2;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<65;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7MESC[<64;89;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.wheel",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-press",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-release",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<0;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<0;89;7mESC[<0;89;7MESC[<0;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;89;7MESC[<32;95;7MESC[<0;95;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear-2",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;89;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-shift-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear-3",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;89;7MESC[<2;89;7MESC[<2;89;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-o",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.leave",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.start",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;58;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<0;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<0;58;7mESC[<0;58;7MESC[<0;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<32;64;7MESC[<0;64;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;58;7MESC[<2;58;7MESC[<2;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<65;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7MESC[<64;58;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.wheel",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-press",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-release",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<0;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<0;58;7mESC[<0;58;7MESC[<0;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;58;7MESC[<32;64;7MESC[<0;64;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-2",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;58;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-shift-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-3",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;58;7MESC[<2;58;7MESC[<2;58;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-o",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.leave",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.start",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;108;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<0;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<0;108;7mESC[<0;108;7MESC[<0;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<32;114;7MESC[<0;114;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;108;7MESC[<2;108;7MESC[<2;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<65;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7MESC[<64;108;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.wheel",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-move",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-press",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-release",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<0;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<0;108;7mESC[<0;108;7MESC[<0;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-double-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;108;7MESC[<32;114;7MESC[<0;114;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-drag",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-2",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;108;7M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-shift-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-3",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;108;7MESC[<2;108;7MESC[<2;108;7m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-right-click",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-o",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.leave",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[A",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[B",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[27u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[121;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y",
+        "screen" : "cf579784d275154b"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[99;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c",
+        "screen" : "cf579784d275154b"
+      }
+    ],
+    "variant" : "today"
+  },
+  {
+    "columns" : 122,
+    "mouseCaptured" : true,
+    "rows" : 40,
+    "scenario" : "claude-fullscreen-pane",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.start",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;25;4M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<0;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<0;25;4mESC[<0;25;4MESC[<0;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<32;31;4MESC[<0;31;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;25;4MESC[<2;25;4MESC[<2;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<65;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4MESC[<64;25;4M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.wheel",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-press",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-release",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<0;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<0;25;4mESC[<0;25;4MESC[<0;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;25;4MESC[<32;31;4MESC[<0;31;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-2",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;25;4M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-shift-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-3",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;25;4MESC[<2;25;4MESC[<2;25;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-o",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.leave",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.start",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;10;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3mESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<32;16;3MESC[<0;16;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.clear",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;10;3MESC[<2;10;3MESC[<2;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.wheel",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-press",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-release",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3mESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<32;16;3MESC[<0;16;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.clear-2",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;10;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-shift-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.clear-3",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;10;3MESC[<2;10;3MESC[<2;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.cmd-o",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "broken.leave",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.start",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;75;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<0;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<0;75;2mESC[<0;75;2MESC[<0;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<32;81;2MESC[<0;81;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.clear",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;75;2MESC[<2;75;2MESC[<2;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<65;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2MESC[<64;75;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.wheel",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-move",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-press",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-release",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<0;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<0;75;2mESC[<0;75;2MESC[<0;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-double-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;75;2MESC[<32;81;2MESC[<0;81;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-drag",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.clear-2",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<39;75;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-shift-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39MESC[<0;121;39MESC[<0;121;39m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.clear-3",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;75;2MESC[<2;75;2MESC[<2;75;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-right-click",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.cmd-o",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<35;121;39M",
+        "engineOpens" : [
+
+        ],
+        "name" : "back.leave",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[A",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[B",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[27u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[121;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y",
+        "screen" : "1fcab4566842958a"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[99;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c",
+        "screen" : "1fcab4566842958a"
+      }
+    ],
+    "variant" : "today"
+  },
+  {
+    "columns" : 122,
+    "mouseCaptured" : false,
+    "rows" : 40,
+    "scenario" : "claude-classic",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.start",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.wheel",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-press",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-release",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown src/a.swift:2"
+        ],
+        "name" : "target.cmd-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown src/a.swift:2",
+          "engine unknown src/a.swift:2"
+        ],
+        "name" : "target.cmd-double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-2",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-shift-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-3",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-o",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.leave",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.start",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.wheel",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-press",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-release",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown https://example.com/bir/iki?x=1"
+        ],
+        "name" : "link.cmd-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown https://example.com/bir/iki?x=1",
+          "engine unknown https://example.com/bir/iki?x=1"
+        ],
+        "name" : "link.cmd-double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-2",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-shift-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-3",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-o",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.leave",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.start",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.wheel",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-move",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-press",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-release",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-double-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-drag",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear-2",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-shift-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.clear-3",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-right-click",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[111;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.cmd-o",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "bare.leave",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.missing"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[A",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[B",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[27u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[121;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y",
+        "screen" : "582390eac9f514ee"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[99;9u",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c",
+        "screen" : "582390eac9f514ee"
+      }
+    ],
+    "variant" : "today"
+  },
+  {
+    "columns" : 100,
+    "mouseCaptured" : true,
+    "rows" : 30,
+    "scenario" : "vim",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1mESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<32;15;1MESC[<0;15;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;1MESC[<2;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1mESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<32;15;1MESC[<0;15;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown src/a.swift:2"
+        ],
+        "name" : "target.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;1MESC[<2;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2mESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<32;23;2MESC[<0;23;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;17;2MESC[<2;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2mESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<32;23;2MESC[<0;23;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown https://example.com/docs?x=1"
+        ],
+        "name" : "link.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;17;2MESC[<2;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3mESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<32;19;3MESC[<0;19;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;13;3MESC[<2;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3mESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<32;19;3MESC[<0;19;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown /yok/olan/dosya.txt"
+        ],
+        "name" : "missing.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;13;3MESC[<2;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4mESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<32;9;4MESC[<0;9;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;3;4MESC[<2;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4mESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<32;9;4MESC[<0;9;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;3;4MESC[<2;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOA",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOB",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c"
+      }
+    ],
+    "variant" : "today"
+  },
+  {
+    "columns" : 100,
+    "mouseCaptured" : true,
+    "rows" : 30,
+    "scenario" : "less",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1mESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;15;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;1MESC[<2;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<65;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1MESC[<64;9;1M",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;9;1mESC[<0;9;1MESC[<0;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;1MESC[<0;15;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown src/a.swift:2"
+        ],
+        "name" : "target.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;1MESC[<2;9;1m",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "target.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2mESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;23;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;17;2MESC[<2;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<65;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2MESC[<64;17;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;17;2mESC[<0;17;2MESC[<0;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;17;2MESC[<0;23;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown https://example.com/docs?x=1"
+        ],
+        "name" : "link.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;17;2MESC[<2;17;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "link.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3mESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;19;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;13;3MESC[<2;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<65;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3MESC[<64;13;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;13;3mESC[<0;13;3MESC[<0;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;13;3MESC[<0;19;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+          "engine unknown /yok/olan/dosya.txt"
+        ],
+        "name" : "missing.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;13;3MESC[<2;13;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "missing.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4mESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;9;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;3;4MESC[<2;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<65;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4MESC[<64;3;4M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;3;4mESC[<0;3;4MESC[<0;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;3;4MESC[<0;9;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;99;29MESC[<0;99;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;3;4MESC[<2;3;4m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOA",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOB",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c"
+      }
+    ],
+    "variant" : "today"
+  },
+  {
+    "columns" : 120,
+    "mouseCaptured" : true,
+    "rows" : 30,
+    "scenario" : "htop",
+    "steps" : [
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3mESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;16;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;10;3MESC[<2;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<65;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3MESC[<64;10;3M",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;10;3mESC[<0;10;3MESC[<0;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;10;3MESC[<0;16;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;10;3MESC[<2;10;3m",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "text.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.start"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;9;2mESC[<0;9;2MESC[<0;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;15;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.clear"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;2MESC[<2;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<65;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2MESC[<64;9;2M",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.wheel"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-move"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-press"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-release"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;9;2mESC[<0;9;2MESC[<0;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-double-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;9;2MESC[<0;15;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-drag"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.clear-2"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-shift-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<0;119;29MESC[<0;119;29m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.clear-3"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC[<2;9;2MESC[<2;9;2m",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-right-click"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.cmd-o"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "header.leave"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOA",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.up"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESCOB",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.down"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : " ",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.space"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "ESC",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.escape"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "j",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.j"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "\\x0d",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.enter"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-y"
+      },
+      {
+        "actions" : [
+
+        ],
+        "bytes" : "",
+        "engineOpens" : [
+
+        ],
+        "name" : "key.cmd-c"
+      }
+    ],
+    "variant" : "today"
+  }
+]

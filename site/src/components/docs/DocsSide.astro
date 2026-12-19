@@ -1,0 +1,47 @@
+---
+// The docs' sidebar: search, then the pages by section. On a narrow screen the list folds away behind a Menu button
+// (only with scripts; without them it stays open).
+import T from '../T.astro';
+import { docsHref, homeSlug, searchHref, sections, type DocPage } from '../../data/docs';
+import { defaultLocale } from '../../i18n/locales.mjs';
+
+interface Props { pages: DocPage[]; current: string }
+const { pages, current } = Astro.props;
+const { t, lang } = Astro.locals.i18n;
+const groups = sections.map((id) => ({ id, pages: pages.filter((p) => p.slug !== homeSlug && p.entry.data.section === id) })).filter((g) => g.pages.length);
+const search = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m10.5 10.5 3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>';
+---
+<aside class="dside">
+  <div class="dside-in glass" data-light>
+    <div class="dsearch" role="search" data-index={searchHref(lang)} data-none={t('docs.searchNone')} data-count={t('docs.searchCount')}>
+      <label class="sr" for="dq"><T k="docs.searchLabel" /></label>
+      <span class="dsearch-i" set:html={search} />
+      <input id="dq" type="search" autocomplete="off" spellcheck="false" placeholder={t('docs.search')} role="combobox" aria-expanded="false" aria-controls="dq-list" aria-autocomplete="list" aria-describedby="dq-key" />
+      <kbd class="dsearch-k" id="dq-key" aria-label={t('docs.searchKey')}>/</kbd>
+      <div class="dsearch-pop glass" hidden>
+        <div class="dsearch-list" id="dq-list" role="listbox" aria-label={t('docs.searchLabel')}></div>
+        <p class="dsearch-none" hidden></p>
+      </div>
+      <p class="sr" role="status" aria-live="polite" id="dq-status"></p>
+    </div>
+    <div class="dnav fold" data-fold>
+      <button type="button" class="fold-btn" aria-expanded="false" aria-controls="dnav-list">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        <span><T k="docs.menu" /></span>
+      </button>
+      <nav class="fold-body" id="dnav-list" aria-label={t('docs.nav')}>
+        <a class="dnav-home" href={docsHref(lang)} aria-current={current === homeSlug ? 'page' : undefined}><T k="docs.home" /></a>
+        {groups.map((g) => (
+          <div class="dnav-g">
+            <p class="dnav-h" id={`dnav-${g.id}`}><T k={`docs.sections.${g.id}`} /></p>
+            <ul aria-labelledby={`dnav-${g.id}`}>
+              {g.pages.map((p) => (
+                <li><a href={docsHref(lang, p.slug)} aria-current={p.slug === current ? 'page' : undefined} lang={p.translated ? undefined : defaultLocale}>{p.entry.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+  </div>
+</aside>

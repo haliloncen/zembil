@@ -1,0 +1,48 @@
+---
+// The mascots: each one as the app draws it, in its real place by the notch (PICTURES.md, mascot-<kind>-<mood>). The
+// tabs above choose a mood, and all four pictures take it (scripts/picker.ts, data-swap). The words are the site's.
+import T from '../T.astro';
+import Recording from '../Recording.astro';
+import { picture } from '../../data/pictures';
+const { t, lang } = Astro.locals.i18n;
+const moods = ['idle', 'busy', 'waiting', 'done', 'failed', 'asleep'];
+const cast = [
+  { key: 'bat', a11y: 'a11y.mascotBat' },
+  { key: 'cat', a11y: 'a11y.mascotCat' },
+  { key: 'flame', a11y: 'a11y.mascotFlame' },
+  { key: 'basket', a11y: 'a11y.mascotBasket' },
+];
+const first = moods[0];
+const pic = (key: string, mood: string) => picture(`mascot-${key}-${mood}`, lang);
+const alt = (a11y: string, mood: string) => t(a11y, { mood: t(`mascots.${mood}`) });
+---
+<section id="mascots" class="sec" aria-labelledby="mascots-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="mascots.kicker" /></p>
+      <h2 class="title" id="mascots-title"><T k="mascots.title" /></h2>
+      <p class="lead"><T k="mascots.body" /></p>
+    </div>
+    <div class="cast-wrap reveal" style="--d:.1s" data-picker="mascots" data-swap>
+      <div class="pick-tabs glass" role="tablist" aria-label={t('mascots.moodLabel')} data-light>
+        {moods.map((m) => (
+          <button type="button" role="tab" id={`mascots-tab-${m}`} aria-controls="mascots-cast" aria-selected={String(m === first)} tabindex={m === first ? 0 : -1} data-value={m}><T k={`mascots.${m}`} /></button>
+        ))}
+      </div>
+      <div class="cast" id="mascots-cast" role="tabpanel" aria-labelledby={`mascots-tab-${first}`}>
+        {cast.map(({ key, a11y }) => {
+          const p = pic(key, first);
+          return (
+            <figure class={`pedestal glass p-${key}`} data-light>
+              <img class="app-pic" src={p.src} width={Math.round(p.width / 2)} height={Math.round(p.height / 2)} loading="lazy" decoding="async" alt={alt(a11y, first)} data-pic={`mascot-${key}`}
+                data-srcs={JSON.stringify(Object.fromEntries(moods.map((m) => [m, pic(key, m).src])))}
+                data-alts={JSON.stringify(Object.fromEntries(moods.map((m) => [m, alt(a11y, m)])))} />
+              <figcaption><b><T k={`mascots.${key}`} /></b><span><T k={`mascots.${key}Text`} /></span></figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <div class="wrap"><Recording id="bat-life" width={1600} height={500} /></div>
+</section>

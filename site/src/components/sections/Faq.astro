@@ -1,0 +1,20 @@
+---
+import T from '../T.astro';
+import { docsHref } from '../../data/docs';
+const { lang } = Astro.locals.i18n;
+const items = ['free', 'key', 'perm', 'engine', 'notch', 'store', 'update', 'name', 'agents'];
+---
+<section id="faq" class="sec" aria-labelledby="faq-title">
+  <div class="wrap faq-wrap">
+    <div class="sec-head reveal"><h2 class="title" id="faq-title"><T k="faq.title" /></h2></div>
+    <div class="faq">
+      {items.map((k, i) => (
+        <details class="qa glass reveal" style={`--d:${(i % 2) * 0.05}s`} data-light open={i === 0}>
+          <summary><span><T k={`faq.${k}Q`} /></span><svg class="qa-i" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 7 9 11.5 13.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+          <div class="qa-a"><p><T k={`faq.${k}A`} /></p></div>
+        </details>
+      ))}
+    </div>
+    <p class="faq-more reveal"><a class="more-link" href={docsHref(lang, 'troubleshooting')}><T k="faq.more" /> <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>

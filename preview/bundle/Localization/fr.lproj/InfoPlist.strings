@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · fr (French)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à votre dossier Bureau.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à votre dossier Documents.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à votre dossier Téléchargements.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à un disque amovible.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à un disque réseau.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à votre réseau local.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite contrôler une autre app.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder au micro.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Une commande que vous avez exécutée dans le terminal souhaite accéder à la caméra.";

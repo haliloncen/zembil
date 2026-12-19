@@ -1,0 +1,81 @@
+---
+import '../styles/base.css';
+import '../styles/glass.css';
+import '../styles/chrome.css';
+import '../styles/mascots.css';
+import Defs from '../components/Defs.astro';
+import { locales, localeHref, defaultLocale } from '../i18n/locales.mjs';
+import { hasOwnText } from '../i18n/t';
+
+interface Props {
+  /** The page's own <title> and description; the homepage's when left out. */
+  title?: string;
+  description?: string;
+  /** The page's address (the homepage of the language when left out). */
+  path?: string;
+  /** The same page in other languages: [lang path, address]. The homepage's languages when left out. */
+  alternates?: [string, string][];
+  /** False keeps the page out of search engines. */
+  indexable?: boolean;
+}
+const { t, tag, lang } = Astro.locals.i18n;
+// Only languages with text of their own are offered to search engines; a page that is still all English
+// stays out of the index so that it does not compete with the English one.
+const props = Astro.props;
+const alternates = props.alternates ?? locales.filter((l) => hasOwnText(l.path)).map((l) => [l.path, localeHref(l.path)] as [string, string]);
+const tagOf = (path: string) => locales.find((l) => l.path === path)!.tag;
+const xDefault = alternates.find(([l]) => l === defaultLocale)?.[1] ?? localeHref(defaultLocale);
+const indexable = props.indexable ?? hasOwnText(lang);
+const site = Astro.site!.toString().replace(/\/$/, '');
+const canonical = site + (props.path ?? localeHref(lang));
+const title = props.title ?? t('meta.title');
+const description = props.description ?? t('meta.description');
+---
+<!doctype html>
+<html lang={tag} data-appearance="dark" data-motion="full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!indexable && <meta name="robots" content="noindex, follow" />}
+    {alternates.map(([l, href]) => <link rel="alternate" hreflang={tagOf(l)} href={site + href} />)}
+    <link rel="alternate" hreflang="x-default" href={site + xDefault} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#07090c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#eef2f5" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/img/icon-180.png" />
+    <meta property="og:type" content={props.path ? 'article' : 'website'} />
+    <meta property="og:site_name" content="Zembil" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={site + '/img/og.png'} />
+    <meta property="og:image:alt" content={t('meta.ogAlt')} />
+    <meta property="og:locale" content={tag.replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Before the first paint: appearance, motion. ?theme= and ?motion= are for pictures and are not stored.
+      (() => {
+        const d = document.documentElement, q = new URLSearchParams(location.search);
+        let pref = 'auto';
+        try { pref = localStorage.getItem('zembil.appearance') || 'auto'; } catch {}
+        const forced = q.get('theme');
+        if (forced === 'dark' || forced === 'light') pref = forced;
+        d.dataset.pref = pref;
+        d.dataset.appearance = pref === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+        d.dataset.motion = q.get('motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
+        d.classList.add('js');
+        if (q.has('snap')) d.classList.add('snap');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('nav.skip')}</a>
+    <Defs />
+    <div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <slot />
+  </body>
+</html>

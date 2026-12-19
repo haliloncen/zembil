@@ -1,0 +1,50 @@
+---
+// A few of the app's own pictures and a plain web control above them to choose one (scripts/picker.ts): tabs in the
+// site's style, outside the picture, with arrow keys, Home and End. Choosing swaps only the picture; nothing changes
+// by itself. The frame keeps the size of the largest picture, so the page does not jump. Without scripts the chosen
+// picture stands alone.
+import AppShot from './AppShot.astro';
+import T from './T.astro';
+import { picture, type PictureSet } from '../data/pictures';
+
+export interface Option {
+  value: string;
+  /** Message key of the tab's words, or `text` for a name that is never translated (Claude Code). */
+  label?: string;
+  text?: string;
+  pic: string;
+  set?: PictureSet;
+  alt: string;
+  vars?: Record<string, string | number>;
+}
+interface Props {
+  /** Unique on the page: the tabs' and pictures' ids start with it. */
+  id: string;
+  /** Message key of what the tabs choose, for VoiceOver. */
+  label: string;
+  options: Option[];
+  selected: string;
+  class?: string;
+}
+const { id, label, options, selected, class: cls } = Astro.props;
+const { t, lang } = Astro.locals.i18n;
+const pics = options.map((o) => picture(o.pic, lang, o.set));
+const w = Math.max(...pics.map((p) => Math.round(p.width / 2)));
+const h = Math.max(...pics.map((p) => Math.round(p.height / 2)));
+---
+<div class:list={['picker', cls]} data-picker={id} style={`--fw:${w}px;--fr:${w}/${h}`}>
+  <div class="pick-tabs glass" role="tablist" aria-label={t(label)} data-light>
+    {options.map((o) => (
+      <button type="button" role="tab" id={`${id}-tab-${o.value}`} aria-controls={`${id}-pane-${o.value}`} aria-selected={String(o.value === selected)} tabindex={o.value === selected ? 0 : -1} data-value={o.value}>
+        {o.text ?? <T k={o.label!} />}
+      </button>
+    ))}
+  </div>
+  <div class="pick-frame">
+    {options.map((o, i) => (
+      <div class="pick-pane" role="tabpanel" id={`${id}-pane-${o.value}`} aria-labelledby={`${id}-tab-${o.value}`} tabindex="0" hidden={o.value !== selected} style={`--pw:${(Math.round(pics[i].width / 2) / w * 100).toFixed(3)}%`}>
+        <AppShot id={o.pic} set={o.set} alt={o.alt} vars={o.vars} />
+      </div>
+    ))}
+  </div>
+</div>

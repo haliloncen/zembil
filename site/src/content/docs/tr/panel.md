@@ -1,0 +1,84 @@
+---
+title: Panel
+description: Panel nereye iner, ne kadar büyüktür ve nasıl yeniden boyutlandırılır.
+section: terminal
+order: 1
+---
+
+<!--
+Writer notes (not shown on the page).
+Sources in the app repository: docs/v2.md (panel); preview/Sources/PanelKit; preview/Sources/SettingsKit (Panel section).
+Pictures: settings-panel (how to make them: site/PICTURES.md).
+-->
+
+Panel, Zembil'in penceresidir: sekmelerinizi taşıyan ve ekranın üstünden aşağı inen bir cam levha. Diğer pencerelerinizin üstünde, her Space'te, tam ekrandaki uygulamaların üstünde bile durur.
+
+## Açın ve gizleyin
+
+- Herhangi bir uygulamada <kbd>F1</kbd> tuşuna basın. Paneli gizlemek için yeniden basın. Başka bir tuş kullanmak için bkz. [Genel kısayol](/tr/docs/global-key/).
+- Ya da menü çubuğundaki Zembil öğesine tıklayıp **Zembil’i aç**'a tıklayın (panel aşağıdayken **Zembil’i gizle**). Öğeye sağ tıklamak, **Paneli aç** ve **Paneli gizle** seçeneklerinin bulunduğu klasik menüyü açar.
+
+Panel, siz gizleyene kadar aşağıda kalır. Başka bir uygulamaya tıklamak onu gizlemez; panelin yanına yapılan bir tıklama da alttaki pencereye gider.
+
+Paneli açmak Zembil'i etkin uygulama yapmaz. Panel klavyeyi alır, ama çalıştığınız uygulama önde kalır ve menü çubuğu onun olmaya devam eder.
+
+Son sekmeyi kapatırsanız panel de onunla birlikte kaybolur. Bir sonraki inişinde sizi yeni bir sekme bekler.
+
+## Hangi ekran
+
+Panel, imlecin bulunduğu ekrana iner. Başka bir ekrana taşımak için paneli gizleyin, imleci oraya götürün ve yeniden <kbd>F1</kbd> tuşuna basın.
+
+Boyutlar ekranın bir oranı olarak saklanır; böylece aynı ayar hem dizüstü ekranına hem büyük bir monitöre uyar.
+
+## Üst, Orta ya da Tam
+
+Panelin üç konumu vardır. Her biri kendi boyutunu hatırlar.
+
+| Konum | Nerede durur | İlk boyut |
+|---|---|---|
+| **Üst** | Menü çubuğunun altından sarkar | Tam genişlik, yüksekliğin yaklaşık üçte ikisi |
+| **Orta** | Ekranın ortasında | Genişliğin %72'si, yüksekliğin %70'i |
+| **Tam** | Menü çubuğunun altındaki ekranı doldurur | Tamamı |
+
+Konumu değiştirmek için panelin üst çubuğundaki konum düğmesine tıklayın (ipucu **Konum ve boyut** der). Üç küçük ekran açılır: birine tıklayın ya da <kbd>←</kbd> ve <kbd>→</kbd> ile aralarında gezinin. <kbd>Return</kbd> ya da <kbd>Esc</kbd> onları kapatır. Panel yeni yerine kayarak geçer.
+
+Konumu Ayarlar → **Panel** bölümünden de seçebilirsiniz.
+
+## Elle yeniden boyutlandırın
+
+İmleci sol ya da sağ kenara, alt kenara ya da bir alt köşeye götürün. Küçük bir cam damlası nereden tutabileceğinizi gösterir. Sürükleyin.
+
+- İki yan birlikte hareket eder, böylece panel ortada kalır. **Orta**'da üst ve alt da birlikte hareket eder.
+- Yükseklik tam metin satırları kadar değişir, böylece hiçbir satır yarıdan kesilmez.
+- Siz sürüklerken bir gösterge kaç sütun ve satırın sığdığını gösterir.
+- En küçük panel her yönde ekranın %28'idir ve hiçbir zaman 40 sütun × 6 satırdan küçük olmaz. En büyüğü, menü çubuğunun altındaki ekranın tamamıdır.
+- **Tam**'ın alt kenarını sürüklerseniz aynı genişlikte **Üst** olur.
+- **Tam**'a geçmek için alt kenara çift tıklayın. **Üst**'e dönmek için yeniden çift tıklayın.
+
+## Ayarlar → Panel
+
+<kbd>⌘</kbd><kbd>,</kbd> tuşlarına basın ve **Panel**'i seçin. Siz izlerken her şey anında değişir.
+
+![Ayarların Panel bölümü: üzerinde panel olan küçük bir ekran, Üst, Orta ve Tam seçimi, Genişlik, Yükseklik ve Köşe sürgüleri, üç arka plan ve Opaklık sürgüsü](/img/docs/tr/settings-panel.webp "Ayarlar → Panel")
+
+- **Konum ve boyut**, üzerinde panel olan küçük bir ekran kopyasıdır. Başlığın yanında kaç sütun ve satırın sığdığını görürsünüz. Küçük panelin kenarlarını sürükleyerek boyutunu değiştirin ya da paneli yukarı veya aşağı sürükleyerek **Üst**, **Orta** ve **Tam** arasında taşıyın.
+- **Konum**, **Üst**, **Orta** ve **Tam** arasında geçiş yapar.
+- **Genişlik** ve **Yükseklik** boyutu bu ekrandaki punto (pt) cinsinden gösterir. Hafifçe yarım boyuta, tam boyuta ve konumun ilk boyutuna doğru çekerler.
+- **Köşe**, panelin köşelerinin ne kadar yuvarlak olduğunu 14 ile 34 pt arasında ayarlar (başta 26).
+
+> [!TIP]
+> Bir sürgüyü ilk değerine döndürmek için üzerine çift tıklayın. Değer yazmak için yanındaki sayıya tıklayın.
+
+## Arka plan ve opaklık
+
+**Arka plan**, panelin içinden neyin görüneceğini belirler:
+
+- **Cam**: berrak cam. Masaüstü içinden görünür.
+- **Bulanık** (varsayılan): masaüstü bulanık görünür.
+- **Opak**: temanın kendi rengi. İçinden hiçbir şey görünmez.
+
+**Opaklık**, temanın arka planının camı ya da bulanıklığı ne kadar örttüğünü %50 ile %100 arasında ayarlar (başta %80). Düşük değerler masaüstünü daha çok gösterir. **Opak**'ta ayarlanacak bir şey olmadığı için sürgü kaybolur.
+
+**Metin kontrastı**, arkada en zor masaüstü varken metnin ne kadar okunaklı olduğunu söyler: koyu bir temanın arkasında beyaz, açık bir temanın arkasında siyah. 7:1'in altında bir uyarı işareti çıkar. Metni daha kolay okumak için **Opaklık**'ı artırın ya da **Opak**'ı seçin.
+
+Tema, yazı tipi ve yazı boyutu Ayarlar → **Görünüm** bölümündedir: bkz. [Temalar ve görünüm](/tr/docs/themes/).

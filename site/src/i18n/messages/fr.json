@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Français",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · le terminal qui descend de l’encoche",
+    "description": "Un terminal macOS natif qui descend par-dessus toutes vos fenêtres. Liquid Glass, onglets et divisions, 40 thèmes, et une petite créature dans l’encoche qui vous prévient quand vos agents ont besoin de vous. Gratuit et open source.",
+    "ogAlt": "Le panneau de verre de Zembil suspendu à l’encoche d’un Mac, avec la mascotte chauve-souris sous l’encoche."
+  },
+  "nav": {
+    "skip": "Aller au contenu",
+    "home": "Accueil Zembil",
+    "features": "Fonctions",
+    "themes": "Thèmes",
+    "mascots": "Mascottes",
+    "faq": "FAQ",
+    "download": "Télécharger",
+    "language": "Langue",
+    "languageList": "Choisir une langue",
+    "appearance": "Apparence",
+    "appearanceDark": "Sombre",
+    "appearanceLight": "Clair",
+    "appearanceAuto": "Comme mon Mac",
+    "untranslated": "Cette page n’est pas encore traduite en {language}. Vous lisez le texte anglais.",
+    "docs": "Docs"
+  },
+  "hero": {
+    "eyebrow": "Gratuit et open source · Mac avec puce Apple · macOS 26 et ultérieur",
+    "title": "Le terminal qui descend de l’encoche.",
+    "lead": "Zembil vit au-dessus de vos fenêtres. Une touche, et une feuille de Liquid Glass descend avec vos onglets, vos divisions et vos shells. Rappuyez, et elle disparaît. Pendant que vous travaillez ailleurs, une petite chauve-souris dans l’encoche vous dit ce que fait votre terminal.",
+    "download": "Télécharger pour Mac",
+    "brew": "ou avec Homebrew",
+    "caption": "<kbd>F1</kbd> fait descendre Zembil de l’encoche. Encore <kbd>F1</kbd>, et il disparaît."
+  },
+  "tabs": {
+    "kicker": "Onglets et divisions",
+    "title": "Glissez un onglet vers un bord. Le voilà en division.",
+    "body": "Réorganisez les onglets en les faisant glisser. Tirez-en un vers la gauche, la droite, le haut ou le bas du terminal, et la place s’ouvre pour lui. Divisez dans une division aussi loin que vous voulez, et redimensionnez chaque volet, et le panneau lui-même, par ses bords."
+  },
+  "themes": {
+    "kicker": "Thèmes",
+    "title": "Quarante thèmes. Le verre suit.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula et nos propres Grafit, Gün, Kâğıt et Buz : 40 en tout, 28 sombres et 12 clairs. Un texte difficile à lire est rehaussé jusqu’à ce qu’il ne le soit plus, et chaque contrôle prend le bleu du thème."
+  },
+  "notch": {
+    "kicker": "L’île de l’encoche",
+    "title": "Vos agents rendent compte à l’encoche.",
+    "body": "Pendant que Claude Code ou une longue commande travaille, un anneau de lumière tourne dans l’encoche. Quand il lui faut une réponse, il passe à l’orange et vous demande. Quand c’est fini, vous le voyez, même panneau masqué. Survolez-le pour voir tout ce qui tourne.",
+    "stateLabel": "Montrer l’île dans un état",
+    "working": "En cours",
+    "waiting": "Attente",
+    "done": "Terminé",
+    "failed": "Échec",
+    "capsuleTitle": "Pas d’encoche ? Une capsule.",
+    "capsuleBody": "Sur un écran sans encoche, une petite capsule de verre sombre se place au milieu de la barre des menus, avec les mêmes états, le même minuteur et la même créature. Elle laisse la place aux menus des autres apps.",
+    "list": "Tout ce qui tourne",
+    "capsule": "Sans encoche"
+  },
+  "running": {
+    "kicker": "Pendant qu’il travaille",
+    "title": "Voyez ce que fait chaque onglet.",
+    "body": "Un repère pour ce qui tourne, une jauge pour ce que ça consomme."
+  },
+  "resources": {
+    "kicker": "Ce que coûte un onglet",
+    "title": "Une jauge sur chaque onglet.",
+    "body": "Une petite jauge au bout d’un onglet se remplit selon ce que consomment ses processus. Survolez-la pour voir la dernière minute de CPU, de mémoire, de GPU et les processus les plus gourmands, volet par volet. Elle ne mesure que lorsque vous la voyez, et un onglet calme n’affiche rien du tout."
+  },
+  "tools": {
+    "kicker": "Il sait ce qui tourne",
+    "title": "Chaque outil a son repère.",
+    "body": "Zembil reconnaît ce qui tourne dans un onglet (un agent, un serveur de dev, des tests, un build, un conteneur ou un shell distant) et lui donne un petit repère dessiné par nos soins, dans l’onglet, l’encoche et la liste.",
+    "agent": "Agent",
+    "tests": "Tests",
+    "build": "Build",
+    "container": "Conteneur",
+    "remote": "Shell distant",
+    "git": "Git",
+    "cluster": "Cluster",
+    "editor": "Éditeur"
+  },
+  "agents": {
+    "kicker": "Tableau des agents",
+    "numbersOnly": "Des chiffres, rien d’autre. Vos messages restent où ils sont.",
+    "title": "Ce qu’ont fait vos agents, dans un seul volet.",
+    "body": "Appuyez sur <kbd>⇧⌘A</kbd> et le tableau de bord s’ouvre à côté de vos onglets, comme un volet scindé. Résumé additionne tous les agents ; chaque agent a son propre onglet avec ses modèles, ses projets et ses sessions les plus longues. Regardez aujourd’hui, les 30 derniers jours ou depuis toujours.",
+    "summary": "Résumé"
+  },
+  "accounts": {
+    "kicker": "Comptes Claude",
+    "title": "Deux comptes Claude, à un clic l’un de l’autre.",
+    "body": "Gardez vos comptes Claude pro et perso côte à côte. Zembil montre quelle part des limites de chaque compte vous avez utilisée et change de compte pour vous quand l’un arrive au bout. C’est désactivé tant que vous ne l’activez pas.",
+    "f1": "Les deux limites d’un coup d’œil : la fenêtre de 5 heures et la semaine.",
+    "f2": "Change tout seul près d’une limite, même pendant que Claude répond.",
+    "f3": "Les connexions restent dans votre trousseau ; Zembil ne lit que les limites.",
+    "f4": "Donnez un surnom à chaque compte ; la barre des menus peut l’afficher.",
+    "f5": "Un historique montre chaque changement, manuel ou automatique, avec les limites à ce moment-là."
+  },
+  "mascots": {
+    "kicker": "Mascottes",
+    "title": "Quelqu’un habite votre encoche.",
+    "moodLabel": "Humeur",
+    "idle": "Au repos",
+    "busy": "Occupé",
+    "waiting": "En attente",
+    "done": "Terminé",
+    "failed": "Échec",
+    "asleep": "Endormi",
+    "bat": "Chauve-souris",
+    "batText": "Noire comme l’encoche, avec des yeux menthe. L’icône de l’app.",
+    "cat": "Tekir",
+    "catText": "Un chat tigré, les pattes par-dessus le bord, avec une pelote de laine pour les jours chargés.",
+    "flame": "Alev",
+    "flameText": "Une petite flamme vivante. Plus il y a à faire, plus elle brûle haut.",
+    "basket": "Zembil",
+    "basketText": "Un panier tressé au bout d’une corde. Il descend avec une carte quand on a besoin de vous.",
+    "body": "La chauve-souris est suspendue à l’encoche pendant que vous travaillez. Elle somnole quand il ne se passe rien, émet des échos quand quelque chose tourne, ouvre une aile quand elle a besoin de vous et les deux quand c’est fini. Ses yeux suivent votre pointeur, et si vous vous attardez, elle joue. Vous préférez un chat, une flamme ou un panier ? Choisissez-en un autre, ou aucun."
+  },
+  "settings": {
+    "kicker": "Réglages",
+    "title": "Des réglages en verre, pas des formulaires.",
+    "body": "Pas de menus déroulants ni de cases à cocher banales. Le curseur d’un slider est une lentille, les thèmes sont des terminaux miniatures, la taille du panneau se règle sur une miniature de votre écran, et le raccourci est une touche de clavier qui s’enregistre sur place.",
+    "sections": {
+      "appearance": "Apparence",
+      "panel": "Panneau",
+      "shortcuts": "Raccourcis",
+      "notch": "Encoche"
+    }
+  },
+  "transfer": {
+    "kicker": "Fichier de réglages",
+    "title": "Emportez votre config.",
+    "body": "Exportez tous vos réglages dans un petit fichier et importez-le sur un autre Mac. Avant le moindre changement, vous voyez exactement ce qui va changer. Ensuite, appliquez, ou revenez en arrière pendant 20 secondes."
+  },
+  "more": {
+    "title": "Et les petites choses",
+    "layouts": "Des dispositions toutes prêtes pendant le glisser, ou ⌥⌘1 à ⌥⌘8.",
+    "rename": "Renommez un onglet sur place ; les titres suivent le dossier ou le programme.",
+    "ask": "Demande confirmation avant de fermer un onglet où quelque chose tourne encore.",
+    "tour": "Une courte visite au premier lancement, avec la chauve-souris du voyage.",
+    "screens": "S’ouvre sur l’écran où se trouve votre pointeur, même par-dessus les apps en plein écran.",
+    "login": "Peut s’ouvrir avec la session et attendre dans la barre des menus."
+  },
+  "languages": {
+    "kicker": "Langues",
+    "title": "Parle votre langue.",
+    "body": "Zembil existe en 20 langues. Il suit la langue de votre Mac, ou celle que vous choisissez dans ses réglages.",
+    "site": "Ce site est disponible en {languages} pour l’instant.",
+    "current": "Vous êtes ici"
+  },
+  "privacy": {
+    "kicker": "Confidentialité",
+    "p1t": "Aucune télémétrie",
+    "p1": "Pas d’analytics, pas d’envoi de rapports de plantage, pas de compte.",
+    "p2t": "Des chiffres, pas des mots",
+    "p2": "Les statistiques des agents sont lues dans des fichiers locaux, et seuls les chiffres sont conservés.",
+    "p3t": "Aucune autorisation spéciale",
+    "p3": "La touche globale n’a pas besoin de l’accès Accessibilité et fonctionne même dans les champs de mot de passe.",
+    "p4t": "Open source",
+    "p4": "Chaque ligne est sur GitHub, sous licence Apache 2.0.",
+    "site": "Ce site n’a ni cookies, ni traceurs, ni polices web.",
+    "title": "Votre travail reste sur votre Mac.",
+    "net": "Zembil ne se connecte que pour chercher des mises à jour et, si vous activez les comptes Claude, pour lire leurs limites auprès d’Anthropic."
+  },
+  "install": {
+    "kicker": "Installer",
+    "title": "Adoptez Zembil.",
+    "body": "Signé avec un Developer ID et notarié par Apple : il s’ouvre comme n’importe quelle autre app Mac.",
+    "dmg": "Télécharger le .dmg",
+    "dmgNote": "Depuis GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyLabel": "Copier la commande",
+    "requires": "Nécessite un Mac avec puce Apple et macOS 26 ou ultérieur.",
+    "then": "Puis appuyez sur <kbd>F1</kbd>.",
+    "docs": "Lisez le guide de démarrage"
+  },
+  "faq": {
+    "title": "Questions",
+    "freeQ": "C’est gratuit ?",
+    "freeA": "Oui. Zembil est open source, sous licence Apache 2.0. Le nom Zembil, l’icône et les mascottes appartiennent à leur auteur et ne sont pas couverts par la licence.",
+    "keyQ": "Quelle touche l’ouvre ?",
+    "permQ": "A-t-il besoin d’autorisations spéciales ?",
+    "permA": "Non. La touche globale passe par le service de raccourcis du système, qui ne demande aucune autorisation et fonctionne même quand un champ de mot de passe a le clavier.",
+    "engineQ": "Sur quoi repose-t-il ?",
+    "engineA": "Le moteur de terminal de Ghostty, libghostty, sous AppKit et Core Animation. C’est une app Mac native, sans aucune vue web à l’intérieur.",
+    "notchQ": "Mon Mac n’a pas d’encoche.",
+    "notchA": "L’île devient alors une petite capsule de verre au milieu de la barre des menus, sur chaque écran sans encoche.",
+    "storeQ": "Pourquoi pas le Mac App Store ?",
+    "storeA": "Un terminal doit lancer votre vrai shell, et le bac à sable de l’App Store ne le permet pas. Comme Ghostty, iTerm2 et WezTerm, Zembil est distribué via GitHub, signé et notarié.",
+    "nameQ": "Que veut dire « zembil » ?",
+    "nameA": "Un zembil est un panier tressé. Dans le vieil Istanbul, on le descendait par la fenêtre au bout d’une corde pour acheter du pain sans descendre l’escalier. Zembil descend du haut de votre écran de la même façon.",
+    "agentsQ": "Quels agents l’encoche comprend-elle ?",
+    "agentsA": "Claude Code signale directement son état à Zembil. Pour toute autre commande, vous voyez quand elle démarre, combien de temps elle tourne et comment elle se termine, et les programmes qui indiquent leur progression remplissent l’anneau.",
+    "more": "Plus de réponses dans la documentation",
+    "keyA": "F1 pour commencer, ou F2 si une autre app utilise déjà F1. Dans les Réglages, cliquez sur la touche affichée et appuyez sur la touche ou la combinaison de votre choix.",
+    "updateQ": "Comment se met-il à jour ?",
+    "updateA": "Tout seul. Zembil cherche une nouvelle version une fois par jour, la télécharge en arrière-plan et l’installe quand vous quittez. Désactivez-le dans À propos et il se contente de vous prévenir ; vous installez quand vous voulez."
+  },
+  "footer": {
+    "madeBy": "Créé par",
+    "role": "Développeur",
+    "license": "Code sous Apache 2.0. Le nom Zembil, l’icône et les mascottes ne sont pas couverts par la licence.",
+    "thanks": "Merci à Ghostty, libghostty-spm, DisplayLink et aux auteurs des thèmes.",
+    "source": "Code sur GitHub",
+    "top": "Haut de page",
+    "tagline": "Tombé du ciel dans un panier.",
+    "docs": "Documentation"
+  },
+  "rec": {
+    "panel-drop": "F1 sur un vrai Mac : le panneau descend par-dessus les apps en plein écran, puis remonte.",
+    "split-drag": "Des onglets glissés en divisions dans l’app.",
+    "notch-states": "L’encoche pendant qu’un agent travaille, demande et termine.",
+    "settings-tour": "Les réglages en verre, filmés dans l’app.",
+    "bat-life": "La chauve-souris sous une vraie encoche : elle somnole, émet des échos, joue avec le pointeur."
+  },
+  "a11y": {
+    "mascotBat": "La chauve-souris, {mood}",
+    "mascotCat": "Tekir le chat, {mood}",
+    "mascotFlame": "Alev la flamme, {mood}",
+    "mascotBasket": "Zembil le panier, {mood}"
+  },
+  "trailer": {
+    "play": "Lire la vidéo",
+    "playLabel": "Lire la vidéo. Elle se charge depuis YouTube.",
+    "frameTitle": "Zembil, la vidéo",
+    "note": "La vidéo se charge depuis YouTube quand vous appuyez sur Lire. D’ici là, cette page ne lui demande rien.",
+    "english": "Elle est en anglais."
+  },
+  "paths": {
+    "kicker": "Chemins et liens intelligents",
+    "title": "Maintenez ⌘ et la sortie devient cliquable.",
+    "body": "Zembil repère les fichiers, dossiers et adresses dont il a vérifié l’existence. <kbd>⌘</kbd> + clic sur un fichier, et il s’ouvre dans un aperçu juste au-dessus du terminal. Un dossier s’ouvre dans le Finder, un lien dans votre navigateur.",
+    "cmdLabel": "Maintenir ⌘",
+    "list": "<kbd>⌘Y</kbd> liste tous les chemins et liens de la sortie, du plus récent au plus ancien.",
+    "editor": "<kbd>⌘O</kbd> dans l’aperçu ouvre le fichier dans votre éditeur, à la bonne ligne.",
+    "folder": "<kbd>⌥⌘</kbd> + clic sur un dossier pour voir son contenu sans quitter le terminal.",
+    "ssh": "Via <code>ssh</code>, les liens fonctionnent toujours ; les chemins de l’autre machine sont laissés tels quels.",
+    "optCard": "Aperçu",
+    "optFolder": "Dossier",
+    "optList": "Liste ⌘Y"
+  },
+  "menubar": {
+    "kicker": "Barre des menus",
+    "title": "Zembil dans votre barre des menus.",
+    "body": "Cliquez sur la chauve-souris dans la barre des menus pour un petit panneau : affichez ou masquez le terminal, ouvrez un nouvel onglet, les réglages ou les agents, et voyez ce que fait chaque onglet. Vos comptes Claude et les mises à jour y sont aussi. Un clic droit ouvre le menu classique.",
+    "click": "Clic",
+    "rightClick": "Clic droit"
+  },
+  "pics": {
+    "tabsSplit": "Le panneau de Zembil avec un onglet divisé en deux terminaux, pendant qu’un autre onglet est glissé sur la moitié basse de celui de droite ; une plaque de verre montre où s’ouvrira la nouvelle division.",
+    "pathsMarks": "Le panneau de Zembil avec la sortie de Claude Code, ⌘ enfoncée : chaque fichier, dossier et lien vérifié est souligné.",
+    "pathsCard": "L’aperçu que Zembil ouvre au-dessus du terminal pour un fichier de la sortie.",
+    "pathsFolder": "Un dossier de la sortie ouvert dans l’aperçu : ses fichiers les plus récents avec leur taille et leur âge, et un bouton Afficher dans le Finder.",
+    "pathsList": "La liste ⌘Y au-dessus du terminal : tous les chemins et liens de la sortie, ceux qui viennent de changer en premier.",
+    "settingsAppearance": "Les réglages Apparence de Zembil : les thèmes sombres et clairs en petits terminaux, Wombat choisi, et un aperçu du terminal dans ce thème.",
+    "notchWorking": "L’île de Zembil dans l’encoche pendant que Claude Code travaille : un anneau qui tourne à gauche, le repère de Claude Code à droite.",
+    "notchWaiting": "La carte de l’île sous l’encoche : Claude Code demande l’autorisation de lancer une commande, avec un bouton qui ouvre son onglet.",
+    "notchDone": "La carte de l’île quand une commande se termine bien : pnpm test, 214 tests réussis.",
+    "notchFailed": "La carte de l’île quand une commande échoue : cargo test, 3 tests en échec.",
+    "notchList": "L’île ouverte au survol : tout ce qui tourne, chacun avec sa durée.",
+    "notchCapsule": "Sur un écran sans encoche, la capsule de Zembil au milieu de la barre des menus pendant que Claude Code travaille.",
+    "runningCard": "La barre d’onglets de Zembil avec une jauge sur chaque onglet occupé, et la carte des ressources du premier onglet : le CPU de la dernière minute, la mémoire, les processus et les plus gourmands.",
+    "tabsStrip": "La barre d’onglets de Zembil, avec sur chaque onglet un repère pour ce qui y tourne.",
+    "agentsSummary": "Le tableau de bord des agents sur son onglet Résumé.",
+    "agentsClaude": "Le tableau de bord des agents sur son onglet Claude Code : jetons, cache, sessions, totaux et les 30 derniers jours.",
+    "agentsCodex": "Le tableau de bord des agents sur son onglet Codex : jetons, cache, sessions, totaux et les 30 derniers jours.",
+    "menuPanel": "Le panneau de Zembil sous son icône dans la barre des menus.",
+    "menuClassic": "Le menu classique qui s’ouvre d’un clic droit sur la chauve-souris dans la barre des menus.",
+    "accountsItem": "L’élément des comptes Claude dans la barre des menus, dans trois états : calme, ambré près de sa limite, et rouge avec la semaine épuisée.",
+    "accountsPanel": "Le panneau des comptes Claude : l’utilisation sur 5 heures et sur la semaine du compte actif, trois comptes par ordre de priorité et le changement automatique.",
+    "settingsPanel": "Les réglages Panneau de Zembil : une petite copie de l’écran pour la place et la taille du panneau, des curseurs et les fonds du panneau.",
+    "settingsShortcuts": "Les réglages Raccourcis de Zembil : la touche F1 qui affiche et masque le panneau, et les raccourcis clavier de l’app.",
+    "settingsNotch": "Les réglages Encoche de Zembil : un aperçu de l’encoche avec la chauve-souris, le choix de la mascotte et les options de l’encoche.",
+    "settingsSounds": "Les réglages Sons de Zembil : un son macOS pour chaque évènement, comme en attente de vous, agent terminé ou erreur.",
+    "updateReady": "L’avis de l’île quand une mise à jour est prête, avec les boutons Redémarrer et Notes de version.",
+    "settingsFile": "La fenêtre des réglages de Zembil après la lecture d’un fichier de réglages : une carte liste ce que le fichier changerait, avec Annuler et Appliquer."
+  },
+  "sounds": {
+    "kicker": "Sons et mises à jour",
+    "title": "Il vous prévient, et se tient à jour.",
+    "cardKicker": "Sons",
+    "cardTitle": "Un son quand on a besoin de vous.",
+    "body": "Quand un agent vous attend ou termine, qu’une longue commande se termine ou que quelque chose échoue. Chaque événement a son propre son macOS, ou le vôtre depuis ~/Library/Sounds. Il reste silencieux tant que vous regardez cet onglet."
+  },
+  "updates": {
+    "kicker": "Mises à jour",
+    "title": "Les nouvelles versions viennent à vous.",
+    "body": "Zembil vérifie une fois par jour, télécharge en arrière-plan et installe quand vous quittez. L’encoche vous prévient quand une version est prête."
+  },
+  "docs": {
+    "title": "Documentation de Zembil",
+    "pageTitle": "{title} · Documentation de Zembil",
+    "home": "Docs",
+    "nav": "Documentation",
+    "menu": "Menu",
+    "search": "Rechercher",
+    "searchLabel": "Rechercher dans la documentation",
+    "searchKey": "Appuyez sur / pour rechercher",
+    "searchNone": "Aucun résultat pour « {query} ».",
+    "searchCount": "Résultats : {count}",
+    "onThisPage": "Sur cette page",
+    "breadcrumbs": "Vous êtes ici",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyLabel": "Copier le code",
+    "note": "Remarque",
+    "tip": "Astuce",
+    "warning": "Attention",
+    "draft": "Cette page est en cours de rédaction. Le plan ci-dessous montre ce qu’elle couvrira.",
+    "sections": {
+      "start": "Premiers pas",
+      "terminal": "Le terminal",
+      "look": "Apparence et sons",
+      "agents": "Agents IA",
+      "app": "Barre des menus et réglages",
+      "help": "Aide"
+    }
+  }
+}

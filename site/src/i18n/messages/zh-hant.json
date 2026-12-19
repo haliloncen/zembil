@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "繁體中文",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · 從瀏海降下來的終端機",
+    "description": "一款原生 macOS 終端機，蓋在所有視窗上方降下。Liquid Glass、標籤頁與分割畫面、40 款主題，還有一隻住在瀏海裡的小傢伙，會在你的代理需要你時通知你。免費且開源。",
+    "ogAlt": "Zembil 的玻璃面板從 Mac 的瀏海垂下，瀏海下方掛著蝙蝠吉祥物。"
+  },
+  "nav": {
+    "skip": "跳至內容",
+    "home": "Zembil 首頁",
+    "features": "功能",
+    "themes": "主題",
+    "mascots": "吉祥物",
+    "faq": "常見問題",
+    "download": "下載",
+    "language": "語言",
+    "languageList": "選擇語言",
+    "appearance": "外觀",
+    "appearanceDark": "深色",
+    "appearanceLight": "淺色",
+    "appearanceAuto": "跟隨我的 Mac",
+    "untranslated": "此頁面尚未翻譯成{language}，你目前看到的是英文內容。",
+    "docs": "說明文件"
+  },
+  "hero": {
+    "eyebrow": "免費且開源 · 搭載 Apple 晶片的 Mac · macOS 26 或以上版本",
+    "title": "從瀏海​降下來的​終端機。",
+    "lead": "Zembil 住在你所有視窗的上方。按一個鍵，一片 Liquid Glass 就帶著你的標籤頁、分割畫面和 shell 滑下來；再按一次，它就消失了。當你在別處忙的時候，瀏海裡的小蝙蝠會告訴你終端機正在做什麼。",
+    "download": "下載 Mac 版",
+    "brew": "或使用 Homebrew",
+    "caption": "按 <kbd>F1</kbd>，Zembil 從瀏海降下；再按 <kbd>F1</kbd>，它就消失了。"
+  },
+  "tabs": {
+    "kicker": "標籤頁與分割畫面",
+    "title": "把標籤頁​拖到邊緣，​它就成了​分割畫面。",
+    "body": "拖曳標籤頁即可重新排序。把一個標籤頁拉到終端機的左、右、上或下方，空間就會為它讓開。分割裡還能再分割，想多深都行；每個窗格和面板本身，都能從邊緣調整大小。"
+  },
+  "themes": {
+    "kicker": "主題",
+    "title": "四十款主題，​玻璃也跟著變。",
+    "body": "Wombat、Nord、Gruvbox、Tokyo Night、Catppuccin、Rosé Pine、Dracula，還有我們自己的 Grafit、Gün、Kâğıt 和 Buz：一共 40 款，28 款深色、12 款淺色。不易閱讀的文字會自動調亮到清楚為止，每個控制項也都採用主題本身的藍色。"
+  },
+  "notch": {
+    "kicker": "瀏海島",
+    "title": "你的代理​會向瀏海回報。",
+    "body": "當 Claude Code 或長時間的指令在執行時，瀏海裡會有一圈光在轉動。需要你回答時，它會變成橘色並提出詢問。完成時你也看得到，就算面板收起來了也一樣。將指標移上去，就能看到所有正在執行的項目。",
+    "stateLabel": "顯示瀏海島的某個狀態",
+    "working": "執行中",
+    "waiting": "等待中",
+    "done": "完成",
+    "failed": "失敗",
+    "capsuleTitle": "沒有瀏海？​那就用膠囊。",
+    "capsuleBody": "在沒有瀏海的顯示器上，選單列正中央會出現一顆深色玻璃小膠囊，狀態、計時器和小傢伙都一樣。它會自動避開其他 App 的選單。",
+    "list": "所有執行中的項目",
+    "capsule": "沒有瀏海"
+  },
+  "running": {
+    "kicker": "執行的同時",
+    "title": "每個標籤頁​在做什麼，​一目了然。",
+    "body": "一個標記告訴你正在執行什麼，一個小儀表告訴你它耗用多少資源。"
+  },
+  "resources": {
+    "kicker": "標籤頁的耗用",
+    "title": "每個標籤頁​都有一個儀表。",
+    "body": "標籤頁尾端的小儀表，會依據其中程序的用量填滿。將指標移上去，就能逐一窗格看到最近一分鐘的 CPU、記憶體、GPU，以及最吃資源的程序。它只在你看得到時才測量，安靜的標籤頁則什麼也不顯示。"
+  },
+  "tools": {
+    "kicker": "它知道在跑什麼",
+    "title": "每個工具​都有自己的標記。",
+    "body": "Zembil 會辨識標籤頁裡正在執行的東西：代理、開發伺服器、測試、建置、容器或遠端 shell，並在標籤頁、瀏海和清單中為它標上我們親手繪製的小標記。",
+    "agent": "代理",
+    "tests": "測試",
+    "build": "建置",
+    "container": "容器",
+    "remote": "遠端 shell",
+    "git": "Git",
+    "cluster": "叢集",
+    "editor": "編輯器"
+  },
+  "agents": {
+    "kicker": "代理程式儀表板",
+    "numbersOnly": "只有數字。你的訊息留在原處。",
+    "title": "代理程式做了什麼，一個窗格全看清。",
+    "body": "按下 <kbd>⇧⌘A</kbd>，儀表板就會像分割畫面一樣在標籤頁旁打開。「總覽」會加總所有代理程式；每個代理程式都有自己的標籤頁，列出它的模型、專案和最長的工作階段。可以查看今天、最近 30 天或全部時間。",
+    "summary": "總覽"
+  },
+  "accounts": {
+    "kicker": "Claude 帳號",
+    "title": "兩個 Claude 帳號，一鍵切換。",
+    "body": "把工作用和個人用的 Claude 帳號並排放在一起。Zembil 會顯示每個帳號的上限已用掉多少，並在某個帳號快用完時替你切換。在你開啟之前，這項功能都是關閉的。",
+    "f1": "兩種上限一目了然：5 小時區間和每週。",
+    "f2": "接近上限時自動切換，Claude 回答時也照樣切換。",
+    "f3": "登入資訊留在你的鑰匙圈中；Zembil 只讀取上限。",
+    "f4": "為每個帳號取個暱稱，選單列也能顯示它。",
+    "f5": "記錄會列出每次切換，無論手動或自動，並附上當時的上限用量。"
+  },
+  "mascots": {
+    "kicker": "吉祥物",
+    "title": "你的瀏海裡​住著一位房客。",
+    "moodLabel": "心情",
+    "idle": "閒置",
+    "busy": "忙碌",
+    "waiting": "等待中",
+    "done": "完成",
+    "failed": "失敗",
+    "asleep": "睡著了",
+    "bat": "蝙蝠",
+    "batText": "黑得跟瀏海一樣，有一雙薄荷綠的眼睛。也是 App 的圖像。",
+    "cat": "Tekir",
+    "catText": "一隻虎斑貓，爪子搭在邊緣上，忙碌的日子還有一顆毛線球。",
+    "flame": "Alev",
+    "flameText": "一簇有生命的小火焰。要做的事越多，它燒得越旺。",
+    "basket": "Zembil",
+    "basketText": "一只吊在繩子上的編織籃。需要你時，它會帶著一張卡片降下來。",
+    "body": "你工作時，蝙蝠倒掛在瀏海上。沒事時它會打瞌睡，有東西在執行時它會發出回聲，需要你時張開一邊翅膀，完成時兩邊都張開。它的眼睛會跟著你的指標轉，你若停留一會兒，它還會跟你玩。比較喜歡貓、火焰或籃子？換一個，或者都不要。"
+  },
+  "settings": {
+    "kicker": "設定",
+    "title": "用玻璃做的設定，​而不是表單。",
+    "body": "沒有彈出式選單，也沒有陽春的勾選框。滑桿的旋鈕是一片透鏡，主題是一個個迷你終端機，面板大小在你螢幕的縮圖上設定，快速鍵則是一顆就地錄製的鍵帽。",
+    "sections": {
+      "appearance": "外觀",
+      "panel": "面板",
+      "shortcuts": "快速鍵",
+      "notch": "瀏海"
+    }
+  },
+  "transfer": {
+    "kicker": "設定檔",
+    "title": "把你的設定​帶著走。",
+    "body": "將所有設定匯出成一個小檔案，再匯入到另一台 Mac。任何變更生效前，你都會清楚看到會改哪些地方。接著套用，或在 20 秒內撤回。"
+  },
+  "more": {
+    "title": "還有那些小細節",
+    "layouts": "拖曳時有現成的版面配置可選，也可以用 ⌥⌘1 到 ⌥⌘8。",
+    "rename": "直接就地重新命名標籤頁；標題會跟著資料夾或程式變化。",
+    "ask": "關閉仍有東西在執行的標籤頁前，會先問你一聲。",
+    "tour": "首次啟動時有一段簡短導覽，蝙蝠也會一路相伴。",
+    "screens": "會在指標所在的顯示器上開啟，也能蓋在全螢幕 App 上方。",
+    "login": "可以在登入時打開，並在選單列中待命。"
+  },
+  "languages": {
+    "kicker": "語言",
+    "title": "說你的語言。",
+    "body": "Zembil 支援 20 種語言。它會跟隨你 Mac 的語言，或使用你在設定中選擇的語言。",
+    "site": "本網站目前提供{languages}版本。",
+    "current": "你在這裡"
+  },
+  "privacy": {
+    "kicker": "隱私權",
+    "p1t": "沒有遙測",
+    "p1": "沒有分析、不上傳當機報告，也不需要帳號。",
+    "p2t": "只有數字，​沒有內容",
+    "p2": "代理統計資料讀取自本機檔案，而且只保留數字。",
+    "p3t": "不需要特殊權限",
+    "p3": "全域快速鍵不需要輔助使用權限，在密碼欄位中也照樣能用。",
+    "p4t": "開放原始碼",
+    "p4": "每一行程式碼都以 Apache 2.0 授權公開在 GitHub 上。",
+    "site": "本網站沒有 Cookie、沒有追蹤器，也沒有網路字型。",
+    "title": "你的工作留在你的 Mac 上。",
+    "net": "Zembil 只會為了檢查更新而連上網路；如果你開啟了 Claude 帳號，也會向 Anthropic 讀取帳號的上限。"
+  },
+  "install": {
+    "kicker": "安裝",
+    "title": "取得 Zembil。",
+    "body": "已使用 Developer ID 簽署並通過 Apple 公證，打開方式就跟其他 Mac App 一樣。",
+    "dmg": "下載 .dmg",
+    "dmgNote": "來自 GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "拷貝",
+    "copied": "已拷貝",
+    "copyLabel": "拷貝指令",
+    "requires": "需要搭載 Apple 晶片、安裝 macOS 26 或以上版本的 Mac。",
+    "then": "然後按下 <kbd>F1</kbd>。",
+    "docs": "閱讀入門指南"
+  },
+  "faq": {
+    "title": "常見問題",
+    "freeQ": "是免費的嗎？",
+    "freeA": "是的。Zembil 以 Apache 2.0 授權開放原始碼。Zembil 這個名稱、圖像和吉祥物屬於作者所有，不在授權範圍內。",
+    "keyQ": "要按哪個鍵打開？",
+    "permQ": "需要特殊權限嗎？",
+    "permA": "不需要。全域快速鍵使用的是系統的熱鍵服務，不必要求任何權限，就算鍵盤焦點在密碼欄位上也能正常運作。",
+    "engineQ": "它是用什麼打造的？",
+    "engineA": "底層是 Ghostty 的終端機引擎 libghostty，上層是 AppKit 與 Core Animation。它是道地的原生 Mac App，裡面沒有任何網頁檢視。",
+    "notchQ": "我的 Mac 沒有瀏海。",
+    "notchA": "那麼在每台沒有瀏海的顯示器上，瀏海島都會變成選單列正中央的一顆玻璃小膠囊。",
+    "storeQ": "為什麼不上 Mac App Store？",
+    "storeA": "終端機必須啟動你真正的 shell，而 App Store 的沙盒不允許這麼做。和 Ghostty、iTerm2、WezTerm 一樣，Zembil 從 GitHub 發布，經過簽署與公證。",
+    "nameQ": "「zembil」是什麼意思？",
+    "nameA": "zembil 是一種編織籃。在老伊斯坦堡，人們會用繩子把它從窗口垂下去買麵包，不用下樓。Zembil 也是這樣從你的螢幕頂端降下來的。",
+    "agentsQ": "瀏海看得懂​哪些代理？",
+    "agentsA": "Claude Code 會直接向 Zembil 回報狀態。其他任何指令都會顯示何時開始、執行多久以及如何結束；會回報進度的程式則會填滿光圈。",
+    "more": "更多解答請見說明文件",
+    "keyA": "一開始是 F1；如果其他 App 已經在用 F1，則是 F2。在設定中按一下按鍵圖示，再按下你想要的任何按鍵或組合即可。",
+    "updateQ": "它怎麼更新？",
+    "updateA": "自動更新。Zembil 每天檢查一次新版本，在背景下載，並在你結束時安裝。如果在「關於」中關閉這個選項，它就只會通知你，由你決定何時安裝。"
+  },
+  "footer": {
+    "madeBy": "製作者",
+    "role": "軟體開發者",
+    "license": "程式碼採 Apache 2.0 授權。Zembil 這個名稱、圖像和吉祥物不在授權範圍內。",
+    "thanks": "感謝 Ghostty、libghostty-spm、DisplayLink 以及各主題的作者。",
+    "source": "GitHub 原始碼",
+    "top": "回到頂端",
+    "tagline": "坐著籃子從天而降。",
+    "docs": "說明文件"
+  },
+  "rec": {
+    "panel-drop": "在真正的 Mac 上按 F1：面板蓋在全螢幕 App 上降下，再收回去。",
+    "split-drag": "在 App 中把標籤頁拖成分割畫面。",
+    "notch-states": "代理執行、詢問與完成時的瀏海。",
+    "settings-tour": "玻璃設定，於 App 中錄製。",
+    "bat-life": "真實瀏海下的蝙蝠：打瞌睡、發出回聲、和指標玩耍。"
+  },
+  "a11y": {
+    "mascotBat": "蝙蝠，{mood}",
+    "mascotCat": "貓咪 Tekir，{mood}",
+    "mascotFlame": "火焰 Alev，{mood}",
+    "mascotBasket": "籃子 Zembil，{mood}"
+  },
+  "trailer": {
+    "play": "播放影片",
+    "playLabel": "播放影片。影片從 YouTube 載入。",
+    "frameTitle": "Zembil 影片",
+    "note": "按下播放後，影片才會從 YouTube 載入。在那之前，本頁面不會向 YouTube 發出任何請求。",
+    "english": "影片為英文。"
+  },
+  "paths": {
+    "kicker": "智慧型路徑與連結",
+    "title": "按住 ⌘，輸出就變成連結。",
+    "body": "Zembil 會標出它確認真實存在的檔案、檔案夾和網址。<kbd>⌘</kbd> + 按一下檔案，它就會在終端機正上方的預覽卡片中打開。檔案夾會在 Finder 中打開，連結則在你的瀏覽器中打開。",
+    "cmdLabel": "按住 ⌘",
+    "list": "<kbd>⌘Y</kbd> 會列出輸出中的所有路徑和連結，最新的在最前面。",
+    "editor": "在卡片中按 <kbd>⌘O</kbd>，就會在你的編輯器中打開檔案，並跳到正確的那一行。",
+    "folder": "<kbd>⌥⌘</kbd> + 按一下檔案夾，不必離開終端機就能查看裡面的內容。",
+    "ssh": "透過 <code>ssh</code> 連線時，連結照樣能用；另一台機器上的路徑則不會標記。",
+    "optCard": "預覽卡片",
+    "optFolder": "資料夾",
+    "optList": "⌘Y 列表"
+  },
+  "menubar": {
+    "kicker": "選單列",
+    "title": "Zembil 就在你的選單列裡。",
+    "body": "按一下選單列中的蝙蝠，就會出現一個小面板：顯示或隱藏終端機、打開新標籤頁、設定或代理程式，還能看到每個標籤頁正在做什麼。你的 Claude 帳號和更新也在這裡。按右鍵則會打開經典選單。",
+    "click": "按一下",
+    "rightClick": "按右鍵"
+  },
+  "pics": {
+    "tabsSplit": "Zembil 面板中一個標籤頁分割成兩個終端機，另一個標籤頁正被拖到右側終端機的下半部，一塊玻璃板標出新分割畫面會出現的位置。",
+    "pathsMarks": "按住 ⌘ 時顯示 Claude Code 輸出的 Zembil 面板：每個確認過的檔案、資料夾和連結都加上底線。",
+    "pathsCard": "Zembil 為輸出中的檔案在終端機上方打開的預覽卡片。",
+    "pathsFolder": "在卡片中打開的輸出裡的資料夾：最新的檔案連同大小和時間，還有「在 Finder 中顯示」按鈕。",
+    "pathsList": "終端機上方的 ⌘Y 列表：輸出中的所有路徑和連結，剛變更的排在最前面。",
+    "settingsAppearance": "Zembil 的外觀設定：深色和淺色主題以小終端機的樣子排列，選了 Wombat，並有終端機在該主題下的預覽。",
+    "notchWorking": "Claude Code 工作時瀏海中的 Zembil 島：左邊是轉動的光環，右邊是 Claude Code 的標記。",
+    "notchWaiting": "瀏海下方的島卡片：Claude Code 請求核准執行一個指令，並有一個打開其標籤頁的按鈕。",
+    "notchDone": "指令順利結束時的島卡片：pnpm test，214 項測試通過。",
+    "notchFailed": "指令失敗時的島卡片：cargo test，3 項測試失敗。",
+    "notchList": "指標移上去時展開的島：所有正在執行的項目，各自附上時間。",
+    "notchCapsule": "在沒有瀏海的顯示器上，Claude Code 工作時選單列正中央的 Zembil 膠囊。",
+    "runningCard": "Zembil 的標籤列，每個忙碌的標籤頁上都有一個小儀表，下方是第一個標籤頁的資源卡片：最近一分鐘的 CPU、記憶體、程序和最耗資源的程序。",
+    "tabsStrip": "Zembil 的標籤列，每個標籤頁上都有代表其中執行內容的標記。",
+    "agentsSummary": "代理程式儀表板的「總覽」標籤頁。",
+    "agentsClaude": "代理程式儀表板的「Claude Code」標籤頁：權杖、快取、工作階段、總計和最近 30 天。",
+    "agentsCodex": "代理程式儀表板的「Codex」標籤頁：權杖、快取、工作階段、總計和最近 30 天。",
+    "menuPanel": "選單列項目下方的 Zembil 面板。",
+    "menuClassic": "在選單列的蝙蝠上按右鍵時打開的經典選單。",
+    "accountsItem": "選單列中 Claude 帳號項目的三種狀態：平穩、接近上限時的琥珀色，以及本週額度用完時的紅色。",
+    "accountsPanel": "Claude 帳號面板：目前帳號 5 小時和每週的用量、依優先順序排列的三個帳號，以及自動切換。",
+    "settingsPanel": "Zembil 的面板設定：用來設定面板位置和大小的螢幕縮影、滑桿，以及面板的背景。",
+    "settingsShortcuts": "Zembil 的快速鍵設定：顯示和隱藏面板的 F1 鍵，以及 App 的鍵盤快速鍵。",
+    "settingsNotch": "Zembil 的瀏海設定：有蝙蝠的瀏海預覽、吉祥物選擇和瀏海選項。",
+    "settingsSounds": "Zembil 的聲音設定：為每個事件選一個 macOS 聲音，例如等你回應、代理程式完成或發生錯誤。",
+    "updateReady": "更新準備好時島上的通知，附有「立即重新啟動」和「版本說明」按鈕。",
+    "settingsFile": "讀取設定檔後的 Zembil 設定視窗：一張卡片列出檔案會變更的內容，並有「取消」和「套用」按鈕。"
+  },
+  "sounds": {
+    "kicker": "聲音與更新",
+    "title": "有事會告訴你，也會自己保持最新。",
+    "cardKicker": "聲音",
+    "cardTitle": "需要你時，響一聲。",
+    "body": "當代理程式等你回應或完成工作、長指令結束或有東西失敗時。每個事件都有自己的 macOS 聲音，也可以用 ~/Library/Sounds 中你自己的聲音。你正在看那個標籤頁時，它會保持安靜。"
+  },
+  "updates": {
+    "kicker": "更新",
+    "title": "新版本會自己送上門。",
+    "body": "Zembil 每天檢查一次，在背景下載，並在你結束時安裝。有新版本就緒時，瀏海會告訴你。"
+  },
+  "docs": {
+    "title": "Zembil 說明文件",
+    "pageTitle": "{title} · Zembil 說明文件",
+    "home": "文件",
+    "nav": "說明文件",
+    "menu": "選單",
+    "search": "搜尋",
+    "searchLabel": "搜尋說明文件",
+    "searchKey": "按 / 搜尋",
+    "searchNone": "找不到「{query}」的相關結果。",
+    "searchCount": "結果：{count}",
+    "onThisPage": "本頁內容",
+    "breadcrumbs": "目前位置",
+    "prev": "上一頁",
+    "next": "下一頁",
+    "copy": "拷貝",
+    "copied": "已拷貝",
+    "copyLabel": "拷貝程式碼",
+    "note": "注意",
+    "tip": "提示",
+    "warning": "警告",
+    "draft": "本頁仍在撰寫中。下方的大綱說明了它將涵蓋的內容。",
+    "sections": {
+      "start": "入門",
+      "terminal": "終端機",
+      "look": "外觀與聲音",
+      "agents": "AI 代理程式",
+      "app": "選單列與設定",
+      "help": "說明"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Copy</key>
+	<string>Kopiuj</string>
+	<key>Open Link</key>
+	<string>Otwórz łącze</string>
+	<key>Paste</key>
+	<string>Wklej</string>
+	<key>Select</key>
+	<string>Zaznacz</string>
+	<key>Select All</key>
+	<string>Zaznacz wszystko</string>
+</dict>
+</plist>

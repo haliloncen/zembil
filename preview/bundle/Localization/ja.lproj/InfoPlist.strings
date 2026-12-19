@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · ja (Japanese)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "ターミナルで実行したコマンドが“デスクトップ”フォルダへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "ターミナルで実行したコマンドが“書類”フォルダへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "ターミナルで実行したコマンドが“ダウンロード”フォルダへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "ターミナルで実行したコマンドがリムーバブルディスクへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "ターミナルで実行したコマンドがネットワークディスクへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "ターミナルで実行したコマンドがローカルネットワークへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "ターミナルで実行したコマンドがほかのアプリの制御を求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "ターミナルで実行したコマンドがマイクへのアクセスを求めています。";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "ターミナルで実行したコマンドがカメラへのアクセスを求めています。";

@@ -1,0 +1,120 @@
+import AppKit
+
+/// The terminal body window: a borderless, non-activating panel.
+///
+/// Recipe (Q4): the style mask must contain `.nonactivatingPanel` at init time (changing it later
+/// does not update the window server tag). The panel can become key, so keystrokes reach our view,
+/// while the previously frontmost app stays active and keeps its menu bar.
+/// Show it with `makeKeyAndOrderFront(_:)`; never call `NSApp.activate`.
+public final class BodyPanel: NSPanel {
+    public init(contentRect: NSRect) {
+        super.init(
+            contentRect: contentRect,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false  // turned on once the sheet has settled (shadow follows the alpha shape)
+        hidesOnDeactivate = false
+        animationBehavior = .none
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        level = .floating
+        isMovable = false
+        isReleasedWhenClosed = false
+        becomesKeyOnlyIfNeeded = false
+        isExcludedFromWindowsMenu = true
+        allowsToolTipsWhenApplicationIsInactive = true  // we are never the active app
+    }
+
+    /// The panel's own shortcuts (tabs). Return true when the event was used.
+    public var onShortcut: ((NSEvent) -> Bool)?
+
+    // Command keys arrive here first, before the terminal view can send them to the engine.
+    public override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.type == .keyDown, onShortcut?(event) == true { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    // Control-Tab is not a key equivalent: AppKit hands it to the window as an ordinary key.
+    public override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, event.modifierFlags.contains(.control), onShortcut?(event) == true { return }
+        super.sendEvent(event)
+    }
+
+    public override var canBecomeKey: Bool { true }
+    public override var canBecomeMain: Bool { false }
+
+    /// The window may start above the visible frame (drop animation, window fallback); never let AppKit move it.
+    public override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+/// Root content view of the body panel. Transparent; only its subviews draw.
+final class PanelRootView: NSView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = .clear
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var isOpaque: Bool { false }
+
+    // Clicks on the empty strip above the sheet (the notch path) fall through.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let v = super.hitTest(point)
+        return v === self ? nil : v
+    }
+}
+
+/// The window behind the panel that holds only its shadow. It never takes a click and never becomes key.
+final class ShadowPanel: NSPanel {
+    private let view = SliceView()
+
+    init() {
+        super.init(contentRect: CGRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = false
+        ignoresMouseEvents = true
+        hidesOnDeactivate = false
+        animationBehavior = .none
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+        level = .floating
+        isMovable = false
+        isReleasedWhenClosed = false
+        isExcludedFromWindowsMenu = true
+        let root = NSView()
+        root.wantsLayer = true
+        contentView = root
+        root.addSubview(view)
+    }
+
+    var slice: SheetArt.Slice? { didSet { view.slice = slice } }
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+
+    func follow(_ panel: NSPanel, shown: Bool) {
+        if shown {
+            guard parent == nil else { return }
+            panel.addChildWindow(self, ordered: .below)
+        } else {
+            parent?.removeChildWindow(self)
+            orderOut(nil)
+        }
+    }
+
+    /// `rect` is global. The window covers the display once, so only the image inside moves.
+    func place(around rect: CGRect, on screen: CGRect, alpha: CGFloat) {
+        if frame != screen { setFrame(screen, display: false) }
+        guard let slice else { return view.isHidden = true }
+        view.isHidden = alpha <= 0
+        view.alphaValue = alpha
+        view.frame = rect.offsetBy(dx: -screen.minX, dy: -screen.minY).insetBy(dx: -slice.outset, dy: -slice.outset)
+    }
+}

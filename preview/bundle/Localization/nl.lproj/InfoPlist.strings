@@ -1,0 +1,29 @@
+/* Zembil · InfoPlist.strings · nl (Dutch)
+   Source: en.lproj. Written by scripts/l10n-merge.py; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot je map Bureaublad.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot je map Documenten.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot je map Downloads.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot een verwisselbare schijf.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot een netwerkschijf.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot je lokale netwerk.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil een andere app besturen.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot de microfoon.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "Een opdracht die je in de terminal hebt uitgevoerd, wil toegang tot de camera.";

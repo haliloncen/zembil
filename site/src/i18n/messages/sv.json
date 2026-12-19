@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Svenska",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · terminalen som kommer ner från notchen",
+    "description": "En inbyggd macOS-terminal som fälls ner över alla fönster. Liquid Glass, flikar och delningar, 40 teman och en liten varelse i notchen som säger till när dina agenter behöver dig. Gratis och öppen källkod.",
+    "ogAlt": "Zembils glaspanel hänger från notchen på en Mac, med fladdermusmaskoten under notchen."
+  },
+  "nav": {
+    "skip": "Hoppa till innehållet",
+    "home": "Zembil startsida",
+    "features": "Funktioner",
+    "themes": "Teman",
+    "mascots": "Maskotar",
+    "faq": "Frågor",
+    "download": "Hämta",
+    "language": "Språk",
+    "languageList": "Välj språk",
+    "appearance": "Utseende",
+    "appearanceDark": "Mörkt",
+    "appearanceLight": "Ljust",
+    "appearanceAuto": "Som min Mac",
+    "untranslated": "Den här sidan är inte översatt till {language} än. Du läser den engelska texten.",
+    "docs": "Dokumentation"
+  },
+  "hero": {
+    "eyebrow": "Gratis och öppen källkod · Mac med Apple-chip · macOS 26 och senare",
+    "title": "Terminalen som kommer ner från notchen.",
+    "lead": "Zembil bor ovanför dina fönster. Tryck på en tangent så glider ett ark av Liquid Glass ner med dina flikar, delningar och skal. Tryck igen så är det borta. Medan du jobbar med annat berättar en liten fladdermus i notchen vad terminalen håller på med.",
+    "download": "Hämta för Mac",
+    "brew": "eller med Homebrew",
+    "caption": "<kbd>F1</kbd> tar ner Zembil från notchen. <kbd>F1</kbd> igen så är den borta."
+  },
+  "trailer": {
+    "play": "Spela upp videon",
+    "playLabel": "Spela upp videon. Den läses in från YouTube.",
+    "frameTitle": "Zembil, videon",
+    "note": "Videon läses in från YouTube när du trycker på Spela upp. Fram till dess hämtar sidan ingenting därifrån.",
+    "english": "Den är på engelska."
+  },
+  "tabs": {
+    "kicker": "Flikar och delningar",
+    "title": "Dra en flik mot en kant. Nu är den en delning.",
+    "body": "Ändra ordning på flikar genom att dra dem. Dra en till vänster, höger, upp eller ner i terminalen så öppnas platsen för den. Dela inuti en delning så djupt du vill, och ändra storlek på varje ruta, och på själva panelen, från kanterna."
+  },
+  "paths": {
+    "kicker": "Smarta sökvägar och länkar",
+    "title": "Håll ned ⌘ så blir utdata till länkar.",
+    "body": "Zembil markerar filer, mappar och adresser som det har kontrollerat finns på riktigt. <kbd>⌘</kbd>-klicka på en fil så öppnas den i ett förhandsvisningskort direkt över terminalen. En mapp öppnas i Finder, en länk i webbläsaren.",
+    "cmdLabel": "Håll ned ⌘",
+    "list": "<kbd>⌘Y</kbd> listar alla sökvägar och länkar i utdata, de nyaste först.",
+    "editor": "<kbd>⌘O</kbd> i kortet öppnar filen i din redigerare, på rätt rad.",
+    "folder": "<kbd>⌥⌘</kbd>-klicka på en mapp för att titta i den utan att lämna terminalen.",
+    "ssh": "Över <code>ssh</code> fungerar länkar fortfarande; sökvägar på den andra datorn lämnas i fred.",
+    "optCard": "Förhandsvisning",
+    "optFolder": "Mapp",
+    "optList": "⌘Y-lista"
+  },
+  "themes": {
+    "kicker": "Teman",
+    "title": "Fyrtio teman. Glaset hänger med.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula och våra egna Grafit, Gün, Kâğıt och Buz: 40 totalt, 28 mörka och 12 ljusa. Text som skulle vara svårläst lyfts tills den inte är det, och alla reglage får temats egen blå."
+  },
+  "notch": {
+    "kicker": "Notchön",
+    "title": "Dina agenter rapporterar till notchen.",
+    "body": "Medan Claude Code eller ett långt kommando jobbar snurrar en ljusring i notchen. När den behöver ett svar blir den orange och frågar. När den är klar ser du det, även med panelen gömd. Håll pekaren över för att se allt som körs.",
+    "stateLabel": "Visa ön i ett läge",
+    "working": "Jobbar",
+    "waiting": "Väntar",
+    "done": "Klar",
+    "failed": "Misslyckades",
+    "capsuleTitle": "Ingen notch? En kapsel.",
+    "capsuleBody": "På en skärm utan notch sitter en liten kapsel av mörkt glas mitt i menyraden, med samma lägen, samma timer och samma varelse. Den håller sig undan från andra appars menyer.",
+    "list": "Allt som körs",
+    "capsule": "Ingen notch"
+  },
+  "running": {
+    "kicker": "Medan den jobbar",
+    "title": "Se vad varje flik gör.",
+    "body": "Ett märke för det som körs och en mätare för vad det kostar."
+  },
+  "resources": {
+    "kicker": "Vad en flik kostar",
+    "title": "En mätare på varje flik.",
+    "body": "En liten mätare längst ut på en flik fylls med det som dess processer använder. Håll pekaren över den för att se senaste minutens CPU, minne, GPU och de mest krävande processerna, ruta för ruta. Den mäter bara när du kan se den, och en lugn flik visar ingenting alls."
+  },
+  "tools": {
+    "kicker": "Den vet vad som körs",
+    "title": "Varje verktyg får sin symbol.",
+    "body": "Zembil känner igen vad som körs i en flik – en agent, en utvecklingsserver, tester, ett bygge, en container eller ett fjärrskal – och ger det en liten symbol som vi har ritat själva, i fliken, i notchen och i listan.",
+    "agent": "Agent",
+    "tests": "Tester",
+    "build": "Bygge",
+    "container": "Container",
+    "remote": "Fjärrskal",
+    "git": "Git",
+    "cluster": "Kluster",
+    "editor": "Redigerare"
+  },
+  "agents": {
+    "kicker": "Agentöversikt",
+    "title": "Vad dina agenter har gjort, i en ruta.",
+    "body": "Tryck på <kbd>⇧⌘A</kbd> så öppnas översikten bredvid dina flikar som en delning. Översikt summerar alla agenter; varje agent har en egen flik med sina modeller, projekt och längsta sessioner. Titta på idag, de senaste 30 dagarna eller hela tiden.",
+    "numbersOnly": "Bara siffror. Dina meddelanden stannar där de är.",
+    "summary": "Översikt"
+  },
+  "menubar": {
+    "kicker": "Menyraden",
+    "title": "Zembil i din menyrad.",
+    "body": "Klicka på fladdermusen i menyraden för att få en liten panel: visa eller göm terminalen, öppna en ny flik, inställningarna eller agenterna, och se vad varje flik gör. Dina Claude-konton och uppdateringar finns också där. Högerklicka för den klassiska menyn.",
+    "click": "Klick",
+    "rightClick": "Högerklick"
+  },
+  "accounts": {
+    "kicker": "Claude-konton",
+    "title": "Två Claude-konton, ett klick ifrån varandra.",
+    "body": "Ha dina Claude-konton för jobb och privat sida vid sida. Zembil visar hur mycket av varje kontos gränser du har använt och byter åt dig när ett börjar ta slut. Funktionen är av tills du slår på den.",
+    "f1": "Båda gränserna i en blick: 5-timmarsfönstret och veckan.",
+    "f2": "Byter av sig självt nära en gräns, även medan Claude svarar.",
+    "f3": "Inloggningarna stannar i din nyckelring; Zembil läser bara gränserna.",
+    "f4": "Ge varje konto ett smeknamn; menyraden kan visa det.",
+    "f5": "En historik visar varje byte, manuellt eller automatiskt, med gränserna i det ögonblicket."
+  },
+  "mascots": {
+    "kicker": "Maskotar",
+    "title": "Någon bor i din notch.",
+    "body": "Fladdermusen hänger från notchen medan du arbetar. Den slumrar när inget händer, skickar ut ekon när något körs, öppnar en vinge när den behöver dig och båda när den är klar. Dess ögon följer din pekare, och dröjer du kvar leker den. Föredrar du en katt, en låga eller en korg? Välj en annan, eller ingen.",
+    "moodLabel": "Humör",
+    "idle": "Vilar",
+    "busy": "Upptagen",
+    "waiting": "Väntar",
+    "done": "Klar",
+    "failed": "Misslyckades",
+    "asleep": "Sover",
+    "bat": "Fladdermus",
+    "batText": "Svart som notchen, med mintgröna ögon. Appens symbol.",
+    "cat": "Tekir",
+    "catText": "En tigrerad katt med tassarna över kanten och ett garnnystan för hektiska dagar.",
+    "flame": "Alev",
+    "flameText": "En liten levande låga. Ju mer det finns att göra, desto högre brinner den.",
+    "basket": "Zembil",
+    "basketText": "En flätad korg i ett rep. Den kommer ner med ett kort när du behövs."
+  },
+  "settings": {
+    "kicker": "Inställningar",
+    "title": "Inställningar av glas, inte formulär.",
+    "body": "Inga popupmenyer och inga tråkiga kryssrutor. Reglagets knopp är en lins, teman är terminaler i miniatyr, panelens storlek ställs in på en miniatyr av din skärm, och kortkommandot är en tangent som spelar in på plats.",
+    "sections": {
+      "appearance": "Utseende",
+      "panel": "Panel",
+      "shortcuts": "Kortkommandon",
+      "notch": "Notch"
+    }
+  },
+  "pics": {
+    "tabsSplit": "Zembils panel med en flik delad i två terminaler medan en annan flik dras till den nedre halvan av den högra; en glasplatta visar var den nya delningen öppnas.",
+    "pathsMarks": "Zembils panel med utdata från Claude Code medan ⌘ hålls ned: varje kontrollerad fil, mapp och länk är understruken.",
+    "pathsCard": "Förhandsvisningskortet som Zembil öppnar över terminalen för en fil i utdata.",
+    "pathsFolder": "En mapp ur utdata öppnad i kortet: dess nyaste filer med storlek och ålder, och en knapp Visa i Finder.",
+    "pathsList": "⌘Y-listan över terminalen: alla sökvägar och länkar i utdata, de som just ändrats först.",
+    "settingsAppearance": "Zembils utseendeinställningar: mörka och ljusa teman som små terminaler, med Wombat vald och en förhandsvisning av terminalen i det.",
+    "notchWorking": "Zembils ö i notchen medan Claude Code jobbar: en snurrande ring till vänster, Claude Codes symbol till höger.",
+    "notchWaiting": "Öns kort under notchen: Claude Code ber om lov att köra ett kommando, med en knapp som öppnar dess flik.",
+    "notchDone": "Öns kort när ett kommando går bra: pnpm test, 214 tester godkända.",
+    "notchFailed": "Öns kort när ett kommando misslyckas: cargo test, 3 tester misslyckades.",
+    "notchList": "Ön öppnad med pekaren: allt som körs, vart och ett med sin tid.",
+    "notchCapsule": "På en skärm utan notch: Zembils kapsel mitt i menyraden medan Claude Code jobbar.",
+    "runningCard": "Zembils flikrad med en mätare på varje upptagen flik och resurskortet för den första: CPU under senaste minuten, minne, processer och de mest krävande.",
+    "tabsStrip": "Zembils flikrad, med en symbol på varje flik för det som körs i den.",
+    "agentsSummary": "Agentöversikten på fliken Översikt.",
+    "agentsClaude": "Agentöversikten på fliken Claude Code: tokens, cache, sessioner, summorna och de senaste 30 dagarna.",
+    "agentsCodex": "Agentöversikten på fliken Codex: tokens, cache, sessioner, summorna och de senaste 30 dagarna.",
+    "menuPanel": "Zembils panel under dess objekt i menyraden.",
+    "menuClassic": "Den klassiska menyn som öppnas när du högerklickar på fladdermusen i menyraden.",
+    "accountsItem": "Menyradsobjektet för Claude-konton i tre lägen: lugnt, bärnstensfärgat nära gränsen och rött med veckan förbrukad.",
+    "accountsPanel": "Panelen för Claude-konton: det aktiva kontots användning över 5 timmar och veckan, tre konton i prioritetsordning och automatiskt byte.",
+    "settingsPanel": "Zembils panelinställningar: en liten kopia av skärmen för panelens plats och storlek, reglage och panelens bakgrunder.",
+    "settingsShortcuts": "Zembils inställningar för kortkommandon: F1-tangenten som visar och döljer panelen, och appens kortkommandon.",
+    "settingsNotch": "Zembils notchinställningar: en förhandsvisning av notchen med fladdermusen, valet av maskot och notchens alternativ.",
+    "settingsSounds": "Zembils ljudinställningar: ett macOS-ljud för varje händelse, som väntar på dig, agent klar eller fel.",
+    "updateReady": "Öns meddelande när en uppdatering är klar, med knapparna Starta om nu och Versionsinformation.",
+    "settingsFile": "Zembils inställningsfönster efter att en inställningsfil lästs: ett kort listar vad filen skulle ändra, med Avbryt och Verkställ."
+  },
+  "transfer": {
+    "kicker": "Inställningsfil",
+    "title": "Ta med dig din setup.",
+    "body": "Exportera alla inställningar till en liten fil och importera den på en annan Mac. Innan något ändras ser du exakt vad som kommer att ändras. Tillämpa sedan, eller ångra inom 20 sekunder."
+  },
+  "more": {
+    "title": "Och de små sakerna",
+    "layouts": "Färdiga layouter medan du drar, eller ⌥⌘1 till ⌥⌘8.",
+    "rename": "Byt namn på en flik direkt; titlar följer mappen eller programmet.",
+    "ask": "Frågar innan en flik stängs där något fortfarande körs.",
+    "tour": "En kort rundtur första gången, med fladdermusen som ressällskap.",
+    "screens": "Öppnas på skärmen där pekaren är, även över appar i helskärm.",
+    "login": "Kan öppnas vid inloggning och vänta i menyraden."
+  },
+  "sounds": {
+    "kicker": "Ljud och uppdateringar",
+    "title": "Den säger till, och håller sig själv uppdaterad.",
+    "cardKicker": "Ljud",
+    "cardTitle": "Ett ljud när något behöver dig.",
+    "body": "När en agent väntar på dig eller blir klar, ett långt kommando slutar eller något misslyckas. Varje händelse har sitt eget macOS-ljud, eller ditt eget från ~/Library/Sounds. Det är tyst medan du tittar på den fliken."
+  },
+  "updates": {
+    "kicker": "Uppdateringar",
+    "title": "Nya versioner kommer till dig.",
+    "body": "Zembil söker en gång om dagen, hämtar i bakgrunden och installerar när du avslutar. Notchen säger till när en är klar."
+  },
+  "languages": {
+    "kicker": "Språk",
+    "title": "Talar ditt språk.",
+    "body": "Zembil finns på 20 språk. Den följer din Macs språk, eller det du väljer i dess inställningar.",
+    "site": "Den här webbplatsen finns än så länge på {languages}.",
+    "current": "Du är här"
+  },
+  "privacy": {
+    "kicker": "Integritet",
+    "title": "Ditt arbete stannar på din Mac.",
+    "p1t": "Ingen telemetri",
+    "p1": "Ingen analys, inga kraschuppladdningar, inget konto.",
+    "p2t": "Siffror, inte ord",
+    "p2": "Agentstatistik läses från lokala filer, och bara siffror sparas.",
+    "p3t": "Inga särskilda behörigheter",
+    "p3": "Den globala tangenten kräver ingen hjälpmedelsbehörighet och fungerar även i lösenordsfält.",
+    "p4t": "Öppen källkod",
+    "p4": "Varje rad finns på GitHub under Apache 2.0-licensen.",
+    "site": "Den här webbplatsen har inga cookies, inga spårare och inga webbtypsnitt.",
+    "net": "Zembil går bara ut på nätet för att leta efter uppdateringar och, om du slår på Claude-konton, för att läsa deras gränser från Anthropic."
+  },
+  "install": {
+    "kicker": "Installera",
+    "title": "Skaffa Zembil.",
+    "body": "Signerad med ett Developer ID och notariserad av Apple, så den öppnas som vilken Mac-app som helst.",
+    "dmg": "Hämta .dmg-filen",
+    "dmgNote": "Från GitHub Releases",
+    "brewTitle": "Homebrew",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "copyLabel": "Kopiera kommandot",
+    "requires": "Kräver en Mac med Apple-chip och macOS 26 eller senare.",
+    "then": "Tryck sedan på <kbd>F1</kbd>.",
+    "docs": "Läs guiden för att komma igång"
+  },
+  "faq": {
+    "title": "Frågor",
+    "freeQ": "Är den gratis?",
+    "freeA": "Ja. Zembil är öppen källkod under Apache 2.0-licensen. Namnet Zembil, symbolen och maskotarna tillhör upphovspersonen och omfattas inte av licensen.",
+    "keyQ": "Vilken tangent öppnar den?",
+    "keyA": "F1 till att börja med, eller F2 om en annan app redan använder F1. Klicka på tangenten i Inställningar och tryck på valfri tangent eller kombination.",
+    "permQ": "Behöver den särskilda behörigheter?",
+    "permA": "Nej. Den globala tangenten använder systemets tjänst för snabbtangenter, som inte ber om någon behörighet och fungerar även när ett lösenordsfält har tangentbordet.",
+    "engineQ": "Vad är den byggd på?",
+    "engineA": "Ghosttys terminalmotor, libghostty, under AppKit och Core Animation. Det är en inbyggd Mac-app, utan någon webbvy inuti.",
+    "notchQ": "Min Mac har ingen notch.",
+    "notchA": "Då blir ön en liten glaskapsel mitt i menyraden, på varje skärm utan notch.",
+    "storeQ": "Varför inte Mac App Store?",
+    "storeA": "En terminal måste starta ditt riktiga skal, och App Stores sandlåda tillåter inte det. Precis som Ghostty, iTerm2 och WezTerm kommer Zembil från GitHub, signerad och notariserad.",
+    "nameQ": "Vad betyder ”zembil”?",
+    "nameA": "En zembil är en flätad korg. I gamla Istanbul firade folk ner en från fönstret i ett rep för att köpa bröd utan att gå ner för trappan. Zembil kommer ner från toppen av skärmen på samma sätt.",
+    "agentsQ": "Vilka agenter förstår notchen?",
+    "agentsA": "Claude Code rapporterar sitt läge direkt till Zembil. Alla andra kommandon visar när de startar, hur länge de kör och hur de slutar, och program som rapporterar förlopp fyller ringen.",
+    "more": "Fler svar i dokumentationen",
+    "updateQ": "Hur uppdateras den?",
+    "updateA": "Av sig själv. Zembil letar efter en ny version en gång om dagen, hämtar den i bakgrunden och installerar den när du avslutar. Stäng av det under Om så säger den bara till; du installerar när du vill."
+  },
+  "footer": {
+    "madeBy": "Skapad av",
+    "role": "Mjukvaruutvecklare",
+    "license": "Koden under Apache 2.0. Namnet Zembil, symbolen och maskotarna omfattas inte av licensen.",
+    "thanks": "Tack till Ghostty, libghostty-spm, DisplayLink och temaskaparna.",
+    "source": "Källkod på GitHub",
+    "top": "Till toppen",
+    "tagline": "Kom ner från himlen i en korg.",
+    "docs": "Dokumentation"
+  },
+  "rec": {
+    "panel-drop": "F1 på en riktig Mac: panelen kommer ner över appar i helskärm och åker upp igen.",
+    "split-drag": "Flikar dras till delningar i appen.",
+    "notch-states": "Notchen medan en agent jobbar, frågar och blir klar.",
+    "bat-life": "Fladdermusen under en riktig notch: slumrar, skickar ekon, leker med pekaren.",
+    "settings-tour": "Glasinställningarna, inspelade i appen."
+  },
+  "a11y": {
+    "mascotBat": "Fladdermusen, {mood}",
+    "mascotCat": "Katten Tekir, {mood}",
+    "mascotFlame": "Lågan Alev, {mood}",
+    "mascotBasket": "Korgen Zembil, {mood}"
+  },
+  "docs": {
+    "title": "Dokumentation för Zembil",
+    "pageTitle": "{title} · Dokumentation för Zembil",
+    "home": "Dokumentation",
+    "nav": "Dokumentation",
+    "menu": "Meny",
+    "search": "Sök",
+    "searchLabel": "Sök i dokumentationen",
+    "searchKey": "Tryck på / för att söka",
+    "searchNone": "Inget hittades för ”{query}”.",
+    "searchCount": "Resultat: {count}",
+    "onThisPage": "På den här sidan",
+    "breadcrumbs": "Du är här",
+    "prev": "Föregående",
+    "next": "Nästa",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "copyLabel": "Kopiera koden",
+    "note": "Obs!",
+    "tip": "Tips",
+    "warning": "Varning",
+    "draft": "Den här sidan skrivs fortfarande. Dispositionen nedan visar vad den kommer att ta upp.",
+    "sections": {
+      "start": "Kom igång",
+      "terminal": "Terminalen",
+      "look": "Utseende och ljud",
+      "agents": "AI-agenter",
+      "app": "Menyraden och inställningar",
+      "help": "Hjälp"
+    }
+  }
+}

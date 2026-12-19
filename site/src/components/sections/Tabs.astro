@@ -1,0 +1,20 @@
+---
+// Tabs and splits: the app's own picture of a split being made, a tab dragged onto the lower half of a pane with the
+// glass drop plate saying where it goes (PICTURES.md, tabs-split). Shown wide: the terminal text needs the room.
+import T from '../T.astro';
+import AppShot from '../AppShot.astro';
+import Recording from '../Recording.astro';
+---
+<section id="tabs" class="sec" aria-labelledby="tabs-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="tabs.kicker" /></p>
+      <h2 class="title" id="tabs-title"><T k="tabs.title" /></h2>
+      <p class="lead"><T k="tabs.body" /></p>
+    </div>
+    <figure class="shot-frame reveal" style="--d:.1s">
+      <AppShot id="tabs-split" alt="pics.tabsSplit" />
+    </figure>
+  </div>
+  <div class="wrap"><Recording id="split-drag" width={1600} height={1000} /></div>
+</section>

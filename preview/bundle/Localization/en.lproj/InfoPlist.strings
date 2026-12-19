@@ -1,0 +1,30 @@
+/* Zembil · InfoPlist.strings · en (English)
+   The source: macOS shows these when a command run in the terminal asks for access.
+   Other languages: scripts/l10n-merge.py writes them from this file; keep the keys. */
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Desktop folder. */
+"NSDesktopFolderUsageDescription" = "A command you ran in the terminal wants to access your Desktop folder.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Documents folder. */
+"NSDocumentsFolderUsageDescription" = "A command you ran in the terminal wants to access your Documents folder.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the Downloads folder. */
+"NSDownloadsFolderUsageDescription" = "A command you ran in the terminal wants to access your Downloads folder.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a removable disk. */
+"NSRemovableVolumesUsageDescription" = "A command you ran in the terminal wants to access a removable disk.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for a network disk. */
+"NSNetworkVolumesUsageDescription" = "A command you ran in the terminal wants to access a network disk.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the local network. */
+"NSLocalNetworkUsageDescription" = "A command you ran in the terminal wants to access your local network.";
+
+/* Shown by macOS when a command run in Zembil's terminal wants to control another app (Apple Events). */
+"NSAppleEventsUsageDescription" = "A command you ran in the terminal wants to control another app.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the microphone. */
+"NSMicrophoneUsageDescription" = "A command you ran in the terminal wants to access the microphone.";
+
+/* Shown by macOS when a command run in Zembil's terminal asks for the camera. */
+"NSCameraUsageDescription" = "A command you ran in the terminal wants to access the camera.";

@@ -1,0 +1,21 @@
+---
+// A real screen recording, if one has been made. Drop `public/rec/<id>.mp4` (and `<id>.jpg` as its poster)
+// and it appears here on the next build; until then nothing is rendered. The list is in RECORDINGS.md.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import T from './T.astro';
+
+interface Props { id: string; width: number; height: number; class?: string }
+const { id, width, height, class: cls } = Astro.props;
+// The build runs in site/, so public/ is found from the working directory.
+const pub = (name: string) => join(process.cwd(), 'public', 'rec', name);
+const has = existsSync(pub(`${id}.mp4`));
+const poster = existsSync(pub(`${id}.jpg`)) ? `/rec/${id}.jpg` : undefined;
+const { t } = Astro.locals.i18n;
+---
+{has && (
+  <figure class:list={['rec', 'glass', cls]} data-light data-alive>
+    <video src={`/rec/${id}.mp4`} poster={poster} width={width} height={height} muted loop playsinline preload="none" aria-label={t(`rec.${id}`)} data-rec></video>
+    <figcaption><T k={`rec.${id}`} /></figcaption>
+  </figure>
+)}

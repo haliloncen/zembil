@@ -1,0 +1,28 @@
+---
+import T from '../T.astro';
+const items = [
+  ['p1', '<path d="M12 3 4.5 6v5.5c0 4.4 3.2 8 7.5 9.5 4.3-1.5 7.5-5.1 7.5-9.5V6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.8 12.2 2.2 2.2 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'],
+  ['p2', '<path d="M5 19V10M10 19V5M15 19v-7M20 19V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'],
+  ['p3', '<rect x="3" y="7" width="18" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 11h1M11 11h2M16 11h1M8 14.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
+  ['p4', '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'],
+];
+---
+<section id="privacy" class="sec" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker"><T k="privacy.kicker" /></p>
+      <h2 class="title" id="privacy-title"><T k="privacy.title" /></h2>
+    </div>
+    <ul class="priv-grid">
+      {items.map(([k, icon], i) => (
+        <li class="pcard glass reveal" style={`--d:${i * 0.06}s`} data-light>
+          <span class="p-ico"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" set:html={icon} /></span>
+          <h3><T k={`privacy.${k}t`} /></h3>
+          <p><T k={`privacy.${k}`} /></p>
+        </li>
+      ))}
+    </ul>
+    <p class="priv-net reveal"><T k="privacy.net" /></p>
+    <p class="priv-site reveal"><T k="privacy.site" /></p>
+  </div>
+</section>

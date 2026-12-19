@@ -1,0 +1,104 @@
+---
+title: L’aperçu
+description: Regardez un fichier sans quitter le terminal, et faites une modification rapide.
+section: terminal
+order: 5
+---
+
+<!--
+Writer notes (not shown on the page).
+Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Pictures: smart-card (how to make them: site/PICTURES.md).
+-->
+
+Quand une commande ou un agent affiche le nom d’un fichier, vous pouvez regarder son contenu sans quitter le terminal. L’aperçu s’ouvre dans le panneau, à côté du nom sur lequel vous avez cliqué. Il ne cache jamais ce nom et ne change jamais la taille du terminal.
+
+## Ouvrir l’aperçu
+
+- <kbd>⌘</kbd> + clic sur un fichier affiché par une commande : code source, texte, Markdown, tableau, log. (Les images et les PDF s’ouvrent plutôt dans Aperçu, et les liens web dans votre navigateur.)
+- Un dossier s’ouvre dans le Finder avec <kbd>⌘</kbd> + clic. Pour voir son contenu dans l’aperçu, faites <kbd>⌥</kbd><kbd>⌘</kbd> + clic. Ou réglez **⌘ + clic sur dossier** sur **Affiche l’aperçu** dans Réglages → **Liens intelligents**, et un simple <kbd>⌘</kbd> + clic affiche l’aperçu.
+- <kbd>⌘</kbd> + clic droit sur un fichier ou un dossier, puis choisissez **Coup d’œil**. (Pour les images et les PDF, ce menu propose plutôt **Ouvrir dans Aperçu**.)
+- <kbd>⌘</kbd><kbd>Y</kbd> liste tous les chemins et liens à l’écran. Appuyez sur <kbd>Space</kbd> pour voir celui qui est choisi dans l’aperçu.
+
+![L’aperçu à côté du terminal, avec un fichier TypeScript et les boutons Modifier et VS Code dans son en-tête](/img/docs/fr/smart-card.webp "L’aperçu")
+
+Comment les chemins sont trouvés et vérifiés, et les indices que vous voyez en pointant dessus : [Chemins et liens intelligents](/docs/smart-paths/).
+
+## Ce que montre l’aperçu
+
+| Fichier | Dans l’aperçu |
+|---|---|
+| Code et texte | Le texte avec les numéros de ligne, le code en couleur. Quand la commande a indiqué une ligne (`app.ts:45`), cette ligne est repérée. |
+| Markdown, CSV et TSV | **Rendu** l’affiche mis en forme (CSV et TSV sous forme de tableau, jusqu’à 1 000 lignes). **Source** affiche le texte. |
+| Fichiers de plus de 12 Mo | Les 5 000 dernières lignes, ou les 5 000 lignes autour de la ligne indiquée. En lecture seule. |
+| Images | L’image, à la largeur de l’aperçu. |
+| PDF, audio, vidéo et autres fichiers | Un aperçu de Coup d’œil de macOS. |
+| Dossiers | Les 12 éléments les plus récents avec leur taille et leur âge, puis combien il en reste. Les fichiers cachés sont omis. Double-cliquez sur un élément pour l’ouvrir dans le même aperçu. |
+
+L’aperçu reprend le thème et la police de votre terminal.
+
+## Taille, retour à la ligne et position
+
+- **Largeur** : une carte de texte ou de code s’ouvre aussi large que l’exigent les plus longues lignes du fichier, jusqu’à environ trois quarts du terminal. Les images, dossiers et tableaux gardent leur propre taille.
+- **Lignes longues** : le bouton rond à flèche de retour dans l’en-tête, ou <kbd>⌥</kbd><kbd>Z</kbd> une fois que la carte a le clavier, désactive et réactive le retour à la ligne. Sans retour à la ligne, les longues lignes restent entières et vous faites défiler horizontalement. Zembil retient votre choix pour la carte suivante.
+- **Taille** : faites glisser n’importe quel bord ou coin de la carte. Une carte de texte ou de code que vous avez redimensionnée garde cette taille pour les suivantes jusqu’à ce que vous quittiez Zembil.
+- **Position** : faites glisser la carte par son en-tête (pas par ses boutons) pour la déplacer. Elle reste là tant qu’elle est ouverte ; la carte suivante se place de nouveau à côté de son nom.
+
+## La saisie reste dans le terminal
+
+L’aperçu ne prend aucune touche tant que vous ne cliquez pas dessus. D’ici là, tout ce que vous tapez va au programme du terminal, comme avant, et l’en-tête de l’aperçu affiche **Touches au terminal**. Un aperçu ne prend donc jamais une touche que Claude Code ou votre shell attendait.
+
+Cliquez sur l’aperçu et son en-tête affiche **Espace · Échap ferme**. (Un aperçu étroit n’a pas la place pour ces mots.) Les touches sont maintenant à l’aperçu. Tant que vous ne modifiez pas, elles font ceci :
+
+| Touches | Effet |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Page Up</kbd> <kbd>Page Down</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Faire défiler |
+| <kbd>⌘</kbd><kbd>F</kbd> | Rechercher du texte dans le fichier |
+| <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copier, tout sélectionner |
+| <kbd>⌥</kbd><kbd>Z</kbd> | Activer ou désactiver le retour à la ligne |
+| <kbd>⌘</kbd><kbd>O</kbd> | Ouvrir le fichier dans votre éditeur |
+| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fermer l’aperçu |
+| <kbd>Return</kbd> ou une lettre | Fermer l’aperçu et transmettre la touche au programme |
+| <kbd>⌘</kbd><kbd>W</kbd> | Fermer l’aperçu (pas l’onglet) |
+
+## L’ouvrir ailleurs
+
+Les boutons de l’en-tête de l’aperçu dépendent du fichier :
+
+- **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) ouvre le fichier dans votre éditeur, à la ligne. Le bouton garde ce nom, mais il ouvre l’éditeur choisi sous **Éditeur pour ⌘O** dans Réglages → **Liens intelligents**.
+- **Ouvrir dans Aperçu** pour les images et les PDF.
+- **Afficher dans le Finder** pour les dossiers, l’audio, la vidéo et les autres fichiers qui ne sont pas du texte.
+- **✕** ferme l’aperçu.
+
+## Modifier et enregistrer
+
+Pour une correction rapide, pas besoin d’éditeur :
+
+1. Cliquez sur **Modifier**, ou double-cliquez sur une ligne. Le curseur va à cette ligne.
+2. Tapez. Un point à côté du nom du fichier signale des modifications non enregistrées.
+3. Appuyez sur <kbd>⌘</kbd><kbd>S</kbd> ou cliquez sur **Enregistrer**.
+
+<kbd>⌘</kbd><kbd>Z</kbd> annule et <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> rétablit. Rien n’est enregistré tant que vous n’appuyez pas sur <kbd>⌘</kbd><kbd>S</kbd>. <kbd>Esc</kbd> arrête la modification, et demande d’abord si quelque chose n’est pas enregistré.
+
+Les fichiers de plus de 12 Mo sont en lecture seule.
+
+## Quand un agent modifie le fichier
+
+Les agents écrivent souvent dans le fichier que vous regardez. L’aperçu suit :
+
+- **Aucune modification non enregistrée :** l’aperçu suit le fichier sur le disque et fait clignoter la première ligne modifiée (**Mis à jour · ligne 12**).
+- **Modifications non enregistrées :** l’aperçu affiche **Modifié sur le disque** et propose **Recharger**. Recharger charge la nouvelle version, et <kbd>⌘</kbd><kbd>Z</kbd> rétablit vos propres modifications si vous les voulez.
+- **Vous appuyez quand même sur Enregistrer :** Zembil n’écrase pas le fichier plus récent. L’aperçu affiche **Non enregistré : version plus récente sur le disque**. Rechargez, puis refaites votre modification.
+- **Le fichier a été supprimé ou déplacé :** l’aperçu affiche **Le fichier a disparu**.
+
+Les fichiers de plus de 12 Mo ne sont pas suivis. Rouvrez l’aperçu pour voir les nouvelles lignes.
+
+## Fermer l’aperçu
+
+- Une fois que l’aperçu a les touches, appuyez sur <kbd>Space</kbd>, <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>W</kbd>. (Avant que vous cliquiez sur l’aperçu, <kbd>⌘</kbd><kbd>W</kbd> ferme le volet, comme d’habitude.)
+- Cliquez sur **✕**.
+- Cliquez n’importe où dans le terminal en dehors de l’aperçu. Ce clic ferme seulement l’aperçu ; le programme ne le reçoit pas.
+
+Si vous avez des modifications non enregistrées, l’aperçu demande d’abord : **Modifications non enregistrées**, avec **Enregistrer**, **Abandonner** et **Annuler**. <kbd>Return</kbd> enregistre, <kbd>Esc</kbd> annule. Zembil demande la même chose avant que vous fermiez le volet ou l’onglet d’où vient le fichier, et avant de quitter.
+
+Masquer le panneau conserve l’aperçu et vos modifications. Ils sont de retour quand le panneau redescend.

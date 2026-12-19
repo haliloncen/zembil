@@ -1,0 +1,324 @@
+{
+  "_meta": {
+    "name": "Türkçe",
+    "status": "complete"
+  },
+  "meta": {
+    "title": "Zembil · çentikten inen terminal",
+    "description": "Bütün pencerelerin üstüne inen, Mac'e özgü bir terminal. Liquid Glass, sekmeler ve bölmeler, 40 tema ve ajanlarınız sizi beklediğinde haber veren, çentikte yaşayan küçük bir yaratık. Ücretsiz ve açık kaynak.",
+    "ogAlt": "Mac'in çentiğinden sarkan Zembil'in cam paneli ve çentiğin altında yarasa maskotu."
+  },
+  "nav": {
+    "skip": "İçeriğe geç",
+    "home": "Zembil ana sayfa",
+    "features": "Özellikler",
+    "themes": "Temalar",
+    "mascots": "Maskotlar",
+    "faq": "SSS",
+    "download": "İndir",
+    "language": "Dil",
+    "languageList": "Dil seçin",
+    "appearance": "Görünüm",
+    "appearanceDark": "Koyu",
+    "appearanceLight": "Açık",
+    "appearanceAuto": "Mac'imle aynı",
+    "untranslated": "Bu sayfa henüz {language} diline çevrilmedi. İngilizce metni okuyorsunuz.",
+    "docs": "Belgeler"
+  },
+  "hero": {
+    "eyebrow": "Ücretsiz ve açık kaynak · Apple çipli Mac · macOS 26 ve sonrası",
+    "title": "Çentikten inen terminal.",
+    "lead": "Zembil pencerelerinizin üstünde yaşar. Bir tuşa basın, sekmeleriniz, bölmeleriniz ve kabuklarınızla bir Liquid Glass tabakası aşağı süzülsün. Bir daha basın, kaybolsun. Siz başka işle uğraşırken çentikteki küçük yarasa terminalinizde neler olduğunu söyler.",
+    "download": "Mac için indir",
+    "brew": "ya da Homebrew ile",
+    "caption": "<kbd>F1</kbd> Zembil'i çentikten indirir. Bir daha <kbd>F1</kbd>, kaybolur."
+  },
+  "trailer": {
+    "play": "Videoyu oynat",
+    "playLabel": "Videoyu oynat. Video YouTube'dan yüklenir.",
+    "frameTitle": "Zembil, video",
+    "note": "Video, Oynat'a bastığınızda YouTube'dan yüklenir. O zamana kadar bu sayfa YouTube'a hiçbir istek göndermez.",
+    "english": "Video İngilizce."
+  },
+  "tabs": {
+    "kicker": "Sekmeler ve bölmeler",
+    "title": "Bir sekmeyi kenara sürükleyin. Artık bir bölme.",
+    "body": "Sekmeleri sürükleyerek sıralayın. Birini terminalin soluna, sağına, üstüne ya da altına çekin, yer açılsın. Bölmenin içinde dilediğiniz kadar bölün; her bölmeyi, panelin kendisini de, kenarlarından boyutlandırın."
+  },
+  "paths": {
+    "kicker": "Akıllı yollar ve bağlantılar",
+    "title": "⌘'ye basılı tutun, çıktı bağlantıya dönsün.",
+    "body": "Zembil, gerçekten var olduğunu denetlediği dosyaları, klasörleri ve adresleri işaretler. Bir dosyaya <kbd>⌘</kbd>-tıklayın, terminalin hemen üstünde bir önizleme kartında açılsın. Klasör Finder'da, bağlantı tarayıcınızda açılır.",
+    "cmdLabel": "⌘'ye basılı tut",
+    "list": "<kbd>⌘Y</kbd> çıktıdaki bütün yolları ve bağlantıları, en yenisi üstte olacak şekilde listeler.",
+    "editor": "Karttayken <kbd>⌘O</kbd> dosyayı düzenleyicinizde, doğru satırda açar.",
+    "folder": "Terminalden çıkmadan içine bakmak için klasöre <kbd>⌥⌘</kbd>-tıklayın.",
+    "ssh": "<code>ssh</code> üzerinden de bağlantılar çalışır; öteki makinedeki yollara dokunulmaz.",
+    "optCard": "Önizleme kartı",
+    "optFolder": "Klasör",
+    "optList": "⌘Y listesi"
+  },
+  "themes": {
+    "kicker": "Temalar",
+    "title": "Kırk tema. Cam da peşinden gelir.",
+    "body": "Wombat, Nord, Gruvbox, Tokyo Night, Catppuccin, Rosé Pine, Dracula ve bizim Grafit, Gün, Kâğıt ve Buz: toplam 40 tema, 28'i koyu, 12'si açık. Zor okunacak yazılar okunur olana dek açılır; her kontrol temanın kendi mavisini alır."
+  },
+  "notch": {
+    "kicker": "Çentik adası",
+    "title": "Ajanlarınız çentiğe haber verir.",
+    "body": "Claude Code ya da uzun bir komut çalışırken çentikte bir ışık halkası döner. Bir cevap gerektiğinde turuncuya döner ve sorar. İş bittiğinde, panel gizliyken bile görürsünüz. Çalışan her şey için üstüne gelin.",
+    "stateLabel": "Adayı bir durumda göster",
+    "working": "Çalışıyor",
+    "waiting": "Bekliyor",
+    "done": "Bitti",
+    "failed": "Hata",
+    "capsuleTitle": "Çentik yok mu? Kapsül var.",
+    "capsuleBody": "Çentiksiz bir ekranda menü çubuğunun ortasında koyu camdan küçük bir kapsül durur: aynı durumlar, aynı sayaç, aynı yaratık. Diğer uygulamaların menülerine değmez.",
+    "list": "Çalışan her şey",
+    "capsule": "Çentik yok"
+  },
+  "running": {
+    "kicker": "İş sürerken",
+    "title": "Her sekmenin ne yaptığını görün.",
+    "body": "Çalışana bir işaret, maliyetine bir gösterge."
+  },
+  "resources": {
+    "kicker": "Bir sekmenin bedeli",
+    "title": "Her sekmede bir kadran.",
+    "body": "Sekmenin ucundaki küçük kadran, süreçlerinin kullandığıyla dolar. Üstüne gelin: son bir dakikanın işlemcisi, belleği, GPU'su ve en çok harcayan süreçler, bölme bölme. Yalnız siz görürken ölçer; sakin bir sekmede hiçbir şey göstermez."
+  },
+  "tools": {
+    "kicker": "Neyin çalıştığını bilir",
+    "title": "Her araca kendi işareti.",
+    "body": "Zembil bir sekmede neyin çalıştığını tanır: bir ajan, bir geliştirme sunucusu, testler, bir derleme, bir konteyner ya da uzak bir kabuk. Her birine kendi çizdiğimiz küçük bir işaret verir; sekmede, çentikte ve listede.",
+    "agent": "Ajan",
+    "tests": "Testler",
+    "build": "Derleme",
+    "container": "Konteyner",
+    "remote": "Uzak kabuk",
+    "git": "Git",
+    "cluster": "Küme",
+    "editor": "Düzenleyici"
+  },
+  "agents": {
+    "kicker": "Ajan panosu",
+    "title": "Ajanlarınızın yaptıkları, tek bölmede.",
+    "body": "<kbd>⇧⌘A</kbd>'ya basın, pano sekmelerinizin yanında bir bölme gibi açılsın. Özet bütün ajanları toplar; her ajanın modelleri, projeleri ve en uzun oturumlarıyla kendi sekmesi vardır. Bugüne, son 30 güne ya da tüm zamanlara bakın.",
+    "numbersOnly": "Yalnız sayılar. Mesajlarınız yerinde kalır.",
+    "summary": "Özet"
+  },
+  "menubar": {
+    "kicker": "Menü çubuğu",
+    "title": "Menü çubuğunuzda Zembil.",
+    "body": "Menü çubuğundaki yarasaya tıklayın, küçük bir panel açılsın: terminali gösterin ya da gizleyin, yeni sekme, ayarlar ya da ajanlar açın, her sekmenin ne yaptığını görün. Claude hesaplarınız ve güncellemeler de orada. Klasik menü için sağ tıklayın.",
+    "click": "Tıklama",
+    "rightClick": "Sağ tıklama"
+  },
+  "accounts": {
+    "kicker": "Claude hesapları",
+    "title": "İki Claude hesabı, arasında tek tık.",
+    "body": "İş ve kişisel Claude hesaplarınızı yan yana tutun. Zembil her hesabın limitlerinden ne kadarını kullandığınızı gösterir, biri azalınca sizin yerinize geçer. Siz açana kadar kapalıdır.",
+    "f1": "İki limit bir bakışta: 5 saatlik pencere ve hafta.",
+    "f2": "Limite yaklaşınca kendisi geçer; Claude yanıt verirken bile.",
+    "f3": "Oturumlar anahtar zincirinizde kalır; Zembil yalnızca limitleri okur.",
+    "f4": "Her hesaba bir takma ad verin; menü çubuğu onu gösterebilir.",
+    "f5": "Geçmiş, elle ya da otomatik her geçişi o anki limitlerle birlikte gösterir."
+  },
+  "mascots": {
+    "kicker": "Maskotlar",
+    "title": "Çentiğinizde biri yaşıyor.",
+    "body": "Siz çalışırken yarasa çentikten sarkar. Bir şey olmazken uyuklar, bir şey çalışırken yankı gönderir, size ihtiyacı olunca bir kanadını, iş bitince ikisini birden açar. Gözleri imlecinizi izler; imleci yanında tutarsanız onunla oynar. Kedi, alev ya da zembil mi istersiniz? Başkasını seçin ya da hiçbirini.",
+    "moodLabel": "Hal",
+    "idle": "Boşta",
+    "busy": "Meşgul",
+    "waiting": "Bekliyor",
+    "done": "Bitti",
+    "failed": "Hata",
+    "asleep": "Uykuda",
+    "bat": "Yarasa",
+    "batText": "Çentik kadar siyah, nane yeşili gözlü. Uygulamanın simgesi.",
+    "cat": "Tekir",
+    "catText": "Patileri kenardan sarkan bir tekir; yoğun günler için bir yumak yün.",
+    "flame": "Alev",
+    "flameText": "Küçük, canlı bir alev. İş arttıkça daha yükseğe yanar.",
+    "basket": "Zembil",
+    "basketText": "İpe bağlı örgü bir sepet. Size ihtiyaç olunca bir kartla aşağı iner."
+  },
+  "settings": {
+    "kicker": "Ayarlar",
+    "title": "Form değil, camdan ayarlar.",
+    "body": "Açılır menü yok, sıradan onay kutusu yok. Kaydırıcının tutamağı bir mercek, temalar minyatür terminaller, panelin boyutu ekranınızın minyatüründe ayarlanır, kısayol da yerinde kaydeden bir tuş.",
+    "sections": {
+      "appearance": "Görünüm",
+      "panel": "Panel",
+      "shortcuts": "Kısayol",
+      "notch": "Çentik"
+    }
+  },
+  "pics": {
+    "tabsSplit": "Bir sekmesi iki terminale bölünmüş Zembil paneli; başka bir sekme sağdakinin alt yarısına sürükleniyor, cam bir levha yeni bölmenin açılacağı yeri gösteriyor.",
+    "pathsMarks": "⌘ basılıyken Claude Code çıktısıyla Zembil paneli: denetlenen her dosyanın, klasörün ve bağlantının altı çizili.",
+    "pathsCard": "Çıktıdaki bir dosya için Zembil'in terminalin üstünde açtığı önizleme kartı.",
+    "pathsFolder": "Çıktıdaki bir klasör kartta açılmış: en yeni dosyaları boyutları ve yaşlarıyla, bir de Finder'da göster düğmesi.",
+    "pathsList": "Terminalin üstünde ⌘Y listesi: çıktıdaki bütün yollar ve bağlantılar, az önce değişenler en üstte.",
+    "settingsAppearance": "Zembil'in Görünüm ayarları: koyu ve açık temalar küçük terminaller halinde, Wombat seçili, yanında terminalin bu temadaki önizlemesi.",
+    "notchWorking": "Claude Code çalışırken çentikteki Zembil adası: solda dönen bir halka, sağda Claude Code'un işareti.",
+    "notchWaiting": "Çentiğin altında adanın kartı: Claude Code bir komutu çalıştırmak için onay istiyor, sekmesini açan bir düğmeyle.",
+    "notchDone": "Bir komut iyi bittiğinde adanın kartı: pnpm test, 214 test geçti.",
+    "notchFailed": "Bir komut hata verdiğinde adanın kartı: cargo test, 3 test başarısız.",
+    "notchList": "Üstüne gelince açılan ada: çalışan her şey, her biri süresiyle.",
+    "notchCapsule": "Çentiksiz bir ekranda, Claude Code çalışırken menü çubuğunun ortasındaki Zembil kapsülü.",
+    "runningCard": "Meşgul her sekmede küçük bir kadranla Zembil'in sekme şeridi ve ilk sekmenin kaynak kartı: son bir dakikanın işlemci kullanımı, bellek, süreçler ve en çok tüketenler.",
+    "tabsStrip": "Zembil'in sekme şeridi; her sekmede, içinde neyin çalıştığını gösteren bir işaret.",
+    "agentsSummary": "Ajan panosu, Özet sekmesinde.",
+    "agentsClaude": "Ajan panosu, Claude Code sekmesinde: token'lar, önbellek, oturumlar, toplamlar ve son 30 gün.",
+    "agentsCodex": "Ajan panosu, Codex sekmesinde: token'lar, önbellek, oturumlar, toplamlar ve son 30 gün.",
+    "menuPanel": "Menü çubuğundaki öğesinin altında Zembil paneli.",
+    "menuClassic": "Menü çubuğundaki yarasaya sağ tıklayınca açılan klasik menü.",
+    "accountsItem": "Claude hesaplarının menü çubuğu öğesi üç halde: sakin, limite yaklaşınca kehribar rengi ve haftası dolunca kırmızı.",
+    "accountsPanel": "Claude hesapları paneli: etkin hesabın 5 saatlik ve haftalık kullanımı, öncelik sırasıyla üç hesap ve otomatik geçiş.",
+    "settingsPanel": "Zembil'in Panel ayarları: panelin yeri ve boyutu için ekranın küçük bir kopyası, kaydırıcılar ve panelin arka planları.",
+    "settingsShortcuts": "Zembil'in Kısayol ayarları: paneli gösterip gizleyen F1 tuş kapağı ve uygulamanın klavye kısayolları.",
+    "settingsNotch": "Zembil'in Çentik ayarları: yarasayla çentiğin önizlemesi, maskot seçici ve çentik seçenekleri.",
+    "settingsSounds": "Zembil'in ses ayarları: her olay için bir macOS sesi; sizi bekliyor, ajan bitti ya da hata gibi.",
+    "updateReady": "Bir güncelleme hazır olduğunda adanın bildirimi, Yeniden Başlat ve Sürüm Notları düğmeleriyle.",
+    "settingsFile": "Bir ayar dosyası okunduktan sonra Zembil'in ayar penceresi: bir kart dosyanın neleri değiştireceğini listeliyor, Vazgeç ve Uygula düğmeleriyle."
+  },
+  "transfer": {
+    "kicker": "Ayar dosyası",
+    "title": "Düzeninizi yanınızda taşıyın.",
+    "body": "Bütün ayarları küçük bir dosyaya aktarın, başka bir Mac'te içe aktarın. Bir şey değişmeden önce neyin değişeceğini tam olarak görürsünüz. Sonra uygulayın ya da 20 saniye içinde geri alın."
+  },
+  "more": {
+    "title": "Bir de küçük şeyler",
+    "layouts": "Sürüklerken hazır yerleşimler, ya da ⌥⌘1 ile ⌥⌘8 arası.",
+    "rename": "Sekmeyi yerinde yeniden adlandırın; başlıklar klasörü ya da programı izler.",
+    "ask": "İçinde hâlâ bir şey çalışan sekmeyi kapatmadan önce sorar.",
+    "tour": "İlk açılışta kısa bir tur; yarasa da yanınızda.",
+    "screens": "İmlecin olduğu ekranda açılır, tam ekran uygulamaların üstünde de.",
+    "login": "Oturum açınca başlayıp menü çubuğunda bekleyebilir."
+  },
+  "sounds": {
+    "kicker": "Sesler ve güncellemeler",
+    "title": "Size haber verir, kendini güncel tutar.",
+    "cardKicker": "Sesler",
+    "cardTitle": "Size ihtiyaç olunca bir ses.",
+    "body": "Bir ajan sizi beklediğinde ya da bitirdiğinde, uzun bir komut bittiğinde ya da bir şey hata verdiğinde. Her olayın kendi macOS sesi vardır; ~/Library/Sounds'taki kendi seslerinizi de seçebilirsiniz. O sekmeye bakarken sessiz kalır."
+  },
+  "updates": {
+    "kicker": "Güncellemeler",
+    "title": "Yeni sürümler size gelir.",
+    "body": "Zembil günde bir kez bakar, arka planda indirir ve siz çıkınca kurar. Yeni sürüm hazır olunca çentik haber verir."
+  },
+  "languages": {
+    "kicker": "Diller",
+    "title": "Sizin dilinizi konuşur.",
+    "body": "Zembil 20 dilde. Mac'inizin dilini izler, ya da ayarlarında seçtiğiniz dili.",
+    "site": "Bu site şimdilik {languages}.",
+    "current": "Buradasınız"
+  },
+  "privacy": {
+    "kicker": "Gizlilik",
+    "title": "İşiniz Mac'inizde kalır.",
+    "p1t": "Telemetri yok",
+    "p1": "Analitik yok, çökme raporu yüklemesi yok, hesap yok.",
+    "p2t": "Kelime değil, sayı",
+    "p2": "Ajan istatistikleri yerel dosyalardan okunur ve yalnız sayılar tutulur.",
+    "p3t": "Özel izin yok",
+    "p3": "Global tuş erişilebilirlik izni istemez ve parola alanlarında da çalışır.",
+    "p4t": "Açık kaynak",
+    "p4": "Her satırı Apache 2.0 lisansıyla GitHub'da.",
+    "site": "Bu sitede çerez, izleyici ve web fontu yok.",
+    "net": "Zembil internete yalnızca güncellemelere bakmak ve Claude hesaplarını açtıysanız limitlerini Anthropic'ten okumak için çıkar."
+  },
+  "install": {
+    "kicker": "Kurulum",
+    "title": "Zembil'i edinin.",
+    "body": "Developer ID ile imzalı ve Apple tarafından onaylanmış (notarize); her Mac uygulaması gibi açılır.",
+    "dmg": ".dmg dosyasını indir",
+    "dmgNote": "GitHub Releases'ten",
+    "brewTitle": "Homebrew",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyLabel": "Komutu kopyala",
+    "requires": "Apple çipli bir Mac ve macOS 26 ya da sonrası gerekir.",
+    "then": "Sonra <kbd>F1</kbd>'e basın.",
+    "docs": "Başlangıç rehberini okuyun"
+  },
+  "faq": {
+    "title": "Sorular",
+    "freeQ": "Ücretsiz mi?",
+    "freeA": "Evet. Zembil, Apache 2.0 lisansıyla açık kaynaktır. Zembil adı, simgesi ve maskotlar sahibine aittir ve lisansın kapsamında değildir.",
+    "keyQ": "Hangi tuşla açılır?",
+    "keyA": "Başlangıçta F1; başka bir uygulama F1'i kullanıyorsa F2. Ayarlar'da tuşa tıklayın ve istediğiniz tuşa ya da kombinasyona basın.",
+    "permQ": "Özel izin gerekiyor mu?",
+    "permA": "Hayır. Global tuş, sistemin kısayol hizmetini kullanır; hiçbir izin istemez ve klavye bir parola alanındayken de çalışır.",
+    "engineQ": "Neyin üstüne kurulu?",
+    "engineA": "AppKit ve Core Animation altında, Ghostty'nin terminal motoru libghostty. İçinde web görünümü olmayan, Mac'e özgü bir uygulama.",
+    "notchQ": "Mac'imde çentik yok.",
+    "notchA": "O zaman ada, çentiği olmayan her ekranda menü çubuğunun ortasında küçük bir cam kapsüle dönüşür.",
+    "storeQ": "Neden Mac App Store'da değil?",
+    "storeA": "Bir terminal gerçek kabuğunuzu başlatmak zorunda ve App Store'un korumalı alanı buna izin vermiyor. Ghostty, iTerm2 ve WezTerm gibi Zembil de GitHub'dan, imzalı ve onaylı olarak gelir.",
+    "nameQ": "“Zembil” ne demek?",
+    "nameA": "Zembil, örgü bir sepettir. Eski İstanbul'da insanlar merdiven inmeden ekmek almak için pencereden iple zembil sarkıtırdı. Zembil de ekranınızın tepesinden aynı biçimde iner.",
+    "agentsQ": "Çentik hangi ajanları anlar?",
+    "agentsA": "Claude Code durumunu Zembil'e doğrudan bildirir. Başka her komutun ne zaman başladığı, ne kadar sürdüğü ve nasıl bittiği görünür; ilerleme bildiren programlar halkayı doldurur.",
+    "more": "Daha fazla yanıt belgelerde",
+    "updateQ": "Nasıl güncellenir?",
+    "updateA": "Kendi kendine. Zembil günde bir kez yeni sürüm arar, arka planda indirir ve siz çıkınca kurar. Bunu Hakkında bölümünden kapatırsanız yalnızca haber verir; dilediğiniz zaman kurarsınız."
+  },
+  "footer": {
+    "madeBy": "Yapan",
+    "role": "Yazılım geliştirici",
+    "license": "Kod Apache 2.0 lisanslı. Zembil adı, simgesi ve maskotlar lisansın kapsamında değil.",
+    "thanks": "Ghostty, libghostty-spm, DisplayLink ve temaların yazarlarına teşekkürler.",
+    "source": "Kaynak GitHub'da",
+    "top": "Başa dön",
+    "tagline": "Gökten zembille indi.",
+    "docs": "Belgeler"
+  },
+  "rec": {
+    "panel-drop": "Gerçek bir Mac'te F1: panel tam ekran uygulamaların üstüne iner ve geri çıkar.",
+    "split-drag": "Uygulamada sekmeleri sürükleyip bölmeye çevirmek.",
+    "notch-states": "Bir ajan çalışırken, sorarken ve bitirirken çentik.",
+    "bat-life": "Gerçek bir çentiğin altında yarasa: uyukluyor, yankı gönderiyor, imleçle oynuyor.",
+    "settings-tour": "Camdan ayarlar, uygulamada kaydedildi."
+  },
+  "a11y": {
+    "mascotBat": "Yarasa, {mood}",
+    "mascotCat": "Tekir kedi, {mood}",
+    "mascotFlame": "Alev, {mood}",
+    "mascotBasket": "Zembil sepeti, {mood}"
+  },
+  "docs": {
+    "title": "Zembil belgeleri",
+    "pageTitle": "{title} · Zembil belgeleri",
+    "home": "Belgeler",
+    "nav": "Belgeler",
+    "menu": "Menü",
+    "search": "Ara",
+    "searchLabel": "Belgelerde arayın",
+    "searchKey": "Aramak için / tuşuna basın",
+    "searchNone": "“{query}” için bir şey bulunamadı.",
+    "searchCount": "Sonuç: {count}",
+    "onThisPage": "Bu sayfada",
+    "breadcrumbs": "Buradasınız",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyLabel": "Kodu kopyala",
+    "note": "Not",
+    "tip": "İpucu",
+    "warning": "Dikkat",
+    "draft": "Bu sayfa hâlâ yazılıyor. Aşağıdaki taslak neleri anlatacağını gösteriyor.",
+    "sections": {
+      "start": "Başlarken",
+      "terminal": "Terminal",
+      "look": "Görünüm ve ses",
+      "agents": "Yapay zekâ ajanları",
+      "app": "Menü çubuğu ve ayarlar",
+      "help": "Yardım"
+    }
+  }
+}

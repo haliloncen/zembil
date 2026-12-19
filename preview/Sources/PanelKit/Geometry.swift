@@ -1,0 +1,129 @@
+import AppKit
+
+/// Position presets of design B (Konum menüsü).
+public enum PanelPreset: String, CaseIterable, Sendable {
+    case ust, orta, tam
+
+    public var label: String {
+        switch self {
+        case .ust: PanelKitStrings.top
+        case .orta: PanelKitStrings.center
+        case .tam: PanelKitStrings.full
+        }
+    }
+
+    /// Width and height in percent of the usable area (design B `S.size`).
+    public var sizePercent: (w: CGFloat, h: CGFloat) { (defaultSize.width, defaultSize.height) }
+
+    public var symbolName: String {
+        switch self {
+        case .ust: "rectangle.topthird.inset.filled"
+        case .orta: "rectangle.center.inset.filled"
+        case .tam: "rectangle.inset.filled"
+        }
+    }
+}
+
+/// Fixed sizes of design B (tasarim-raporlari.json, key "b", metrics).
+public enum PanelMetrics {
+    public static let gap: CGFloat = 12              // margin to screen edges and under the menu bar
+    public static let sheetRadius: CGFloat = 26
+    public static let capsuleRadius: CGFloat = 18
+    public static let lensRadius: CGFloat = 15
+    public static let chromeInset: CGFloat = 8       // tab capsule / tools inset from the sheet edge
+    public static let chromeHeight: CGFloat = 36
+    public static let chromeGap: CGFloat = 8         // between glass groups
+    public static let lensInset: CGFloat = 3
+    public static let toolsWidth: CGFloat = 78       // two buttons: position, settings (split comes later)
+    public static let plusDiameter: CGFloat = 36
+    public static let tabMin: CGFloat = 52           // tabs shrink below design B's 128 until a scrolling strip exists
+    public static let tabMax: CGFloat = 212
+    public static let gridTop: CGFloat = 52          // first full terminal row (8 + 36 + 8)
+    public static let gridBottom: CGFloat = 12
+    public static let sidePad: CGFloat = 18
+    public static let cellHeight: CGFloat = 20       // Fira Code 14 pt, line height 1.4
+    public static let cellWidth: CGFloat = 8.5       // the same on a 2x display; the engine reports the real one
+    public static let positionMenuSize = CGSize(width: 272, height: 104)
+    public static let resizeBand: CGFloat = 11       // where an edge can be grabbed, inside the empty margins
+    public static let resizeCorner: CGFloat = 34     // reach of a bottom corner along both edges
+    public static let resizeTopClear: CGFloat = 60   // the sides start below the tab capsule and the tools
+    public static let cornerRadii: ClosedRange<CGFloat> = 14 ... 34
+
+    /// The radius of a shape `inset` points inside a rounded shape, so both curves share their centre. Never past a capsule.
+    public static func concentric(_ outer: CGFloat, inset: CGFloat, height: CGFloat) -> CGFloat {
+        min(height / 2, max(4, outer - inset))
+    }
+}
+
+/// Geometry of one display in global AppKit coordinates (origin bottom-left of the primary display).
+public struct ScreenGeometry: Sendable, Equatable {
+    public let index: Int
+    public let name: String
+    public let frame: CGRect
+    public let menuBarHeight: CGFloat
+    public let notchRect: CGRect?
+    public let maxFPS: Int
+    public let scale: CGFloat
+
+    @MainActor
+    public init(screen: NSScreen) {
+        index = NSScreen.screens.firstIndex(of: screen) ?? 0
+        name = screen.localizedName
+        frame = screen.frame
+        maxFPS = screen.maximumFramesPerSecond
+        scale = screen.backingScaleFactor
+        let mb = screen.frame.maxY - screen.visibleFrame.maxY
+        menuBarHeight = max(mb, screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top + 1 : 0)
+        if let l = screen.auxiliaryTopLeftArea, let r = screen.auxiliaryTopRightArea, r.minX > l.maxX {
+            let h = screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top : l.height
+            notchRect = CGRect(x: l.maxX, y: screen.frame.maxY - h, width: r.minX - l.maxX, height: h)
+        } else {
+            notchRect = nil
+        }
+    }
+
+    /// For tests.
+    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
+        self.index = index
+        self.name = name
+        self.frame = frame
+        self.menuBarHeight = menuBarHeight
+        self.notchRect = notchRect
+        self.maxFPS = maxFPS
+        self.scale = scale
+    }
+
+    public var hasNotch: Bool { notchRect != nil }
+
+    public func area(cell: CGSize) -> PanelArea { PanelArea(screen: frame, menuBarHeight: menuBarHeight, cell: cell) }
+
+    /// Where the sheet is born and where it returns: the notch, or a small capsule at the top centre
+    /// (design B on a display without a notch: 120 x 20 at y 2).
+    public var dropOrigin: CGRect {
+        if let n = notchRect { return n }
+        return CGRect(x: frame.midX - 60, y: frame.maxY - 2 - 20, width: 120, height: 20)
+    }
+
+    /// Sheet frame for a preset at its default size (global coordinates).
+    public func sheetFrame(preset: PanelPreset, cellHeight: CGFloat = PanelMetrics.cellHeight) -> CGRect {
+        area(cell: CGSize(width: PanelMetrics.cellWidth, height: cellHeight)).frame(preset.defaultSize, preset: preset)
+    }
+}
+
+public enum GlobalCoords {
+    /// Height of the primary display; converts AppKit global rects to the top-left space used by `screencapture -R`.
+    @MainActor public static var primaryMaxY: CGFloat { NSScreen.screens.first?.frame.maxY ?? 0 }
+
+    @MainActor public static func topLeft(_ r: CGRect) -> CGRect {
+        CGRect(x: r.minX, y: primaryMaxY - r.maxY, width: r.width, height: r.height)
+    }
+}
+
+@MainActor
+public func screenForPointer() -> NSScreen? {
+    let p = NSEvent.mouseLocation
+    return NSScreen.screens.first { NSMouseInRect(p, $0.frame, false) } ?? NSScreen.main
+}
+
+@inline(__always) func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
+@inline(__always) func clamp01(_ v: CGFloat) -> CGFloat { min(1, max(0, v)) }
