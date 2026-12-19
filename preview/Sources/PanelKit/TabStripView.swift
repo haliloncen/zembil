@@ -299,13 +299,23 @@ public struct TabDrag: Sendable {
     @MainActor private final class HandClock {
         weak var window: NSWindow?
         var running: [Motion] = []
+        /// Reduce Motion for this window's chrome; nil follows `reducedOverride` and the system.
+        var reduced: Bool?
         init(_ window: NSWindow) { self.window = window }
     }
 
-    static func framesByHand(in window: NSWindow) {
+    /// `reduceMotion` pins Reduce Motion for the chrome of this window alone, whatever the system says: a test of the glass
+    /// growing frame by frame runs the same on a Mac with Reduce Motion on (hosted CI runners have it on), and its twin with
+    /// Reduce Motion runs beside it. nil follows `reducedOverride` and the system.
+    static func framesByHand(in window: NSWindow, reduceMotion: Bool? = nil) {
         clocks.removeAll { $0.window == nil }
-        if clock(of: window) == nil { clocks.append(HandClock(window)) }
+        let hand = clock(of: window) ?? HandClock(window)
+        if !clocks.contains(where: { $0 === hand }) { clocks.append(hand) }
+        hand.reduced = reduceMotion
     }
+
+    /// Reduce Motion for the chrome in `window`: as its hand clock pins it, else as everywhere.
+    static func isReduced(in window: NSWindow?) -> Bool { clock(of: window)?.reduced ?? isReduced }
 
     /// Steps every chrome spring of `window` by `seconds`, in frames of 1/120 s, as the display link would.
     static func advanceFrames(_ seconds: Double, in window: NSWindow) {
@@ -354,8 +364,9 @@ public struct TabDrag: Sendable {
     /// Off screen, or with Reduce Motion, everything arrives at once.
     func start() {
         guard link == nil, !byHand else { return }
-        if !ChromeMotion.isReduced, ChromeMotion.adopt(self, window: view?.window) { byHand = true; return }
-        guard let view, view.window?.isVisible == true, !ChromeMotion.isReduced else { return finish() }
+        let reduced = ChromeMotion.isReduced(in: view?.window)
+        if !reduced, ChromeMotion.adopt(self, window: view?.window) { byHand = true; return }
+        guard let view, view.window?.isVisible == true, !reduced else { return finish() }
         let l = view.displayLink(target: self, selector: #selector(tick(_:)))
         l.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
         l.add(to: .main, forMode: .common)

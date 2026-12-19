@@ -188,14 +188,33 @@ import Testing
         for card in [work, personal, spare] { #expect(card.isAccessibilityElement() && !(card.accessibilityLabel() ?? "").isEmpty) }
     }
 
-    /// The window's cards: its radius and fill, the panel's unchanged.
+    /// The window's cards: its radius and fill, the panel's unchanged. With the display options pinned off: a style left to
+    /// the system reads the Mac's Reduce Transparency, and with it both cards are the same solid grey (the next test).
     @Test func theCardsTakeTheWindowsShape() {
-        let window = AccountStyle(theme: AccountTheme(isDark: true, accent: AccountTheme.dark.accent, background: 0x1E1E1E, surface: .settingsWindow))
-        let panel = AccountStyle(theme: .dark)
+        let plain = DisplayOptions()
+        let dark = AccountTheme(isDark: true, accent: AccountTheme.dark.accent, background: 0x1E1E1E, surface: .settingsWindow)
+        let window = AccountStyle(theme: dark, options: plain)
+        let panel = AccountStyle(theme: .dark, options: plain)
         #expect(window.cardRadius == 16 && panel.cardRadius == 14)
         #expect(window.card != panel.card)
-        let light = AccountStyle(theme: AccountTheme(isDark: false, accent: AccountTheme.light.accent, background: 0xF5F5F5, surface: .settingsWindow))
+        let light = AccountStyle(theme: AccountTheme(isDark: false, accent: AccountTheme.light.accent, background: 0xF5F5F5, surface: .settingsWindow), options: plain)
         #expect(light.cardRadius == 16)
+    }
+
+    /// Reduce Transparency (hosted CI runners have it on): the cards are solid, in the window as in the panel, light and
+    /// dark, at rest and under the pointer; the window keeps its radius.
+    @Test func withReduceTransparencyTheCardsAreSolid() {
+        let solid = DisplayOptions(transparency: true)
+        for (dark, background) in [(true, UInt32(0x1E1E1E)), (false, 0xF5F5F5)] {
+            let accent = dark ? AccountTheme.dark.accent : AccountTheme.light.accent
+            let window = AccountStyle(theme: AccountTheme(isDark: dark, accent: accent, background: background, surface: .settingsWindow), options: solid)
+            let panel = AccountStyle(theme: dark ? .dark : .light, options: solid)
+            #expect(window.cardRadius == 16 && panel.cardRadius == 14)
+            for style in [window, panel] {
+                #expect(style.card.alphaComponent == 1 && style.cardHover.alphaComponent == 1, "dark \(dark): \(style.card) \(style.cardHover)")
+                #expect(style.sheen.allSatisfy { $0.alpha == 0 })
+            }
+        }
     }
 
     /// A button or switch that hid with the keyboard on it (a card's "Switch" once its account is the active one, "Keep"
