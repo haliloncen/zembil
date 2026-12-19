@@ -410,7 +410,7 @@ The first release is **1.0.0** (tag `v1.0.0`; notes in `docs/release-notes/1.0.0
    rulesets. `main` is the one-commit public history made from `release/1.0.0`'s tree (step 1); `release/1.0.0`
    itself is never pushed and never merged through a pull request.
 2. **The first hosted runs** (step 12, then the tag). The first test run on the hosted runner and the first dry run
-   are done (2026-12-19): the tests' fixes are under "The hosted runner" above, the dry run's one fix is the tap trust in the cask check (Homebrew 6 and later load nothing from a tap that is not trusted, so `release.yml` trusts the throwaway tap's cask with `brew trust --cask` before `brew audit` and drops the trust after).
+   are done (2026-12-19): the tests' fixes are under "The hosted runner" above, the dry run's one fix is the tap trust in the cask check (Homebrew 6 and later load nothing from a tap that is not trusted, so `release.yml` trusts the throwaway tap's cask with `brew trust --cask` before `brew audit` and drops the trust after). The first real run (the tag) failed at signing: codesign reads a name in its arguments as Mac Roman unless the user's CoreFoundation text encoding is UTF-8, which the runner does not have, so the "Ö" in the Developer ID certificate's name became "√ñ" and matched no certificate. `release.sh` now resolves the name to the certificate's SHA-1 and signs with that; `sign-app.sh` checks every piece against the hash of the certificate it carries.
    As written before them: the
    hosted runner run of the tests (timing on 3 CPUs, AppKit in the runner's GUI session, the engine's Metal drawing on
    the VM's paravirtual GPU, the Fira Code step), the resolve step on a fresh runner, `brew audit --cask --strict` in

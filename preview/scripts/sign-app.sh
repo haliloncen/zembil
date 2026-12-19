@@ -10,7 +10,9 @@
 # NS…UsageDescription texts. Sparkle's pieces get no entitlements.
 #
 # Usage: scripts/sign-app.sh <Zembil.app> <identity> [--timestamp]
-#   identity     a codesign identity ("Apple Development", "Developer ID Application: …") or "-" (ad hoc)
+#   identity     a codesign identity ("Apple Development", "Developer ID Application: …"), a certificate's SHA-1 (40 hex
+#                digits; release.sh signs with it, as codesign reads a non-ASCII name wrongly without a UTF-8 text
+#                encoding) or "-" (ad hoc)
 #   --timestamp  a secure timestamp from Apple (needs the network; notarization requires it)
 set -euo pipefail
 
@@ -39,11 +41,24 @@ done
 # A piece's entitlements as a normalised plist, empty when it has none.
 entitlementsOf() { codesign --display --entitlements - --xml "$1" 2>/dev/null | plutil -convert xml1 -o - - 2>/dev/null || true; }
 
-# Every piece: the identity asked for (a certificate's common name begins with it; "-" is ad hoc) and the runtime flag.
+# The SHA-1 of the certificate a piece is signed with (its leaf, the first one codesign extracts), in capitals.
+certs=$(mktemp -d "${TMPDIR:-/tmp}/sign-app.XXXXXX")
+trap 'rm -rf "${certs:?}"' EXIT
+leafHash() {
+  rm -f -- "$certs"/cert*(N)
+  codesign --display --extract-certificates="$certs/cert" "$1" 2>/dev/null || true
+  [[ -s $certs/cert0 ]] && shasum -a 1 "$certs/cert0" | awk '{ print toupper($1) }'
+}
+
+# Every piece: the identity asked for (a certificate's common name begins with it, or the certificate has that SHA-1;
+# "-" is ad hoc) and the runtime flag.
 for piece in "${pieces[@]}"; do
   details=$(codesign --display --verbose=2 "$piece" 2>&1)
   if [[ $identity == - ]]; then
     [[ $details == *"Signature=adhoc"* ]] || { echo "sign-app: $piece is not signed ad hoc" >&2; exit 1; }
+  elif [[ $identity =~ '^[0-9A-Fa-f]{40}$' ]]; then
+    leaf=$(leafHash "$piece")
+    [[ $leaf == "${(U)identity}" ]] || { echo "sign-app: $piece is signed by the certificate '${leaf:-none}', not '${(U)identity}'" >&2; exit 1; }
   else
     authority=$(print -r -- "$details" | sed -n 's/^Authority=//p' | head -1)
     [[ $authority == "$identity"* ]] || { echo "sign-app: $piece is signed by '${authority:-nobody}', not '$identity'" >&2; exit 1; }
