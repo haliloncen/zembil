@@ -46,7 +46,7 @@ while (( $# )); do
     --app) prebuilt=${2%/}; shift 2 ;;
     --out) out=$2; shift 2 ;;
     --keep) keep=$2; shift 2 ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "release: unknown option $1" >&2; exit 2 ;;
     *) [[ -z $version ]] || { echo "release: one version" >&2; exit 2; }; version=$1; shift ;;
   esac
@@ -104,17 +104,17 @@ else
   # CI runner (and `env -i`) does not have: the "Ö" in the Developer ID certificate's name became "√ñ" and matched no
   # certificate (the first v1.0.0 run). So codesign gets the certificate's SHA-1, which it takes as is ("forty
   # hexadecimal digits", man codesign), and sign-app.sh checks every piece against that hash.
-  name=$identity sha=""
+  name=$identity certSha=""
   if [[ ! $identity =~ '^[0-9A-Fa-f]{40}$' ]]; then
-    sha=$(security find-identity -v -p codesigning | awk -v want="$identity" '{ h = $2; sub(/^ *[0-9]+\) [0-9A-F]+ "/, ""); sub(/"$/, ""); if ($0 == want) { print h; exit } }')
-    if [[ -n $sha ]]; then
-      identity=$sha
+    certSha=$(security find-identity -v -p codesigning | awk -v want="$identity" '{ h = $2; sub(/^ *[0-9]+\) [0-9A-F]+ "/, ""); sub(/"$/, ""); if ($0 == want) { print h; exit } }')
+    if [[ -n $certSha ]]; then
+      identity=$certSha
     elif [[ -n ${identity//[ -~]/} ]]; then
       echo "release: no identity named \"$identity\" in the keychain; give its SHA-1 (security find-identity -v -p codesigning)" >&2
       exit 1
     fi
   fi
-  echo "   $name${sha:+ (SHA-1 $sha)}"
+  echo "   $name${certSha:+ (SHA-1 $certSha)}"
   timestamp=1
 fi
 

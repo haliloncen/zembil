@@ -57,7 +57,7 @@ for piece in "${pieces[@]}"; do
   if [[ $identity == - ]]; then
     [[ $details == *"Signature=adhoc"* ]] || { echo "sign-app: $piece is not signed ad hoc" >&2; exit 1; }
   elif [[ $identity =~ '^[0-9A-Fa-f]{40}$' ]]; then
-    leaf=$(leafHash "$piece")
+    leaf=$(leafHash "$piece" || true)
     [[ $leaf == "${(U)identity}" ]] || { echo "sign-app: $piece is signed by the certificate '${leaf:-none}', not '${(U)identity}'" >&2; exit 1; }
   else
     authority=$(print -r -- "$details" | sed -n 's/^Authority=//p' | head -1)
