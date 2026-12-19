@@ -260,8 +260,12 @@ jobs:
           tap=$(brew --repo "$CHECK_TAP")
           mkdir -p "$tap/Casks"
           cp "$DIST/zembil.rb" "$tap/Casks/zembil.rb"
+          # Homebrew 6+ loads nothing from a non-official tap until it is trusted; trust only this cask (docs/Tap-Trust.md).
+          # Users need no such step: `brew install --cask haliloncen/tap/zembil`, a fully qualified name, trusts the cask.
+          if brew trust --help > /dev/null 2>&1; then brew trust --cask "$CHECK_TAP/zembil"; fi
           code=0
           brew audit --cask --strict "$CHECK_TAP/zembil" || code=$?
+          if brew untrust --help > /dev/null 2>&1; then brew untrust --cask "$CHECK_TAP/zembil" > /dev/null 2>&1 || true; fi
           brew untap "$CHECK_TAP" > /dev/null 2>&1 || true
           if [ "$code" != 0 ]; then
             echo "::error title=Cask::brew audit --cask --strict rejects zembil.rb (preview/packaging/homebrew/zembil.rb)."

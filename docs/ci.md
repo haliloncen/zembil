@@ -334,8 +334,9 @@ Each step is done by the owner, by hand. Nothing below was done yet.
 1. `docs/release-notes/<version>.md` (docs/release-notes/README.md) in a pull request; merge it with CI green.
 2. Optional: a dry run from the Actions tab for that version.
 3. Tag the merged commit of `main` and push the tag:
-   `git tag -a v1.0.0 -m "Zembil 1.0.0" <commit> && git push origin v1.0.0`. For 1.0.0 that commit is the first one
-   (setup step 1); its notes are already in `docs/release-notes/1.0.0.md`.
+   `git tag -a v1.0.0 -m "Zembil 1.0.0" <commit> && git push origin v1.0.0`. For 1.0.0 that is `main` after the
+   first fix from the dry run (Homebrew's tap trust in the cask check); its notes are already in
+   `docs/release-notes/1.0.0.md`.
 4. Actions → Release: `prepare` runs; **approve `build`** (Review deployments → release). About 20–40 minutes: the
    release build, then Apple's notary service twice (app, DMG). The job's limit is 150 minutes: each notarization
    waits at most 40 (`NOTARY_TIMEOUT`), and a refusal or a timeout prints Apple's answer.
