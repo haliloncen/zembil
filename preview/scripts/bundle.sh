@@ -7,7 +7,7 @@
 #   MARKETING_VERSION=1.0.0    CFBundleShortVersionString (default: bundle/Info.plist's)
 #   BUILD_NUMBER=…             CFBundleVersion (default: scripts/build-number.sh, UTC YYYYMMDDHHMM, always increasing)
 #   DEV_FEED_FOLDER=…          the development feed's folder (default ~/Library/Application Support/Zembil/DevChannel)
-#   SIGN_IDENTITY=…            codesign identity (default "Apple Development"; release.sh passes Developer ID or "-")
+#   SIGN_IDENTITY=…            codesign identity (default "Apple Development"; release.sh passes the Developer ID certificate's SHA-1 or "-")
 #   SIGN_TIMESTAMP=1           a secure timestamp from Apple (needs the network; notarization requires it)
 #   OUT=…                      the folder of Zembil.app (default preview/build)
 set -euo pipefail
