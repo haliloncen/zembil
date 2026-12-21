@@ -106,6 +106,19 @@ struct HoverHintTests {
         #expect(s.view.hinted == nil && s.view.tip.isHidden)
     }
 
+    /// These tests wait with `pump`: a machine that stands still in the middle of a wait must not lose what was due in it.
+    @Test func aStallInTheWaitLosesNothing() throws {
+        let s = try Setup()
+        defer { s.close() }
+        s.move(try s.point("src/a.swift", offset: 4))
+        s.rest()
+        #expect(s.hinted == "a.swift")
+        s.flags(.command)
+        RunLoop.main.add(Timer(timeInterval: 0.02, repeats: false) { _ in usleep(300_000) }, forMode: .common)
+        s.host.pump(0.2)
+        #expect(s.view.found != nil && s.view.hinted == nil)
+    }
+
     @Test func commandTurnsItIntoTheMark() throws {
         let s = try Setup()
         defer { s.close() }

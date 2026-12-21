@@ -137,10 +137,13 @@ public final class BenchHost {
 
     public var grid: (columns: Int, rows: Int) { view.gridMetrics.map { (Int($0.columns), Int($0.rows)) } ?? (0, 0) }
 
-    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here.
+    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here. What is due within `seconds`
+    /// has run at the end, also when the process stood still meanwhile (a busy machine): by the clock alone the wait was over
+    /// then, with a timer due and never fired.
     public func pump(_ seconds: Double) {
         let end = Date(timeIntervalSinceNow: seconds)
         while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date(timeIntervalSinceNow: 0.002))) }
+        for _ in 0 ..< 8 { RunLoop.main.run(mode: .default, before: .distantPast) }
     }
 
     public func feed(_ data: Data) {
