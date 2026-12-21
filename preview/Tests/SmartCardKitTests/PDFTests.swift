@@ -128,7 +128,10 @@ struct PDFTests {
         let v = try #require(view(p))
         for i in 0 ..< 3 { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
         #expect(p.acted.isEmpty && p.shown == "belge.pdf")
-        for i in 3 ..< 5 { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
+        for i in 3 ..< 5 {
+            try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50))
+            _ = await p.asked(i - 2)
+        }
         #expect(p.acted == ["openInBrowser https://example.com/a?b=1", "openInBrowser http://example.com/"])
         #expect(p.r.presenter.isCardOpen)
         // What a document may ask for without an address.
@@ -143,13 +146,14 @@ struct PDFTests {
         let url = await open(p, TestPDF.make(12))
         let v = try #require(view(p))
         v.go(to: PDFDestination(page: try #require(v.document?.page(at: 6)), at: CGPoint(x: 0, y: 380)))
-        await p.r.settle()
+        await p.r.until { page(v) == 7 }
         #expect(page(v) == 7)
         let before = v.convert(CGPoint(x: 0, y: 380), from: try #require(v.document?.page(at: 6)))
         p.r.scratch.replace(url, with: TestPDF.make(14, title: "Yeni"))
         await p.r.until { v.document?.pageCount == 14 }
         #expect(v.document?.pageCount == 14 && v.document?.page(at: 6)?.string?.contains("Yeni 7") == true)
         await p.r.settle()
+        await p.r.until { page(v) == 7 }
         #expect(page(v) == 7)
         #expect(abs(v.convert(CGPoint(x: 0, y: 380), from: try #require(v.document?.page(at: 6))).y - before.y) < 3)
         // Half of a file: the last whole one stays.
@@ -159,7 +163,7 @@ struct PDFTests {
         // Fewer pages than that: the last one.
         p.r.scratch.replace(url, with: TestPDF.make(3))
         await p.r.until { v.document?.pageCount == 3 }
-        await p.r.settle()
+        await p.r.until { page(v) >= 2 }
         #expect(v.document?.pageCount == 3 && page(v) >= 2)
     }
 
@@ -177,7 +181,7 @@ struct PDFTests {
         await p.press("\r", 36)
         await p.r.until { v.document?.isLocked == false }
         #expect(v.document?.isLocked == false && p.r.pane.keys.isEmpty)
-        await p.r.settle()
+        await p.r.until { p.r.presenter.hasKeys }
         #expect(p.r.presenter.hasKeys, "\(p.r.presenter.describe)")
         #expect(await p.press("\u{1b}", 53))
         #expect(!p.r.presenter.isCardOpen)

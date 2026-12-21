@@ -128,18 +128,33 @@ final class PageRig {
         return false
     }
 
-    /// A page opened from a mention, loaded.
+    /// A page opened from a mention, loaded and in sight.
     @discardableResult
     func open(_ html: String, _ name: String = "sayfa.html", when ready: String = "document.readyState == 'complete'") async -> URL {
         let url = r.scratch.put(name, html)
         await r.open(url)
         r.card.layoutSubtreeIfNeeded()
         #expect(await until(ready), "\(r.presenter.describe)")
+        await inSight()
         return url
+    }
+
+    /// The card keeps a page hidden until WebKit has finished with it, a moment after its own scripts call it complete (a
+    /// long one on a busy machine): a click before that meets the empty card.
+    func inSight() async {
+        await r.until(15) { web?.isHidden == false }
+        #expect(web?.isHidden == false, "\(r.presenter.describe)")
+    }
+
+    /// What the card was asked for so far, once it is `count` things: a clicked link is told a turn or more later.
+    func asked(_ count: Int) async -> [String] {
+        await r.until(10) { acted.count >= count }
+        return acted
     }
 
     /// A click at a place of the page, as the window server's: the presenter's monitor sees it first, then the window.
     func click(_ x: CGFloat, _ y: CGFloat) async {
+        await inSight()
         send(click: x, y)
         await settled()
     }
@@ -240,8 +255,9 @@ struct PageTests {
         await p.press("i", 34)
         // (Tab stops at a tick box only where the Mac's "Keyboard navigation" is on.)
         await p.click(8, 110)
-        let form = await p.js("a.value + '|' + b.value + '|' + c.checked")
-        #expect(form == "es k|i|true", "\(form)")
+        let form = "a.value + '|' + b.value + '|' + c.checked"
+        let typed = await p.until(form, is: "es k|i|true"), there = await p.js(form)
+        #expect(typed, "\(there)")
         #expect(p.r.pane.keys.isEmpty && p.r.presenter.isCardOpen)
     }
 
@@ -282,7 +298,7 @@ struct PageTests {
         await p.click(300, 300)
         #expect(r.presenter.hasKeys && r.card.header.status != Strings.spaceEscCloses, "\(r.presenter.describe)")
         for (c, code) in [("q", 12), (" ", 49), ("\u{F701}", 125), ("\t", 48)] as [(String, UInt16)] { #expect(await !p.press(c, code)) }
-        #expect(await p.js("window.keys") == "q, ,ArrowDown,Tab,")
+        #expect(await p.until("window.keys", is: "q, ,ArrowDown,Tab,"))
         #expect(r.presenter.isCardOpen && r.presenter.hasKeys && r.pane.keys.isEmpty)
         // The card's own stay the card's.
         #expect(await p.press("o", 31, .command))
@@ -342,6 +358,7 @@ struct PageTests {
     @Test func theNetworkIsClosedUntilLoadIsPressed() async throws {
         let server = try await Loopback(), p = PageRig(), r = p.r
         await p.open(Self.hungry(server.port))
+        await r.until(10) { r.card.noteText != nil }
         await r.settle(700)
         #expect(server.connections == 0, "\(server.requests)")
         #expect(await p.js("typeof RTCPeerConnection") == "undefined", "its way out is not one the block list knows")
@@ -360,6 +377,7 @@ struct PageTests {
         await r.settle(500)
         let before = server.connections
         await p.open(Self.hungry(server.port), "ikinci.html")
+        await r.until(10) { r.card.noteText != nil }
         await r.settle(700)
         #expect(server.connections == before && r.card.noteText != nil, "\(before) \(server.requests)")
         // Esc closes the card, not only its note.
@@ -392,6 +410,7 @@ struct PageTests {
         await r.settle(1500)
         #expect(server.connections == 0 && datagrams.count == 0, "\(server.requests) \(datagrams.count)")
         // The same worker gets through once the person asks for it: the counters count.
+        await r.until(10) { r.card.noteText != nil }
         r.card.noteButtons.first?.fire()
         await r.until(15) { server.requests.contains("/fetch") }
         #expect(server.requests.contains("/fetch"))
@@ -488,9 +507,9 @@ struct PageTests {
         for row in [2, 3, 4, 5] { await p.click(50, CGFloat(row * 50 + 20)) }
         #expect(p.acted.isEmpty && p.shown == "ana.html")
         await p.click(50, 70)
-        #expect(p.acted == ["openInBrowser https://example.com/a?b=1"])
+        #expect(await p.asked(1) == ["openInBrowser https://example.com/a?b=1"])
         await p.click(50, 320)
-        #expect(p.acted.last == "openInBrowser https://example.com/yeni" && p.acted.count == 2)
+        #expect(await p.asked(2) == ["openInBrowser https://example.com/a?b=1", "openInBrowser https://example.com/yeni"])
         #expect(p.shown == "ana.html" && r.presenter.isCardOpen)
         // An anchor scrolls.
         await p.click(50, 20)
@@ -506,7 +525,8 @@ struct PageTests {
         await p.open("<meta charset=utf-8><body style='margin:0'>" + web.enumerated().map { "<a style='\(PageRig.at($0))' href=\"https://example.com/\($1.0)\">\($0)</a>" }.joined())
         for (row, address) in web.enumerated() {
             await p.click(50, CGFloat(row * 50 + 20))
-            #expect(p.acted.last == "openInBrowser https://example.com/\(address.1)" && p.acted.count == row + 1, "\(address.0): \(p.acted.last ?? "-")")
+            let asked = await p.asked(row + 1)
+            #expect(asked.last == "openInBrowser https://example.com/\(address.1)" && asked.count == row + 1, "\(address.0): \(asked.last ?? "-")")
         }
         // Files too, beside the page and in the folder above, where WebKit itself refuses to go.
         for name in ["rapor [1].html", "a{b}|c.html"] {
@@ -557,9 +577,12 @@ struct PageTests {
         // Its own script takes the page to the top, as a focus() in it would.
         func page(_ title: String) -> String { "<title>\(title)</title><body style='height:6000px'><input id=a><script>a.focus()</script>" }
         let url = await p.open(page("ilk"))
-        await p.r.settle(500) // the field has scrolled to itself
-        _ = await p.js("scrollTo(0, 2500)")
-        await p.r.settle(200)
+        // Until it stays there: the field scrolls to itself some time after it got the focus.
+        let there = "(scrollY == 2500 || scrollTo(0, 2500), scrollY)"
+        for _ in 0 ..< 3 {
+            #expect(await p.until(there, is: "2500"))
+            await p.r.settle(250)
+        }
         #expect(await p.js("scrollY") == "2500")
         p.r.scratch.replace(url, with: page("yeni"))
         #expect(await p.until("document.title", is: "yeni"))
@@ -582,6 +605,7 @@ struct PageTests {
             _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
         } else {
             #expect(await p.until("document.title", is: "eski"))
+            await p.inSight()
             p.send(click: 50, 20)
         }
         #expect(r.presenter.hasKeys)
@@ -653,6 +677,7 @@ struct PageTests {
         let server = try await Loopback(), p = PageRig()
         p.r.scratch.put("stil.css", "p { color: rgb(4, 5, 6) }")
         await p.open("<link rel=stylesheet href='stil.css'><p id=t>bir</p><script src='//127.0.0.1:\(server.port)/a.js'></script>")
+        await p.r.until(10) { p.r.card.noteText != nil }
         await p.r.settle(300)
         #expect(server.connections == 0 && p.r.card.noteText != nil)
         p.r.card.noteButtons.first?.fire()
