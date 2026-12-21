@@ -2,6 +2,7 @@
 //
 //   tools-demo marks PATH        every mark at 13, 16 and 32 pt, dark and light, at 2x
 //   tools-demo tabs PATH         a tab strip with several tools and a renamed tab (dark above, light below)
+//   tools-demo topics PATH       five Claude Code tabs named after their sessions, at the usual width and at the narrowest
 //   tools-demo island PATH       the island's card, list and ears, and the capsule, with tool marks
 //   tools-demo metrics           coverage and solid pixels of every mark at 13 and 16 pt, 1x and 2x
 import AppKit
@@ -112,6 +113,7 @@ func strip(dark: Bool, items: [TabItem], selected: Int, width: CGFloat) -> CGIma
     host.layoutSubtreeIfNeeded()
     sheet.chrome.tabStrip.update(items, selected: selected, animated: false)
     host.layoutSubtreeIfNeeded()
+    print("tab width \(sheet.chrome.tabStrip.debugState["tabWidth"] ?? "-"): \(sheet.chrome.tabStrip.debugState["shown"] ?? "-")")
     host.display()
     CATransaction.flush()
     let scale: CGFloat = 2
@@ -152,20 +154,44 @@ func strip(dark: Bool, items: [TabItem], selected: Int, width: CGFloat) -> CGIma
     return context.makeImage()
 }
 
+/// A tab as the app names it: an agent by its topic alone, any other tool by its name.
+func item(_ id: String, _ r: ToolReading?, _ title: String, _ accessory: TabItem.Accessory = .none) -> TabItem {
+    var t = TabItem(r?.topic ?? r?.label ?? title, accessory: accessory, id: id)
+    t.agent = r?.topic == nil ? nil : r?.label
+    t.tool = r?.mark
+    return t
+}
+
+/// Pictures of the same width or not, one under the other.
+func stack(_ images: [CGImage], to path: String) {
+    let width = images.map(\.width).max() ?? 0, height = images.reduce(0) { $0 + $1.height }
+    let out = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    var y = height
+    for image in images {
+        y -= image.height
+        out.draw(image, in: CGRect(x: 0, y: y, width: image.width, height: image.height))
+    }
+    write(out.makeImage()!, to: path)
+}
+
+@MainActor
+func topics(_ path: String) {
+    let titles = ["✳ Fix the login form", "⠂ Tab names from sessions", "✳ Retry failed account switches", "✳ Dark theme contrast", "✳ Flaky parser tests"]
+    let items = titles.enumerated().map { i, title in item("\(i)", reading("claude", title: title), "", i == 1 ? .progress(nil) : .none) }
+    // Five tabs are 212 points wide in the first and 128 in the second.
+    let images = [CGFloat(1320), 795].flatMap { width in [true, false].compactMap { strip(dark: $0, items: items, selected: 0, width: width) } }
+    stack(images, to: path)
+}
+
 @MainActor
 func tabs(_ path: String) {
-    func item(_ id: String, _ r: ToolReading?, _ title: String, _ accessory: TabItem.Accessory = .none) -> TabItem {
-        var t = TabItem(r?.titles.first ?? title, accessory: accessory, id: id)
-        t.shorter = Array((r?.titles ?? []).dropFirst())
-        t.tool = r?.mark
-        return t
-    }
     // A tab the user renamed: its own name, the automatic one kept for "Restore Automatic Name".
     func renamed(_ tab: TabItem, to name: String) -> TabItem {
         var t = tab
         t.automatic = t.title
         t.title = name
-        t.shorter = []
+        t.agent = nil
         return t
     }
     let darkItems = [
@@ -186,11 +212,7 @@ func tabs(_ path: String) {
     ]
     let width: CGFloat = 1320
     guard let a = strip(dark: true, items: darkItems, selected: 0, width: width), let b = strip(dark: false, items: lightItems, selected: 1, width: width) else { return print("no picture") }
-    let out = CGContext(data: nil, width: a.width, height: a.height + b.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    out.draw(b, in: CGRect(x: 0, y: 0, width: b.width, height: b.height))
-    out.draw(a, in: CGRect(x: 0, y: b.height, width: a.width, height: a.height))
-    write(out.makeImage()!, to: path)
+    stack([a, b], to: path)
 }
 
 @MainActor
@@ -219,6 +241,10 @@ func island(_ path: String) {
                                              (.busy, "5", "web", "pnpm test", reading("pnpm test"), 0.4)]), look: .list, size: CGSize(width: 520, height: 200)))
     add("capsule busy", IslandPicture.render(model([(.busy, "1", "web", "", claude, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
     add("capsule ask", IslandPicture.render(model([(.waiting, "2", "api", "", asks, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
+    let topic = "Fix the login form"
+    add("capsule busy, topic", IslandPicture.render(model([(.busy, "1", topic, "", claude, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
+    add("capsule ask, topic", IslandPicture.render(model([(.waiting, "2", topic, "Claude needs your permission to use Bash", asks, nil)]), look: .rest, plain: true,
+                                                   size: CGSize(width: 420, height: 40)))
     add("capsule failed", IslandPicture.render(model([(.failed, "6", "core", "cargo test", failed, nil)]), look: .rest, plain: true, telling: true,
                                      size: CGSize(width: 420, height: 40)))
     add("capsule done", IslandPicture.render(model([(.done, "3", "web", "pnpm test", passed, nil)]), look: .rest, plain: true, telling: true,
@@ -251,6 +277,7 @@ MainActor.assumeIsolated {
     case "marks": marks(path)
     case "metrics": metrics()
     case "tabs": tabs(path)
+    case "topics": topics(path)
     case "island": island(path)
     default: print("unknown command \(command)")
     }

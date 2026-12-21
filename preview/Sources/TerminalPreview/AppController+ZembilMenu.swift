@@ -8,20 +8,23 @@ import ZembilMenuKit
 /// island, the terminal panel, the global key and the accounts say `statusMenu.setNeedsUpdate()`, which does nothing while
 /// it is closed.
 extension AppController {
-    func zembilMenuState() -> ZembilMenuState {
-        let titles = tabTitles
-        let sources = zip(tabs, titles).enumerated().map { index, pair in
+    /// The tabs as the panel lists them, by the names of the strip.
+    var menuTabs: [ZembilMenuTabSource] {
+        zip(tabs, tabTitles).enumerated().map { index, pair in
             let (tab, title) = pair
             let display = tab.display
             // The pane the tab's state is about: the first with the most urgent state.
             let pane = tab.ordered.first { $0.display.rank == display.rank }
             let reading = pane?.reading(for: display)
             let quiet = if case .quiet = display { true } else { false }
-            return ZembilMenuTabSource(id: tab.id, title: title.texts.first ?? "", panes: tab.ordered.map(\.id.raw), state: ZembilMenuTabState(display),
+            return ZembilMenuTabSource(id: tab.id, title: title.texts.first ?? "", agent: title.agent, panes: tab.ordered.map(\.id.raw), state: ZembilMenuTabState(display),
                                        statePane: quiet ? nil : pane?.id.raw, unread: tab.unread,
                                        tool: reading?.mark ?? tab.shell?.shownTool(now: now)?.mark,
                                        words: reading?.agreeing(with: display).stateWords, isCurrent: index == selected)
         }
+    }
+
+    func zembilMenuState() -> ZembilMenuState {
         // The key as everything else shows it: left out while it is not wholly ours, so the hint never offers a key that
         // may do nothing; the problem's line says it instead, with its ways out (docs/v2/hotkey.md).
         let key = menuHotKey
@@ -29,7 +32,7 @@ extension AppController {
         let items = island.model.active.filter { !Self.ownLineNotices.contains($0.tab) }
         return ZembilMenuState(version: Self.shortVersion, hotKeyLabel: settings.hotKeyStatus.shownLabel(for: settings.model.hotKey),
                                hotKeyProblem: key.line, hotKeyAlternative: key.alternative,
-                               panelShown: panel.wantShown, rows: ZembilMenuRow.rows(tabs: sources, island: items),
+                               panelShown: panel.wantShown, rows: ZembilMenuRow.rows(tabs: menuTabs, island: items),
                                accounts: menuAccounts(), update: menuUpdate, soundsOn: settings.model.soundsEnabled)
     }
 

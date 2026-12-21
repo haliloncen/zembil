@@ -175,6 +175,7 @@ public enum SettingsKitStrings {
 
     /// A folder name in the examples: the tab title, the notch card, the small terminals.
     static var sampleFolder: String { String(localized: "catalog", bundle: bundle, locale: locale, comment: "Made-up folder name in the settings' examples (a tab title, the notch preview). Lowercase, one short word.") }
+    static var sampleTopic: String { String(localized: "Fix login form", bundle: bundle, locale: locale, comment: "Made-up topic of an AI agent's session in the tab title example, as such a program would write it: a short task. At most about 26 letters.") }
     static var samplePath: String { String(localized: "~/work/catalog", bundle: bundle, locale: locale, comment: "Made-up folder path in the tab title example; ends in the same folder name as the one above.") }
     /// Two parts of one line, as Zembil writes them side by side: "claude · catalog", "pnpm test · 1 min 42 sec".
     static func dotted(_ first: String, _ second: String) -> String {

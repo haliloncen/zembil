@@ -188,6 +188,29 @@ import Testing
         #expect(r.names.isEmpty)
     }
 
+    /// A topic that was cut is edited whole.
+    @Test func theFieldHasAllOfATopic() {
+        var item = TabItem("Move the whole settings page to SwiftUI.", id: "a")
+        item.agent = "Claude Code"
+        item.tipTitle = "Claude Code · " + item.title
+        let r = Rig([item])
+        #expect(r.shown[0].hasSuffix("…"))
+        r.strip.beginRename(at: 0)
+        #expect(r.editor?.string == item.title)
+        r.press(enter)
+        #expect(r.names.isEmpty)
+    }
+
+    /// The tip's first line has room for the agent and a topic of 40 letters.
+    @Test func theTipHasRoomForATopic() {
+        let tip = ChromeTip()
+        tip.frame = CGRect(x: 0, y: 0, width: 1180, height: 520)
+        for topic in ["Move the whole settings page to SwiftUI.", "Ayarlar penceresindeki yazı boyunu düzelt"] {
+            tip.show("Claude Code · " + topic, more: ["~/web", "claude"], keys: "⌘1", under: CGRect(x: 400, y: 470, width: 150, height: 30))
+            #expect(tip.text.frame.width >= ceil(tip.text.intrinsicContentSize.width), "\(topic): \(tip.text.intrinsicContentSize.width)")
+        }
+    }
+
     @Test func theTipSaysEverythingOnce() {
         var item = TabItem("claude · web")
         item.shorter = ["claude"]

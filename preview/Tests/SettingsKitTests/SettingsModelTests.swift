@@ -74,6 +74,13 @@ struct SettingsModelTests {
         #expect(Set(SettingsTabTitle.allCases.map(TabTitleRow.example)).count == SettingsTabTitle.allCases.count)
     }
 
+    /// The tab of an agent is called by its session's topic; the program's name is what the other way shows.
+    @Test func theAutomaticExampleIsATopic() {
+        let topic = TabTitleRow.example(.automatic)
+        #expect(topic == SettingsKitStrings.sampleTopic && topic.contains(" ") && !topic.lowercased().contains("claude"))
+        #expect(TabTitleRow.example(.program).hasPrefix("claude · "))
+    }
+
     @Test func theSameValueIsNoChange() {
         let (model, changes) = recording()
         model.themeID = model.themeID

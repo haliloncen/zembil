@@ -74,7 +74,7 @@ extension AppController {
         let shells = tab.ordered
         if shells.count == 1, let pane = tab.shell {
             if let running = pane.activity.runningCommand, now - running.started >= 1 {
-                command = .init(StatusText.sanitize(running.line ?? pane.activity.title(now: now), limit: 80), seconds: now - running.started)
+                command = .init(StatusText.sanitize(running.line ?? pane.title(now: now), limit: 80), seconds: now - running.started)
             } else if let job = use.total.job {
                 // A shell without our integration, or a program that took the terminal on its own.
                 command = .init(StatusText.sanitize(job.name, limit: 80), seconds: Date().timeIntervalSince(job.started))
@@ -82,7 +82,7 @@ extension AppController {
         }
         let tiles = tab.tree.layout(in: CGRect(x: 0, y: 0, width: 1, height: 1)).tiles
         let panes = shells.count < 2 ? [] : shells.map {
-            TabResources.Pane(StatusText.sanitize($0.activity.title(now: now), limit: 48), frame: tiles[$0.id] ?? .zero)
+            TabResources.Pane(StatusText.sanitize($0.title(now: now), limit: 48), frame: tiles[$0.id] ?? .zero)
         }
         // The panes as they are now, by id: until the next look after a split the last look has other ones.
         var current = use
