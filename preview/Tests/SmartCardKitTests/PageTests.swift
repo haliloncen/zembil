@@ -115,6 +115,12 @@ final class PageRig {
 
     /// A click at a place of the page, as the window server's: the presenter's monitor sees it first, then the window.
     func click(_ x: CGFloat, _ y: CGFloat) async {
+        send(click: x, y)
+        await settled()
+    }
+
+    /// The same without waiting for the page: one that is stuck never answers.
+    func send(click x: CGFloat, _ y: CGFloat) {
         guard let web, !r.window.canBecomeKey else { return }
         #expect(!NSApp.isActive && !r.window.isKeyWindow)
         let p = r.host.convert(CGPoint(x: x, y: web.isFlipped ? y : web.bounds.height - y), from: web)
@@ -126,7 +132,6 @@ final class PageRig {
             }
             if !r.presenter.handle(mouse: e) { r.window.sendEvent(e) }
         }
-        await settled()
     }
 
     /// A key, pressed and let go; true when the card used it up.
@@ -351,6 +356,21 @@ struct PageTests {
         #expect(p.r.card.noteText == nil)
     }
 
+    /// 16 MB of script take the note about a second to read; the page is on its way before.
+    @Test func aLargePageDoesNotWaitForItsNote() async {
+        let p = PageRig(), r = p.r
+        await p.open("<p>bir")
+        r.presenter.close()
+        let unit = "function f(a,b){return a.map(function(c){return c*b+1})}var o={x:[1,2,3],y:'metin',src:f};"
+        let url = r.scratch.put("buyuk.html", "<title>buyuk</title><script>" + String(repeating: unit, count: (16 << 20) / unit.utf8.count) + "fetch('https://example.com/x')</script>")
+        let opening = Task { await r.open(url, wait: 15) }
+        await r.until(15) { p.web != nil }
+        #expect(p.web != nil && r.card.noteText == nil)
+        await opening.value
+        await r.until(15) { r.card.noteText != nil }
+        #expect(r.card.noteText == Strings.internet && p.web?.title == "buyuk")
+    }
+
     // MARK: leaving the page
 
     @Test func aScriptCannotLeaveThePageOrOpenTheBrowser() async throws {
@@ -420,6 +440,33 @@ struct PageTests {
         #expect(p.shown == "ana.html")
     }
 
+    /// Characters a page's own address keeps as they are and Foundation writes in percent: it is the same link.
+    @Test func aLinkIsTheSameHoweverItsAddressIsSpelled() async {
+        let p = PageRig(), r = p.r
+        let web = [("a?x=a|b", "a?x=a%7Cb"), ("d?left={&quot;a&quot;:[1]}", "d?left=%7B%22a%22:%5B1%5D%7D"), ("[x]", "%5Bx%5D"), ("a?q=x^2", "a?q=x%5E2"),
+                   ("a?x=`b`", "a?x=%60b%60"), ("a?x=%7C|", "a?x=%7C%7C"), ("ç?ş=ğ", "%C3%A7?%C5%9F=%C4%9F")]
+        await p.open("<meta charset=utf-8><body style='margin:0'>" + web.enumerated().map { "<a style='\(PageRig.at($0))' href=\"https://example.com/\($1.0)\">\($0)</a>" }.joined())
+        for (row, address) in web.enumerated() {
+            await p.click(50, CGFloat(row * 50 + 20))
+            #expect(p.acted.last == "openInBrowser https://example.com/\(address.1)" && p.acted.count == row + 1, "\(address.0): \(p.acted.last ?? "-")")
+        }
+        // Files too, beside the page and in the folder above, where WebKit itself refuses to go.
+        for name in ["rapor [1].html", "a{b}|c.html"] {
+            for folder in ["", "../"] {
+                r.scratch.put(folder.isEmpty ? "alt/\(name)" : name, "<title>\(folder)\(name)</title>")
+                await p.open("<title>ana</title><a style='\(PageRig.at(0))' href='\(folder)\(name)'>0</a>", "alt/ana.html")
+                await p.click(50, 20)
+                #expect(await p.until("document.title", is: folder + name, 5), "\(folder)\(name): \(r.presenter.describe)")
+                #expect(p.shown == name)
+            }
+        }
+        // An anchor of the page itself.
+        await p.open("<meta charset=utf-8><title>ana</title><body style='height:4000px'><a style='\(PageRig.at(0))' href='düz.html#böl|üm'>0</a><p id='böl|üm' style='position:absolute;top:2000px'>x", "düz.html")
+        await p.click(50, 20)
+        #expect(await p.until("scrollY > 1500", 5))
+        #expect(p.shown == "düz.html")
+    }
+
     @Test func aLinkToAFileShowsItInTheCard() async throws {
         let p = PageRig(), r = p.r
         r.scratch.put("alt/index.html", "<title>alt</title>")
@@ -464,6 +511,30 @@ struct PageTests {
         p.r.scratch.replace(url, with: "<title>kisa</title><p>bir")
         #expect(await p.until("document.title", is: "kisa"))
         #expect(await p.until("scrollY", is: "0"))
+    }
+
+    /// An agent's page with an endless loop, at once or behind a button; then the agent mends it.
+    @Test(arguments: [false, true]) func aPageThatNeverAnswersMakesRoomForItsNextVersion(_ atOnce: Bool) async throws {
+        let p = PageRig(), r = p.r
+        let url = r.scratch.put("sayfa.html", "<title>eski</title><button style='\(PageRig.at(0))' onclick='for (;;);'>x</button>" + (atOnce ? "<script>for (;;);</script>" : ""))
+        await r.open(url)
+        r.card.layoutSubtreeIfNeeded()
+        if atOnce {
+            await r.until(15) { p.web?.url != nil && p.web?.isHidden == false }
+            _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        } else {
+            #expect(await p.until("document.title", is: "eski"))
+            p.send(click: 50, 20)
+        }
+        #expect(r.presenter.hasKeys)
+        await r.settle(300)
+        r.scratch.replace(url, with: "<title>yeni</title><p>bir")
+        // Never by a script: the stuck page would not answer, and this test neither.
+        await r.until(15) { p.web?.title == "yeni" }
+        #expect(p.web?.title == "yeni", "\(r.presenter.describe)")
+        // The keys were the stuck page's: they are the card's now, not nobody's.
+        #expect(r.presenter.hasKeys && r.card.header.status == Strings.spaceEscCloses)
+        #expect(r.presenter.handle(key: r.escape) && !r.presenter.isCardOpen)
     }
 
     // MARK: editing
@@ -533,6 +604,49 @@ struct PageTests {
         #expect(await p.until("getComputedStyle(t).color", is: "rgb(4, 5, 6)"), "the page's own folder still answers")
     }
 
+    /// A web view may read the page's folder only once it has loaded the file itself, and `//host` needs a changed text.
+    @Test func afterLoadThePageShownAgainStillHasItsOwnFiles() async throws {
+        let server = try await Loopback(), p = PageRig(), r = p.r
+        r.scratch.put("stil.css", "p { color: rgb(4, 5, 6) }")
+        r.scratch.put("kod.js", "window.here = 'evet'")
+        r.scratch.put("resim.svg", "<svg xmlns='http://www.w3.org/2000/svg' width='30' height='20'></svg>")
+        let whole = "[getComputedStyle(t).color, window.here, i.naturalWidth, document.scripts[2].src].join()"
+        let wanted = "rgb(4, 5, 6),evet,30,https://127.0.0.1:\(server.port)/a.js"
+        let url = await p.open("""
+        <script>navigator.sendBeacon('http://127.0.0.1:\(server.port)/bir', 'x')</script><link rel=stylesheet href='stil.css'><script src='kod.js'></script>
+        <p id=t>bir</p><img id=i src='resim.svg'><script src='//127.0.0.1:\(server.port)/a.js'></script>
+        """)
+        await r.until { r.card.noteText != nil }
+        r.card.noteButtons.first?.fire()
+        #expect(await p.until(whole, is: wanted))
+        var shown = 1
+        func again(_ how: String) async {
+            shown += 1
+            let came = await p.until(whole, is: wanted, 5), found = await p.js(whole)
+            #expect(came, "\(how): \(found)")
+            await r.until { server.requests.count { $0 == "/bir" } >= shown }
+            await r.settle(200)
+            // The step before it runs nothing: the page's scripts run once each time.
+            #expect(server.requests.count { $0 == "/bir" } == shown, "\(how): \(server.requests)")
+            #expect(r.card.noteText == nil)
+        }
+        #expect(r.presenter.press("source") && p.web == nil)
+        #expect(r.presenter.press("view"))
+        await again("Source, View")
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        r.presenter.edit(atLine: nil)
+        await r.until { r.presenter.isEditing }
+        #expect(await p.press("\u{1b}", 53))
+        await again("Edit, Esc")
+        // Pressed before the closed page has even come in.
+        r.presenter.close()
+        let opening = Task { await r.open(url, wait: 15) }
+        await r.until(15) { p.web != nil && r.card.noteText != nil }
+        r.card.noteButtons.first?.fire()
+        await again("Load at once")
+        await opening.value
+    }
+
     // MARK: never unseen
 
     /// Real films start helper processes that a virtual machine without a graphics card may not have (docs/ci.md).
@@ -596,19 +710,28 @@ struct PageSourceTests {
         "<style>@import \"https://example.com/a.css\";</style>", "<style>@import url(//example.com/a.css);</style>", "<p style='background: url( \"https://example.com/a.png\" )'>",
         "<script type=module>import { a, b } from 'https://esm.example.com/x'</script>", "<script type=module>import('https://esm.example.com/x')</script>",
         "<script type=module>import \"https://esm.example.com/x\"</script>", "<script type=\"importmap\">{ \"imports\": { \"x\": \"https://esm.example.com/x\" } }</script>",
+        "<script type=module>import{a as b,c}from\"https://esm.example.com/x\";import d from'./d.js'</script>", "<script type=module>import * as d3 from \"//esm.example.com/d3\"</script>",
+        "<script type=module>import d, {\n  a,\n  b,\n} from 'https://esm.example.com/x'</script>", "<script>const d = await import( `https://esm.example.com/x` )</script>",
         "<script>fetch('https://api.example.com/x')</script>", "<script>new WebSocket(\"wss://example.com\")</script>",
     ]) func theInternet(_ html: String) { #expect(PageSource.refersToInternet("<!doctype html><title>t</title>\n" + html + "\n<p>son"), "\(html)") }
+
+    /// The word import far from any import: a key, a name, then a string that happens to start with two slashes.
+    static let minified = "<script>var m={import:1,x:[1,2,3]};var q=\"//# sourceMappingURL\";e.import=t,n(\"//x\");export{a as import};let s='https://example.com'</script>"
 
     @Test(arguments: [
         "<a href='https://example.com'>bag</a>", "<link rel=canonical href='https://example.com/'>", "<html xmlns='http://www.w3.org/1999/xhtml'>",
         "<script src='a.js'></script><img src='../resim.png'><img src='data:image/png;base64,AA//BB'>", "<!-- <script src='https://example.com/x.js'></script> -->",
         "<script>// src nedir\nlet a = 1 // https://example.com</script>", "<p>https://example.com adresine bak", "<style>p { background: url(resim.png) }</style>",
         "<script type=module>import a from './a.js' // https://example.com</script>", "<form action='https://example.com/x'></form>",
+        minified,
     ]) func thisMacAlone(_ html: String) { #expect(!PageSource.refersToInternet(html), "\(html)") }
 
     @Test func addressesGetTheirScheme() {
         #expect(PageSource.withSchemes("<img src=\"//a.example/x.png\"><a href='//b.example'>b</a><p>a // b") == "<img src=\"https://a.example/x.png\"><a href='https://b.example'>b</a><p>a // b")
         #expect(PageSource.withSchemes("<img src='https://a.example/x.png'><img src='a//b.png'>") == nil)
+        #expect(PageSource.withSchemes("<script>import{a}from'//a.example/x';import '//b.example/y'; import(\"//c.example/z\")</script>")
+            == "<script>import{a}from'https://a.example/x';import 'https://b.example/y'; import(\"https://c.example/z\")</script>")
+        #expect(PageSource.withSchemes(Self.minified) == nil)
     }
 
     @Test func stepsOutOfAPage() throws {

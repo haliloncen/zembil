@@ -24,6 +24,10 @@ final class PageBody: NSView, CardBody {
     /// Where the page was before it is loaded again.
     private var place: CGPoint?
     private var told = false, crashes = 0
+    /// The WebKit process at work has taken in the file itself: it may read the folder from then on, and it runs.
+    private var hasLoaded = false
+    /// The first of two steps (`show`): the file itself, for the right to its folder, and the text that follows it.
+    private var opening: (navigation: WKNavigation?, then: String?)?
     /// The address of the link under the last real click or Return, and when.
     private var clicked: (address: String, at: TimeInterval)?
 
@@ -37,6 +41,8 @@ final class PageBody: NSView, CardBody {
     var onGone: (() -> Void)?
     /// WebKit cannot show it, or the network cannot be closed for it.
     var onFailure: (() -> Void)?
+    /// A script of the page never ends: its next version needs a web view, and a process, of its own.
+    var onStuck: (() -> Void)?
 
     /// Where a closed page's connections go: a port of this Mac nobody listens on. WebKit connects to the host of a link a
     /// script "clicks" before it asks whether the page may follow it, and no block list stops that; a proxy does, the
@@ -69,31 +75,47 @@ final class PageBody: NSView, CardBody {
 
     // MARK: loading
 
-    /// The file's text off the main thread, for what it says about the internet; then the page.
+    /// What the file's text says about the internet is worked out off the main thread. A closed page does not wait for it:
+    /// only its note needs the answer.
     private func load() {
         loading?.cancel()
-        loading = Task { [weak self, url] in
-            async let read = Self.read(url)
+        loading = Task { [weak self, url, networkIsOpen] in
+            async let refers = networkIsOpen ? nil : Self.ask(url, PageSource.refersToInternet)
+            async let fixed = networkIsOpen ? Self.ask(url, PageSource.withSchemes) : nil
             let rules = await PageRules.closed()
-            let text = await read
-            // Not from a version that is still coming in: its place is not the reader's.
-            if self?.place == nil, let place = await self?.scrollPlace() { self?.place = place }
-            guard !Task.isCancelled, let self else { return }
-            guard let web = self.web ?? self.makeWeb(rules) else { onFailure?(); return }
-            onInternet?(!networkIsOpen && text.refers)
-            if networkIsOpen, let fixed = text.withSchemes {
-                // `//host/x` means this Mac in a page read from a file: `https:` is put in front, the address stays the file's.
-                let response = URLResponse(url: address, mimeType: PageScript.mimeType(url), expectedContentLength: fixed.utf8.count, textEncodingName: "utf-8")
-                web.loadSimulatedRequest(URLRequest(url: address), response: response, responseData: Data(fixed.utf8))
-            } else {
-                web.loadFileURL(address, allowingReadAccessTo: url.deletingLastPathComponent())
-            }
+            let text = await fixed
+            let place = await self?.scrollPlace()
+            guard !Task.isCancelled, self?.show(text, rules, place) == true else { return }
+            let internet = await refers
+            if !Task.isCancelled { self?.onInternet?(internet ?? false) }
         }
     }
 
-    private nonisolated static func read(_ url: URL) async -> (refers: Bool, withSchemes: String?) {
-        guard let text = try? TextFile.read(url, limit: 64 << 20).file.text else { return (false, nil) }
-        return (PageSource.refersToInternet(text), PageSource.withSchemes(text))
+    /// `fixed`: the text with `https:` in front of its `//host/x`, which means this Mac in a page read from a file. The
+    /// address stays the file's. WebKit gives a process the right to the folder only with the file itself, so that goes
+    /// first where it has not been yet, without its scripts (`decidePolicyFor`): they run once.
+    private func show(_ fixed: String?, _ rules: WKContentRuleList?, _ place: Place?) -> Bool {
+        if place == .stuck { onStuck?(); return false }
+        // Not from a version that is still coming in: its place is not the reader's.
+        if self.place == nil, told, case let .at(point) = place { self.place = point }
+        guard let web = web ?? makeWeb(rules) else { onFailure?(); return false }
+        opening = nil
+        if let fixed, hasLoaded {
+            simulate(fixed, web)
+        } else {
+            let navigation = web.loadFileURL(address, allowingReadAccessTo: url.deletingLastPathComponent())
+            if let fixed { opening = (navigation, fixed) }
+        }
+        return true
+    }
+
+    private func simulate(_ text: String, _ web: WKWebView) {
+        let response = URLResponse(url: address, mimeType: PageScript.mimeType(url), expectedContentLength: text.utf8.count, textEncodingName: "utf-8")
+        web.loadSimulatedRequest(URLRequest(url: address), response: response, responseData: Data(text.utf8))
+    }
+
+    private nonisolated static func ask<Answer>(_ url: URL, _ question: @Sendable (String) -> Answer?) async -> Answer? {
+        (try? TextFile.read(url, limit: 64 << 20).file.text).flatMap(question)
     }
 
     private var address: URL {
@@ -155,9 +177,24 @@ final class PageBody: NSView, CardBody {
 
     // MARK: scrolling
 
-    private func scrollPlace() async -> CGPoint? {
-        guard let web, told, let p = try? await web.callAsyncJavaScript(PageScript.place, contentWorld: PageScript.world) as? [Double], p.count == 2 else { return nil }
-        return CGPoint(x: p[0], y: p[1])
+    private enum Place: Equatable { case at(CGPoint), unknown, stuck }
+
+    /// How long a page may take to say where it is, before it counts as stuck.
+    private static let patience: Duration = .seconds(2)
+
+    private func scrollPlace() async -> Place {
+        guard let web, hasLoaded else { return .unknown }
+        return await withCheckedContinuation { continuation in
+            let answer = Once(continuation)
+            web.callAsyncJavaScript(PageScript.place, in: nil, in: PageScript.world) { result in
+                let p = (try? result.get()) as? [Double]
+                answer(p?.count == 2 ? .at(CGPoint(x: p![0], y: p![1])) : .unknown)
+            }
+            Task {
+                try? await Task.sleep(for: Self.patience)
+                answer(.stuck)
+            }
+        }
     }
 
     private func run(_ script: String, _ arguments: [String: Any]) {
@@ -248,9 +285,11 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
         return true
     }
 
-    /// From `PageScript.card`: a real click or Return; the address is empty when it was on no link.
+    /// From `PageScript.card`: a real click or Return; the address is empty when it was on no link. A page leaves `|`, `{`
+    /// or `[` in it as they are; Foundation, which spells the address WebKit asks about, writes them in percent.
     fileprivate func click(_ address: String) {
-        clicked = address.isEmpty ? nil : (address, CACurrentMediaTime())
+        let url = URL(dataRepresentation: Data(address.utf8), relativeTo: nil)
+        clicked = address.isEmpty ? nil : (url?.absoluteString ?? address, CACurrentMediaTime())
     }
 
     private func take(_ step: PageStep) -> Bool {
@@ -269,7 +308,12 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
         return false
     }
 
-    func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+    func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
+        if opening?.then != nil { preferences.allowsContentJavaScript = false }
+        return (policy(action), preferences)
+    }
+
+    private func policy(_ action: WKNavigationAction) -> WKNavigationActionPolicy {
         guard let to = action.request.url, !action.shouldPerformDownload else { return .cancel }
         let real = action.navigationType == .linkActivated && wasClicked(to)
         let step = PageStep.to(to, from: url, clicked: real, inFrame: action.targetFrame?.isMainFrame == false, network: networkIsOpen)
@@ -288,20 +332,31 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
         return !take(PageStep.to(to, from: url, clicked: true, inFrame: false, network: networkIsOpen))
     }
 
-    func webView(_: WKWebView, didFailProvisionalNavigation _: WKNavigation!, withError _: any Error) {
+    /// The first step's, whose end nobody waits for.
+    private func isOpening(_ navigation: WKNavigation?) -> Bool { opening != nil && opening?.navigation === navigation }
+
+    func webView(_: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError _: any Error) {
+        if isOpening(navigation) { opening = nil }
         if !followRefused(), !told { shown() }
     }
 
     /// Also what WebKit does when a page asks for such a file in a new window. Once more, then the text of the file.
     func webViewWebContentProcessDidTerminate(_: WKWebView) {
+        hasLoaded = false
         if followRefused() { return }
         crashes += 1
         if crashes < 3 { load() } else { onFailure?() }
     }
 
-    func webView(_: WKWebView, didCommit _: WKNavigation!) { web?.isHidden = false }
+    func webView(_ web: WKWebView, didCommit navigation: WKNavigation!) {
+        hasLoaded = true
+        guard isOpening(navigation), let text = opening?.then else { web.isHidden = false; return }
+        opening?.then = nil
+        simulate(text, web)
+    }
 
-    func webView(_: WKWebView, didFinish _: WKNavigation!) {
+    func webView(_: WKWebView, didFinish navigation: WKNavigation!) {
+        if isOpening(navigation) { return }
         if let place { run(PageScript.put, ["x": place.x, "y": place.y]) }
         place = nil
         // A click on an anchor later moves it; the next version stays where the reader is.
@@ -309,7 +364,9 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
         shown()
     }
 
-    func webView(_: WKWebView, didFail _: WKNavigation!, withError _: any Error) { shown() }
+    func webView(_: WKWebView, didFail navigation: WKNavigation!, withError _: any Error) {
+        if !isOpening(navigation) { shown() }
+    }
 
     private func shown() {
         web?.isHidden = false
@@ -324,6 +381,17 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
         decisionHandler(.deny)
     }
     // New windows, script dialogs, file pickers: without the delegate's methods WebKit answers no.
+}
+
+/// Answers a waiting task with the first of what comes.
+@MainActor
+private final class Once<Value: Sendable> {
+    private var waiting: CheckedContinuation<Value, Never>?
+    init(_ continuation: CheckedContinuation<Value, Never>) { waiting = continuation }
+    func callAsFunction(_ value: Value) {
+        waiting?.resume(returning: value)
+        waiting = nil
+    }
 }
 
 /// The user content controller holds its handlers strongly: this one holds the body weakly.

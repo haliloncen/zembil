@@ -399,6 +399,10 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         body.onBrowser = { [weak self] in self?.browse($0) }
         body.onGone = { [weak body] in mine(body)?.note(Strings.gone) }
         body.onFailure = { [weak self, weak body] in if mine(body) != nil { self?.setSource(true) } }
+        body.onStuck = { [weak self, weak body] in
+            guard let self, let card = mine(body), let target = self.target else { return }
+            self.build(card, for: target)
+        }
         return body
     }
 

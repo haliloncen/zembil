@@ -189,7 +189,7 @@ struct PDFTests {
         await p.r.until { p.r.presenter.card?.body is QuickLookBody }
         #expect(view(p) == nil && p.r.presenter.card?.body is QuickLookBody)
         p.r.scratch.replace(url, with: TestPDF.make(3))
-        await p.r.until { view(p) != nil }
+        await p.r.until { view(p)?.document != nil }
         #expect(view(p)?.document?.pageCount == 3)
     }
 

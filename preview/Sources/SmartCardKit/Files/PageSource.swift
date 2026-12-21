@@ -19,6 +19,9 @@ enum PageSource {
 
     // l10n-scan: off (patterns, not UI)
     private static let net = "(?:(?:https?|wss?):)?//[^/\\s]"
+    /// Up to the quote of `import "x"`, `import("x")` and `import a, { b } from "x"`; no key, name or value that is only
+    /// called import, as minified scripts have them.
+    private static let module = #"\bimport\b(?:\s*\(|[^"'`;(){}:=]{0,200}(?:\{[^"'`;(){}:=]{0,400}\}\s*)?\bfrom\b)?\s*["'`]"#
 
     private static let patterns: [NSRegularExpression] = [
         // src, srcset, a film's poster, an object's data; the later addresses of a srcset too.
@@ -30,13 +33,13 @@ enum PageSource {
         #"@import\s+["']\s*"# + net,
         #"\burl\(\s*["']?\s*"# + net,
         // Modules: import … from, import(…), an import map.
-        #"\bimport\b[^"'`;()]{0,400}\(?\s*["'`]"# + net,
+        module + net,
         #"<script\b[^>]*\bimportmap\b[^>]*>[^<]*?["']"# + net,
         // Asked for by a script at once, by its full address.
         #"\b(?:fetch|importScripts|WebSocket|EventSource)\(\s*["'`]"# + net,
     ].map(regex)
 
-    private static let relative = regex(#"((?:\b(?:src|poster|data|href)\s*=\s*["']?|@import\s+["']|\burl\(\s*["']?|\bimport\b[^"'`;()]{0,400}\(?\s*["'`])\s*)//(?=[^/\s])"#)
+    private static let relative = regex(#"((?:\b(?:src|poster|data|href)\s*=\s*["']?|@import\s+["']|\burl\(\s*["']?|"# + module + #")\s*)//(?=[^/\s])"#)
     private static let link = regex(#"<link\b[^>]*>"#), comment = regex(#"<!--.*?-->"#)
     private static let loads = regex(#"\brel\s*=\s*["']?[^"'>]*\b(?:stylesheet|icon|preload|modulepreload|manifest)\b"#)
     private static let address = regex(#"\bhref\s*=\s*["']?\s*"# + net)
