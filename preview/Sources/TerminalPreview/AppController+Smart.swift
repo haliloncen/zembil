@@ -32,11 +32,26 @@ extension AppController {
         card.onAction = { [weak self] action, target in self?.cardAction(action, target) }
         card.log = { line in Log.session("card: \(line)") }
         applySmartTheme()
-        // The card stays with its edits while the panel is away (nothing asks), but it does not fly with the folding sheet:
-        // it fades before the panel goes and comes back once it stands again.
+        cardGoesWithPanel(panel)
+        // The sheet changed size (an edge pulled, another position): the card and the list find their place again.
+        let container = panel.sheet.terminal
+        container.postsFrameChangedNotifications = true
+        _ = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: container, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.card.isCardOpen || self.card.isListOpen else { return }
+                self.card.insets = self.card.insets
+            }
+        }
+    }
+
+    /// The card stays with its edits while the panel is away (nothing asks), but it does not fly with the folding sheet:
+    /// it fades before the panel goes and comes back once it stands again.
+    func cardGoesWithPanel(_ panel: BodyPanelController) {
         let willHide = panel.onWillHide, willShow = panel.onWillShow, settled = panel.onSettled
         panel.onWillHide = { [weak self] in
             willHide?()
+            // A film or a sound never plays on unseen: it waits, paused, for the panel to come back.
+            self?.card.stopPlaying()
             self?.showCard(false)
         }
         panel.onWillShow = { [weak self] in
@@ -46,15 +61,6 @@ extension AppController {
         panel.onSettled = { [weak self] shown in
             settled?(shown)
             if shown { self?.showCard(true) }
-        }
-        // The sheet changed size (an edge pulled, another position): the card and the list find their place again.
-        let container = panel.sheet.terminal
-        container.postsFrameChangedNotifications = true
-        _ = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: container, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, self.card.isCardOpen || self.card.isListOpen else { return }
-                self.card.insets = self.card.insets
-            }
         }
     }
 
@@ -126,6 +132,7 @@ extension AppController {
     /// asks first when something is unsaved).
     func cardFollowsTab(to tab: Tab) {
         guard card.isCardOpen || card.isListOpen else { return }
+        card.stopPlaying()
         if let source = card.sourcePaneID, tab.panes[PaneID(source)] != nil { return }
         card.close()
     }

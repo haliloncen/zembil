@@ -1,20 +1,35 @@
 import AppKit
 import SwiftHighlight
 
-/// What the card's body can be: code, Quick Look, a folder, a web address, a note.
+/// What the card's body can be: code, Quick Look, a film or a sound, a folder, a web address, a note.
 @MainActor
 protocol CardBody: NSView {
     func apply(_ style: CardStyle)
     /// ↑ ↓ and page keys; false when this body does not scroll that way.
     func scroll(rows: Int) -> Bool
     var pageRows: Int { get }
-    /// Watchers and Quick Look let go.
+    /// The keys this body answers itself while the card has them, before the card's own (Space plays a film). True: used up.
+    func take(key event: NSEvent) -> Bool
+    /// What the header's keys pill says while the card has the keys; nil: "Space · Esc closes".
+    var keysHint: String? { get }
+    /// The pointer moved over the card, wherever.
+    func pointerMoved()
+    /// Out of sight, or about to be: nothing plays on. Whoever comes back finds it where it was.
+    func stopPlaying()
+    /// Pictures made without a screen: what draws in another process or on the graphics card stands in for itself.
+    func showStill(_ on: Bool)
+    /// Watchers, players and Quick Look let go.
     func close()
 }
 
 extension CardBody {
     func scroll(rows _: Int) -> Bool { false }
     var pageRows: Int { 10 }
+    func take(key _: NSEvent) -> Bool { false }
+    var keysHint: String? { nil }
+    func pointerMoved() {}
+    func stopPlaying() {}
+    func showStill(_: Bool) {}
     func close() {}
 }
 

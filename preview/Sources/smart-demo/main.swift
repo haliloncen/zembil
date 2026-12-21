@@ -10,7 +10,7 @@
 //   key NAME           space esc return up down pgdn tab a..z, cmd-w cmd-s cmd-z cmd-shift-z cmd-f cmd-o cmd-y cmd-c
 //   type TEXT          keys, one per character
 //   list               the ⌘Y list
-//   press NAME         a card button: edit save editor preview finder browser close wrap reload discard cancel view source
+//   press NAME         a card button: edit save editor preview finder browser close wrap reload discard cancel view source play mute
 //   claude LINE TEXT   rewrites src/arama/dizin.ts as Claude Code does (temporary file, rename), line LINE becomes TEXT
 //   theme dark|light | reduce on|off | contrast on|off | transparency on|off
 //   render OUT.png     the panel, card and list as a picture, made without a screen (stand-ins for glass and Quick Look)

@@ -65,6 +65,9 @@ everything except that short skip list, so a test target added later runs in CI 
   first version of this list skipped the whole target, which would have hidden `ImagePasteTests` (added later) too.
 - `RealKeychainTests` (4 tests) write throwaway items into the real login keychain. On a runner that keychain may be
   locked or ask for a password; the same code runs against `MemoryKeychain` in the other AccountKit suites.
+- `SmartCardKitTests/RealPlayerTests` (1 test) skips itself where the environment has `CI`: the real AVPlayer plays a
+  two-second silent film and the test waits for its clock to move. Whether that clock can be trusted on a hosted VM without
+  a sound output has not been measured. The rest of the film card runs in CI with a fake player.
 - Everything else is logic, AppKit off screen, or the real engine off screen: windows at x −30000 or never ordered in,
   events sent to the test's own windows (never posted with CGEvent), sounds to a fake player, private named pasteboards,
   temporary folders, the Sparkle probe in its own defaults domain, a loopback HTTP server for the development feed. No

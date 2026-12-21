@@ -153,6 +153,27 @@ struct RouterTests {
         #expect(router.menuItems(for: app, target: view.target(for: app)!, selection: nil).map(\.id) == ["finder", "copy-path"])
     }
 
+    /// Every kind of file the card or Preview shows has "Show in Finder" in the menu, and it only selects the file (the
+    /// owner, 2026-12-21). A folder has "Open in Finder", which opens the folder itself.
+    @Test func everyFileCanBeShownInFinder() throws {
+        let fm = FileManager.default
+        for name in ["film.mp4", "ses.m4a", "BENIOKU.md", "fiyat.csv", "sayfa.html", "kayit.bin"] {
+            try Data([0, 1, 2]).write(to: things.root.appending(path: name))
+        }
+        try fm.createDirectory(at: things.root.appending(path: "belge.rtfd"), withIntermediateDirectories: true)
+        for (name, folder) in [("a.swift", false), ("ikon.svg", false), ("resim.png", false), ("belge.pdf", false), ("film.mp4", false), ("ses.m4a", false),
+                               ("BENIOKU.md", false), ("fiyat.csv", false), ("sayfa.html", false), ("kayit.bin", false), ("betik.sh", false),
+                               ("belge.rtfd", true), ("Uygulama.app", true)] {
+            let file = found(name, folder: folder), target = view.target(for: file)!
+            let items = router.menuItems(for: file, target: target, selection: nil)
+            let item = items.first { $0.id == "finder" }
+            #expect(item?.title == SmartKitStrings.showInFinder, "\(name): \(items.map(\.id))")
+            guard let item else { continue }
+            router.perform(item, found: file, target: target, selection: nil, rect: .zero, in: view)
+            #expect(opener.take() == ["reveal \(target.url.path)"], "\(name)")
+        }
+    }
+
     @Test func menuActions() {
         let file = found("a.swift", line: 12)
         let target = view.target(for: file)!

@@ -301,10 +301,12 @@ public final class SmartRouter {
             }
             let copyPath = SmartMenuItem(id: "copy-path", title: SmartKitStrings.copyPath, symbol: "doc.on.clipboard")
             let finder = SmartMenuItem(id: "finder", title: SmartKitStrings.showInFinder, symbol: "folder")
-            switch FileProbe.nature(of: target.url) {
+            let nature = FileProbe.nature(of: target.url)
+            switch nature {
             case .folder, .package:
+                // A package is a file to the person: opening it would start its app, so Finder only shows it.
                 list = [SmartMenuItem(id: "preview", title: SmartKitStrings.previewItem, symbol: "eye"),
-                        SmartMenuItem(id: "open-finder", title: SmartKitStrings.openInFinder, symbol: "folder")]
+                        nature == .package ? finder : SmartMenuItem(id: "open-finder", title: SmartKitStrings.openInFinder, symbol: "folder")]
                 if onNewTab != nil { list.append(SmartMenuItem(id: "new-tab", title: SmartKitStrings.newTabHere, symbol: "plus.rectangle.on.rectangle")) }
                 list.append(copyPath)
             case .application:

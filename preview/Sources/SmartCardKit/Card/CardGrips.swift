@@ -44,6 +44,9 @@ final class CardGrips: NSView {
     /// Whether a point beyond the card (window coordinates) may still take its rim; nil: none may.
     var allowsOutside: ((NSPoint) -> Bool)?
     private(set) var dragging: CardGrip?
+    /// The pointer moved anywhere over the card: this view lies over all of it, and its area works in an app that is
+    /// never active.
+    var onMove: (() -> Void)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -107,7 +110,10 @@ final class CardGrips: NSView {
                                        owner: self))
     }
 
-    override func mouseMoved(with event: NSEvent) { hover(grip(at: convert(event.locationInWindow, from: nil))) }
+    override func mouseMoved(with event: NSEvent) {
+        hover(grip(at: convert(event.locationInWindow, from: nil)))
+        onMove?()
+    }
     override func mouseExited(with _: NSEvent) { if dragging == nil { hover(nil) } }
 
     /// The grip under the pointer while nothing is held: its cursor, or the arrow once the pointer leaves the rim.

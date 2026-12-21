@@ -21,9 +21,10 @@ final class Rig {
     let scratch = Scratch()
     let file: URL
 
-    init(text: String = (1 ... 80).map { "const satir\($0) = \($0)" }.joined(separator: "\n") + "\n", size: CGSize = CGSize(width: 1200, height: 700)) {
+    init(text: String = (1 ... 80).map { "const satir\($0) = \($0)" }.joined(separator: "\n") + "\n", size: CGSize = CGSize(width: 1200, height: 700),
+         window given: NSWindow? = nil) {
         _ = NSApplication.shared
-        window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+        window = given ?? NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         host = NSView(frame: CGRect(origin: .zero, size: size))
         window.contentView = host

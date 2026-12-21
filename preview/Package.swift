@@ -123,7 +123,7 @@ let package = Package(
         // The smart card: code, Quick Look, folders, big files, editing with a safe save, and the ⌘Y list.
         .target(
             name: "SmartCardKit",
-            dependencies: ["SmartKit", "PanelKit", "LocaleKit", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
+            dependencies: ["SmartKit", "PanelKit", "LocaleKit", "SideChannel", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
             resources: [.process("Resources")]
         ),
 
@@ -215,7 +215,9 @@ let package = Package(
         .testTarget(name: "AccountViewKitTests", dependencies: ["AccountViewKit", "AccountKit"]),
         .testTarget(name: "SmartKitTests", dependencies: ["SmartKit", "LocaleKit"]),
         .testTarget(name: "SmartBenchTests", dependencies: ["SmartBench", "SmartKit", "GhosttyTerminalFixed", "EngineKit"], resources: [.copy("Baseline")]),
-        .testTarget(name: "SmartCardKitTests", dependencies: ["SmartCardKit", "SmartKit"]),
+        // Fixtures: tiny silent clips (made with ffmpeg's testsrc2), read by path: a resource bundle of the tests' own would hide the card's
+        // (`Bundle.module`) from the tests of its words.
+        .testTarget(name: "SmartCardKitTests", dependencies: ["SmartCardKit", "SmartKit", "LocaleKit"], exclude: ["Fixtures"]),
         // UpdateKit for its words only: the panel's update row is measured with them in every language.
         .testTarget(name: "ZembilMenuKitTests", dependencies: ["ZembilMenuKit", "AccountKit", "AccountViewKit", "NotchKit", "ToolKit", "LocaleKit", "HotKeyKit",
                                                                "UpdateKit"]),
@@ -226,7 +228,8 @@ let package = Package(
         // in a real terminal and the real engine, on a private pasteboard.
         .testTarget(name: "TerminalPreviewTests", dependencies: ["TerminalPreview", "SettingsKit", "PanelKit", "AboutKit", "TourKit", "LocaleKit",
                                                                  "AccountKit", "AccountViewKit", "ZembilMenuKit", "SmartBench", "ToolKit",
-                                                                 "GhosttyTerminalFixed", "PtyKit", "EngineKit", "SplitKit", "RestoreKit"]),
+                                                                 "GhosttyTerminalFixed", "PtyKit", "EngineKit", "SplitKit", "RestoreKit",
+                                                                 "SmartCardKit", "SmartKit"]),
     ],
     swiftLanguageModes: [.v6]
 )
