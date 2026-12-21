@@ -164,10 +164,18 @@ public struct NotchModel: Sendable {
         switch state {
         case .done, .failed, .waiting:
             // New pills are a new notice too (an update found, then downloaded: the same state, other actions).
-            return old?.state != state || old?.text != item.text || old?.actions != item.actions
+            guard let old, old.state == state, old.actions == item.actions else { return true }
+            return old.text != item.text && !Self.onlyMoved(old, item)
         default:
             return false
         }
+    }
+
+    /// The same words in another place: an agent's topic is the tab's name or, once the tab has another name, the text below
+    /// it. The name may have the folder after the topic ("Fix login · web") or an ellipsis where it was cut.
+    private static func onlyMoved(_ a: NotchItem, _ b: NotchItem) -> Bool {
+        func has(_ name: String, _ text: String) -> Bool { name.hasPrefix(text) || name.last == "…" && text.hasPrefix(name.dropLast()) }
+        return a.text.isEmpty ? has(a.name, b.text) : b.text.isEmpty && has(b.name, a.text)
     }
 
     /// Who works, when nobody says it: the program of a bare command line, the agent of "Claude Code is working" (the

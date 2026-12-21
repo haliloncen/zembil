@@ -1,4 +1,5 @@
 import AppKit
+import NotchKit
 import SettingsKit
 import SideChannel
 import SplitKit
@@ -126,6 +127,15 @@ import Testing
         #expect(r.shown() == "Claude Code")
     }
 
+    /// /rename with the project's name, in a folder of the project; a name with a bar in it.
+    @Test(arguments: ["web", "work", "api | web"])
+    func aNameGivenInTheSessionIsWhole(name: String) throws {
+        let r = try Rig([NSHomeDirectory() + "/work/web/app"], fillTo: 4)
+        defer { r.close() }
+        r.start("claude", "✳ " + name)
+        #expect(r.shown() == name && r.tip().title == "Claude Code · " + name)
+    }
+
     @Test func equalTopicsAreToldApartByTheirFolders() throws {
         let r = try Rig([Self.web, Self.api, Self.api], fillTo: 4)
         defer { r.close() }
@@ -180,6 +190,51 @@ import Testing
         r.say(.title("⠋ Release"))
         r.show()
         #expect(updates == 1 && r.strip.tabs[0].title == "Release")
+    }
+
+    /// The same agent on another machine: we only have its title, and the sign turns in it all the same.
+    @Test(arguments: [8, 4])
+    func signsFromAnotherMachineLeaveTheStripUntouched(count: Int) throws {
+        let r = try Rig([Self.web, Self.api], fillTo: count)
+        defer { r.close() }
+        r.start("ssh build-01", "⠂ Fix the form")
+        r.show()
+        var updates = 0
+        let shown = r.strip.onContent
+        r.strip.onContent = { updates += 1; shown?() }
+        for i in 0 ..< 200 {
+            r.say(.title(["⠂", "⠐", "✳"][i % 3] + " Fix the form"))
+            r.show()
+        }
+        #expect(updates == 0, "\(updates) updates")
+        #expect(r.strip.tabs[0].title == "Fix the form" && r.pane(0).title(now: r.app.now) == "Fix the form")
+        // A sign that asks stays, and so does a title without a sign.
+        r.say(.title("✋ Action Required"))
+        #expect(r.app.tabItems[0].title == "✋ Action Required")
+        r.say(.title("me@build-01: ~/src"))
+        #expect(r.app.tabItems[0].title == "me@build-01: ~/src")
+    }
+
+    /// Claude ended its turn in a tab nobody looked at. Naming the tab, or another way to name tabs, does not tell it again.
+    @Test func aNewNameDoesNotTellTheResultAgain() throws {
+        let r = try Rig([Self.web, Self.api])
+        defer { r.close() }
+        r.start("claude", "⠋ Fix login")
+        var model = NotchModel()
+        func tell() -> Bool {
+            model.apply(state: .done, tab: "1", name: r.app.ownName(of: r.pane(0)) ?? r.pane(0).activity.folderName, text: r.app.islandText("Fix login", of: r.pane(0)), progress: nil)
+        }
+        #expect(tell())
+        r.app.tabs[0].name = "Release"
+        #expect(!tell() && model.focus?.name == "Release" && model.focus?.text == "Fix login")
+        r.app.tabs[0].name = nil
+        #expect(!tell() && model.focus?.name == "Fix login" && model.focus?.text == "")
+        r.app.settings.model.tabTitle = .folder
+        #expect(!tell() && model.focus?.name == "web")
+        r.app.settings.model.tabTitle = .automatic
+        // Another tab with the same topic adds the folder to the name.
+        r.start("claude", "✳ Fix login", in: 1)
+        #expect(!tell() && model.focus?.name == "Fix login · web")
     }
 
     /// The island and Zembil's menu say what the strip says, and a pane's own name has no turning sign.

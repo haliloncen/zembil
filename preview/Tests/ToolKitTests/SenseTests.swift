@@ -115,6 +115,9 @@ struct SenseTests {
         // Its own name is part of what it works on.
         ("claude", "✳ Claude Code hooks for the tests", "Claude Code hooks for the tests"), ("claude", "✳ Web server", "Web server"),
         ("claude", "✳ 2.0 release notes", "2.0 release notes"), ("claude", "✳ Waiting. Then what?", "Waiting. Then what?"),
+        // The name its user gave with /rename is whole, whatever it looks like: a folder above, a part, a word for a state.
+        ("claude", "✳ src", "src"), ("claude", "⠂ me", "me"), ("claude", "✳ ~/src", "~/src"), ("claude", "✳ api | web", "api | web"), ("claude", "✳ web | api", "web | api"),
+        ("claude", "✳ Working", "Working"), ("claude", "✳ web", nil), ("claude", "✳ ~/src/web", nil), ("claude", "✳ /Users/me/src/web/", nil), ("claude", "✳ ~", nil),
         // Codex: the project's folder, or one above; a question.
         ("codex", "web", nil), ("codex", "⠋ web", nil), ("codex", "Web", nil), ("codex", "src", nil), ("codex", "~/src/web", nil), ("codex", "/Users/me/src/web/", nil), ("codex", "~", nil),
         ("codex", "…/src/web", nil), ("codex", "[ ! ] Action Required | web", nil), ("codex", "⠋ Fix login | web", "Fix login"), ("codex", "Website", "Website"),
@@ -133,6 +136,23 @@ struct SenseTests {
         start(&s, sample.0)
         s.handle(.title(sample.1))
         #expect(s.current?.topic == sample.2, "\(sample.1)")
+    }
+
+    /// The title of an agent on another machine: the sign goes, unless it asks. Any other title is left as it is.
+    @Test func aTitleFromAnotherMachineStandsStill() {
+        var s = ToolSense()
+        start(&s, "ssh build-01")
+        let reading = try! #require(s.current)
+        for (title, still) in [("⠂ Fix login", "Fix login"), ("✳  Fix login", "Fix login"), ("✳ ⠂ Fix login", "Fix login"), ("✋  Action Required", "✋  Action Required"),
+                               ("me@build-01: ~/src", "me@build-01: ~/src"), (" spaced", " spaced"), ("⠂", ""), ("", "")] {
+            #expect(reading.still(title) == still, "\(title)")
+        }
+        start(&s, "pnpm test")
+        #expect(s.current?.still("⠂ 12 of 40") == "⠂ 12 of 40")
+    }
+
+    @Test func onlyAgentsWearAnAgentsMark() {
+        for tool in ToolCatalog.all { #expect(tool.mark.isAgent == tool.isAgent, "\(tool.id)") }
     }
 
     @Test func aNewTopicTakesOverAtOnce() {

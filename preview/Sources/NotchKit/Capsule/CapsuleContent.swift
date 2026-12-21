@@ -179,8 +179,9 @@ struct CapsuleFit: Equatable {
             let forName = space - (c.subStays ? subWidth : 0)
             // The folder tells two agents apart, the mark says that they work: "Claude Code" gives up its verb for it.
             var withSub = c.leads.first { measure($0, .lead) + subWidth <= space }
-            // An agent's topic is longer than a folder: it is cut at its end beside the agent's name.
-            if withSub == nil, c.state == .busy, c.mark != nil, !sub.isEmpty, let least = c.leads.last {
+            // An agent's topic is longer than a folder: it is cut at its end beside the agent's name, also while the agent asks
+            // (which one, where several are open). Beside a command the folder is whole or away.
+            if withSub == nil, c.state == .busy || c.state == .waiting, c.mark?.isAgent == true, !sub.isEmpty, let least = c.leads.last {
                 let left = space - measure(least, .lead) - 6
                 if left >= shortest, let cut = CapsuleText.shorten(sub, to: left, .sub, measure: measure) {
                     (withSub, sub, subWidth) = (least, cut, 6 + measure(cut, .sub))

@@ -15,6 +15,7 @@ extension AppController {
                     facts.setAgent(reading.label, topic: reading.topic)
                 } else {
                     // A remote shell's own title (`me@host: ~/src`) stays first; the tool's words are its shorter way.
+                    facts.programTitle = facts.programTitle.map(reading.still)
                     facts.toolTitles = reading.titles(programTitle: facts.programTitle)
                 }
             }

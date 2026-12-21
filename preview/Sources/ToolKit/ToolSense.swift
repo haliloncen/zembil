@@ -65,6 +65,15 @@ public struct ToolReading: Equatable, Sendable {
         return [own, label]
     }
 
+    /// The program's own title as a name. A remote shell's title may be that of an agent over there, where a sign turns many
+    /// times a second ("⠂ Fix login"): without it the name stands still. A sign that asks stays, nothing else here says it.
+    public func still(_ programTitle: String) -> String {
+        guard tool.family == .remote else { return programTitle }
+        var text = Substring(programTitle)
+        while let sign = ToolSense.sign(String(text)), sign != .waiting { text = text.dropFirst().drop(while: \.isWhitespace) }
+        return String(text)
+    }
+
     /// A result's second line without the command the headline already names: "pnpm test · 12 s" is "12 s", "pnpm test"
     /// is nothing (the folder takes its place). A line that says more than the label stays whole.
     public func detail(_ text: String) -> String {
@@ -309,7 +318,8 @@ public struct ToolSense: Sendable {
     }
 
     /// What the agent works on, from its title: without the status sign, its own name before it and the parts that say
-    /// nothing (`saysNothing`); nil when nothing is left.
+    /// nothing (`saysNothing`); nil when nothing is left. Claude Code writes the topic or the name given with /rename and
+    /// nothing beside it, so that stays whole.
     static func topic(of title: String, tool: Tool, folder: String? = nil, line: String? = nil) -> String? {
         var text = Substring(title)
         while let c = text.first, c.isWhitespace || sign(String(c)) != nil { text = text.dropFirst() }
@@ -328,7 +338,8 @@ public struct ToolSense: Sendable {
         // Gemini CLI ends its title with the folder in brackets.
         if tool.id == "gemini-cli", text.last == ")", let bracket = text.lastIndex(of: "(") { text = trimmed(text[..<bracket]) }
         // Codex: "Fix login | web", its state and the project's folder beside what it works on.
-        let parts = text.split(separator: " | ").filter { !saysNothing($0, tool: tool, folder: folder, line: line) }
+        let whole = writesOnlyTopics(tool)
+        let parts = (whole ? [text] : text.split(separator: " | ")).filter { !saysNothing($0, tool: tool, folder: folder, line: line) }
         return parts.isEmpty ? nil : String(parts.joined(separator: " | ").prefix(80))
     }
 
@@ -338,13 +349,17 @@ public struct ToolSense: Sendable {
         return text
     }
 
-    /// The agent's own name or its version, its command line, a state, or the name or path of the folder (or of one above it).
+    private static func writesOnlyTopics(_ tool: Tool) -> Bool { tool.id == "claude-code" }
+
+    /// The agent's own name or its version, its command line, or the name or path of the folder; for an agent that writes
+    /// more than topics into its title also a state and a folder above. "/rename web" in ~/web/app is a name, not a folder.
     private static func saysNothing(_ text: Substring, tool: Tool, folder: String?, line: String?) -> Bool {
         let lower = trimmed(text).lowercased()
         if lower.isEmpty || lower == tool.name.lowercased() || tool.programs.contains(lower) || lower == line?.lowercased() { return true }
+        let whole = writesOnlyTopics(tool)
         var state = lower.drop { !$0.isLetter } // "[ ! ] Action Required"
         while state.last == "…" || state.last == "." { state = state.dropLast() }
-        if states.contains(state) { return true }
+        if !whole, states.contains(state) { return true }
         // "2.1.132", "v2.1.132"
         let numbers = (lower.first == "v" ? lower.dropFirst() : lower[...]).split(separator: ".", omittingEmptySubsequences: false)
         if numbers.count > 1, numbers.allSatisfy({ !$0.isEmpty && $0.allSatisfy { ("0" ... "9").contains($0) } }) { return true }
@@ -353,7 +368,8 @@ public struct ToolSense: Sendable {
         var path = lower[...]
         if path.first == "~" || path.first == "…" { path = path.dropFirst() }
         while path.last == "/" { path = path.dropLast() }
-        return path.isEmpty || (folder.lowercased() + "/").contains((path.first == "/" ? "" : "/") + path + "/")
+        let way = folder.lowercased() + "/", part = (path.first == "/" ? "" : "/") + path + "/"
+        return path.isEmpty || (whole ? way.hasSuffix(part) : way.contains(part))
     }
 
     // What agents write into their titles (in English): not shown. l10n-scan: off

@@ -62,8 +62,8 @@ extension Pane {
     /// What the pane is called where its tab's name is not meant (its chip, its row in the card, the notice before it
     /// closes): an agent by its topic, else by its name, without the sign that turns in its title; else what runs, or the folder.
     func title(now: TimeInterval) -> String {
-        guard let reading = shownTool(now: now), reading.tool.isAgent else { return activity.title(now: now) }
-        return reading.topic ?? reading.label
+        guard let reading = shownTool(now: now) else { return activity.title(now: now) }
+        return reading.tool.isAgent ? reading.topic ?? reading.label : reading.still(activity.title(now: now))
     }
 
     /// The tool to show in the tab: once its command has run for a moment, as the title waits too.

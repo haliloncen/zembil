@@ -70,7 +70,8 @@ program take the tool's (`docker-compose up` is "docker compose up", `./gradlew`
   gives its place to the folder.
 - Containers and clusters: the subcommand and, for kubectl/helm/k9s, the context named on the line.
 - git: the subcommand. ssh/mosh: the host; once the remote shell sets its own title (`me@host: ~/src`), the tab shows that title and
-  "ssh · host" is only its shorter form. Editors and viewers: the file or page.
+  "ssh · host" is only its shorter form. An agent over there turns a sign in that title too: the sign is left out (one that asks,
+  ✋/⚠/?, stays), so the strip stands still (`ToolReading.still`). Editors and viewers: the file or page.
 
 Where: the tab's leading glyph shows the tool's mark while the tab has no ring or disc (state marks say more and win), with a 0.2 s
 cross-fade; with the Otomatik title way the tab is named by the tool, an agent's by its topic alone ("Fix login"; before the first
@@ -85,9 +86,11 @@ through `StatusText.sanitize` in `NotchModel` and the title rules; ToolKit cuts 
 rest, a turning braille letter while it works) and the topic, about 25 letters and at most 40; the name given with `/rename` or
 `--name` takes the topic's place; before the first prompt the title is "✳ Claude Code". Left out are the sign, the agent's own name
 where it stands apart ("OC | Parser", "opencode: web"; "Claude Code hooks" is a topic), and what says nothing of the work: the
-agent's name or its command line, a bare version number ("2.1.132", older versions of Claude Code), a state ("Working…", "Action
-Required"), the folder's name or path or one above it (Codex: "Fix login | web"; Gemini CLI: "Ready (web)"), an empty title. When
-nothing is left there is no topic, and the agent's name stays.
+agent's name or its command line, a bare version number ("2.1.132", older versions of Claude Code), the folder's name or path, an
+empty title. The others write more than topics into their titles, so for them a state ("Working…", "Action Required") and the name of
+a folder above go too, and each part of a title with bars is looked at alone (Codex: "Fix login | web"; Gemini CLI: "Ready (web)").
+Claude Code writes only the topic or the name its user gave: `/rename web` in `~/web/app` and "api | web" stay whole. When nothing is
+left there is no topic, and the agent's name stays.
 
 ## Public API
 
@@ -99,6 +102,7 @@ sense.count(screen: viewportText)       // while sense.wantsCounts, after the co
 sense.seen(); sense.seenWhileDone()
 sense.current  -> ToolReading?          // the tool at work: .tool, .mark, .activity, .label, .topic, .stateWords, .sentence, .question, .asks
 reading.titles(programTitle:)           // the tool's name; a remote shell's own title before it
+reading.still(programTitle)             // that title without a turning sign
 reading.detail(text)                    // a result's line without the command the headline names
 sense.finished -> ToolReading?          // the last command that ended, with its counts
 ToolRecognizer.match(commandLine:) -> ToolMatch?
@@ -142,5 +146,5 @@ pictures put a plate of the glass's tint in its place.
   prompt that shows something else) or a multi-line command with continuation prompts falls back to the whole screen.
 - 1x displays and VoiceOver were not tried live. The tab's VoiceOver label is the title, with the agent's name
   before a topic.
-- A session named after its folder, or like a version number, has no topic for us: the tab says "Claude Code".
+- A session named after the folder its shell is in, or like a version number, has no topic for us: the tab says "Claude Code".
 - While an agent works its tab shows the turning ring in the mark's place (above); the tip and VoiceOver still name the agent.

@@ -241,6 +241,10 @@ func island(_ path: String) {
                                              (.busy, "5", "web", "pnpm test", reading("pnpm test"), 0.4)]), look: .list, size: CGSize(width: 520, height: 200)))
     add("capsule busy", IslandPicture.render(model([(.busy, "1", "web", "", claude, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
     add("capsule ask", IslandPicture.render(model([(.waiting, "2", "api", "", asks, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
+    let topic = "Fix the login form"
+    add("capsule busy, topic", IslandPicture.render(model([(.busy, "1", topic, "", claude, nil)]), look: .rest, plain: true, size: CGSize(width: 420, height: 40)))
+    add("capsule ask, topic", IslandPicture.render(model([(.waiting, "2", topic, "Claude needs your permission to use Bash", asks, nil)]), look: .rest, plain: true,
+                                                   size: CGSize(width: 420, height: 40)))
     add("capsule failed", IslandPicture.render(model([(.failed, "6", "core", "cargo test", failed, nil)]), look: .rest, plain: true, telling: true,
                                      size: CGSize(width: 420, height: 40)))
     add("capsule done", IslandPicture.render(model([(.done, "3", "web", "pnpm test", passed, nil)]), look: .rest, plain: true, telling: true,

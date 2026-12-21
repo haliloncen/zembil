@@ -35,6 +35,13 @@ public enum ToolMark: String, CaseIterable, Sendable {
     case claude, codex, gemini, opencode, cursor, tests, cluster, pencil, pulse
 
     public var isFamily: Bool { ToolFamily.allCases.contains { $0.mark == self } }
+    /// Worn by coding agents only.
+    public var isAgent: Bool {
+        switch self {
+        case .agent, .claude, .codex, .gemini, .opencode, .cursor: true
+        case .package, .container, .branch, .remote, .page, .tests, .cluster, .pencil, .pulse: false
+        }
+    }
 }
 
 /// One tool and the clues that give it away.
