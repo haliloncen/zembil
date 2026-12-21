@@ -1,7 +1,7 @@
 import AppKit
 import SwiftHighlight
 
-/// What the card's body can be: code, Quick Look, a film or a sound, a folder, a web address, a note.
+/// What the card's body can be: code, a page, a PDF, Quick Look, a film or a sound, a folder, a web address, a note.
 @MainActor
 protocol CardBody: NSView {
     func apply(_ style: CardStyle)
@@ -12,6 +12,11 @@ protocol CardBody: NSView {
     func take(key event: NSEvent) -> Bool
     /// What the header's keys pill says while the card has the keys; nil: "Space · Esc closes".
     var keysHint: String? { get }
+    /// The keys go to something inside this body that takes typing (a page after a click into it, a password field): the
+    /// card keeps only Esc and its ⌘ keys.
+    var takesTyping: Bool { get }
+    /// It shows its file only after reading it off the main thread, and says so itself (`SmartCardPresenter.onReady`).
+    var opensLater: Bool { get }
     /// The pointer moved over the card, wherever.
     func pointerMoved()
     /// Out of sight, or about to be: nothing plays on. Whoever comes back finds it where it was.
@@ -27,6 +32,8 @@ extension CardBody {
     var pageRows: Int { 10 }
     func take(key _: NSEvent) -> Bool { false }
     var keysHint: String? { nil }
+    var takesTyping: Bool { false }
+    var opensLater: Bool { false }
     func pointerMoved() {}
     func stopPlaying() {}
     func showStill(_: Bool) {}
@@ -34,7 +41,7 @@ extension CardBody {
 }
 
 /// Hands a value that is not `Sendable` from the reading task to the main actor; nobody else holds it.
-private struct Handover<T>: @unchecked Sendable { let value: T }
+struct Handover<T>: @unchecked Sendable { let value: T }
 
 /// A text file in the card: read, then on request edited and saved. v1 never merges: a newer file on disk is shown, and
 /// a save never writes over bytes the card has not seen.
@@ -102,6 +109,7 @@ final class CodeBody: NSView, CardBody {
         footer.frame = CGRect(x: 0, y: bounds.height - 34, width: bounds.width, height: 34)
     }
 
+    var opensLater: Bool { true }
     var code: CodeTextView { pane.code }
     var hasUnsavedText: Bool { isEditing && code.string != baseText }
 

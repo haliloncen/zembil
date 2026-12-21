@@ -33,6 +33,7 @@ enum CardSamples {
             (.bigText, big),
             (.markdown, s.put("\(long).md", "# Notlar\n\nbir\n")),
             (.table, s.put("\(long).csv", "ad,fiyat\nbir,1\n")),
+            (.page, s.put("\(long).html", "<title>Notlar</title><p>bir\n")),
             (.image, try r.picture("\(long).png", 80, 40)),
             (.pdf, s.put("\(long).pdf", pdf())),
             (.folder, folder),

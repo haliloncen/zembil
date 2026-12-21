@@ -131,6 +131,7 @@ final class MediaBody: NSView, CardBody {
         if let controls { screen.keepStill(at: controls.time) }
     }
 
+    var opensLater: Bool { true }
     var keysHint: String? { Strings.spacePlaysEscCloses }
 
     func take(key event: NSEvent) -> Bool {

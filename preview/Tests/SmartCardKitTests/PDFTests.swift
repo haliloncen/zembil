@@ -1,0 +1,203 @@
+import AppKit
+import PDFKit
+import SmartKit
+import Testing
+@testable import SmartCardKit
+
+/// PDFs drawn here with CoreGraphics: numbered pages of 400 × 500 points.
+enum TestPDF {
+    /// `links`: addresses of the first page, each a band of 50 points over the whole width, from the top.
+    static func make(_ pages: Int, title: String = "Sayfa", links: [String] = [], password: String? = nil) -> Data {
+        let data = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 400, height: 500)
+        var info: [CFString: Any] = [:]
+        if let password { info = [kCGPDFContextUserPassword: password, kCGPDFContextOwnerPassword: password] }
+        let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &box, info as CFDictionary)!
+        for page in 1 ... pages {
+            context.beginPDFPage(nil)
+            context.textPosition = CGPoint(x: 40, y: 440)
+            CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: "\(title) \(page)", attributes: [.font: NSFont.systemFont(ofSize: 36)])), context)
+            if page == 1 {
+                for (i, link) in links.enumerated() { context.setURL(URL(string: link)! as CFURL, for: CGRect(x: 0, y: 500 - CGFloat(i + 1) * 50, width: 400, height: 50)) }
+            }
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return data as Data
+    }
+}
+
+/// PDFs in the card, drawn in the app's own process (Quick Look's controls live in another one and do not answer in a
+/// panel that is never active).
+@MainActor
+@Suite("Smart card: a PDF", .serialized)
+struct PDFTests {
+    func open(_ p: PageRig, _ data: Data, _ name: String = "belge.pdf", keys: Bool = false) async -> URL {
+        let url = p.r.scratch.put(name, data)
+        await p.r.open(url)
+        p.r.card.layoutSubtreeIfNeeded()
+        if keys { _ = p.r.presenter.handle(mouse: p.r.mouse(.leftMouseDown, at: p.r.onCard(80, 25))) }
+        return url
+    }
+
+    func view(_ p: PageRig) -> PDFView? { p.r.presenter.card?.first(PDFView.self) }
+
+    /// The page at the top edge, from 1.
+    func page(_ v: PDFView) -> Int {
+        let top = CGPoint(x: v.bounds.midX, y: v.isFlipped ? 8 : v.bounds.height - 8)
+        return v.page(for: top, nearest: true).flatMap { v.document?.index(for: $0) }.map { $0 + 1 } ?? 0
+    }
+
+    /// Through the window, as AppKit would. (Never `postEvent`: it stops the main run loop, and the test process ends there
+    /// with status 0.)
+    func click(_ p: PageRig, _ v: PDFView, page index: Int, _ point: CGPoint) async throws {
+        try #require(!p.r.window.canBecomeKey)
+        let page = try #require(v.document?.page(at: index))
+        let at = p.r.host.convert(v.convert(point, from: page), from: v)
+        let down = p.r.mouse(.leftMouseDown, at: at), up = p.r.mouse(.leftMouseUp, at: at)
+        let hit = p.r.host.hitTest(p.r.host.superview?.convert(down.locationInWindow, from: nil) ?? down.locationInWindow)
+        #expect(hit?.acceptsFirstMouse(for: down) == true, "\(String(describing: hit))")
+        #expect(!p.r.presenter.handle(mouse: down))
+        p.r.window.sendEvent(down)
+        p.r.window.sendEvent(up)
+        await p.r.settle(150)
+    }
+
+    @Test func itFillsTheCardsWidthFromTheTopOfItsFirstPage() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(12))
+        let v = try #require(view(p), "\(p.r.presenter.describe)")
+        #expect(p.r.buttons == ["preview", "finder", "close"])
+        #expect(v.displayMode == .singlePageContinuous && page(v) == 1)
+        let first = try #require(v.document?.page(at: 0))
+        let r = v.convert(first.bounds(for: .cropBox), from: first)
+        #expect(r.width > v.bounds.width * 0.9 && r.width <= v.bounds.width)
+        #expect(abs((v.isFlipped ? r.minY : v.bounds.height - r.maxY)) < 24, "\(r) in \(v.bounds)")
+        #expect(v.first(NSScrollView.self) != nil)
+    }
+
+    @Test func theKeysScrollAndClose() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(12))
+        // The terminal has the keys until the card is clicked.
+        #expect(await !p.press("\u{F72D}", 121))
+        _ = p.r.presenter.handle(mouse: p.r.mouse(.leftMouseDown, at: p.r.onCard(80, 25)))
+        let v = try #require(view(p)), clip = try #require(v.documentView?.enclosingScrollView?.contentView)
+        func y() -> CGFloat { clip.bounds.minY }
+        let top = y()
+        #expect(page(v) == 1)
+        #expect(await p.press("\u{F701}", 125))
+        let line = y()
+        #expect(line > top && line - top < v.bounds.height / 2)
+        #expect(await p.press("\u{F72D}", 121))
+        #expect(y() - line > (line - top) * 2)
+        #expect(await p.press("\u{F72B}", 119))
+        #expect(page(v) >= 11)
+        #expect(await p.press("\u{F72C}", 116))
+        #expect(await p.press("\u{F700}", 126))
+        #expect(await p.press("\u{F729}", 115))
+        #expect(page(v) == 1 && abs(y() - top) < 2)
+        // The same after a click into the document.
+        try await click(p, v, page: 0, CGPoint(x: 200, y: 300))
+        #expect(p.r.presenter.hasKeys)
+        #expect(await p.press("\u{F72B}", 119))
+        #expect(page(v) >= 11)
+        #expect(await p.press(" ", 49))
+        #expect(!p.r.presenter.isCardOpen && p.r.window.firstResponder === p.r.pane)
+        _ = await open(p, TestPDF.make(2), keys: true)
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!p.r.presenter.isCardOpen)
+    }
+
+    @Test func textCanBeSelectedAndCopied() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(2), keys: true)
+        let v = try #require(view(p))
+        try await click(p, v, page: 0, CGPoint(x: 200, y: 300))
+        #expect(await p.press("a", 0, .command))
+        #expect(v.currentSelection?.string?.contains("Sayfa 2") == true)
+        // ⌘C would write the general pasteboard: that it finds the document is enough here.
+        let responder = try #require(p.r.window.firstResponder as? NSView)
+        #expect(responder.isDescendant(of: v) && responder.responds(to: #selector(NSText.copy(_:))))
+    }
+
+    @Test func onlyWebLinksOpen() async throws {
+        let p = PageRig()
+        let other = p.r.scratch.put("baska.txt", "x")
+        _ = await open(p, TestPDF.make(2, links: [other.absoluteString, "zembil-test://x", "mailto:a@example.com", "https://example.com/a?b=1", "http://example.com/"]))
+        let v = try #require(view(p))
+        for i in 0 ..< 3 { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
+        #expect(p.acted.isEmpty && p.shown == "belge.pdf")
+        for i in 3 ..< 5 { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
+        #expect(p.acted == ["openInBrowser https://example.com/a?b=1", "openInBrowser http://example.com/"])
+        #expect(p.r.presenter.isCardOpen)
+        // What a document may ask for without an address.
+        for action in [PDFActionNamed(name: .print), PDFActionNamed(name: .find), PDFActionRemoteGoTo(pageIndex: 0, at: .zero, fileURL: other)] as [PDFAction] { v.perform(action) }
+        #expect(p.acted.count == 2 && p.shown == "belge.pdf")
+        v.perform(PDFActionNamed(name: .lastPage))
+        #expect(v.currentPage.flatMap { v.document?.index(for: $0) } == 1)
+    }
+
+    @Test func aNewVersionKeepsThePage() async throws {
+        let p = PageRig()
+        let url = await open(p, TestPDF.make(12))
+        let v = try #require(view(p))
+        v.go(to: PDFDestination(page: try #require(v.document?.page(at: 6)), at: CGPoint(x: 0, y: 380)))
+        await p.r.settle()
+        #expect(page(v) == 7)
+        let before = v.convert(CGPoint(x: 0, y: 380), from: try #require(v.document?.page(at: 6)))
+        p.r.scratch.replace(url, with: TestPDF.make(14, title: "Yeni"))
+        await p.r.until { v.document?.pageCount == 14 }
+        #expect(v.document?.pageCount == 14 && v.document?.page(at: 6)?.string?.contains("Yeni 7") == true)
+        await p.r.settle()
+        #expect(page(v) == 7)
+        #expect(abs(v.convert(CGPoint(x: 0, y: 380), from: try #require(v.document?.page(at: 6))).y - before.y) < 3)
+        // Half of a file: the last whole one stays.
+        p.r.scratch.replace(url, with: Data(TestPDF.make(3).prefix(300)))
+        await p.r.settle(400)
+        #expect(v.document?.pageCount == 14 && page(v) == 7)
+        // Fewer pages than that: the last one.
+        p.r.scratch.replace(url, with: TestPDF.make(3))
+        await p.r.until { v.document?.pageCount == 3 }
+        await p.r.settle()
+        #expect(v.document?.pageCount == 3 && page(v) >= 2)
+    }
+
+    @Test func aLockedOneTakesItsPassword() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(3, password: "gizli"))
+        let v = try #require(view(p)), field = try #require(v.first(NSSecureTextField.self))
+        #expect(v.document?.isLocked == true)
+        let e = p.r.mouse(.leftMouseDown, at: p.r.host.convert(CGPoint(x: field.bounds.midX, y: field.bounds.midY), from: field))
+        #expect(!p.r.presenter.handle(mouse: e))
+        p.r.window.makeFirstResponder(field)
+        // Letters, a space and the arrows are the field's; nothing closes the card.
+        for (c, code) in [("x", 7), (" ", 49), ("\u{7f}", 51), ("\u{7f}", 51), ("g", 5), ("i", 34), ("z", 6), ("l", 37), ("i", 34)] as [(String, UInt16)] { #expect(await !p.press(c, code)) }
+        #expect(field.stringValue == "gizli" && p.r.presenter.isCardOpen)
+        await p.press("\r", 36)
+        await p.r.until { v.document?.isLocked == false }
+        #expect(v.document?.isLocked == false && p.r.pane.keys.isEmpty)
+        await p.r.settle()
+        #expect(p.r.presenter.hasKeys, "\(p.r.presenter.describe)")
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!p.r.presenter.isCardOpen)
+    }
+
+    @Test func aBrokenOneIsQuickLooksUntilItIsWhole() async {
+        let p = PageRig()
+        let url = await open(p, Data("%PDF-1.4\nyarim".utf8))
+        await p.r.until { p.r.presenter.card?.body is QuickLookBody }
+        #expect(view(p) == nil && p.r.presenter.card?.body is QuickLookBody)
+        p.r.scratch.replace(url, with: TestPDF.make(3))
+        await p.r.until { view(p) != nil }
+        #expect(view(p)?.document?.pageCount == 3)
+    }
+
+    @Test func openingALargeOneKeepsTheMainThreadFree() async throws {
+        let p = PageRig()
+        let url = p.r.scratch.put("buyuk.pdf", TestPDF.make(3000))
+        await p.r.open(url)
+        #expect(view(p)?.document?.pageCount == 3000)
+        #expect(p.r.presenter.lastShowMs < 250, "\(p.r.presenter.lastShowMs)")
+    }
+}

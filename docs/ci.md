@@ -68,6 +68,9 @@ everything except that short skip list, so a test target added later runs in CI 
 - `SmartCardKitTests/RealPlayerTests` (1 test) skips itself where the environment has `CI`: the real AVPlayer plays a
   two-second silent film and the test waits for its clock to move. Whether that clock can be trusted on a hosted VM without
   a sound output has not been measured. The rest of the film card runs in CI with a fake player.
+- `SmartCardKitTests/PageTests.outOfSightAFilmInThePageStops` (1 test) skips itself where the environment has `CI`, for the
+  same reason: a film in a web page has to play before it can be stopped. The other page tests start WebKit's processes and
+  run in CI, with 15 s for each answer; a hosted run has not proven them yet.
 - Everything else is logic, AppKit off screen, or the real engine off screen: windows at x −30000 or never ordered in,
   events sent to the test's own windows (never posted with CGEvent), sounds to a fake player, private named pasteboards,
   temporary folders, the Sparkle probe in its own defaults domain, a loopback HTTP server for the development feed. No

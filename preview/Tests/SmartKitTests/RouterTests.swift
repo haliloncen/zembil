@@ -229,6 +229,12 @@ struct RouterTests {
         #expect(opener.take() == ["web https://example.com/b"])
         router.openInBrowser(URL(string: "javascript:alert(1)")!)
         #expect(opener.take().isEmpty)
+        // An HTML file's card: the file itself in the browser; Finder where there is none.
+        router.openInBrowser(URL(filePath: things.path("sayfa.html")))
+        #expect(opener.take() == ["browser \(things.path("sayfa.html"))"])
+        opener.hasBrowser = false
+        router.openInBrowser(URL(filePath: things.path("sayfa.html")))
+        #expect(opener.take() == ["reveal \(things.path("sayfa.html"))"])
         router.openInPreview(URL(filePath: things.path("resim.png")))
         #expect(opener.take() == ["open com.apple.Preview \(things.path("resim.png"))"])
         opener.apps["com.apple.Preview"] = nil

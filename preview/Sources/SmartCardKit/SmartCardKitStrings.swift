@@ -28,6 +28,9 @@ enum Strings {
     static var spacePlaysEscCloses: String {
         String(localized: "Space plays · Esc closes", bundle: bundle, comment: "Small label in the header of a card with a film or a sound once the card has the keys: the space bar plays and pauses, Escape closes the card")
     }
+    static var escCloses: String {
+        String(localized: "Esc closes", bundle: bundle, comment: "Small label in the card header once typing goes into a web page or a password field shown in the card: only the Escape key still closes the card")
+    }
     static func position(_ index: Int, of count: Int) -> String {
         let i = number(index), n = number(count)
         return String(localized: "\(i) of \(n)", bundle: bundle, comment: "Card header while the list is open: this item's place in the list, e.g. 3 of 10")
@@ -39,6 +42,12 @@ enum Strings {
     static var mute: String { String(localized: "Mute", bundle: bundle, comment: "Tooltip and VoiceOver label of the speaker button under a film or a sound in the card: a press turns its sound off") }
     static var unmute: String { String(localized: "Unmute", bundle: bundle, comment: "Tooltip and VoiceOver label of the speaker button under a film or a sound in the card: a press turns its sound on again") }
     static var playbackPosition: String { String(localized: "Playback Position", bundle: bundle, comment: "VoiceOver label of the slider under a film or a sound in the card: how far it has played") }
+
+    // MARK: pages
+    static var internet: String {
+        String(localized: "This page loads content from the internet", bundle: bundle, comment: "Note at the foot of a card that shows a local HTML file: the page refers to scripts, styles or pictures on the internet, which are not loaded until the button Load beside this note is pressed. Keep it short")
+    }
+    static var load: String { String(localized: "Load", bundle: bundle, comment: "Button beside \"This page loads content from the internet\": load that content now, for this page only") }
 
     // MARK: capsule
     static func updated(line: Int) -> String {

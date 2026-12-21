@@ -412,8 +412,13 @@ public final class SmartRouter {
     /// "VS Code ⌘O" on the card: the editor from settings (or the first installed one) at the line and column.
     public func openInEditor(_ target: SmartTarget) { handOff(target, in: nil) }
 
-    /// "Open in Browser" on a link card.
-    public func openInBrowser(_ url: URL) { openLink(url.absoluteString, shownText: nil, found: nil, in: nil) }
+    /// "Open in Browser": on a link card the link, by the rules of links; on the card of an HTML file that file. In the
+    /// browser the file runs its scripts with the network open, so this happens only at the button, never at a ⌘-click.
+    public func openInBrowser(_ url: URL) {
+        guard url.isFileURL else { return openLink(url.absoluteString, shownText: nil, found: nil, in: nil) }
+        note("browser \(url.path)")
+        if !opener.openInBrowser(url) { opener.reveal(url) }
+    }
 
     /// "Open in Preview" on a picture or PDF card; Finder when Preview cannot take it.
     public func openInPreview(_ url: URL) {

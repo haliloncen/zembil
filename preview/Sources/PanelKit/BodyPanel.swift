@@ -43,11 +43,23 @@ public final class BodyPanel: NSPanel {
         super.sendEvent(event)
     }
 
+    /// A guest that asks for the keyboard by itself is refused before whoever has it lets go.
+    public override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if let guest = responder as? any KeyboardGuest, !guest.mayTakeKeys { return false }
+        return super.makeFirstResponder(responder)
+    }
+
     public override var canBecomeKey: Bool { true }
     public override var canBecomeMain: Bool { false }
 
     /// The window may start above the visible frame (drop animation, window fallback); never let AppKit move it.
     public override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+/// A view whose content can ask for the keyboard without the person (a script in a web page): the panel asks it first.
+@MainActor
+public protocol KeyboardGuest: NSView {
+    var mayTakeKeys: Bool { get }
 }
 
 /// Root content view of the body panel. Transparent; only its subviews draw.

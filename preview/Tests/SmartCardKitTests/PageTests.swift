@@ -1,0 +1,735 @@
+import AppKit
+import LocaleKit
+import Network
+import PanelKit
+import SmartKit
+import Testing
+import WebKit
+@testable import SmartCardKit
+
+/// A server on 127.0.0.1 that counts who comes: "the network is blocked" means nobody even connects.
+final class Loopback: @unchecked Sendable {
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "loopback")
+    private var asked: [String] = []
+    private var connected = 0
+    private(set) var port: UInt16 = 0
+
+    init() async throws {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { [weak self] in self?.serve($0) }
+        listener.start(queue: queue)
+        for _ in 0 ..< 200 where listener.state != .ready { try await Task.sleep(for: .milliseconds(10)) }
+        port = listener.port?.rawValue ?? 0
+    }
+
+    deinit { listener.cancel() }
+
+    /// The paths asked for, and the connections (a preconnect asks for nothing).
+    var requests: [String] { queue.sync { asked } }
+    var connections: Int { queue.sync { connected } }
+
+    private func serve(_ c: NWConnection) {
+        connected += 1
+        c.start(queue: queue)
+        c.receive(minimumIncompleteLength: 1, maximumLength: 8192) { [weak self] data, _, _, _ in
+            let path = String(decoding: data ?? Data(), as: UTF8.self).split(separator: " ").dropFirst().first.map(String.init) ?? "?"
+            self?.asked.append(path)
+            let (type, body) = path.hasSuffix(".js") ? ("text/javascript", "window.fromNet = (window.fromNet || 0) + 1")
+                : path.hasSuffix(".css") ? ("text/css", "body { color: rgb(1, 2, 3) }") : ("text/html", "<p>net")
+            let head = "HTTP/1.1 200 OK\r\nContent-Type: \(type)\r\nContent-Length: \(body.utf8.count)\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n"
+            c.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in c.cancel() })
+        }
+    }
+}
+
+extension NSView {
+    /// The first view of a kind inside this one.
+    func first<V: NSView>(_ kind: V.Type) -> V? {
+        if let v = self as? V { return v }
+        for s in subviews { if let v = s.first(kind) { return v } }
+        return nil
+    }
+}
+
+/// The app's panel for tests that click: it can never become the key window, or it would take what the person at this Mac
+/// types meanwhile. Like `BodyPanel` it asks a guest first.
+@MainActor
+final class QuietPanel: NSPanel {
+    override var canBecomeKey: Bool { false }
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if let guest = responder as? any KeyboardGuest, !guest.mayTakeKeys { return false }
+        return super.makeFirstResponder(responder)
+    }
+}
+
+/// The card in a panel like the app's: non-activating, never key, never active, off every screen.
+@MainActor
+final class PageRig {
+    let r: Rig
+    var acted: [String] = []
+
+    /// `panel`: only for tests that never click.
+    init(panel: NSPanel? = nil) {
+        r = Rig(window: panel ?? QuietPanel(contentRect: CGRect(x: -30000, y: 0, width: 1200, height: 700), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false))
+        r.window.orderFrontRegardless()
+        r.presenter.onAction = { [weak self] action, target in
+            self?.acted.append("\(action.rawValue) \(target.url.isFileURL ? target.url.lastPathComponent : target.url.absoluteString)")
+        }
+    }
+
+    isolated deinit {
+        r.presenter.discardAndClose()
+        r.window.close()
+    }
+
+    var web: WKWebView? { r.presenter.card?.first(WKWebView.self) }
+    var shown: String { r.presenter.target?.url.lastPathComponent ?? "-" }
+
+    func js(_ expression: String) async -> String {
+        (try? await web?.callAsyncJavaScript("return String(\(expression))", contentWorld: .page)) as? String ?? "?"
+    }
+
+    /// Waits for something in the page; WebKit's processes may take a while to start.
+    @discardableResult
+    func until(_ expression: String, is wanted: String = "true", _ seconds: Double = 15) async -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end, r.presenter.card?.body is PageBody {
+            if await js(expression) == wanted { return true }
+            try? await Task.sleep(for: .milliseconds(40))
+        }
+        return false
+    }
+
+    /// A page opened from a mention, loaded.
+    @discardableResult
+    func open(_ html: String, _ name: String = "sayfa.html", when ready: String = "document.readyState == 'complete'") async -> URL {
+        let url = r.scratch.put(name, html)
+        await r.open(url)
+        r.card.layoutSubtreeIfNeeded()
+        #expect(await until(ready), "\(r.presenter.describe)")
+        return url
+    }
+
+    /// A click at a place of the page, as the window server's: the presenter's monitor sees it first, then the window.
+    func click(_ x: CGFloat, _ y: CGFloat) async {
+        guard let web, !r.window.canBecomeKey else { return }
+        #expect(!NSApp.isActive && !r.window.isKeyWindow)
+        let p = r.host.convert(CGPoint(x: x, y: web.isFlipped ? y : web.bounds.height - y), from: web)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let e = r.mouse(type, at: p)
+            if type == .leftMouseDown {
+                let hit = r.host.hitTest(r.host.superview?.convert(e.locationInWindow, from: nil) ?? e.locationInWindow)
+                #expect(hit?.acceptsFirstMouse(for: e) == true, "\(String(describing: hit))")
+            }
+            if !r.presenter.handle(mouse: e) { r.window.sendEvent(e) }
+        }
+        await settled()
+    }
+
+    /// A key, pressed and let go; true when the card used it up.
+    @discardableResult
+    func press(_ chars: String, _ code: UInt16, _ flags: NSEvent.ModifierFlags = []) async -> Bool {
+        var used = false
+        for type in [NSEvent.EventType.keyDown, .keyUp] {
+            let e = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: r.window.windowNumber,
+                                     context: nil, characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code)!
+            if r.presenter.handle(key: e) { used = used || type == .keyDown } else { r.window.sendEvent(e) }
+        }
+        await settled()
+        return used
+    }
+
+    /// What was sent to the page has been answered: a script's answer comes after the events before it. Then the page's
+    /// own messages have come.
+    func settled() async {
+        _ = await js("1")
+        await r.settle(120)
+    }
+
+    /// Something at a fixed place of a page: 200 × 40 points, row by row from the top.
+    static func at(_ row: Int) -> String { "position:absolute;left:0;top:\(row * 50)px;width:200px;height:40px;display:block" }
+}
+
+/// HTML in the card: the page itself, with controls that work although Zembil is never active (the owner, 2026-12-21).
+@MainActor
+@Suite("Smart card: a page", .serialized)
+struct PageTests {
+    // MARK: which body
+
+    @Test func htmlOpensAsAPageUnlessALineIsNamed() async throws {
+        let p = PageRig(), r = p.r
+        for name in ["a.html", "b.htm", "c.xhtml", "D.HTML"] {
+            await r.open(r.scratch.put(name, "<html xmlns='http://www.w3.org/1999/xhtml'><head><title>t</title></head><body><p>bir</p></body></html>"))
+            #expect(p.web != nil && r.presenter.codeView == nil, "\(name): \(r.presenter.describe)")
+            #expect(r.presenter.describe.contains("kind=page"), "\(name): \(r.presenter.describe)")
+            #expect(r.buttons == ["mode", "browser", "finder", "close"], "\(name): \(r.buttons)")
+        }
+        // A mention with a line is about the text.
+        await r.open(r.scratch.put("uzun.html", String(repeating: "<p>satir</p>\n", count: 80)), line: 42)
+        #expect(p.web == nil && r.presenter.codeView != nil)
+        #expect(r.card.header.line == "42")
+        #expect(r.buttons == ["mode", "edit", "editor", "wrap", "finder", "close"])
+        // Not text, whatever its name says.
+        await r.open(r.scratch.put("ikili.html", Data([0, 1, 2, 3, 0, 255])))
+        #expect(p.web == nil && r.presenter.describe.contains("kind=other"))
+    }
+
+    @Test func viewAndSourceSwitch() async {
+        let p = PageRig(), r = p.r
+        await p.open("<title>t</title><p>bir")
+        #expect(r.presenter.press("source"))
+        await r.until { r.presenter.codeView?.string.isEmpty == false }
+        #expect(p.web == nil && r.presenter.codeView?.string == "<title>t</title><p>bir")
+        #expect(r.presenter.press("view"))
+        #expect(await p.until("document.title", is: "t"))
+        #expect(r.presenter.codeView == nil)
+        #expect(r.presenter.press("browser"))
+        #expect(p.acted == ["openInBrowser sayfa.html"])
+    }
+
+    // MARK: controls
+
+    @Test func theFirstClickOnAButtonRunsItsScript() async {
+        let p = PageRig()
+        await p.open("<button style='\(PageRig.at(0))' onclick='window.hits = (window.hits || 0) + 1'>x</button>")
+        await p.click(50, 20)
+        #expect(await p.until("window.hits", is: "1"))
+        await p.click(50, 20)
+        #expect(await p.until("window.hits", is: "2"))
+    }
+
+    @Test func aFormTakesTyping() async {
+        let p = PageRig()
+        await p.open("<input id=a style='\(PageRig.at(0))'><input id=b style='\(PageRig.at(1))'><input id=c type=checkbox style='\(PageRig.at(2))'>")
+        await p.click(50, 20)
+        for (c, code) in [("e", 14), ("s", 1), (" ", 49), ("k", 40)] as [(String, UInt16)] { #expect(await !p.press(c, code)) }
+        await p.press("\t", 48)
+        await p.press("i", 34)
+        // (Tab stops at a tick box only where the Mac's "Keyboard navigation" is on.)
+        await p.click(8, 110)
+        let form = await p.js("a.value + '|' + b.value + '|' + c.checked")
+        #expect(form == "es k|i|true", "\(form)")
+        #expect(p.r.pane.keys.isEmpty && p.r.presenter.isCardOpen)
+    }
+
+    // MARK: keys
+
+    @Test func beforeAClickIntoItThePageIsACardLikeAnyOther() async {
+        let p = PageRig(), r = p.r
+        let tall = "<body style='height:5000px'><script>addEventListener('keydown', e => { window.keys = (window.keys || '') + e.key })</script>"
+        await p.open(tall)
+        // The terminal has the keys.
+        #expect(await !p.press(" ", 49))
+        #expect(r.pane.keys == [" "] && r.presenter.isCardOpen)
+        // The header was clicked: the card has them.
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        #expect(r.card.header.status == Strings.spaceEscCloses)
+        #expect(await p.press("\u{F701}", 125))
+        #expect(await p.until("scrollY > 20 && scrollY < 200"))
+        let line = await p.js("scrollY")
+        #expect(await p.press("\u{F72D}", 121))
+        #expect(await p.until("scrollY > \(line) + 200"))
+        #expect(await p.press("\u{F72B}", 119))
+        #expect(await p.until("scrollY + innerHeight >= 4990"))
+        #expect(await p.press("\u{F729}", 115))
+        #expect(await p.until("scrollY", is: "0"))
+        #expect(await p.js("window.keys") == "undefined", "the page hears none of them")
+        #expect(await p.press(" ", 49))
+        #expect(!r.presenter.isCardOpen)
+        await p.open(tall)
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!r.presenter.isCardOpen)
+    }
+
+    @Test func afterAClickIntoItThePageHasTheKeys() async {
+        let p = PageRig(), r = p.r
+        let page = "<body style='height:5000px'><script>addEventListener('keydown', e => { window.keys = (window.keys || '') + e.key + ',' })</script>"
+        await p.open(page)
+        await p.click(300, 300)
+        #expect(r.presenter.hasKeys && r.card.header.status != Strings.spaceEscCloses, "\(r.presenter.describe)")
+        for (c, code) in [("q", 12), (" ", 49), ("\u{F701}", 125), ("\t", 48)] as [(String, UInt16)] { #expect(await !p.press(c, code)) }
+        #expect(await p.js("window.keys") == "q, ,ArrowDown,Tab,")
+        #expect(r.presenter.isCardOpen && r.presenter.hasKeys && r.pane.keys.isEmpty)
+        // The card's own stay the card's.
+        #expect(await p.press("o", 31, .command))
+        #expect(await p.press("r", 15, [.command, .option]))
+        #expect(p.acted == ["openInEditor sayfa.html", "revealInFinder sayfa.html"])
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!r.presenter.isCardOpen && r.window.firstResponder === r.pane)
+        await p.open(page)
+        await p.click(300, 300)
+        #expect(await p.press("w", 13, .command))
+        #expect(!r.presenter.isCardOpen)
+    }
+
+    @Test func theEditKeysWorkInThePage() async throws {
+        let p = PageRig()
+        await p.open("<input id=a value='bir iki' style='\(PageRig.at(0))'>")
+        await p.click(50, 20)
+        #expect(await p.press("a", 0, .command))
+        #expect(await p.until("a.selectionStart + '-' + a.selectionEnd", is: "0-7"))
+        // ⌘C, ⌘X and ⌘V would touch the general pasteboard: that they find the page is enough here.
+        let web = try #require(p.web)
+        #expect(p.r.window.firstResponder === web)
+        for edit in [#selector(NSText.copy(_:)), #selector(NSText.cut(_:)), #selector(NSText.paste(_:))] { #expect(web.responds(to: edit)) }
+        await p.press("z", 6)
+        #expect(await p.until("a.value", is: "z"))
+        #expect(await p.press("z", 6, .command))
+        #expect(await p.until("a.value", is: "bir iki"))
+    }
+
+    @Test func aScriptCannotTakeTheKeys() async {
+        let p = PageRig(panel: BodyPanel(contentRect: CGRect(x: -30000, y: 0, width: 1200, height: 700))), r = p.r
+        await p.open("<input id=a autofocus><script>window.focus(); a.focus(); setInterval(() => { a.blur(); a.focus() }, 30)</script>")
+        await r.settle(400)
+        #expect(r.window.firstResponder === r.pane && !r.presenter.hasKeys && !r.window.isKeyWindow, "\(r.presenter.describe)")
+        #expect(await !p.press("x", 7))
+        #expect(r.pane.keys == ["x"])
+        #expect(await p.js("a.value") == "")
+    }
+
+    // MARK: the network
+
+    /// Everything a page can ask for, from this computer only.
+    static func hungry(_ port: UInt16) -> String {
+        let net = "http://127.0.0.1:\(port)"
+        return """
+        <link rel=preconnect href="\(net)"><link rel=stylesheet href="\(net)/a.css"><script src="\(net)/a.js"></script>
+        <style>@import url(\(net)/b.css); p { background: url("\(net)/bg.png") }</style><p>bir</p>
+        <img src="\(net)/i.png"><video src="\(net)/v.mp4" autoplay muted></video><iframe src="\(net)/frame"></iframe>
+        <script>
+        fetch('\(net)/fetch').catch(() => 0); navigator.sendBeacon('\(net)/beacon', 'x'); new EventSource('\(net)/events');
+        try { new WebSocket('ws://127.0.0.1:\(port)/socket') } catch (e) {}
+        try { new Worker(URL.createObjectURL(new Blob(["fetch('\(net)/worker')"]))) } catch (e) {}
+        </script>
+        """
+    }
+
+    @Test func theNetworkIsClosedUntilLoadIsPressed() async throws {
+        let server = try await Loopback(), p = PageRig(), r = p.r
+        await p.open(Self.hungry(server.port))
+        await r.settle(700)
+        #expect(server.connections == 0, "\(server.requests)")
+        #expect(await p.js("typeof RTCPeerConnection") == "undefined", "its way out is not one the block list knows")
+        #expect(r.card.noteText == "This page loads content from the internet")
+        #expect(r.card.noteButtons.map(\.title) == ["Load"])
+        // The note is no question: the keys of the card stay what they are.
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        r.card.noteButtons.first?.fire()
+        #expect(await p.until("window.fromNet >= 1"))
+        #expect(await p.until("getComputedStyle(document.body).color", is: "rgb(1, 2, 3)"))
+        #expect(server.requests.contains("/a.js") && server.requests.contains("/a.css"))
+        #expect(r.card.noteText == nil)
+        // Another card asks again.
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!r.presenter.isCardOpen)
+        await r.settle(500)
+        let before = server.connections
+        await p.open(Self.hungry(server.port), "ikinci.html")
+        await r.settle(700)
+        #expect(server.connections == before && r.card.noteText != nil, "\(before) \(server.requests)")
+        // Esc closes the card, not only its note.
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!r.presenter.isCardOpen)
+    }
+
+    @Test func aPageOfThisMacAloneSaysNothing() async {
+        let p = PageRig()
+        p.r.scratch.put("stil.css", "p { color: rgb(4, 5, 6) }")
+        p.r.scratch.put("kod.js", "window.here = 'evet'")
+        await p.open("""
+        <link rel=stylesheet href="stil.css"><script src="./kod.js"></script><link rel=canonical href="https://example.com/">
+        <svg xmlns="http://www.w3.org/2000/svg"></svg><p id=t>bir <a href="https://example.com">bag</a></p>
+        """)
+        #expect(await p.until("window.here", is: "evet"))
+        #expect(await p.js("getComputedStyle(t).color") == "rgb(4, 5, 6)")
+        #expect(p.r.card.noteText == nil)
+    }
+
+    // MARK: leaving the page
+
+    @Test func aScriptCannotLeaveThePageOrOpenTheBrowser() async throws {
+        let server = try await Loopback(), p = PageRig()
+        p.r.scratch.put("baska.html", "<title>baska</title>")
+        let net = "http://127.0.0.1:\(server.port)/out"
+        let url = await p.open("""
+        <title>ilk</title><meta http-equiv=refresh content="0;url=\(net)"><a id=web href="\(net)">w</a><a id=file href="baska.html">f</a>
+        <a id=blank target=_blank href="\(net)">b</a><form id=form action="\(net)"><input name=a></form>
+        <button style='\(PageRig.at(3))' onclick="go()">x</button>
+        <script>
+        function go() {
+          for (const id of ['web', 'file', 'blank']) document.getElementById(id).click()
+          window.open('\(net)'); form.submit(); location.href = '\(net)'
+        }
+        go()
+        </script>
+        """, when: "document.title == 'ilk'") // WebKit never calls a page complete that sends itself away
+        await p.r.settle(500)
+        // Not even while the person clicks something else.
+        await p.click(50, 170)
+        await p.r.settle(500)
+        // (WebKit itself may connect to a server on this Mac for a script's click, and asks it for nothing: see the next test.)
+        #expect(p.acted.isEmpty && !server.requests.contains { $0 != "?" }, "\(p.acted) \(server.requests)")
+        #expect(p.shown == "sayfa.html")
+        #expect(p.web?.url?.path == url.path)
+        #expect(await p.js("document.title") == "ilk")
+        #expect(await p.js("[alert('a'), confirm('b'), prompt('c')].join()") == ",false,", "script dialogs do nothing")
+    }
+
+    /// WebKit connects to the host of a link a script clicks before it asks whether the page may go there, past the block
+    /// list. A closed page's connections end on this Mac, their hosts' names with them.
+    @Test func whatWebKitConnectsBeforeItAsksGoesNowhere() async throws {
+        let server = try await Loopback(), p = PageRig(), before = PageBody.deadEnd
+        PageBody.deadEnd = .hostPort(host: "127.0.0.1", port: .init(rawValue: server.port)!)
+        defer { PageBody.deadEnd = before }
+        await p.open("<script>const a = document.createElement('a'); a.href = 'https://zembil-test.invalid/x'; a.click()</script>")
+        await p.r.until(5) { server.connections > 0 }
+        #expect(server.connections > 0 && p.acted.isEmpty, "\(server.connections) \(p.acted)")
+        #expect("\(before)" == "127.0.0.1:9")
+    }
+
+    @Test func linksGoWhereTheirKindGoes() async {
+        let p = PageRig(), r = p.r
+        r.scratch.put("alt/index.html", "<title>alt</title>")
+        r.scratch.put("notlar.txt", "bir\n")
+        let page = """
+        <title>ilk</title><body style='margin:0;height:4000px'>
+        <a style='\(PageRig.at(0))' href='#derin'>0</a><a style='\(PageRig.at(1))' href='https://example.com/a?b=1'>1</a>
+        <a style='\(PageRig.at(2))' href='mailto:a@example.com'>2</a><a style='\(PageRig.at(3))' href='zembil-test://x'>3</a>
+        <a style='\(PageRig.at(4))' href='yok.html'>4</a><a style='\(PageRig.at(5))' href='https://example.com/' onclick='return false'>5</a>
+        <a style='\(PageRig.at(6))' target=_blank href='https://example.com/yeni'>6</a>
+        <a style='\(PageRig.at(7))' href='notlar.txt'>7</a><p id=derin style='position:absolute;top:2000px'>x
+        """
+        await p.open(page, "alt/ana.html")
+        // Nothing to open, a missing file, a click the page keeps for itself.
+        for row in [2, 3, 4, 5] { await p.click(50, CGFloat(row * 50 + 20)) }
+        #expect(p.acted.isEmpty && p.shown == "ana.html")
+        await p.click(50, 70)
+        #expect(p.acted == ["openInBrowser https://example.com/a?b=1"])
+        await p.click(50, 320)
+        #expect(p.acted.last == "openInBrowser https://example.com/yeni" && p.acted.count == 2)
+        #expect(p.shown == "ana.html" && r.presenter.isCardOpen)
+        // An anchor scrolls.
+        await p.click(50, 20)
+        #expect(await p.until("scrollY > 1500"))
+        #expect(p.shown == "ana.html")
+    }
+
+    @Test func aLinkToAFileShowsItInTheCard() async throws {
+        let p = PageRig(), r = p.r
+        r.scratch.put("alt/index.html", "<title>alt</title>")
+        r.scratch.put("ust.html", "<title>ust</title>")
+        r.scratch.put("notlar.txt", "bir\n")
+        await p.open("<a style='\(PageRig.at(0))' href='alt/index.html#x'>0</a>")
+        await p.click(50, 20)
+        #expect(await p.until("document.title", is: "alt"))
+        #expect(p.shown == "index.html" && r.card.header.name.stringValue == "index.html")
+        #expect(r.card.header.folder.stringValue.hasSuffix("/alt"), "\(r.card.header.folder.stringValue)")
+        // The keys were the page's: they are the card's now, not nobody's.
+        #expect(r.presenter.hasKeys)
+        // Outside the page's own folder, where WebKit itself refuses to go; also into a new window.
+        for target in ["", "target=_blank"] {
+            await p.open("<a style='\(PageRig.at(0))' \(target) href='../ust.html'>0</a>", "alt/ana.html")
+            await p.click(50, 20)
+            #expect(await p.until("document.title", is: "ust"), "\(target): \(r.presenter.describe)")
+            #expect(p.shown == "ust.html")
+        }
+        await p.open("<a style='\(PageRig.at(0))' href='notlar.txt'>0</a>")
+        await p.click(50, 20)
+        await r.until { r.presenter.codeView != nil }
+        #expect(p.shown == "notlar.txt" && r.presenter.codeView != nil)
+    }
+
+    // MARK: the file changes
+
+    @Test func aNewVersionKeepsTheScrollPosition() async {
+        let p = PageRig()
+        // Its own script takes the page to the top, as a focus() in it would.
+        func page(_ title: String) -> String { "<title>\(title)</title><body style='height:6000px'><input id=a><script>a.focus()</script>" }
+        let url = await p.open(page("ilk"))
+        await p.r.settle(500) // the field has scrolled to itself
+        _ = await p.js("scrollTo(0, 2500)")
+        await p.r.settle(200)
+        #expect(await p.js("scrollY") == "2500")
+        p.r.scratch.replace(url, with: page("yeni"))
+        #expect(await p.until("document.title", is: "yeni"))
+        let kept = await p.until("scrollY", is: "2500", 5), at = await p.js("scrollY + ' of ' + document.scrollingElement.scrollHeight")
+        #expect(kept, "\(at)")
+        // Shorter than that: as far down as it goes.
+        p.r.scratch.replace(url, with: "<title>kisa</title><p>bir")
+        #expect(await p.until("document.title", is: "kisa"))
+        #expect(await p.until("scrollY", is: "0"))
+    }
+
+    // MARK: editing
+
+    @Test func editingFromTheViewGoesToTheSourceAndBackToTheNewPage() async throws {
+        let p = PageRig(), r = p.r
+        let url = await p.open("<title>ilk</title><p>bir")
+        _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+        // One step, although the text is read off the main thread.
+        r.presenter.edit(atLine: nil)
+        await r.until { r.presenter.isEditing }
+        #expect(r.presenter.isEditing && p.web == nil && r.window.firstResponder === r.presenter.codeView)
+        let code = try #require(r.presenter.codeView)
+        code.insertText("yeni", replacementRange: (code.string as NSString).range(of: "ilk"))
+        // Unsaved: Esc asks, and the page waits for the answer.
+        #expect(await p.press("\u{1b}", 53))
+        #expect(r.presenter.isEditing && r.card.noteButtons.map(\.name) == ["save", "discard"])
+        #expect(r.presenter.press("save"))
+        #expect(await p.until("document.title", is: "yeni"))
+        #expect((try? String(contentsOf: url, encoding: .utf8)) == "<title>yeni</title><p>bir")
+        #expect(!r.presenter.isEditing && r.presenter.hasKeys && r.buttons.contains("browser"))
+        // Saved already: Esc shows the page, the next one closes the card.
+        r.presenter.edit(atLine: nil)
+        await r.until { r.presenter.isEditing }
+        #expect(await p.press("\u{1b}", 53))
+        #expect(await p.until("document.title", is: "yeni"))
+        #expect(r.presenter.hasKeys)
+        #expect(await p.press("\u{1b}", 53))
+        #expect(!r.presenter.isCardOpen && r.window.firstResponder === r.pane)
+    }
+
+    // MARK: the note
+
+    /// The page leaves the note its strip, and in every language the button stays inside, also in the narrowest card.
+    @Test func theNoteAboutTheInternetFits() async throws {
+        let p = PageRig(), r = p.r
+        await p.open("<script src='https://example.com/a.js'></script><p>bir")
+        let web = try #require(p.web)
+        for code in AppLanguages.codes {
+            LanguageScope.$code.withValue(code) {
+                let load = PillButton("load", title: Strings.load, primary: true)
+                r.card.note(Strings.internet, buttons: [load])
+                for width in [520, SmartCardPresenter.narrowest, SmartCardPresenter.smallest.width] {
+                    r.card.setFrameSize(NSSize(width: width, height: 400))
+                    r.card.layoutSubtreeIfNeeded()
+                    r.card.capsule.layoutSubtreeIfNeeded()
+                    let label = r.card.capsule.subviews.compactMap { $0 as? NSTextField }.first
+                    let words = label?.frame ?? .zero
+                    #expect(words.maxX <= load.frame.minX && load.frame.maxX <= r.card.capsule.bounds.maxX - 4, "\(code) \(width): \(words) \(load.frame) in \(r.card.capsule.bounds)")
+                    #expect(r.card.convert(web.bounds, from: web).maxY <= r.card.capsule.frame.minY, "\(code) \(width)")
+                    if width == 520 { #expect(words.width >= (label?.attributedStringValue.size().width ?? 999), "\(code): \(words)") }
+                }
+            }
+        }
+    }
+
+    @Test func addressesWithoutASchemeLoadToo() async throws {
+        let server = try await Loopback(), p = PageRig()
+        p.r.scratch.put("stil.css", "p { color: rgb(4, 5, 6) }")
+        await p.open("<link rel=stylesheet href='stil.css'><p id=t>bir</p><script src='//127.0.0.1:\(server.port)/a.js'></script>")
+        await p.r.settle(300)
+        #expect(server.connections == 0 && p.r.card.noteText != nil)
+        p.r.card.noteButtons.first?.fire()
+        // https: is put in front of them; this server speaks only http, so its answer ends there.
+        await p.r.until(5) { server.connections > 0 }
+        #expect(server.connections > 0)
+        #expect(await p.until("getComputedStyle(t).color", is: "rgb(4, 5, 6)"), "the page's own folder still answers")
+    }
+
+    // MARK: never unseen
+
+    /// Real films start helper processes that a virtual machine without a graphics card may not have (docs/ci.md).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] == nil))
+    func outOfSightAFilmInThePageStops() async throws {
+        let p = PageRig()
+        p.r.scratch.put("film.mp4", try Data(contentsOf: Rig.fixture("silent.mp4")))
+        await p.open("""
+        <button style='\(PageRig.at(0))' onclick='v.play()'>x</button><button style='\(PageRig.at(1))' onclick='1'>y</button>
+        <video id=v loop muted autoplay src=film.mp4 style='position:absolute;top:150px;width:200px'></video>
+        <script>v.play().catch(e => { window.no = e.name })</script>
+        """)
+        #expect(await p.until("window.no", is: "NotAllowedError"))
+        #expect(await p.js("v.paused") == "true", "nothing starts by itself")
+        await p.click(50, 20)
+        #expect(await p.until("v.currentTime > 0.1 && !v.paused"))
+        p.r.presenter.stopPlaying()
+        #expect(await p.until("v.paused"))
+        // Nor by a script while nobody sees it, nor by itself afterwards.
+        await p.r.settle(200)
+        #expect(await p.js("(v.play().catch(() => 0), 1)") == "1")
+        await p.r.settle(400)
+        #expect(await p.js("v.paused") == "true")
+        await p.click(50, 70)
+        await p.r.settle(400)
+        #expect(await p.js("v.paused") == "true")
+        await p.click(50, 20)
+        #expect(await p.until("!v.paused"), "back in sight, a click plays it")
+    }
+
+    /// By the names WebKit calls: under another name it never asks the card, and shows its own question.
+    @Test func cameraMicrophoneAndLocationAreAnsweredByTheCard() async throws {
+        let p = PageRig()
+        await p.open("<p>x</p>")
+        let delegate = try #require(p.web?.uiDelegate as? NSObject)
+        #expect(delegate.responds(to: Selector(("webView:requestMediaCapturePermissionForOrigin:initiatedByFrame:type:decisionHandler:"))))
+        if #available(macOS 27.0, *) {
+            #expect(delegate.responds(to: Selector(("webView:requestGeolocationPermissionForOrigin:initiatedByFrame:decisionHandler:"))))
+        }
+    }
+
+    @Test func closingLetsThePageGo() async {
+        let p = PageRig()
+        weak var web: WKWebView?
+        await p.open("<p>bir")
+        web = p.web
+        #expect(web != nil)
+        p.r.presenter.close()
+        await p.r.until(6) { web == nil }
+        #expect(web == nil)
+    }
+}
+
+/// What an HTML file's text says about the internet, and where a step out of a page leads: no web view needed.
+@Suite("Smart card: a page's addresses")
+struct PageSourceTests {
+    @Test(arguments: [
+        "<script src=\"https://cdn.example.com/x.js\"></script>", "<SCRIPT SRC=http://example.com/x.js></SCRIPT>", "<img src='//example.com/a.png'>",
+        "<img srcset='a.png 1x, https://example.com/b.png 2x'>", "<video poster=\"https://example.com/p.jpg\"></video>", "<object data='https://example.com/x'></object>",
+        "<link href='https://fonts.example.com/css' rel='stylesheet'>", "<link rel=\"icon\" href=\"//example.com/i.png\">", "<svg><image href='https://example.com/a.png'/></svg>",
+        "<style>@import \"https://example.com/a.css\";</style>", "<style>@import url(//example.com/a.css);</style>", "<p style='background: url( \"https://example.com/a.png\" )'>",
+        "<script type=module>import { a, b } from 'https://esm.example.com/x'</script>", "<script type=module>import('https://esm.example.com/x')</script>",
+        "<script type=module>import \"https://esm.example.com/x\"</script>", "<script type=\"importmap\">{ \"imports\": { \"x\": \"https://esm.example.com/x\" } }</script>",
+        "<script>fetch('https://api.example.com/x')</script>", "<script>new WebSocket(\"wss://example.com\")</script>",
+    ]) func theInternet(_ html: String) { #expect(PageSource.refersToInternet("<!doctype html><title>t</title>\n" + html + "\n<p>son"), "\(html)") }
+
+    @Test(arguments: [
+        "<a href='https://example.com'>bag</a>", "<link rel=canonical href='https://example.com/'>", "<html xmlns='http://www.w3.org/1999/xhtml'>",
+        "<script src='a.js'></script><img src='../resim.png'><img src='data:image/png;base64,AA//BB'>", "<!-- <script src='https://example.com/x.js'></script> -->",
+        "<script>// src nedir\nlet a = 1 // https://example.com</script>", "<p>https://example.com adresine bak", "<style>p { background: url(resim.png) }</style>",
+        "<script type=module>import a from './a.js' // https://example.com</script>", "<form action='https://example.com/x'></form>",
+    ]) func thisMacAlone(_ html: String) { #expect(!PageSource.refersToInternet(html), "\(html)") }
+
+    @Test func addressesGetTheirScheme() {
+        #expect(PageSource.withSchemes("<img src=\"//a.example/x.png\"><a href='//b.example'>b</a><p>a // b") == "<img src=\"https://a.example/x.png\"><a href='https://b.example'>b</a><p>a // b")
+        #expect(PageSource.withSchemes("<img src='https://a.example/x.png'><img src='a//b.png'>") == nil)
+    }
+
+    @Test func stepsOutOfAPage() throws {
+        let scratch = Scratch()
+        let page = scratch.put("a/sayfa.html", "x"), other = scratch.put("b/öteki sayfa.html", "x")
+        func step(_ url: String, clicked: Bool = true, inFrame: Bool = false, network: Bool = false) throws -> PageStep {
+            PageStep.to(try #require(URL(string: url)), from: page, clicked: clicked, inFrame: inFrame, network: network)
+        }
+        let here = page.absoluteString, there = other.absoluteString
+        // The page itself, whoever asks.
+        for clicked in [true, false] { for url in [here, here + "#alt", here + "?a=1"] { #expect(try step(url, clicked: clicked) == .stay) } }
+        #expect(try step(there) == .show(other) && step(there, clicked: false) == .nothing)
+        #expect(try step(there + "yok") == .nothing)
+        let folder = scratch.url.appendingPathComponent("b", isDirectory: true)
+        #expect(try step(folder.absoluteString) == .show(folder))
+        // Another computer, by whatever name.
+        #expect(try step("file://sunucu/pay/a.html") == .nothing)
+        for network in [true, false] {
+            #expect(try step("https://example.com/", network: network) == .browser(URL(string: "https://example.com/")!))
+            #expect(try step("HTTP://example.com/", clicked: false, network: network) == .nothing)
+            #expect(try step("https://example.com/", clicked: false, inFrame: true, network: network) == (network ? .stay : .nothing))
+        }
+        for url in ["mailto:a@example.com", "zembil-test://x", "javascript:alert(1)", "ftp://example.com/a", "x-apple.systempreferences:", "about:blank", "data:text/html,x"] {
+            #expect(try step(url) == .nothing, "\(url)")
+        }
+        for url in ["about:srcdoc", "data:text/html,x", "blob:null/1", there] { #expect(try step(url, clicked: false, inFrame: true) == .stay, "\(url)") }
+        #expect(try step("zembil-test://x", clicked: false, inFrame: true, network: true) == .nothing)
+    }
+}
+
+/// Pictures, when asked for (ZEMBIL_CARD_PICTURES=DIR), in Turkish: a page with a button, a form and a chart in View and in
+/// Source, the note about the internet, and a PDF.
+@MainActor
+@Suite("Smart card: page and PDF pictures", .serialized)
+struct PagePictureTests {
+    static let page = """
+    <!doctype html>
+    <html lang="tr">
+    <head>
+      <meta charset="utf-8">
+      <title>Haftalık satışlar</title>
+      <style>
+        body { font: 15px -apple-system; margin: 26px 30px; color: #23211d; background: #fbf8f1 }
+        h1 { font-size: 24px; margin: 0 0 2px } p { margin: 0 0 18px; color: #6b665c }
+        svg { width: 100%; height: 190px } text { font: 12px -apple-system; fill: #6b665c; text-anchor: middle }
+        .satir { display: flex; gap: 10px; margin-top: 18px; align-items: center }
+        input, select, button { font: inherit; padding: 7px 11px; border: 1px solid #d5cfc0; border-radius: 8px; background: #fff }
+        button { background: #1f6f5c; color: #fff; border: 0 } input[type=text] { flex: 1 }
+      </style>
+    </head>
+    <body>
+      <h1>Haftalık satışlar</h1>
+      <p>Kahve ve çay, kilogram</p>
+      <svg viewBox="0 0 560 190"></svg>
+      <div class="satir"><button onclick="ciz(1.2)">Yeniden hesapla</button><label><input type="checkbox" checked> İadeleri düş</label></div>
+      <div class="satir"><input type="text" value="Şubat sayımı"><select><option>İstanbul</option><option>Çorum</option></select><button>Kaydet</button></div>
+      <script>
+        const gunler = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], kilo = [42, 55, 38, 61, 74, 96, 83]
+        function ciz(kat) {
+          document.querySelector('svg').innerHTML = kilo.map((k, i) => {
+            const b = k * kat * 1.25, x = 20 + i * 76
+            return `<rect x="${x}" y="${165 - b}" width="52" height="${b}" rx="5" fill="#1f6f5c"/><text x="${x + 26}" y="${157 - b}">${Math.round(k * kat)}</text><text x="${x + 26}" y="184">${gunler[i]}</text>`
+          }).join('')
+        }
+        ciz(1)
+      </script>
+    </body>
+    </html>
+    """
+
+    static func report() -> Data {
+        let data = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &box, nil)!
+        for page in 1 ... 3 {
+            context.beginPDFPage(nil)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+            NSAttributedString(string: page == 1 ? "Yıllık değerlendirme" : "Bölüm \(page)", attributes: [.font: NSFont.systemFont(ofSize: 28, weight: .bold)]).draw(at: CGPoint(x: 56, y: 750))
+            let words = String(repeating: "Bu yıl üç yeni şube açıldı; İzmir ve Çanakkale'deki satışlar beklenenin üzerinde gerçekleşti. Ağustos ayındaki düşüş, tatil dönemine denk geldiği için olağan karşılandı. ", count: 5)
+            NSAttributedString(string: words, attributes: [.font: NSFont.systemFont(ofSize: 13.5)]).draw(in: CGRect(x: 56, y: 470, width: 483, height: 260))
+            NSColor(srgbRed: 0.12, green: 0.44, blue: 0.36, alpha: 1).setFill()
+            for i in 0 ..< 9 { CGRect(x: 60 + CGFloat(i) * 53, y: 260, width: 36, height: 50 + CGFloat(i * 41 % 130)).fill() }
+            NSGraphicsContext.restoreGraphicsState()
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return data as Data
+    }
+
+    @Test func pictures() async throws {
+        guard let dir = ProcessInfo.processInfo.environment["ZEMBIL_CARD_PICTURES"] else { return }
+        for dark in [true, false] {
+            let p = PageRig(), r = p.r
+            r.presenter.theme = dark ? .wombat : .gun
+            r.window.setContentSize(NSSize(width: 1640, height: 900)) // a card of 656 pt, where the keys pill has room
+            r.window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            func write(_ name: String) async throws {
+                await r.settle(400)
+                await (r.presenter.card?.body as? PageBody)?.drawStill()
+                try LanguageScope.$code.withValue("tr") {
+                    r.presenter.refreshStyle()
+                    // The note's words were taken when it was shown.
+                    if !r.card.noteButtons.isEmpty { r.card.note(Strings.internet, buttons: [PillButton("load", title: Strings.load, primary: true)]) }
+                    r.card.layoutSubtreeIfNeeded()
+                    r.card.header.layoutSubtreeIfNeeded()
+                    r.card.capsule.layoutSubtreeIfNeeded()
+                    try FolderCardTests().write(r, to: URL(fileURLWithPath: dir).appendingPathComponent("card-\(name)-tr-\(dark ? "dark" : "light").png"), dark: dark)
+                }
+            }
+            await p.open(Self.page, "satislar.html")
+            await p.click(300, 30)
+            try await write("page-view")
+            #expect(r.presenter.press("source"))
+            await r.until { r.presenter.codeView?.string.isEmpty == false }
+            try await write("page-source")
+            await p.open(Self.page.replacingOccurrences(of: "<style>", with: "<link rel=\"stylesheet\" href=\"https://example.com/tema.css\">\n  <style>"), "tema.html")
+            try await write("page-internet")
+            await r.open(r.scratch.put("degerlendirme.pdf", Self.report()))
+            _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
+            try await write("pdf")
+        }
+    }
+}

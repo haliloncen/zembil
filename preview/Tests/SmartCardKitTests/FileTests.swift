@@ -24,9 +24,11 @@ final class Scratch {
     }
 
     /// As editors and Claude Code write: a new file beside it, renamed over it.
-    func replace(_ u: URL, with text: String) {
+    func replace(_ u: URL, with text: String) { replace(u, with: Data(text.utf8)) }
+
+    func replace(_ u: URL, with data: Data) {
         let t = u.deletingLastPathComponent().appendingPathComponent(".tmp-\(UUID().uuidString)")
-        try? Data(text.utf8).write(to: t)
+        try? data.write(to: t)
         _ = rename(t.path, u.path)
     }
 

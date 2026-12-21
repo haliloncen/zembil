@@ -67,7 +67,9 @@ final class CardCapsule: NSView {
         super.layout()
         surface.frame = bounds
         let lh = label.attributedStringValue.size().height
-        let lw = ceil(label.attributedStringValue.size().width) + 6
+        // In a card narrower than the note the words give way, never the buttons.
+        let words = buttons.isEmpty ? 28 : 14 + 8 + buttons.reduce(0) { $0 + $1.intrinsicContentSize.width + 6 }
+        let lw = min(ceil(label.attributedStringValue.size().width) + 6, max(0, bounds.width - words))
         label.frame = CGRect(x: buttons.isEmpty ? (bounds.width - lw) / 2 : 14, y: (bounds.height - lh) / 2, width: lw, height: lh)
         var x = label.frame.maxX + 8
         for b in buttons {
