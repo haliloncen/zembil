@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -32,10 +32,29 @@ How paths are found and checked, and the hints you see when you point at one: [S
 | Markdown, CSV and TSV | **View** shows it rendered (CSV and TSV as a table of up to 1,000 rows). **Source** shows the text. |
 | Files over 12 MB | The last 5,000 lines, or the 5,000 lines around the line that was named. Read-only. |
 | Pictures | The picture, at the card's width. |
-| PDF, audio, video and other files | A preview from macOS Quick Look. |
+| Video and sound | A player with a play button, the time, a track to click or drag, and mute. Nothing plays until you press play. |
+| PDF | The pages, to scroll, zoom and select text in. Web links open in your browser. A locked PDF asks for its password. |
+| Web pages (HTML) | **View** shows the page, and its buttons, forms and scripts work. **Source** shows the text. |
+| Office documents and other files | A preview from macOS Quick Look. |
 | Folders | The newest 12 entries with their size and age, then how many more there are. Hidden files are left out. Double-click an entry to open it in the same card. |
 
 The card wears your terminal's theme and font.
+
+## Video and sound
+
+Click the play button or the picture to play, and again to pause. Once the card has the keys, <kbd>Space</kbd> plays and pauses, <kbd>←</kbd> and <kbd>→</kbd> move 5 seconds back and forward, and <kbd>M</kbd> mutes.
+
+A video never plays out of sight. When you hide the panel it pauses, and it is at the same place when the panel comes back. Closing the card stops it, and so does going to another tab.
+
+Formats that macOS cannot play, such as WebM and MKV, show a Quick Look preview instead.
+
+## Web pages
+
+An HTML file from your disk works in the card as it does in a browser: you can press its buttons, fill in its forms and play its videos. When the command named a line (`index.html:42`), the card opens at that line in **Source**.
+
+- **Nothing from the internet by itself.** When a page refers to the internet, the card says **This page loads content from the internet** and loads nothing until you click **Load**. A page can read only the files in its own folder.
+- **Links** to web addresses open in your browser. A link to another file on your disk opens in the card.
+- **Keys**: click into the page and it takes the keys, so you can type in its fields. <kbd>Esc</kbd> closes the card.
 
 ## Size, wrapping and place
 
@@ -48,7 +67,7 @@ The card wears your terminal's theme and font.
 
 The card takes no keys until you click it. Until then everything you type goes to the program in the terminal, as before, and the card's header says **Keys in terminal**. So a card never takes a key that Claude Code or your shell was waiting for.
 
-Click the card and its header says **Space · Esc closes**. (A narrow card has no room for these words.) Now the keys are the card's. While you are not editing, they do this:
+Click the card and its header says **Space · Esc closes**, or **Space plays · Esc closes** on a video or a sound. (A narrow card has no room for these words.) Now the keys are the card's. While you are not editing, they do this:
 
 | Keys | What they do |
 |---|---|
@@ -57,7 +76,8 @@ Click the card and its header says **Space · Esc closes**. (A narrow card has n
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copy, select all |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Wrap long lines, or not |
 | <kbd>⌘</kbd><kbd>O</kbd> | Open the file in your editor |
-| <kbd>Space</kbd> or <kbd>Esc</kbd> | Close the card |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Show the file in Finder |
+| <kbd>Space</kbd> or <kbd>Esc</kbd> | Close the card (with a video or a sound, <kbd>Space</kbd> plays and pauses) |
 | <kbd>Return</kbd> or a letter | Close the card and send the key on to the program |
 | <kbd>⌘</kbd><kbd>W</kbd> | Close the card (not the tab) |
 
@@ -67,8 +87,11 @@ The buttons in the card's header depend on the file:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) opens the file in your editor, at the line. The button keeps this name, but it opens the editor chosen under **Editor for ⌘O** in Settings → **Smart links**.
 - **Open in Preview** for pictures and PDFs.
-- **Show in Finder** for folders, audio, video and other files that are not text.
+- **Open in Browser** for web pages.
+- **Show in Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) for every file and folder: a button with these words, or the round folder button next to **✕**.
 - **✕** closes the card.
+
+In a narrow card the buttons show symbols instead of words. Rest the pointer on one to read what it does.
 
 ## Edit and save
 
@@ -91,6 +114,8 @@ Agents often write to the file you are looking at. The card keeps up:
 - **You press Save anyway:** Zembil does not write over the newer file. The card says **Not saved: newer version on disk**. Reload, then make your change again.
 - **The file was deleted or moved:** the card says **The file is gone**.
 
+A web page, a PDF or a video that changed is loaded again and stays at the same place.
+
 Files over 12 MB are not followed. Open the card again to see new lines.
 
 ## Close the card
@@ -101,4 +126,4 @@ Files over 12 MB are not followed. Open the card again to see new lines.
 
 If you have unsaved changes, the card asks first: **Unsaved changes**, with **Save**, **Discard** and **Cancel**. <kbd>Return</kbd> saves, <kbd>Esc</kbd> cancels. Zembil asks the same before you close the pane or the tab the file came from, and before you quit.
 
-Hiding the panel keeps the card and your edits. They are back when the panel comes down.
+Hiding the panel keeps the card and your edits. They are back when the panel comes down, and a video that was playing is paused.

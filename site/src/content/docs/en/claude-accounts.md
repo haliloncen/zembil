@@ -57,10 +57,11 @@ A switch, by hand or automatic, happens at once, even while Claude is answering.
 
 What a switch does, step by step:
 
-1. Zembil takes the same locks Claude Code uses for its login, so the two never write at the same time.
-2. It saves the current login into that account's copy in your keychain. A login that belongs to no saved account is kept too, never lost.
-3. It puts the chosen account's login where Claude Code keeps it, and changes only the account entry in `~/.claude.json`. Every other byte of that file stays as it was.
-4. It reads both back. If anything fails, it puts the old login back.
+1. Zembil first checks that the chosen account can still sign in, by renewing its login with Anthropic. If Anthropic refuses it, nothing changes and the account shows **Sign in again**.
+2. It takes the same locks Claude Code uses for its login, so the two never write at the same time.
+3. It saves the current login into that account's copy in your keychain. A login that belongs to no saved account is kept too, never lost.
+4. It puts the chosen account's login where Claude Code keeps it, and changes only the account entry in `~/.claude.json`. Every other byte of that file stays as it was.
+5. It reads both back. If anything fails, it puts the old login back.
 
 Zembil never renews the active account's login; Claude Code does that itself, and two programs renewing the same login would cancel each other out.
 
@@ -103,6 +104,15 @@ A few things worth knowing:
 - **A line counts only for the limits an account has.** Some accounts have no 5-hour limit or no weekly limit; they show **No 5-hour limit** or **No weekly limit** instead of a bar.
 - **Going back follows only an automatic switch, and only with By priority.** After you switch by hand, or sign in to another account in Claude Code yourself, Zembil leaves you there.
 - **When every account is at its limit**, Zembil stays where it is and says so in the notch, with how long until the first account has room again.
+
+### When an account cannot be used
+
+Before it switches, Zembil checks the account's login with Anthropic, so auto-switch never moves Claude Code to a login that no longer works.
+
+- **The account's login has run out:** Zembil goes straight on to the next account that fits and tells you: "Switched to Personal · Work has to sign in again".
+- **The check fails for another reason**, such as no connection or a busy server: Zembil tries the same account once more after two seconds, then goes on to the next one. It comes back to that account later, after 30 seconds at first and 10 minutes at most.
+- **The login of the account in use stops working:** Zembil leaves that account too, without waiting for a line. If you sign out yourself with `/logout`, it changes nothing.
+- **No other account can be used:** Zembil stays where it is and says **No other account could be used**.
 
 ## History
 
