@@ -64,7 +64,7 @@ Bên trái mỗi tab có một ký hiệu nhỏ:
 
 Một chấm ở bên phải nghĩa là một chương trình đã rung chuông hoặc gửi thông báo trong lúc bạn không xem tab đó. Tab có chia khung hiện một ký hiệu khung nhỏ cạnh tiêu đề, và các ký hiệu của tab phản ánh khung cấp bách nhất: khung đang chờ bạn đứng đầu, rồi đến khung bị lỗi, rồi đến khung đang làm việc.
 
-Đặt con trỏ lên một tab để xem toàn bộ tiêu đề, thư mục và lệnh đang chạy trong đó.
+Đặt con trỏ lên một tab để xem toàn bộ tiêu đề, thư mục và lệnh đang chạy trong đó. Khi có tác nhân chạy trong tab, dòng đầu tiên cũng nêu tên tác nhân.
 
 ## Tài nguyên
 

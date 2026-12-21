@@ -28,7 +28,7 @@ Kommandon som du kör i Zembil körs som en del av Zembil. Så när ett kommando
 
 ## Det här går över nätverket
 
-Bara två saker, och den andra bara om du slår på den.
+Bara tre saker, och de två sista bara om du ber om dem.
 
 **Uppdateringar.** En gång om dagen frågar Zembil `zembil.halil.works` om det finns en nyare version. Förfrågan berättar för servern vilken version av Zembil du har; den valfria systemprofil som uppdateraren (Sparkle) kan skicka är avstängd. En ny version hämtas från Zembils versioner på GitHub, och Zembil kontrollerar signaturen innan den packas upp. Du kan välja att installera uppdateringar själv: se [Uppdateringar](/sv/docs/updates/).
 
@@ -39,7 +39,9 @@ Bara två saker, och den andra bara om du slår på den.
 
 Zembil förnyar aldrig inloggningen som Claude Code använder; det gör Claude Code själv. Med Claude-konton avstängda läser Zembil ingen inloggning och skickar ingenting till Anthropic. Se [Claude-konton](/sv/docs/claude-accounts/).
 
-Allt annat du ser i Zembil, som notchen, översikten och förhandsvisningskortet, skapas på din Mac.
+**Webbsidor i förhandsvisningskortet**, först när du har klickat på **Läs in**. En HTML-fil som du öppnar i [förhandsvisningskortet](/sv/docs/preview-card/) kan inte nå internet av sig själv. När den hänvisar till internet säger kortet det, och **Läs in** låter just den sidan hämta det den ber om tills du stänger kortet.
+
+Allt annat du ser i Zembil, som notchen, översikten och resten av förhandsvisningskortet, skapas på din Mac.
 
 ## Det här läser Zembil på din Mac
 

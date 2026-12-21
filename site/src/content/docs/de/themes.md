@@ -45,7 +45,7 @@ Unter **Tabtitel** wählst du, wie ein Tab heißt, wenn du ihm selbst keinen Nam
 
 | Wahl | Der Tab zeigt |
 |---|---|
-| **Automatisch** (Standard) | Was darin läuft, mit seinem eigenen Titel oder seinem Befehl, und den Ordner, wenn nichts läuft |
+| **Automatisch** (Standard) | Worum es in der Sitzung eines Agenten geht, oder was sonst darin läuft, mit seinem eigenen Titel oder seinem Befehl; den Ordner, wenn nichts läuft |
 | **Ordner** | Den Namen des Ordners |
 | **Pfad** | Den Pfad des Ordners, von links gekürzt, wenn wenig Platz ist |
 | **Programm** | Den Befehl und den Ordner, etwa `pnpm dev · web`; nur den Ordner, wenn nichts läuft |

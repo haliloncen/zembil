@@ -32,10 +32,29 @@ Cómo se encuentran y comprueban las rutas, y qué pistas ves al apuntar a una: 
 | Markdown, CSV y TSV | **Vista** lo muestra con formato (CSV y TSV como una tabla de hasta 1000 filas). **Código** muestra el texto. |
 | Archivos de más de 12 MB | Las últimas 5000 líneas, o las 5000 líneas alrededor de la línea indicada. Solo lectura. |
 | Imágenes | La imagen, al ancho de la tarjeta. |
-| PDF, audio, vídeo y otros archivos | Una vista previa de Vista rápida de macOS. |
+| Vídeo y sonido | Un reproductor con botón de reproducción, el tiempo, una barra para hacer clic o arrastrar, y un botón para silenciar. Nada se reproduce hasta que tú lo inicias. |
+| PDF | Las páginas, para desplazarte, ampliar y seleccionar texto. Los enlaces web se abren en tu navegador. Un PDF protegido pide su contraseña. |
+| Páginas web (HTML) | **Vista** muestra la página, con sus botones, formularios y scripts en funcionamiento. **Código** muestra el texto. |
+| Documentos de Office y otros archivos | Una vista previa de Vista rápida de macOS. |
 | Carpetas | Las 12 entradas más recientes con su tamaño y antigüedad, y luego cuántas más hay. Los archivos ocultos no aparecen. Haz doble clic en una entrada para abrirla en la misma tarjeta. |
 
 La tarjeta usa el tema y el tipo de letra de tu terminal.
+
+## Vídeo y sonido
+
+Haz clic en el botón de reproducción o en la imagen para reproducir, y otra vez para poner en pausa. Cuando la tarjeta tiene las teclas, <kbd>Space</kbd> reproduce y pone en pausa, <kbd>←</kbd> y <kbd>→</kbd> retroceden y avanzan 5 segundos, y <kbd>M</kbd> silencia.
+
+Un vídeo nunca sigue en marcha sin que lo veas. Cuando ocultas el panel se pone en pausa, y sigue en el mismo punto cuando el panel vuelve. Se detiene al cerrar la tarjeta y también al ir a otra pestaña.
+
+Los formatos que macOS no puede reproducir, como WebM y MKV, muestran en su lugar una vista previa de Vista rápida.
+
+## Páginas web
+
+Un archivo HTML de tu disco funciona en la tarjeta igual que en un navegador: puedes pulsar sus botones, rellenar sus formularios y reproducir sus vídeos. Cuando el comando indicó una línea (`index.html:42`), la tarjeta se abre en esa línea, en **Código**.
+
+- **Nada se carga de internet por sí solo.** Cuando una página remite a internet, la tarjeta dice **Esta página carga contenido de internet** y no carga nada hasta que haces clic en **Cargar**. Una página solo puede leer los archivos de su propia carpeta.
+- **Los enlaces** a direcciones web se abren en tu navegador. Un enlace a otro archivo de tu disco se abre en la tarjeta.
+- **Teclas**: haz clic dentro de la página y las teclas serán suyas, así que puedes escribir en sus campos. <kbd>Esc</kbd> cierra la tarjeta.
 
 ## Tamaño, ajuste de líneas y posición
 
@@ -48,7 +67,7 @@ La tarjeta usa el tema y el tipo de letra de tu terminal.
 
 La tarjeta no recibe ninguna tecla hasta que haces clic en ella. Hasta entonces, todo lo que escribes va al programa de la terminal, como antes, y la cabecera de la tarjeta dice **Teclas al terminal**. Así, una tarjeta nunca se queda con una tecla que Claude Code o tu shell estaban esperando.
 
-Haz clic en la tarjeta y su cabecera dirá **Espacio · Esc cierra**. (Una tarjeta estrecha no tiene sitio para estas palabras.) Ahora las teclas son de la tarjeta. Mientras no estás editando, hacen esto:
+Haz clic en la tarjeta y su cabecera dirá **Espacio · Esc cierra**, o **Espacio reproduce · Esc cierra** si es un vídeo o un sonido. (Una tarjeta estrecha no tiene sitio para estas palabras.) Ahora las teclas son de la tarjeta. Mientras no estás editando, hacen esto:
 
 | Teclas | Qué hacen |
 |---|---|
@@ -57,7 +76,8 @@ Haz clic en la tarjeta y su cabecera dirá **Espacio · Esc cierra**. (Una tarje
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copiar, seleccionar todo |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Ajustar las líneas largas o no |
 | <kbd>⌘</kbd><kbd>O</kbd> | Abrir el archivo en tu editor |
-| <kbd>Space</kbd> o <kbd>Esc</kbd> | Cerrar la tarjeta |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostrar el archivo en el Finder |
+| <kbd>Space</kbd> o <kbd>Esc</kbd> | Cerrar la tarjeta (con un vídeo o un sonido, <kbd>Space</kbd> reproduce y pone en pausa) |
 | <kbd>Return</kbd> o una letra | Cerrar la tarjeta y enviar la tecla al programa |
 | <kbd>⌘</kbd><kbd>W</kbd> | Cerrar la tarjeta (no la pestaña) |
 
@@ -67,8 +87,11 @@ Los botones de la cabecera de la tarjeta dependen del archivo:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) abre el archivo en tu editor, en la línea. El botón conserva este nombre, pero abre el editor elegido en **Editor para ⌘O** en Ajustes → **Enlaces inteligentes**.
 - **Abrir en Vista Previa** para imágenes y PDF.
-- **Mostrar en el Finder** para carpetas, audio, vídeo y otros archivos que no son texto.
+- **Abrir en el navegador** para páginas web.
+- **Mostrar en el Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) para cualquier archivo o carpeta: un botón con estas palabras, o el botón redondo con una carpeta junto a **✕**.
 - **✕** cierra la tarjeta.
+
+En una tarjeta estrecha, los botones muestran símbolos en lugar de palabras. Deja el puntero sobre uno para leer qué hace.
 
 ## Editar y guardar
 
@@ -91,14 +114,16 @@ Los agentes a menudo escriben en el archivo que estás mirando. La tarjeta se ma
 - **Si pulsas Guardar de todos modos:** Zembil no sobrescribe el archivo más reciente. La tarjeta dice **No guardado: hay una versión más reciente en el disco**. Vuelve a cargar y repite tu cambio.
 - **Si el archivo se borró o se movió:** la tarjeta dice **El archivo ya no está**.
 
+Si cambia una página web, un PDF o un vídeo, se vuelve a cargar y se queda en el mismo punto.
+
 Los archivos de más de 12 MB no se siguen. Vuelve a abrir la tarjeta para ver las líneas nuevas.
 
 ## Cerrar la tarjeta
 
-- Cuando la tarjeta tiene las teclas, pulsa <kbd>Space</kbd>, <kbd>Esc</kbd> o <kbd>⌘</kbd><kbd>W</kbd>. (Antes de hacer clic en la tarjeta, <kbd>⌘</kbd><kbd>W</kbd> cierra la división, como siempre.)
+- Cuando la tarjeta tiene las teclas, pulsa <kbd>Esc</kbd> o <kbd>⌘</kbd><kbd>W</kbd>. (Antes de hacer clic en la tarjeta, <kbd>⌘</kbd><kbd>W</kbd> cierra la división, como siempre.)
 - Haz clic en **✕**.
 - Haz clic en cualquier punto de la terminal fuera de la tarjeta. Ese clic solo cierra la tarjeta; el programa no lo recibe.
 
 Si tienes cambios sin guardar, la tarjeta pregunta primero: **Cambios sin guardar**, con **Guardar**, **Descartar** y **Cancelar**. <kbd>Return</kbd> guarda y <kbd>Esc</kbd> cancela. Zembil pregunta lo mismo antes de que cierres la división o la pestaña de la que venía el archivo, y antes de salir.
 
-Ocultar el panel conserva la tarjeta y tus cambios. Vuelven a estar ahí cuando el panel baja.
+Ocultar el panel conserva la tarjeta y tus cambios. Vuelven a estar ahí cuando el panel baja, y un vídeo que se estaba reproduciendo queda en pausa.

@@ -89,12 +89,14 @@ Zembil 的按鍵在面板落下並取得鍵盤輸入時有效。Zembil 沒用到
 
 | 按鍵 | 作用 |
 |---|---|
-| <kbd>Space</kbd> 或 <kbd>Esc</kbd> | 關閉卡片 |
+| <kbd>Space</kbd> 或 <kbd>Esc</kbd> | 關閉卡片（如果是影片或音訊，<kbd>Space</kbd> 會播放和暫停） |
+| <kbd>Space</kbd>、<kbd>←</kbd> <kbd>→</kbd>、<kbd>M</kbd> | 如果是影片或音訊：播放和暫停、後退或前進 5 秒、靜音 |
 | <kbd>↑</kbd> <kbd>↓</kbd>、<kbd>Page Up</kbd> <kbd>Page Down</kbd>、<kbd>Home</kbd> <kbd>End</kbd> | 捲動 |
 | <kbd>⌘</kbd><kbd>F</kbd> | 尋找 |
 | <kbd>⌥</kbd><kbd>Z</kbd> | 長行自動換行或不換行 |
 | <kbd>⌘</kbd><kbd>C</kbd>、<kbd>⌘</kbd><kbd>A</kbd> | 拷貝、全選 |
 | <kbd>⌘</kbd><kbd>O</kbd> | 在你的編輯器中打開檔案 |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | 在 Finder 中顯示檔案 |
 | <kbd>⌘</kbd><kbd>W</kbd> | 關閉卡片（優先於其他任何東西） |
 | <kbd>⌘</kbd><kbd>S</kbd> | 編輯時儲存 |
 | <kbd>⌘</kbd><kbd>Z</kbd>、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | 編輯時還原、重做 |

@@ -26,10 +26,29 @@ Wie Pfade gefunden und geprüft werden und welche Hinweise du siehst, wenn du au
 | Markdown, CSV und TSV | **Ansicht** zeigt sie gerendert (CSV und TSV als Tabelle mit bis zu 1.000 Zeilen). **Quelltext** zeigt den Text. |
 | Dateien über 12 MB | Die letzten 5.000 Zeilen oder die 5.000 Zeilen um die genannte Zeile. Nur lesen. |
 | Bilder | Das Bild, in der Breite der Karte. |
-| PDF, Audio, Video und andere Dateien | Eine Vorschau aus der Übersicht von macOS. |
+| Video und Audio | Ein Player mit Wiedergabetaste, Zeitanzeige, einer Leiste zum Klicken oder Ziehen und Stummschaltung. Nichts wird abgespielt, bevor du die Wiedergabe startest. |
+| PDF | Die Seiten, zum Scrollen, Zoomen und Auswählen von Text. Weblinks öffnen sich in deinem Browser. Ein geschütztes PDF fragt nach seinem Passwort. |
+| Webseiten (HTML) | **Ansicht** zeigt die Seite, und ihre Knöpfe, Formulare und Skripte funktionieren. **Quelltext** zeigt den Text. |
+| Office-Dokumente und andere Dateien | Eine Vorschau aus der Übersicht von macOS. |
 | Ordner | Die 12 neuesten Einträge mit Größe und Alter, dann wie viele es noch gibt. Unsichtbare Dateien werden weggelassen. Doppelklick auf einen Eintrag öffnet ihn in derselben Karte. |
 
 Die Karte trägt das Theme und die Schrift deines Terminals.
+
+## Video und Audio
+
+Klick auf die Wiedergabetaste oder ins Bild, um abzuspielen, und noch einmal, um anzuhalten. Sobald die Karte die Tasten hat, startet und pausiert <kbd>Space</kbd> die Wiedergabe, <kbd>←</kbd> und <kbd>→</kbd> springen 5 Sekunden zurück und vor, und <kbd>M</kbd> schaltet stumm.
+
+Ein Video läuft nie im Verborgenen weiter. Blendest du das Panel aus, pausiert es, und wenn das Panel zurückkommt, steht es an derselben Stelle. Schließt du die Karte oder wechselst du zu einem anderen Tab, stoppt es.
+
+Formate, die macOS nicht abspielen kann, etwa WebM und MKV, zeigen stattdessen eine Vorschau aus der Übersicht.
+
+## Webseiten
+
+Eine HTML-Datei von deiner Festplatte funktioniert in der Karte wie im Browser: Du kannst ihre Knöpfe drücken, ihre Formulare ausfüllen und ihre Videos abspielen. Hat der Befehl eine Zeile genannt (`index.html:42`), öffnet sich die Karte an dieser Zeile im **Quelltext**.
+
+- **Nichts kommt von selbst aus dem Internet.** Verweist eine Seite auf das Internet, sagt die Karte **Diese Seite lädt Inhalte aus dem Internet** und lädt nichts, bis du auf **Laden** klickst. Eine Seite kann nur die Dateien in ihrem eigenen Ordner lesen.
+- **Links** zu Webadressen öffnen sich in deinem Browser. Ein Link zu einer anderen Datei auf deiner Festplatte öffnet sich in der Karte.
+- **Tasten**: Klick in die Seite, und sie bekommt die Tasten, damit du in ihre Felder tippen kannst. <kbd>Esc</kbd> schließt die Karte.
 
 ## Größe, Zeilenumbruch und Ort
 
@@ -42,7 +61,7 @@ Die Karte trägt das Theme und die Schrift deines Terminals.
 
 Die Karte nimmt keine Tasten, bis du sie anklickst. Bis dahin geht alles, was du tippst, wie bisher an das Programm im Terminal, und die Kopfzeile der Karte sagt **Tasten im Terminal**. Eine Karte nimmt also nie eine Taste, auf die Claude Code oder deine Shell gewartet hat.
 
-Klick auf die Karte, und ihre Kopfzeile sagt **Leertaste · Esc schließt**. (Eine schmale Karte hat für diese Worte keinen Platz.) Jetzt gehören die Tasten der Karte. Solange du nicht bearbeitest, tun sie Folgendes:
+Klick auf die Karte, und ihre Kopfzeile sagt **Leertaste · Esc schließt**, bei Video und Audio **Leertaste spielt ab · Esc schließt**. (Eine schmale Karte hat für diese Worte keinen Platz.) Jetzt gehören die Tasten der Karte. Solange du nicht bearbeitest, tun sie Folgendes:
 
 | Tasten | Was sie tun |
 |---|---|
@@ -51,7 +70,8 @@ Klick auf die Karte, und ihre Kopfzeile sagt **Leertaste · Esc schließt**. (Ei
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopieren, alles auswählen |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lange Zeilen umbrechen oder nicht |
 | <kbd>⌘</kbd><kbd>O</kbd> | Die Datei in deinem Editor öffnen |
-| <kbd>Space</kbd> oder <kbd>Esc</kbd> | Karte schließen |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Die Datei im Finder anzeigen |
+| <kbd>Space</kbd> oder <kbd>Esc</kbd> | Karte schließen (bei Video und Audio startet und pausiert <kbd>Space</kbd> die Wiedergabe) |
 | <kbd>Return</kbd> oder ein Buchstabe | Karte schließen und die Taste an das Programm weitergeben |
 | <kbd>⌘</kbd><kbd>W</kbd> | Karte schließen (nicht den Tab) |
 
@@ -61,8 +81,11 @@ Die Tasten in der Kopfzeile der Karte hängen von der Datei ab:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) öffnet die Datei in deinem Editor an der Zeile. Die Taste behält diesen Namen, öffnet aber den Editor, der unter **Editor für ⌘O** in Einstellungen → **Smarte Links** gewählt ist.
 - **In Vorschau öffnen** für Bilder und PDFs.
-- **Im Finder anzeigen** für Ordner, Audio, Video und andere Dateien, die kein Text sind.
+- **Im Browser öffnen** für Webseiten.
+- **Im Finder anzeigen** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) für jede Datei und jeden Ordner: eine Taste mit diesen Worten oder der runde Knopf mit dem Ordner neben **✕**.
 - **✕** schließt die Karte.
+
+In einer schmalen Karte zeigen die Tasten Symbole statt Worte. Halte den Zeiger auf eine Taste, um zu lesen, was sie tut.
 
 ## Bearbeiten und sichern
 
@@ -85,14 +108,16 @@ Agenten schreiben oft in die Datei, die du gerade ansiehst. Die Karte hält Schr
 - **Du drückst trotzdem auf Sichern:** Zembil überschreibt die neuere Datei nicht. Die Karte sagt **Nicht gesichert: neuere Version vorhanden**. Lade neu und nimm deine Änderung dann noch einmal vor.
 - **Die Datei wurde gelöscht oder verschoben:** Die Karte sagt **Die Datei existiert nicht mehr**.
 
+Eine Webseite, ein PDF oder ein Video wird nach einer Änderung neu geladen und bleibt an derselben Stelle.
+
 Dateien über 12 MB werden nicht verfolgt. Öffne die Karte erneut, um neue Zeilen zu sehen.
 
 ## Die Karte schließen
 
-- Hat die Karte die Tasten, drück <kbd>Space</kbd>, <kbd>Esc</kbd> oder <kbd>⌘</kbd><kbd>W</kbd>. (Bevor du die Karte anklickst, schließt <kbd>⌘</kbd><kbd>W</kbd> wie gewohnt den Bereich.)
+- Hat die Karte die Tasten, drück <kbd>Esc</kbd> oder <kbd>⌘</kbd><kbd>W</kbd>. (Bevor du die Karte anklickst, schließt <kbd>⌘</kbd><kbd>W</kbd> wie gewohnt den Bereich.)
 - Klick auf **✕**.
 - Klick irgendwo ins Terminal außerhalb der Karte. Dieser Klick schließt nur die Karte; das Programm bekommt ihn nicht.
 
 Hast du nicht gesicherte Änderungen, fragt die Karte zuerst: **Nicht gesicherte Änderungen**, mit **Sichern**, **Verwerfen** und **Abbrechen**. <kbd>Return</kbd> sichert, <kbd>Esc</kbd> bricht ab. Dasselbe fragt Zembil, bevor du den Bereich oder Tab schließt, aus dem die Datei kam, und bevor du beendest.
 
-Das Ausblenden des Panels behält die Karte und deine Änderungen. Sie sind wieder da, wenn das Panel herunterkommt.
+Das Ausblenden des Panels behält die Karte und deine Änderungen. Sie sind wieder da, wenn das Panel herunterkommt, und ein Video, das gerade lief, ist pausiert.

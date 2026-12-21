@@ -26,10 +26,29 @@ Hoe paden gevonden en gecontroleerd worden, en welke hints je ziet als je er een
 | Markdown, CSV en TSV | **Weergave** toont het opgemaakt (CSV en TSV als tabel van maximaal 1.000 rijen). **Bron** toont de tekst. |
 | Bestanden boven 12 MB | De laatste 5.000 regels, of de 5.000 regels rond de genoemde regel. Alleen-lezen. |
 | Afbeeldingen | De afbeelding, op de breedte van de kaart. |
-| Pdf, audio, video en andere bestanden | Een voorvertoning van Snelle weergave in macOS. |
+| Video en audio | Een speler met een afspeelknop, de tijd, een balk om op te klikken of te slepen, en een knop om het geluid uit te zetten. Er speelt niets tot je op afspelen drukt. |
+| Pdf | De pagina's, om te scrollen, in te zoomen en tekst te selecteren. Weblinks openen in je browser. Een beveiligde pdf vraagt om het wachtwoord. |
+| Webpagina's (HTML) | **Weergave** toont de pagina, en de knoppen, formulieren en scripts erop werken. **Bron** toont de tekst. |
+| Office-documenten en andere bestanden | Een voorvertoning van Snelle weergave in macOS. |
 | Mappen | De 12 nieuwste onderdelen met hun grootte en leeftijd, en hoeveel er nog meer zijn. Verborgen bestanden worden weggelaten. Dubbelklik op een onderdeel om het in dezelfde kaart te openen. |
 
 De kaart gebruikt het thema en het lettertype van je terminal.
+
+## Video en audio
+
+Klik op de afspeelknop of op het beeld om af te spelen, en nog een keer om te pauzeren. Zodra de kaart de toetsen heeft, start en pauzeer je met <kbd>Space</kbd>, spring je met <kbd>←</kbd> en <kbd>→</kbd> 5 seconden terug en vooruit, en zet je met <kbd>M</kbd> het geluid uit.
+
+Een video speelt nooit door als je hem niet ziet. Verberg je het paneel, dan pauzeert hij, en als het paneel terugkomt, staat hij nog op dezelfde plek. Sluit je de kaart of ga je naar een ander tabblad, dan stopt hij.
+
+Van formaten die macOS niet kan afspelen, zoals WebM en MKV, zie je een voorvertoning van Snelle weergave.
+
+## Webpagina's
+
+Een HTML-bestand op je schijf werkt in de kaart zoals in een browser: je kunt op de knoppen klikken, formulieren invullen en video's afspelen. Noemde de opdracht een regel (`index.html:42`), dan opent de kaart op die regel in **Bron**.
+
+- **Niets komt vanzelf van internet.** Verwijst een pagina naar internet, dan zegt de kaart **Deze pagina laadt inhoud van internet** en laadt ze niets tot je op **Laad** klikt. Een pagina kan alleen de bestanden in haar eigen map lezen.
+- **Links** naar webadressen openen in je browser. Een link naar een ander bestand op je schijf opent in de kaart.
+- **Toetsen**: klik in de pagina en die krijgt de toetsen, zodat je in de velden kunt typen. <kbd>Esc</kbd> sluit de kaart.
 
 ## Grootte, terugloop en plek
 
@@ -42,7 +61,7 @@ De kaart gebruikt het thema en het lettertype van je terminal.
 
 De kaart neemt geen toetsen tot je erop klikt. Tot dan gaat alles wat je typt zoals altijd naar het programma in de terminal, en zegt de kop van de kaart **Toetsen naar terminal**. Een kaart pikt dus nooit een toets in waarop Claude Code of je shell zat te wachten.
 
-Klik op de kaart en de kop zegt **Spatie · Esc sluit**. (Een smalle kaart heeft geen ruimte voor deze woorden.) Nu zijn de toetsen van de kaart. Zolang je niet aan het wijzigen bent, doen ze dit:
+Klik op de kaart en de kop zegt **Spatie · Esc sluit**, of **Spatie speelt af · Esc sluit** bij video en audio. (Een smalle kaart heeft geen ruimte voor deze woorden.) Nu zijn de toetsen van de kaart. Zolang je niet aan het wijzigen bent, doen ze dit:
 
 | Toetsen | Wat ze doen |
 |---|---|
@@ -51,7 +70,8 @@ Klik op de kaart en de kop zegt **Spatie · Esc sluit**. (Een smalle kaart heeft
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiëren, alles selecteren |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lange regels wel of niet laten teruglopen |
 | <kbd>⌘</kbd><kbd>O</kbd> | Het bestand openen in je editor |
-| <kbd>Space</kbd> of <kbd>Esc</kbd> | De kaart sluiten |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Het bestand tonen in Finder |
+| <kbd>Space</kbd> of <kbd>Esc</kbd> | De kaart sluiten (bij video en audio is <kbd>Space</kbd> afspelen en pauzeren) |
 | <kbd>Return</kbd> of een letter | De kaart sluiten en de toets doorsturen naar het programma |
 | <kbd>⌘</kbd><kbd>W</kbd> | De kaart sluiten (niet het tabblad) |
 
@@ -61,8 +81,11 @@ Welke knoppen in de kop van de kaart staan, hangt af van het bestand:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) opent het bestand in je editor, op de regel. De knop houdt deze naam, maar opent de editor die je hebt gekozen bij **Editor voor ⌘O** in Instellingen → **Slimme links**.
 - **Open in Voorvertoning** voor afbeeldingen en pdf's.
-- **Toon in Finder** voor mappen, audio, video en andere bestanden die geen tekst zijn.
+- **Open in browser** voor webpagina's.
+- **Toon in Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) voor elk bestand en elke map: een knop met deze woorden, of de ronde knop met de map naast **✕**.
 - **✕** sluit de kaart.
+
+In een smalle kaart staan er symbolen op de knoppen in plaats van woorden. Houd de aanwijzer op een knop om te lezen wat hij doet.
 
 ## Wijzigen en bewaren
 
@@ -85,14 +108,16 @@ Agents schrijven vaak in het bestand waar jij naar kijkt. De kaart houdt bij:
 - **Je drukt toch op Bewaar:** Zembil schrijft het nieuwere bestand niet over. De kaart zegt **Niet bewaard: nieuwere versie op schijf**. Laad opnieuw en breng je wijziging nog een keer aan.
 - **Het bestand is verwijderd of verplaatst:** de kaart zegt **Het bestand is weg**.
 
+Een webpagina, pdf of video die veranderd is, wordt opnieuw geladen en blijft op dezelfde plek staan.
+
 Bestanden boven 12 MB worden niet gevolgd. Open de kaart opnieuw om nieuwe regels te zien.
 
 ## De kaart sluiten
 
-- Heeft de kaart de toetsen, druk dan op <kbd>Space</kbd>, <kbd>Esc</kbd> of <kbd>⌘</kbd><kbd>W</kbd>. (Voordat je op de kaart klikt, sluit <kbd>⌘</kbd><kbd>W</kbd> zoals altijd het deelvenster.)
+- Heeft de kaart de toetsen, druk dan op <kbd>Esc</kbd> of <kbd>⌘</kbd><kbd>W</kbd>. (Voordat je op de kaart klikt, sluit <kbd>⌘</kbd><kbd>W</kbd> zoals altijd het deelvenster.)
 - Klik op **✕**.
 - Klik ergens in de terminal buiten de kaart. Die klik sluit alleen de kaart; het programma krijgt hem niet.
 
 Heb je niet-bewaarde wijzigingen, dan vraagt de kaart het eerst: **Niet-bewaarde wijzigingen**, met **Bewaar**, **Gooi weg** en **Annuleer**. <kbd>Return</kbd> bewaart, <kbd>Esc</kbd> annuleert. Zembil vraagt hetzelfde voordat je het deelvenster of tabblad sluit waar het bestand vandaan kwam, en voordat je stopt.
 
-Als je het paneel verbergt, blijven de kaart en je wijzigingen bewaard. Ze zijn er weer als het paneel naar beneden zakt.
+Als je het paneel verbergt, blijven de kaart en je wijzigingen bewaard. Ze zijn er weer als het paneel naar beneden zakt, en een video die speelde, staat op pauze.

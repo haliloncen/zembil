@@ -61,6 +61,7 @@ Se hai selezionato del testo, **Copia** viene per primo. Usa le frecce e <kbd>Re
 
 - <kbd>↑</kbd> e <kbd>↓</kbd> scorrono l’elenco.
 - <kbd>Space</kbd> mostra o nasconde l’anteprima del file scelto accanto all’elenco.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> mostra il file scelto nel Finder.
 - <kbd>Return</kbd> fa l’azione principale: i file di codice e di testo si aprono nel tuo editor, le immagini e i PDF in Anteprima, i link nel browser, e le cartelle e gli altri file vengono mostrati nel Finder.
 - <kbd>Esc</kbd> o di nuovo <kbd>⌘</kbd><kbd>Y</kbd> chiudono l’elenco. Anche digitare una lettera lo chiude, e la lettera va al programma.
 

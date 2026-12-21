@@ -32,10 +32,29 @@ Hur sökvägar hittas och kontrolleras, och tipsen du ser när du pekar på en: 
 | Markdown, CSV och TSV | **Visning** visar den renderad (CSV och TSV som en tabell med upp till 1 000 rader). **Källa** visar texten. |
 | Filer över 12 MB | De sista 5 000 raderna, eller de 5 000 raderna runt raden som nämndes. Skrivskyddad. |
 | Bilder | Bilden, i kortets bredd. |
-| PDF, ljud, video och andra filer | En förhandsvisning från Snabbtitt i macOS. |
+| Video och ljud | En spelare med uppspelningsknapp, tid, en tidslinje att klicka eller dra i och en knapp som stänger av ljudet. Inget spelas förrän du startar det. |
+| PDF | Sidorna, där du kan rulla, zooma och markera text. Webblänkar öppnas i webbläsaren. En låst PDF ber om sitt lösenord. |
+| Webbsidor (HTML) | **Visning** visar sidan, och dess knappar, formulär och skript fungerar. **Källa** visar texten. |
+| Office-dokument och andra filer | En förhandsvisning från Snabbtitt i macOS. |
 | Mappar | De 12 nyaste objekten med storlek och ålder, sedan hur många fler det finns. Gömda filer utelämnas. Dubbelklicka på ett objekt för att öppna det i samma kort. |
 
 Kortet bär terminalens tema och typsnitt.
+
+## Video och ljud
+
+Klicka på uppspelningsknappen eller i bilden för att spela, och en gång till för att pausa. När kortet har tangenterna spelar och pausar du med <kbd>Space</kbd>, hoppar 5 sekunder bakåt och framåt med <kbd>←</kbd> och <kbd>→</kbd> och stänger av ljudet med <kbd>M</kbd>.
+
+En video spelas aldrig utan att synas. När du gömmer panelen pausas den, och den är kvar på samma ställe när panelen kommer tillbaka. Om du stänger kortet eller går till en annan flik stoppas den.
+
+Format som macOS inte kan spela, till exempel WebM och MKV, visas i stället som en förhandsvisning från Snabbtitt.
+
+## Webbsidor
+
+En HTML-fil från din disk fungerar i kortet som i en webbläsare: du kan klicka på knapparna, fylla i formulären och spela videorna. När kommandot nämnde en rad (`index.html:42`) öppnas kortet på den raden i **Källa**.
+
+- **Inget hämtas från internet av sig självt.** När en sida hänvisar till internet säger kortet **Sidan läser in innehåll från internet** och läser inte in något förrän du klickar på **Läs in**. En sida kan bara läsa filerna i sin egen mapp.
+- **Länkar** till webbadresser öppnas i webbläsaren. En länk till en annan fil på din disk öppnas i kortet.
+- **Tangenter**: klicka i sidan så får den tangenterna, och du kan skriva i dess fält. <kbd>Esc</kbd> stänger kortet.
 
 ## Storlek, radbrytning och plats
 
@@ -48,7 +67,7 @@ Kortet bär terminalens tema och typsnitt.
 
 Kortet tar inga tangenter förrän du klickar i det. Fram till dess går allt du skriver till programmet i terminalen, som förut, och kortets rubrik säger **Tangenter till terminalen**. Ett kort tar alltså aldrig en tangent som Claude Code eller ditt skal väntade på.
 
-Klicka i kortet så säger rubriken **Mellanslag · Esc stänger**. (Ett smalt kort har inte plats för de orden.) Nu tillhör tangenterna kortet. Medan du inte redigerar gör de så här:
+Klicka i kortet så säger rubriken **Mellanslag · Esc stänger**, eller **Mellanslag spelar · Esc stänger** för video och ljud. (Ett smalt kort har inte plats för de orden.) Nu tillhör tangenterna kortet. Medan du inte redigerar gör de så här:
 
 | Tangenter | Det här gör de |
 |---|---|
@@ -57,7 +76,8 @@ Klicka i kortet så säger rubriken **Mellanslag · Esc stänger**. (Ett smalt k
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiera, markera allt |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Bryt långa rader eller inte |
 | <kbd>⌘</kbd><kbd>O</kbd> | Öppna filen i din redigerare |
-| <kbd>Space</kbd> eller <kbd>Esc</kbd> | Stäng kortet |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Visa filen i Finder |
+| <kbd>Space</kbd> eller <kbd>Esc</kbd> | Stäng kortet (för video och ljud: <kbd>Space</kbd> spelar och pausar) |
 | <kbd>Return</kbd> eller en bokstav | Stäng kortet och skicka tangenten vidare till programmet |
 | <kbd>⌘</kbd><kbd>W</kbd> | Stäng kortet (inte fliken) |
 
@@ -67,8 +87,11 @@ Knapparna i kortets rubrik beror på filen:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) öppnar filen i din redigerare, på raden. Knappen behåller det namnet, men den öppnar redigeraren som valts under **Redigerare för ⌘O** i Inställningar → **Smarta länkar**.
 - **Öppna i Förhandsvisning** för bilder och PDF:er.
-- **Visa i Finder** för mappar, ljud, video och andra filer som inte är text.
+- **Öppna i webbläsare** för webbsidor.
+- **Visa i Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) för alla filer och mappar: en knapp med de orden, eller den runda mappknappen bredvid **✕**.
 - **✕** stänger kortet.
+
+I ett smalt kort visar knapparna symboler i stället för ord. Vila pekaren på en knapp för att läsa vad den gör.
 
 ## Redigera och spara
 
@@ -91,14 +114,16 @@ Agenter skriver ofta till filen du tittar på. Kortet hänger med:
 - **Du trycker på Spara ändå:** Zembil skriver inte över den nyare filen. Kortet säger **Inte sparad: nyare version på disken**. Läs in igen och gör sedan din ändring på nytt.
 - **Filen raderades eller flyttades:** kortet säger **Filen finns inte längre**.
 
+En webbsida, PDF eller video som har ändrats läses in igen och stannar på samma ställe.
+
 Filer över 12 MB följs inte. Öppna kortet igen för att se nya rader.
 
 ## Stäng kortet
 
-- När kortet har tangenterna trycker du på <kbd>Space</kbd>, <kbd>Esc</kbd> eller <kbd>⌘</kbd><kbd>W</kbd>. (Innan du klickar i kortet stänger <kbd>⌘</kbd><kbd>W</kbd> rutan, som vanligt.)
+- När kortet har tangenterna trycker du på <kbd>Esc</kbd> eller <kbd>⌘</kbd><kbd>W</kbd>. (Innan du klickar i kortet stänger <kbd>⌘</kbd><kbd>W</kbd> rutan, som vanligt.)
 - Klicka på **✕**.
 - Klicka var som helst i terminalen utanför kortet. Det klicket stänger bara kortet; programmet får det inte.
 
 Om du har osparade ändringar frågar kortet först: **Osparade ändringar**, med **Spara**, **Släng** och **Avbryt**. <kbd>Return</kbd> sparar, <kbd>Esc</kbd> avbryter. Zembil frågar på samma sätt innan du stänger rutan eller fliken som filen kom från, och innan du avslutar.
 
-Att gömma panelen behåller kortet och dina ändringar. De är tillbaka när panelen fälls ned.
+Att gömma panelen behåller kortet och dina ändringar. De är tillbaka när panelen fälls ned, och en video som spelades är pausad.

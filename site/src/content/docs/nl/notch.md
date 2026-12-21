@@ -33,7 +33,7 @@ Staan de [Claude-accounts](/docs/claude-accounts/) aan, dan toont een regel onde
 
 ## Zonder notch
 
-Op een scherm zonder notch zet Zembil in plaats daarvan een kleine glazen **capsule** midden in de menubalk. Die toont de mascotte, wat er loopt (bijvoorbeeld "Claude Code" of de opdracht), de map als er ruimte is, en hoe lang het al loopt of het percentage. Kaarten en de lijst groeien eruit, net als uit de notch.
+Op een scherm zonder notch zet Zembil in plaats daarvan een kleine glazen **capsule** midden in de menubalk. Die toont de mascotte, wat er loopt (bijvoorbeeld "Claude Code" of de opdracht), het onderwerp van de agent of de map als er ruimte is, en hoe lang het al loopt of het percentage. Kaarten en de lijst groeien eruit, net als uit de notch.
 
 ![Een capsule in de menubalk: de vleermuis, pnpm test die al 42 minuten loopt in de map web, en de draaiende ring](/img/docs/capsules.webp "De capsule op een scherm zonder notch")
 

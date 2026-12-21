@@ -28,7 +28,7 @@ Les commandes que vous lancez dans Zembil s’exécutent comme une partie de Zem
 
 ## Ce qui passe par le réseau
 
-Seulement deux choses, et la seconde uniquement si vous l’activez.
+Seulement trois choses, et les deux dernières uniquement si vous le demandez.
 
 **Mises à jour.** Une fois par jour, Zembil demande à `zembil.halil.works` s’il existe une version plus récente. La requête indique au serveur quelle version de Zembil vous avez ; le profil système facultatif que le système de mise à jour (Sparkle) peut envoyer est désactivé. Une nouvelle version est téléchargée depuis les versions publiées de Zembil sur GitHub, et Zembil vérifie sa signature avant de la décompresser. Vous pouvez choisir d’installer les mises à jour vous-même : voir [Mises à jour](/docs/updates/).
 
@@ -39,7 +39,9 @@ Seulement deux choses, et la seconde uniquement si vous l’activez.
 
 Zembil ne renouvelle jamais la connexion qu’utilise Claude Code ; Claude Code s’en charge lui-même. Avec les comptes Claude désactivés, Zembil ne lit aucune connexion et n’envoie rien à Anthropic. Voir [Comptes Claude](/docs/claude-accounts/).
 
-Tout le reste de ce que vous voyez dans Zembil, comme l’encoche, le tableau de bord et l’aperçu, est produit sur votre Mac.
+**Pages web dans l’aperçu**, uniquement après un clic sur **Charger**. Un fichier HTML que vous ouvrez dans l’[aperçu](/docs/preview-card/) ne peut pas accéder à Internet de lui-même. Quand il fait appel à Internet, l’aperçu le signale, et **Charger** permet à cette seule page de récupérer ce qu’elle demande jusqu’à ce que vous fermiez l’aperçu.
+
+Tout le reste de ce que vous voyez dans Zembil, comme l’encoche, le tableau de bord et le reste de l’aperçu, est produit sur votre Mac.
 
 ## Ce que Zembil lit sur votre Mac
 

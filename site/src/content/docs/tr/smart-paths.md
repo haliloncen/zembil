@@ -61,6 +61,7 @@ Seçili bir metin varsa en başta **Kopyala** gelir. Seçmek için okları ve <k
 
 - <kbd>↑</kbd> ve <kbd>↓</kbd> listede gezinir.
 - <kbd>Space</kbd> seçili dosyanın önizlemesini listenin yanında gösterir ya da gizler.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> seçili dosyayı Finder'da gösterir.
 - <kbd>Return</kbd> onun için asıl işi yapar: kod ve metin dosyaları editörünüzde, resimler ve PDF'ler Önizleme'de, bağlantılar tarayıcınızda açılır; klasörler ve diğer dosyalar Finder'da gösterilir.
 - <kbd>Esc</kbd> ya da yeniden <kbd>⌘</kbd><kbd>Y</kbd> listeyi kapatır. Bir harf yazmak da kapatır ve harf programa gider.
 

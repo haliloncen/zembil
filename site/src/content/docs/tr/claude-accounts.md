@@ -57,10 +57,11 @@ Geçiş, elle de olsa otomatik de olsa hemen yapılır; Claude cevap verirken bi
 
 Bir geçiş adım adım ne yapar:
 
-1. Zembil, Claude Code'un girişi için kullandığı kilitlerin aynısını alır; böylece ikisi asla aynı anda yazmaz.
-2. Şu anki girişi anahtar zincirinizdeki o hesabın kopyasına kaydeder. Kayıtlı hiçbir hesaba ait olmayan bir giriş de saklanır, asla kaybolmaz.
-3. Seçilen hesabın girişini Claude Code'un onu tuttuğu yere koyar ve `~/.claude.json` içinde yalnız hesap kaydını değiştirir. O dosyanın diğer her baytı olduğu gibi kalır.
-4. İkisini de geri okur. Bir şey ters giderse eski girişi yerine koyar.
+1. Zembil önce seçilen hesabın girişini Anthropic'te yeniler; böylece girişin hâlâ geçerli olduğunu denetler. Anthropic girişi reddederse hiçbir şey değişmez ve hesapta **Yeniden giriş yap** görünür.
+2. Claude Code'un girişi için kullandığı kilitlerin aynısını alır; böylece ikisi asla aynı anda yazmaz.
+3. Şu anki girişi anahtar zincirinizdeki o hesabın kopyasına kaydeder. Kayıtlı hiçbir hesaba ait olmayan bir giriş de saklanır, asla kaybolmaz.
+4. Seçilen hesabın girişini Claude Code'un onu tuttuğu yere koyar ve `~/.claude.json` içinde yalnız hesap kaydını değiştirir. O dosyanın diğer her baytı olduğu gibi kalır.
+5. İkisini de geri okur. Bir şey ters giderse eski girişi yerine koyar.
 
 Zembil etkin hesabın girişini hiçbir zaman yenilemez; bunu Claude Code kendisi yapar, aynı girişi yenileyen iki program birbirinin işini bozardı.
 
@@ -103,6 +104,15 @@ Bilmeye değer birkaç şey:
 - **Her sınır yalnız o sınırı olan hesaplar için geçerlidir.** Bazı hesapların 5 saatlik ya da haftalık sınırı yoktur; bunlar çubuk yerine **5 saatlik sınır yok** ya da **Haftalık sınır yok** gösterir.
 - **Geri dönüş yalnız otomatik bir geçişi izler, o da yalnız Önceliğe göre seçiliyken.** Elle geçtikten ya da Claude Code'da kendiniz başka bir hesaba giriş yaptıktan sonra Zembil sizi orada bırakır.
 - **Bütün hesaplar sınırdayken** Zembil olduğu yerde kalır ve bunu çentikte, ilk hesabın ne kadar sonra yeniden boşluk açacağıyla birlikte söyler.
+
+### Bir hesap kullanılamadığında
+
+Zembil geçmeden önce hesabın girişini Anthropic'te denetler; böylece otomatik geçiş, Claude Code'u artık çalışmayan bir girişe asla geçirmez.
+
+- **Hesabın girişi geçerliliğini yitirdiyse:** Zembil hemen uygun olan sıradaki hesaba geçer ve bunu size söyler: "Personal hesabına geçildi · Work için yeniden giriş gerekiyor".
+- **Denetim başka bir nedenle yapılamazsa**, örneğin bağlantı yoksa ya da sunucu yoğunsa: Zembil aynı hesabı iki saniye sonra bir kez daha dener, sonra sıradakine geçer. O hesabı daha sonra yeniden dener: önce 30 saniye sonra, ardından giderek daha uzun aralarla, en çok 10 dakika.
+- **Kullanılan hesabın girişi çalışmaz olursa:** Zembil bir sınıra gelmeyi beklemeden o hesaptan da çıkar. `/logout` ile kendiniz çıkış yaparsanız Zembil hiçbir şeyi değiştirmez.
+- **Kullanılabilecek başka hesap yoksa:** Zembil olduğu yerde kalır ve **Başka hiçbir hesap kullanılamadı** der.
 
 ## Geçmiş
 

@@ -45,7 +45,7 @@ W części **Tytuł karty** wybierasz, jak nazywa się karta, której sam nie na
 
 | Wybór | Karta pokazuje |
 |---|---|
-| **Automatycznie** (domyślnie) | To, co w niej działa, według jego własnego tytułu albo polecenia, a folder, gdy nic nie działa |
+| **Automatycznie** (domyślnie) | Temat sesji agenta albo inny działający w niej program, według jego własnego tytułu lub polecenia; folder, gdy nic nie działa |
 | **Folder** | Nazwę folderu |
 | **Ścieżka** | Ścieżkę folderu, skracaną od lewej, gdy jest mało miejsca |
 | **Program** | Polecenie i folder, np. `pnpm dev · web`; sam folder, gdy nic nie działa |

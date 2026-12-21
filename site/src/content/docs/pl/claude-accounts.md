@@ -40,10 +40,11 @@ Przełączenie, ręczne lub automatyczne, następuje od razu, także gdy Claude 
 
 Co robi przełączenie, krok po kroku:
 
-1. Zembil zakłada te same blokady, których Claude Code używa dla swojego logowania, więc oba programy nigdy nie zapisują w tym samym czasie.
-2. Zapisuje obecne logowanie w kopii tego konta w twoim pęku kluczy. Logowanie, które nie należy do żadnego zapisanego konta, też zostaje zachowane, nigdy nie przepada.
-3. Umieszcza logowanie wybranego konta tam, gdzie Claude Code je przechowuje, i zmienia tylko wpis konta w `~/.claude.json`. Każdy inny bajt tego pliku pozostaje bez zmian.
-4. Odczytuje oba z powrotem. Jeśli coś się nie powiedzie, przywraca stare logowanie.
+1. Zembil najpierw sprawdza, czy na wybrane konto nadal można się zalogować: odnawia jego logowanie w Anthropic. Jeśli Anthropic je odrzuci, nic się nie zmienia, a konto pokazuje **Zaloguj ponownie**.
+2. Zakłada te same blokady, których Claude Code używa dla swojego logowania, więc oba programy nigdy nie zapisują w tym samym czasie.
+3. Zapisuje obecne logowanie w kopii tego konta w twoim pęku kluczy. Logowanie, które nie należy do żadnego zapisanego konta, też zostaje zachowane, nigdy nie przepada.
+4. Umieszcza logowanie wybranego konta tam, gdzie Claude Code je przechowuje, i zmienia tylko wpis konta w `~/.claude.json`. Każdy inny bajt tego pliku pozostaje bez zmian.
+5. Odczytuje oba z powrotem. Jeśli coś się nie powiedzie, przywraca stare logowanie.
 
 Zembil nigdy nie odnawia logowania aktywnego konta; Claude Code robi to sam, a dwa programy odnawiające to samo logowanie wzajemnie by się unieważniały.
 
@@ -86,6 +87,15 @@ Kilka rzeczy, które warto wiedzieć:
 - **Próg dotyczy tylko limitów, które konto ma.** Niektóre konta nie mają limitu 5-godzinnego albo tygodniowego; zamiast paska pokazują **Brak limitu 5-godzinnego** albo **Brak limitu tygodniowego**.
 - **Powrót następuje tylko po automatycznym przełączeniu i tylko przy Według priorytetu.** Gdy przełączysz ręcznie albo sam zalogujesz się w Claude Code na inne konto, Zembil zostawia cię tam.
 - **Gdy wszystkie konta są na limicie**, Zembil zostaje tam, gdzie jest, i mówi o tym w notchu, podając, za ile pierwsze konto znów będzie miało zapas.
+
+### Gdy konta nie można użyć
+
+Przed przełączeniem Zembil sprawdza logowanie konta w Anthropic, więc automatyczne przełączanie nigdy nie przestawi Claude Code na logowanie, które już nie działa.
+
+- **Logowanie konta wygasło:** Zembil od razu przechodzi do następnego pasującego konta i informuje cię: „Przełączono na Personal · Work wymaga ponownego logowania”.
+- **Sprawdzenie nie udaje się z innego powodu**, np. przez brak połączenia albo przeciążony serwer: po dwóch sekundach Zembil próbuje jeszcze raz z tym samym kontem, a potem przechodzi do następnego. Do pominiętego konta wraca później: najpierw po 30 sekundach, potem po coraz dłuższej przerwie, najwyżej 10 minut.
+- **Logowanie używanego konta przestaje działać:** Zembil opuszcza też to konto, nie czekając, aż dojdzie ono do progu. Jeśli sam wylogujesz się poleceniem `/logout`, Zembil niczego nie zmienia.
+- **Nie można użyć żadnego innego konta:** Zembil zostaje tam, gdzie jest, i mówi **Nie udało się użyć żadnego innego konta**.
 
 ## Historia
 

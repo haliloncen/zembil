@@ -32,10 +32,29 @@ Comment les chemins sont trouvés et vérifiés, et les indices que vous voyez e
 | Markdown, CSV et TSV | **Rendu** l’affiche mis en forme (CSV et TSV sous forme de tableau, jusqu’à 1 000 lignes). **Source** affiche le texte. |
 | Fichiers de plus de 12 Mo | Les 5 000 dernières lignes, ou les 5 000 lignes autour de la ligne indiquée. En lecture seule. |
 | Images | L’image, à la largeur de l’aperçu. |
-| PDF, audio, vidéo et autres fichiers | Un aperçu de Coup d’œil de macOS. |
+| Vidéo et audio | Un lecteur avec un bouton de lecture, le temps, une barre pour se déplacer d’un clic ou en glissant, et un bouton pour couper le son. Rien ne démarre tant que vous ne lancez pas la lecture. |
+| PDF | Les pages, que vous pouvez faire défiler et agrandir, et dont vous pouvez sélectionner le texte. Les liens web s’ouvrent dans votre navigateur. Un PDF verrouillé demande son mot de passe. |
+| Pages web (HTML) | **Rendu** affiche la page, avec ses boutons, formulaires et scripts qui fonctionnent. **Source** affiche le texte. |
+| Documents Office et autres fichiers | Un aperçu de Coup d’œil de macOS. |
 | Dossiers | Les 12 éléments les plus récents avec leur taille et leur âge, puis combien il en reste. Les fichiers cachés sont omis. Double-cliquez sur un élément pour l’ouvrir dans le même aperçu. |
 
 L’aperçu reprend le thème et la police de votre terminal.
+
+## Vidéo et audio
+
+Cliquez sur le bouton de lecture ou sur l’image pour lancer la lecture, et de nouveau pour la mettre en pause. Une fois que l’aperçu a les touches, <kbd>Space</kbd> lance la lecture ou la met en pause, <kbd>←</kbd> et <kbd>→</kbd> reculent et avancent de 5 secondes, et <kbd>M</kbd> coupe le son.
+
+Une vidéo ne continue jamais quand vous ne la voyez pas. Quand vous masquez le panneau, elle se met en pause, et vous la retrouvez au même endroit quand le panneau revient. Fermer l’aperçu l’arrête, passer à un autre onglet aussi.
+
+Les formats que macOS ne sait pas lire, comme WebM et MKV, s’affichent dans un aperçu de Coup d’œil.
+
+## Pages web
+
+Un fichier HTML de votre disque fonctionne dans l’aperçu comme dans un navigateur : vous pouvez cliquer sur ses boutons, remplir ses formulaires et lire ses vidéos. Quand la commande a indiqué une ligne (`index.html:42`), l’aperçu s’ouvre à cette ligne dans **Source**.
+
+- **Rien ne vient d’Internet sans votre accord.** Quand une page fait appel à Internet, l’aperçu affiche **Cette page charge du contenu depuis Internet** et ne charge rien tant que vous ne cliquez pas sur **Charger**. Une page ne peut lire que les fichiers de son propre dossier.
+- **Les liens** vers des adresses web s’ouvrent dans votre navigateur. Un lien vers un autre fichier de votre disque s’ouvre dans l’aperçu.
+- **Touches** : cliquez dans la page et elle prend les touches, pour que vous puissiez écrire dans ses champs. <kbd>Esc</kbd> ferme l’aperçu.
 
 ## Taille, retour à la ligne et position
 
@@ -48,7 +67,7 @@ L’aperçu reprend le thème et la police de votre terminal.
 
 L’aperçu ne prend aucune touche tant que vous ne cliquez pas dessus. D’ici là, tout ce que vous tapez va au programme du terminal, comme avant, et l’en-tête de l’aperçu affiche **Touches au terminal**. Un aperçu ne prend donc jamais une touche que Claude Code ou votre shell attendait.
 
-Cliquez sur l’aperçu et son en-tête affiche **Espace · Échap ferme**. (Un aperçu étroit n’a pas la place pour ces mots.) Les touches sont maintenant à l’aperçu. Tant que vous ne modifiez pas, elles font ceci :
+Cliquez sur l’aperçu et son en-tête affiche **Espace · Échap ferme**, ou **Espace lit · Échap ferme** pour une vidéo ou un son. (Un aperçu étroit n’a pas la place pour ces mots.) Les touches sont maintenant à l’aperçu. Tant que vous ne modifiez pas, elles font ceci :
 
 | Touches | Effet |
 |---|---|
@@ -57,7 +76,8 @@ Cliquez sur l’aperçu et son en-tête affiche **Espace · Échap ferme**. (Un 
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copier, tout sélectionner |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Activer ou désactiver le retour à la ligne |
 | <kbd>⌘</kbd><kbd>O</kbd> | Ouvrir le fichier dans votre éditeur |
-| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fermer l’aperçu |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Afficher le fichier dans le Finder |
+| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fermer l’aperçu (pour une vidéo ou un son, <kbd>Space</kbd> lance la lecture ou la met en pause) |
 | <kbd>Return</kbd> ou une lettre | Fermer l’aperçu et transmettre la touche au programme |
 | <kbd>⌘</kbd><kbd>W</kbd> | Fermer l’aperçu (pas l’onglet) |
 
@@ -67,8 +87,11 @@ Les boutons de l’en-tête de l’aperçu dépendent du fichier :
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) ouvre le fichier dans votre éditeur, à la ligne. Le bouton garde ce nom, mais il ouvre l’éditeur choisi sous **Éditeur pour ⌘O** dans Réglages → **Liens intelligents**.
 - **Ouvrir dans Aperçu** pour les images et les PDF.
-- **Afficher dans le Finder** pour les dossiers, l’audio, la vidéo et les autres fichiers qui ne sont pas du texte.
+- **Ouvrir dans le navigateur** pour les pages web.
+- **Afficher dans le Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) pour tous les fichiers et dossiers : un bouton qui porte ces mots, ou le bouton rond avec un dossier à côté de **✕**.
 - **✕** ferme l’aperçu.
+
+Dans un aperçu étroit, les boutons affichent des symboles au lieu de mots. Placez le pointeur sur un bouton pour lire ce qu’il fait.
 
 ## Modifier et enregistrer
 
@@ -91,14 +114,16 @@ Les agents écrivent souvent dans le fichier que vous regardez. L’aperçu suit
 - **Vous appuyez quand même sur Enregistrer :** Zembil n’écrase pas le fichier plus récent. L’aperçu affiche **Non enregistré : version plus récente sur le disque**. Rechargez, puis refaites votre modification.
 - **Le fichier a été supprimé ou déplacé :** l’aperçu affiche **Le fichier a disparu**.
 
+Une page web, un PDF ou une vidéo qui a changé se recharge et reste au même endroit.
+
 Les fichiers de plus de 12 Mo ne sont pas suivis. Rouvrez l’aperçu pour voir les nouvelles lignes.
 
 ## Fermer l’aperçu
 
-- Une fois que l’aperçu a les touches, appuyez sur <kbd>Space</kbd>, <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>W</kbd>. (Avant que vous cliquiez sur l’aperçu, <kbd>⌘</kbd><kbd>W</kbd> ferme le volet, comme d’habitude.)
+- Une fois que l’aperçu a les touches, appuyez sur <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>W</kbd>. (Avant que vous cliquiez sur l’aperçu, <kbd>⌘</kbd><kbd>W</kbd> ferme le volet, comme d’habitude.)
 - Cliquez sur **✕**.
 - Cliquez n’importe où dans le terminal en dehors de l’aperçu. Ce clic ferme seulement l’aperçu ; le programme ne le reçoit pas.
 
 Si vous avez des modifications non enregistrées, l’aperçu demande d’abord : **Modifications non enregistrées**, avec **Enregistrer**, **Abandonner** et **Annuler**. <kbd>Return</kbd> enregistre, <kbd>Esc</kbd> annule. Zembil demande la même chose avant que vous fermiez le volet ou l’onglet d’où vient le fichier, et avant de quitter.
 
-Masquer le panneau conserve l’aperçu et vos modifications. Ils sont de retour quand le panneau redescend.
+Masquer le panneau conserve l’aperçu et vos modifications. Ils sont de retour quand le panneau redescend, et une vidéo en cours de lecture est alors en pause.

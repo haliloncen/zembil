@@ -19,7 +19,7 @@ Os comandos que você executa no Zembil rodam como parte do Zembil. Então, quan
 
 ## O que passa pela rede
 
-Só duas coisas, e a segunda só se você ativá-la.
+Só três coisas, e as duas últimas só se você pedir.
 
 **Atualizações.** Uma vez por dia o Zembil pergunta a `zembil.halil.works` se há uma versão mais nova. O pedido informa ao servidor qual versão do Zembil você tem; o perfil de sistema opcional que o atualizador (Sparkle) pode enviar fica desativado. Uma versão nova é baixada das releases do Zembil no GitHub, e o Zembil confere a assinatura dela antes de desempacotá-la. Você pode escolher instalar as atualizações por conta própria: veja [Atualizações](/docs/updates/).
 
@@ -30,7 +30,9 @@ Só duas coisas, e a segunda só se você ativá-la.
 
 O Zembil nunca renova o login que o Claude Code está usando; o Claude Code faz isso sozinho. Com as contas do Claude desativadas, o Zembil não lê nenhum login e não envia nada à Anthropic. Veja [Contas do Claude](/docs/claude-accounts/).
 
-Todo o resto que você vê no Zembil, como o entalhe, o painel de agentes e a prévia, é feito no seu Mac.
+**Páginas da web na prévia**, só depois que você clica em **Carregar**. Um arquivo HTML que você abre na [prévia](/docs/preview-card/) não consegue acessar a internet por conta própria. Quando ele faz referência à internet, a prévia avisa, e **Carregar** permite que essa página, e só ela, busque o que pedir até você fechar a prévia.
+
+Todo o resto que você vê no Zembil, como o entalhe, o painel de agentes e o restante da prévia, é feito no seu Mac.
 
 ## O que o Zembil lê no seu Mac
 

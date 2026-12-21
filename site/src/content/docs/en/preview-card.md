@@ -120,7 +120,7 @@ Files over 12 MB are not followed. Open the card again to see new lines.
 
 ## Close the card
 
-- Once the card has the keys, press <kbd>Space</kbd>, <kbd>Esc</kbd> or <kbd>⌘</kbd><kbd>W</kbd>. (Before you click the card, <kbd>⌘</kbd><kbd>W</kbd> closes the pane, as usual.)
+- Once the card has the keys, press <kbd>Esc</kbd> or <kbd>⌘</kbd><kbd>W</kbd>. (Before you click the card, <kbd>⌘</kbd><kbd>W</kbd> closes the pane, as usual.)
 - Click **✕**.
 - Click anywhere in the terminal outside the card. That click only closes the card; the program does not get it.
 

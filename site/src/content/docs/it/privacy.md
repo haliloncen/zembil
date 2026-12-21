@@ -28,7 +28,7 @@ I comandi che esegui in Zembil girano come parte di Zembil. Quindi quando un com
 
 ## Cosa passa sulla rete
 
-Solo due cose, e la seconda solo se la attivi.
+Solo tre cose, e le ultime due solo se lo chiedi tu.
 
 **Aggiornamenti.** Una volta al giorno Zembil chiede a `zembil.halil.works` se c’è una versione più recente. La richiesta dice al server quale versione di Zembil hai; il profilo di sistema facoltativo che il sistema di aggiornamento (Sparkle) può inviare è disattivato. Una nuova versione viene scaricata dalle release di Zembil su GitHub, e Zembil ne controlla la firma prima di estrarla. Puoi scegliere di installare tu gli aggiornamenti: vedi [Aggiornamenti](/docs/updates/).
 
@@ -39,7 +39,9 @@ Solo due cose, e la seconda solo se la attivi.
 
 Zembil non rinnova mai l’accesso che Claude Code sta usando; lo fa Claude Code da solo. Con gli account Claude disattivati, Zembil non legge nessun accesso e non invia nulla ad Anthropic. Vedi [Account Claude](/docs/claude-accounts/).
 
-Tutto il resto che vedi in Zembil, come il notch, la dashboard e l’anteprima, viene creato sul tuo Mac.
+**Pagine web nell’anteprima**, solo dopo che hai fatto clic su **Carica**. Un file HTML che apri nell’[anteprima](/docs/preview-card/) non può collegarsi a internet da solo. Quando rimanda a internet, l’anteprima lo dice, e **Carica** permette solo a questa pagina di scaricare ciò che chiede, finché non chiudi l’anteprima.
+
+Tutto il resto che vedi in Zembil, come il notch, la dashboard e il resto dell’anteprima, viene creato sul tuo Mac.
 
 ## Cosa legge Zembil sul tuo Mac
 

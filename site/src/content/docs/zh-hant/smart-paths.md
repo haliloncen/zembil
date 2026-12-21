@@ -54,6 +54,7 @@ Zembil 認得 Visual Studio Code、Cursor、Zed、Sublime Text、Nova、BBEdit�
 
 - <kbd>↑</kbd> 和 <kbd>↓</kbd> 在列表中移動。
 - <kbd>Space</kbd> 會在列表旁顯示或隱藏所選檔案的預覽。
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> 會在 Finder 中顯示所選檔案。
 - <kbd>Return</kbd> 會執行主要動作：程式碼和文字檔在你的編輯器中打開，圖片和 PDF 在「預覽程式」中打開，連結在瀏覽器中打開，檔案夾和其他檔案則在 Finder 中顯示。
 - 按 <kbd>Esc</kbd> 或再按一次 <kbd>⌘</kbd><kbd>Y</kbd> 即可關閉列表。輸入字母也會關閉它，而那個字母會傳給程式。
 

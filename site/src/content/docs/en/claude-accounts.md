@@ -110,8 +110,8 @@ A few things worth knowing:
 Before it switches, Zembil checks the account's login with Anthropic, so auto-switch never moves Claude Code to a login that no longer works.
 
 - **The account's login has run out:** Zembil goes straight on to the next account that fits and tells you: "Switched to Personal · Work has to sign in again".
-- **The check fails for another reason**, such as no connection or a busy server: Zembil tries the same account once more after two seconds, then goes on to the next one. It comes back to that account later, after 30 seconds at first and 10 minutes at most.
-- **The login of the account in use stops working:** Zembil leaves that account too, without waiting for a line. If you sign out yourself with `/logout`, it changes nothing.
+- **The check fails for another reason**, such as no connection or a busy server: Zembil tries the same account once more after two seconds, then goes on to the next one. It comes back to that account later: after 30 seconds at first, then after longer waits, 10 minutes at most.
+- **The login of the account in use stops working:** Zembil leaves that account too, without waiting for it to reach its line. If you sign out yourself with `/logout`, Zembil changes nothing.
 - **No other account can be used:** Zembil stays where it is and says **No other account could be used**.
 
 ## History

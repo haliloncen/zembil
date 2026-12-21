@@ -57,7 +57,7 @@ Dưới **Tiêu đề tab**, bạn chọn tên của tab khi bạn chưa tự đ
 
 | Lựa chọn | Tab hiển thị |
 |---|---|
-| **Tự động** (mặc định) | Thứ đang chạy trong tab, theo tiêu đề riêng hoặc lệnh của nó, và thư mục khi không có gì chạy |
+| **Tự động** (mặc định) | Điều mà phiên của tác nhân nói đến, hoặc thứ khác đang chạy trong tab, theo tiêu đề riêng hoặc lệnh của nó; thư mục khi không có gì chạy |
 | **Thư mục** | Tên thư mục |
 | **Đường dẫn** | Đường dẫn thư mục, rút ngắn từ bên trái khi không đủ chỗ |
 | **Chương trình** | Lệnh và thư mục, như `pnpm dev · web`; chỉ thư mục khi không có gì chạy |

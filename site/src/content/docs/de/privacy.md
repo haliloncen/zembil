@@ -19,7 +19,7 @@ Befehle, die du in Zembil ausführst, laufen als Teil von Zembil. Will ein Befeh
 
 ## Was über das Netzwerk geht
 
-Nur zwei Dinge, und das zweite nur, wenn du es einschaltest.
+Nur drei Dinge, und die letzten beiden nur, wenn du es willst.
 
 **Updates.** Einmal am Tag fragt Zembil `zembil.halil.works`, ob es eine neuere Version gibt. Die Anfrage sagt dem Server, welche Version von Zembil du hast; das optionale Systemprofil, das der Updater (Sparkle) senden kann, ist aus. Eine neue Version wird aus den Releases von Zembil auf GitHub geladen, und Zembil prüft ihre Signatur, bevor es sie entpackt. Du kannst Updates auch selbst installieren: siehe [Updates](/docs/updates/).
 
@@ -30,7 +30,9 @@ Nur zwei Dinge, und das zweite nur, wenn du es einschaltest.
 
 Zembil erneuert nie die Anmeldung, die Claude Code gerade nutzt; das macht Claude Code selbst. Sind die Claude-Accounts aus, liest Zembil keine Anmeldung und sendet nichts an Anthropic. Siehe [Claude-Accounts](/docs/claude-accounts/).
 
-Alles andere, was du in Zembil siehst, etwa die Notch, die Agentenübersicht und die Vorschaukarte, entsteht auf deinem Mac.
+**Webseiten in der Vorschaukarte**, erst nachdem du auf **Laden** geklickt hast. Eine HTML-Datei, die du in der [Vorschaukarte](/docs/preview-card/) öffnest, kommt von selbst nicht ins Internet. Verweist sie auf das Internet, sagt die Karte das, und mit **Laden** darf nur diese eine Seite holen, was sie anfordert, bis du die Karte schließt.
+
+Alles andere, was du in Zembil siehst, etwa die Notch, die Agentenübersicht und der Rest der Vorschaukarte, entsteht auf deinem Mac.
 
 ## Was Zembil auf deinem Mac liest
 

@@ -40,10 +40,11 @@ Uma troca, manual ou automática, acontece na hora, mesmo enquanto o Claude est�
 
 O que uma troca faz, passo a passo:
 
-1. O Zembil pega as mesmas travas que o Claude Code usa para o login dele, então os dois nunca gravam ao mesmo tempo.
-2. Ele salva o login atual na cópia daquela conta nas suas Chaves. Um login que não pertence a nenhuma conta salva também é guardado, nunca perdido.
-3. Ele coloca o login da conta escolhida onde o Claude Code o guarda e muda só a entrada da conta em `~/.claude.json`. Todos os outros bytes desse arquivo ficam como estavam.
-4. Ele lê os dois de volta. Se algo falhar, ele restaura o login antigo.
+1. O Zembil primeiro confere se a conta escolhida ainda consegue iniciar sessão, renovando o login dela com a Anthropic. Se a Anthropic recusar, nada muda e a conta mostra **Iniciar sessão de novo**.
+2. Ele pega as mesmas travas que o Claude Code usa para o login dele, então os dois nunca gravam ao mesmo tempo.
+3. Ele salva o login atual na cópia daquela conta nas suas Chaves. Um login que não pertence a nenhuma conta salva também é guardado, nunca perdido.
+4. Ele coloca o login da conta escolhida onde o Claude Code o guarda e muda só a entrada da conta em `~/.claude.json`. Todos os outros bytes desse arquivo ficam como estavam.
+5. Ele lê os dois de volta. Se algo falhar, ele restaura o login antigo.
 
 O Zembil nunca renova o login da conta ativa; o Claude Code faz isso sozinho, e dois programas renovando o mesmo login se anulariam.
 
@@ -86,6 +87,15 @@ Algumas coisas que vale saber:
 - **Um limiar só vale para os limites que a conta tem.** Algumas contas não têm limite de 5 horas ou limite semanal; elas mostram **Sem limite de 5 horas** ou **Sem limite semanal** no lugar de uma barra.
 - **A volta só acontece depois de uma troca automática, e só com Por prioridade.** Depois que você troca manualmente, ou inicia sessão em outra conta no próprio Claude Code, o Zembil deixa você ali.
 - **Quando todas as contas estão no limite**, o Zembil fica onde está e avisa no entalhe, com quanto falta para a primeira conta ter folga de novo.
+
+### Quando não dá para usar uma conta
+
+Antes de trocar, o Zembil confere o login da conta com a Anthropic, então a troca automática nunca passa o Claude Code para um login que não funciona mais.
+
+- **O login da conta expirou:** o Zembil vai direto para a próxima conta que atende às condições e avisa: "Mudou para Personal · Work precisa iniciar sessão de novo".
+- **A verificação falha por outro motivo**, como falta de conexão ou um servidor sobrecarregado: o Zembil tenta a mesma conta mais uma vez depois de dois segundos e então passa para a próxima. Ele volta a tentar aquela conta mais tarde: no início depois de 30 segundos e, no máximo, depois de 10 minutos.
+- **O login da conta em uso para de funcionar:** o Zembil também deixa essa conta, sem esperar que ela chegue a um limiar. Se você mesmo encerrar a sessão com `/logout`, ele não muda nada.
+- **Nenhuma outra conta pode ser usada:** o Zembil fica onde está e diz **Nenhuma outra conta pôde ser usada**.
 
 ## Histórico
 

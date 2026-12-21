@@ -26,10 +26,29 @@ Como os caminhos são encontrados e conferidos, e as dicas que você vê quando 
 | Markdown, CSV e TSV | **Ver** mostra o conteúdo formatado (CSV e TSV como uma tabela de até 1.000 linhas). **Código** mostra o texto. |
 | Arquivos com mais de 12 MB | As últimas 5.000 linhas, ou as 5.000 linhas em volta da linha citada. Somente leitura. |
 | Imagens | A imagem, na largura da prévia. |
-| PDF, áudio, vídeo e outros arquivos | Uma pré-visualização da Visualização Rápida do macOS. |
+| Vídeo e som | Um player com botão de reprodução, o tempo, uma barra para clicar ou arrastar e um botão para tirar o som. Nada toca até você iniciar a reprodução. |
+| PDF | As páginas, para rolar, ampliar e selecionar texto. Links da web abrem no seu navegador. Um PDF protegido pede a senha. |
+| Páginas da web (HTML) | **Ver** mostra a página, com botões, formulários e scripts funcionando. **Código** mostra o texto. |
+| Documentos do Office e outros arquivos | Uma pré-visualização da Visualização Rápida do macOS. |
 | Pastas | Os 12 itens mais recentes, com tamanho e idade, e quantos mais existem. Arquivos ocultos ficam de fora. Clique duas vezes num item para abri-lo na mesma prévia. |
 
 A prévia usa o tema e a fonte do seu terminal.
+
+## Vídeo e som
+
+Clique no botão de reprodução ou na imagem para reproduzir, e de novo para pausar. Depois que a prévia recebe as teclas, <kbd>Space</kbd> reproduz e pausa, <kbd>←</kbd> e <kbd>→</kbd> voltam e avançam 5 segundos, e <kbd>M</kbd> tira o som.
+
+Um vídeo nunca continua rodando fora da sua vista. Quando você oculta o painel, ele pausa, e está no mesmo ponto quando o painel volta. Fechar a prévia interrompe o vídeo, e ir para outra aba também.
+
+Formatos que o macOS não consegue reproduzir, como WebM e MKV, mostram uma pré-visualização da Visualização Rápida.
+
+## Páginas da web
+
+Um arquivo HTML do seu disco funciona na prévia como num navegador: você pode clicar nos botões, preencher os formulários e reproduzir os vídeos dele. Quando o comando citou uma linha (`index.html:42`), a prévia abre nessa linha, em **Código**.
+
+- **Nada é carregado da internet por conta própria.** Quando uma página faz referência à internet, a prévia diz **Esta página carrega conteúdo da internet** e não carrega nada até você clicar em **Carregar**. Uma página só pode ler os arquivos da própria pasta.
+- **Links** para endereços da web abrem no seu navegador. Um link para outro arquivo do seu disco abre na prévia.
+- **Teclas**: clique dentro da página e ela recebe as teclas, então você pode digitar nos campos dela. <kbd>Esc</kbd> fecha a prévia.
 
 ## Tamanho, quebra de linhas e posição
 
@@ -42,7 +61,7 @@ A prévia usa o tema e a fonte do seu terminal.
 
 A prévia não recebe tecla nenhuma até você clicar nela. Até lá, tudo o que você digita vai para o programa no terminal, como antes, e o cabeçalho da prévia diz **Teclas no terminal**. Assim, uma prévia nunca rouba uma tecla que o Claude Code ou seu shell estava esperando.
 
-Clique na prévia e o cabeçalho passa a dizer **Espaço · Esc fecha**. (Uma prévia estreita não tem espaço para essas palavras.) Agora as teclas são da prévia. Enquanto você não está editando, elas fazem isto:
+Clique na prévia e o cabeçalho passa a dizer **Espaço · Esc fecha**, ou **Espaço reproduz · Esc fecha** num vídeo ou som. (Uma prévia estreita não tem espaço para essas palavras.) Agora as teclas são da prévia. Enquanto você não está editando, elas fazem isto:
 
 | Teclas | O que fazem |
 |---|---|
@@ -51,7 +70,8 @@ Clique na prévia e o cabeçalho passa a dizer **Espaço · Esc fecha**. (Uma pr
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copiar, selecionar tudo |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Quebrar as linhas longas ou não |
 | <kbd>⌘</kbd><kbd>O</kbd> | Abre o arquivo no seu editor |
-| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fecha a prévia |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostra o arquivo no Finder |
+| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fecha a prévia (num vídeo ou som, <kbd>Space</kbd> reproduz e pausa) |
 | <kbd>Return</kbd> ou uma letra | Fecha a prévia e envia a tecla para o programa |
 | <kbd>⌘</kbd><kbd>W</kbd> | Fecha a prévia (não a aba) |
 
@@ -61,8 +81,11 @@ Os botões no cabeçalho da prévia dependem do arquivo:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) abre o arquivo no seu editor, na linha. O botão mantém esse nome, mas abre o editor escolhido em **Editor para ⌘O** em Ajustes → **Links inteligentes**.
 - **Abrir no Pré-Visualização** para imagens e PDFs.
-- **Mostrar no Finder** para pastas, áudio, vídeo e outros arquivos que não são texto.
+- **Abrir no Navegador** para páginas da web.
+- **Mostrar no Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) para qualquer arquivo ou pasta: um botão com essas palavras ou o botão redondo com uma pasta ao lado do **✕**.
 - **✕** fecha a prévia.
+
+Numa prévia estreita, os botões mostram símbolos em vez de palavras. Deixe o ponteiro sobre um deles para ler o que ele faz.
 
 ## Editar e salvar
 
@@ -85,14 +108,16 @@ Agentes muitas vezes escrevem no arquivo que você está olhando. A prévia acom
 - **Você pressiona Salvar mesmo assim:** o Zembil não grava por cima do arquivo mais novo. A prévia diz **Não salvo: versão mais nova no disco**. Recarregue e faça sua alteração de novo.
 - **O arquivo foi apagado ou movido:** a prévia diz **O arquivo sumiu**.
 
+Uma página da web, um PDF ou um vídeo que mudou é carregado de novo e continua no mesmo ponto.
+
 Arquivos com mais de 12 MB não são acompanhados. Abra a prévia de novo para ver as linhas novas.
 
 ## Fechar a prévia
 
-- Depois que a prévia recebe as teclas, pressione <kbd>Space</kbd>, <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>W</kbd>. (Antes de você clicar na prévia, <kbd>⌘</kbd><kbd>W</kbd> fecha o painel, como sempre.)
+- Depois que a prévia recebe as teclas, pressione <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>W</kbd>. (Antes de você clicar na prévia, <kbd>⌘</kbd><kbd>W</kbd> fecha o painel, como sempre.)
 - Clique no **✕**.
 - Clique em qualquer lugar do terminal fora da prévia. Esse clique só fecha a prévia; o programa não o recebe.
 
 Se houver alterações não salvas, a prévia pergunta antes: **Alterações não salvas**, com **Salvar**, **Descartar** e **Cancelar**. <kbd>Return</kbd> salva, <kbd>Esc</kbd> cancela. O Zembil pergunta o mesmo antes de você fechar o painel ou a aba de onde veio o arquivo e antes de encerrar.
 
-Ocultar o painel mantém a prévia e suas edições. Elas voltam quando o painel desce.
+Ocultar o painel mantém a prévia e suas edições. Elas voltam quando o painel desce, e um vídeo que estava rodando fica pausado.

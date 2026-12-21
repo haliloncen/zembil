@@ -57,10 +57,11 @@ Un changement, manuel ou automatique, se fait tout de suite, même pendant que C
 
 Ce que fait un changement, étape par étape :
 
-1. Zembil prend les mêmes verrous que Claude Code pour sa connexion : les deux n’écrivent jamais en même temps.
-2. Il enregistre la connexion actuelle dans la copie de ce compte dans votre trousseau. Une connexion qui n’appartient à aucun compte enregistré est aussi conservée, jamais perdue.
-3. Il place la connexion du compte choisi là où Claude Code la garde, et ne modifie que l’entrée du compte dans `~/.claude.json`. Tous les autres octets de ce fichier restent tels quels.
-4. Il relit les deux. Si quelque chose échoue, il remet l’ancienne connexion.
+1. Zembil vérifie d’abord que le compte choisi peut encore se connecter, en renouvelant sa connexion auprès d’Anthropic. Si Anthropic la refuse, rien ne change et le compte affiche **Se reconnecter**.
+2. Il prend les mêmes verrous que Claude Code pour sa connexion : les deux n’écrivent jamais en même temps.
+3. Il enregistre la connexion actuelle dans la copie de ce compte dans votre trousseau. Une connexion qui n’appartient à aucun compte enregistré est aussi conservée, jamais perdue.
+4. Il place la connexion du compte choisi là où Claude Code la garde, et ne modifie que l’entrée du compte dans `~/.claude.json`. Tous les autres octets de ce fichier restent tels quels.
+5. Il relit les deux. Si quelque chose échoue, il remet l’ancienne connexion.
 
 Zembil ne renouvelle jamais la connexion du compte actif ; Claude Code s’en charge lui-même, et deux programmes qui renouvellent la même connexion s’annuleraient l’un l’autre.
 
@@ -103,6 +104,15 @@ Quelques points utiles :
 - **Un seuil ne compte que pour les limites qu’un compte possède.** Certains comptes n’ont pas de limite de 5 heures ou pas de limite hebdomadaire ; ils affichent **Pas de limite de 5 heures** ou **Pas de limite hebdomadaire** au lieu d’une barre.
 - **Le retour ne suit qu’un changement automatique, et seulement avec Par priorité.** Après un changement à la main, ou si vous vous connectez vous-même à un autre compte dans Claude Code, Zembil vous laisse là.
 - **Quand tous les comptes sont à leur limite**, Zembil reste où il est et le signale dans l’encoche, avec le temps restant avant que le premier compte ait de nouveau de la marge.
+
+### Quand un compte est inutilisable
+
+Avant de changer, Zembil vérifie la connexion du compte auprès d’Anthropic. Le changement auto ne fait donc jamais passer Claude Code à une connexion qui ne marche plus.
+
+- **La connexion du compte a expiré :** Zembil passe directement au compte suivant qui convient et vous le dit : « Passage à Personal · Work doit se reconnecter ».
+- **La vérification échoue pour une autre raison**, comme une coupure réseau ou un serveur surchargé : Zembil réessaie le même compte une fois au bout de deux secondes, puis passe au suivant. Il revient à ce compte plus tard, d’abord après 30 secondes, puis à intervalles plus longs, de 10 minutes au plus.
+- **La connexion du compte actif cesse de marcher :** Zembil quitte aussi ce compte, sans attendre qu’un seuil soit atteint. Si vous vous déconnectez vous-même avec `/logout`, Zembil ne change rien.
+- **Aucun autre compte n’est utilisable :** Zembil reste où il est et affiche **Aucun autre compte n’a pu être utilisé**.
 
 ## Historique
 

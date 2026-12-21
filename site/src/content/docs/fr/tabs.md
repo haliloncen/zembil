@@ -64,7 +64,7 @@ Ce qu’affiche le titre automatique (le programme, le dossier, le chemin) est �
 
 Un point à droite signifie qu’un programme a émis un bip ou envoyé une notification pendant que vous ne regardiez pas l’onglet. Un onglet qui contient des volets affiche un petit repère de volet à côté de son titre, et ses repères reflètent son volet le plus urgent : d’abord celui qui vous attend, puis celui qui a échoué, puis celui qui travaille.
 
-Placez le pointeur sur un onglet pour voir son titre complet, son dossier et la commande qui y tourne.
+Placez le pointeur sur un onglet pour voir son titre complet, son dossier et la commande qui y tourne. Quand un agent tourne dans l’onglet, la première ligne indique aussi son nom.
 
 ## Ressources
 

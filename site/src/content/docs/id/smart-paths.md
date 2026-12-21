@@ -61,6 +61,7 @@ Jika kamu sudah memilih teks, **Salin** muncul paling atas. Pakai panah dan <kbd
 
 - <kbd>↑</kbd> dan <kbd>↓</kbd> berpindah di dalam daftar.
 - <kbd>Space</kbd> menampilkan atau menyembunyikan pratinjau file yang dipilih di samping daftar.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> menampilkan file yang dipilih di Finder.
 - <kbd>Return</kbd> melakukan tindakan utamanya: file kode dan teks terbuka di editormu, gambar dan PDF di Pratinjau, tautan di browser, sedangkan folder dan file lainnya ditampilkan di Finder.
 - <kbd>Esc</kbd> atau <kbd>⌘</kbd><kbd>Y</kbd> sekali lagi menutup daftar. Mengetik huruf juga menutupnya, dan hurufnya diteruskan ke program.
 

@@ -46,7 +46,7 @@ När [Claude-konton](/sv/docs/claude-accounts/) är på visar en rad längst ned
 
 ## Utan notch
 
-På en skärm utan notch lägger Zembil i stället en liten **kapsel** av glas mitt i menyraden. Den visar maskoten, vad som körs (till exempel ”Claude Code” eller kommandot), mappen när det finns plats och hur länge det har körts eller procenttalet. Kort och listan växer ut ur den precis som ur notchen.
+På en skärm utan notch lägger Zembil i stället en liten **kapsel** av glas mitt i menyraden. Den visar maskoten, vad som körs (till exempel ”Claude Code” eller kommandot), agentens ämne eller mappen när det finns plats och hur länge det har körts eller procenttalet. Kort och listan växer ut ur den precis som ur notchen.
 
 ![En kapsel i menyraden: fladdermusen, pnpm test som har körts i mappen web i 42 minuter och den snurrande ringen](/img/docs/capsules.webp "Kapseln på en skärm utan notch")
 
