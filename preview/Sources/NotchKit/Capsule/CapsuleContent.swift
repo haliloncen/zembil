@@ -32,7 +32,7 @@ struct CapsuleContent: Equatable {
     var state: NotchState = .idle
     /// What runs, the longest wording first.
     var leads: [String] = []
-    /// The folder, or how it ended.
+    /// The folder or the tab's own name (an agent's topic), or how it ended.
     var sub = ""
     /// The name gives way before this word does.
     var subStays = false
@@ -175,16 +175,24 @@ struct CapsuleFit: Equatable {
             let moreWidth = c.more > 0 ? measure("+\(c.more)", .more) + 8 : 0
             let right = (valueWidth > 0 ? f.valueRight + valueWidth : end) + (moreWidth > 0 ? 6 + moreWidth : 0)
             let space = room - start - right - (right > 0 ? 10 : 11)
-            let subWidth = c.sub.isEmpty ? 0 : 6 + measure(c.sub, .sub)
+            var sub = c.sub, subWidth = c.sub.isEmpty ? 0 : 6 + measure(c.sub, .sub)
             let forName = space - (c.subStays ? subWidth : 0)
             // The folder tells two agents apart, the mark says that they work: "Claude Code" gives up its verb for it.
-            let withSub = c.leads.first { measure($0, .lead) + subWidth <= space }
+            var withSub = c.leads.first { measure($0, .lead) + subWidth <= space }
+            // An agent's topic is longer than a folder: it is cut at its end beside the agent's name, also while the agent asks
+            // (which one, where several are open). Beside a command the folder is whole or away.
+            if withSub == nil, c.state == .busy || c.state == .waiting, c.mark?.isAgent == true, !sub.isEmpty, let least = c.leads.last {
+                let left = space - measure(least, .lead) - 6
+                if left >= shortest, let cut = CapsuleText.shorten(sub, to: left, .sub, measure: measure) {
+                    (withSub, sub, subWidth) = (least, cut, 6 + measure(cut, .sub))
+                }
+            }
             let whole = withSub ?? c.leads.first { measure($0, .lead) <= forName }
             if let lead = whole ?? (forName >= shortest ? CapsuleText.shorten(text, to: forName, measure: measure) : nil) {
                 f.isCompact = false
                 f.lead = lead
                 let width = measure(lead, .lead)
-                f.sub = c.subStays || withSub != nil ? c.sub : ""
+                f.sub = c.subStays || withSub != nil ? sub : ""
                 f.subX = start + width + 6
                 f.hasValue = valueWidth > 0
                 if moreWidth > 0 {

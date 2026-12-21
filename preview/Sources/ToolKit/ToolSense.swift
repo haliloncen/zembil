@@ -20,7 +20,8 @@ public struct ToolReading: Equatable, Sendable {
     public var activity: ToolActivity
     /// Counted at the end of a test run.
     public var counts: TestCounts?
-    /// What an agent is working on, as its own title says it, without the status sign. Untrusted text.
+    /// What an agent is working on, as its own title says it, without the status sign: the name of its tab. Nil while the
+    /// title says nothing of the kind (`ToolSense.topic`). Untrusted text.
     public var topic: String?
     /// What an agent asked in a notification, while it waits for the answer. Untrusted text.
     public var question: String?
@@ -38,12 +39,6 @@ public struct ToolReading: Equatable, Sendable {
     public var mark: ToolMark { match.mark }
     /// `pnpm test`, `Claude Code`, `kubectl get · prod`.
     public var label: String { match.label }
-
-    /// A tab's title, the longest first: `Claude Code · fix the login form`, `Claude Code`.
-    public var titles: [String] {
-        guard let topic, !topic.isEmpty else { return [label] }
-        return [label + " · " + topic, label]
-    }
 
     /// The state alone, for a place that already names the tool: "waiting for you", "214 passed". Nil while a command simply runs.
     public var stateWords: String? {
@@ -63,11 +58,20 @@ public struct ToolReading: Equatable, Sendable {
         }
     }
 
-    /// A tab's titles with the program's own title in view: a remote shell names its place (`me@host: ~/src`) better than
-    /// we can, so its title comes first and ours is the shorter way.
+    /// The tool's name as a tab's title, the longest first (an agent's `topic` goes before it). A remote shell names its
+    /// place (`me@host: ~/src`) better than we can, so its own title comes first and ours is the shorter way.
     public func titles(programTitle: String?) -> [String] {
-        guard tool.family == .remote, let own = programTitle, !own.isEmpty else { return titles }
-        return [own] + titles
+        guard tool.family == .remote, let own = programTitle, !own.isEmpty else { return [label] }
+        return [own, label]
+    }
+
+    /// The program's own title as a name. A remote shell's title may be that of an agent over there, where a sign turns many
+    /// times a second ("⠂ Fix login"): without it the name stands still. A sign that asks stays, nothing else here says it.
+    public func still(_ programTitle: String) -> String {
+        guard tool.family == .remote else { return programTitle }
+        var text = Substring(programTitle)
+        while let sign = ToolSense.sign(String(text)), sign != .waiting { text = text.dropFirst().drop(while: \.isWhitespace) }
+        return String(text)
     }
 
     /// A result's second line without the command the headline already names: "pnpm test · 12 s" is "12 s", "pnpm test"
@@ -111,6 +115,8 @@ public struct ToolSense: Sendable {
     private var store = ProgramStatusStore()
     /// The line of the command that runs or ran last: its test counts are read below its echo. Never shown.
     private var line: String?
+    /// The shell's folder: some agents write its name into their title, which says nothing of their work.
+    private var folder: String?
 
     public init() {}
 
@@ -168,7 +174,7 @@ public struct ToolSense: Sendable {
                 current = ToolReading(match: ToolMatch(tool: agent), activity: .idle)
             }
             guard let tool = current?.tool, tool.isAgent else { break }
-            current?.topic = Self.topic(of: text, tool: tool)
+            current?.topic = Self.topic(of: text, tool: tool, folder: folder, line: line)
             if !reported, let sign = Self.sign(text) {
                 switch sign {
                 case .working: set(.working)
@@ -192,7 +198,9 @@ public struct ToolSense: Sendable {
             store.fullReset()
             if current?.tool.isAgent == true { set(.idle) }
 
-        case .bell, .workingDirectory, .programStatusQuery, .programStatusRejected, .semanticPrompt:
+        case let .workingDirectory(_, path): folder = path
+
+        case .bell, .programStatusQuery, .programStatusRejected, .semanticPrompt:
             break
         }
     }
@@ -309,23 +317,64 @@ public struct ToolSense: Sendable {
         }
     }
 
-    /// The title without its status sign, when it says more than the tool's name.
-    static func topic(of title: String, tool: Tool) -> String? {
+    /// What the agent works on, from its title: without the status sign, its own name before it and the parts that say
+    /// nothing (`saysNothing`); nil when nothing is left. Claude Code writes the topic or the name given with /rename and
+    /// nothing beside it, so that stays whole.
+    static func topic(of title: String, tool: Tool, folder: String? = nil, line: String? = nil) -> String? {
         var text = Substring(title)
         while let c = text.first, c.isWhitespace || sign(String(c)) != nil { text = text.dropFirst() }
-        while let c = text.last, c.isWhitespace { text = text.dropLast() }
-        for prefix in tool.titlePrefixes {
-            let plain = prefix.trimmingCharacters(from: " ")
-            guard plain.count > 1, text.hasPrefix(plain) else { continue }
+        text = trimmed(text)
+        for prefix in tool.titlePrefixes + tool.programs {
+            let name = trimmed(Substring(prefix))
+            guard name.count > 1, ToolRecognizer.starts(String(text), with: String(name)) else { continue }
             // "Gemini - web": the tool and its folder, which the tab shows anyway.
             if prefix.hasSuffix(" - ") { return nil }
-            text = text.dropFirst(plain.count).drop { $0 == " " || $0 == "-" || $0 == "|" || $0 == ":" || $0 == "·" }
+            let rest = trimmed(text.dropFirst(name.count))
+            // "opencode: web", "OC | Parser": the name stands apart. "Claude Code hooks" are what it works on.
+            if let c = rest.first, "-–—|:·".contains(c), rest.dropFirst().first?.isWhitespace != false { text = trimmed(rest.dropFirst()) }
+            else if name.last == "|" || saysNothing(rest, tool: tool, folder: folder, line: line) { text = rest }
+            break
         }
-        guard !text.isEmpty else { return nil }
-        let lower = text.lowercased()
-        if lower == tool.name.lowercased() || tool.programs.contains(lower) { return nil }
-        return String(text.prefix(80))
+        // Gemini CLI ends its title with the folder in brackets.
+        if tool.id == "gemini-cli", text.last == ")", let bracket = text.lastIndex(of: "(") { text = trimmed(text[..<bracket]) }
+        // Codex: "Fix login | web", its state and the project's folder beside what it works on.
+        let whole = writesOnlyTopics(tool)
+        let parts = (whole ? [text] : text.split(separator: " | ")).filter { !saysNothing($0, tool: tool, folder: folder, line: line) }
+        return parts.isEmpty ? nil : String(parts.joined(separator: " | ").prefix(80))
     }
+
+    private static func trimmed(_ text: Substring) -> Substring {
+        var text = text.drop(while: \.isWhitespace)
+        while text.last?.isWhitespace == true { text = text.dropLast() }
+        return text
+    }
+
+    private static func writesOnlyTopics(_ tool: Tool) -> Bool { tool.id == "claude-code" }
+
+    /// The agent's own name or its version, its command line, or the name or path of the folder; for an agent that writes
+    /// more than topics into its title also a state and a folder above. "/rename web" in ~/web/app is a name, not a folder.
+    private static func saysNothing(_ text: Substring, tool: Tool, folder: String?, line: String?) -> Bool {
+        let lower = trimmed(text).lowercased()
+        if lower.isEmpty || lower == tool.name.lowercased() || tool.programs.contains(lower) || lower == line?.lowercased() { return true }
+        let whole = writesOnlyTopics(tool)
+        var state = lower.drop { !$0.isLetter } // "[ ! ] Action Required"
+        while state.last == "…" || state.last == "." { state = state.dropLast() }
+        if !whole, states.contains(state) { return true }
+        // "2.1.132", "v2.1.132"
+        let numbers = (lower.first == "v" ? lower.dropFirst() : lower[...]).split(separator: ".", omittingEmptySubsequences: false)
+        if numbers.count > 1, numbers.allSatisfy({ !$0.isEmpty && $0.allSatisfy { ("0" ... "9").contains($0) } }) { return true }
+        // "web", "~/src/web", "…/web", "/Users/me/src" in /Users/me/src/web.
+        guard let folder else { return false }
+        var path = lower[...]
+        if path.first == "~" || path.first == "…" { path = path.dropFirst() }
+        while path.last == "/" { path = path.dropLast() }
+        let way = folder.lowercased() + "/", part = (path.first == "/" ? "" : "/") + path + "/"
+        return path.isEmpty || (whole ? way.hasSuffix(part) : way.contains(part))
+    }
+
+    // What agents write into their titles (in English): not shown. l10n-scan: off
+    private static let states: Set<Substring> = ["ready", "working", "thinking", "waiting", "starting", "action required"]
+    // l10n-scan: on
 
     enum Ask: Equatable { case approval, other }
 

@@ -15,7 +15,7 @@ extension AppController {
 
     var current: Tab? { tabs.indices.contains(selected) ? tabs[selected] : nil }
 
-    private func tab(of pane: PaneID) -> Tab? { tabs.first { $0.panes[pane] != nil } }
+    func tab(of pane: PaneID) -> Tab? { tabs.first { $0.panes[pane] != nil } }
 
     /// The user is looking at this pane.
     func isSeen(_ pane: Pane) -> Bool { panel.wantShown && current?.visible.contains { $0 === pane } == true }
@@ -86,7 +86,7 @@ extension AppController {
         host.cellSize = panel.cellSize
         host.paneTitle = { [weak self, weak tab] id in
             guard let self, let pane = tab?.panes[id] else { return "" }
-            return StatusText.sanitize(pane.activity.title(now: now), limit: 48)
+            return StatusText.sanitize(pane.title(now: now), limit: 48)
         }
         host.onTreeChange = { [weak self, weak tab] tree in
             guard let self, let tab, Set(tree.panes) == tab.paneIDs else { return }
@@ -247,7 +247,7 @@ extension AppController {
             return true
         }
         closeAsked = (key, now)
-        let text = running.count == 1 ? TerminalPreviewStrings.running(StatusText.sanitize(running[0].activity.title(now: now), limit: 32), how)
+        let text = running.count == 1 ? TerminalPreviewStrings.running(StatusText.sanitize(running[0].title(now: now), limit: 32), how)
             : TerminalPreviewStrings.running(count: running.count, how)
         notice.show(text, seconds: seconds, in: panel, dark: settings.model.theme.isDark)
         return false
@@ -530,32 +530,33 @@ extension AppController {
     }
 
     func announce(_ pane: Pane) {
-        let display = pane.display, id = pane.id.raw, given = tab(of: pane.id)?.name
+        let display = pane.display, id = pane.id.raw, own = ownName(of: pane)
         let reading = pane.reading(for: display)
-        guard display != pane.announced || display != .quiet && (given != pane.announcedName || reading != pane.announcedTool) else { return }
+        guard display != pane.announced || display != .quiet && (own != pane.announcedName || reading != pane.announcedTool) else { return }
         pane.announced = display
-        pane.announcedName = given
+        pane.announcedName = own
         pane.announcedTool = reading
         Log.session("pane \(id) shows: \(display)")
-        let name = given ?? pane.activity.folderName, what = reading?.label ?? pane.activity.workName, seconds = pane.activity.workSeconds(now: now)
+        let name = own ?? pane.activity.folderName, what = reading?.label ?? pane.activity.workName, seconds = pane.activity.workSeconds(now: now)
         // The tool's mark and words where it is known (`ToolKit`).
         let mark = reading?.mark, status = reading?.agreeing(with: display).stateWords
         func words(_ headline: String?) -> String? { reading?.headline(for: display) ?? headline }
         switch display {
         case .quiet: island.clear(tab: id)
         case let .busy(progress, headline, text):
-            island.show(.busy, tab: id, name: name, text: text, progress: progress, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
+            island.show(.busy, tab: id, name: name, text: islandText(text, of: pane), progress: progress, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
         case let .waiting(headline, text):
-            island.show(.waiting, tab: id, name: name, text: text, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
+            island.show(.waiting, tab: id, name: name, text: islandText(text, of: pane), headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
         case let .done(headline, text):
-            island.show(.done, tab: id, name: name, text: reading?.detail(text) ?? text, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
+            island.show(.done, tab: id, name: name, text: reading?.detail(islandText(text, of: pane)) ?? text, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
         case let .failed(headline, text):
-            island.show(.failed, tab: id, name: name, text: reading?.detail(text) ?? text, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
+            island.show(.failed, tab: id, name: name, text: reading?.detail(islandText(text, of: pane)) ?? text, headline: words(headline), what: what, elapsed: seconds, mark: mark, status: status)
         }
     }
 
-    func refreshStrip() {
-        let items = zip(tabs, tabTitles).map { tab, title in
+    /// The tabs as the strip shows them.
+    var tabItems: [TabItem] {
+        zip(tabs, tabTitles).map { tab, title in
             let accessory: TabItem.Accessory = switch tab.display {
             case .waiting: .waiting(TerminalPreviewStrings.tabWaiting)
             case .failed: .failed
@@ -567,7 +568,12 @@ extension AppController {
             item.tool = tab.shell?.shownTool(now: now)?.mark
             return item
         }
-        strip.update(items, selected: selected)
+    }
+
+    func refreshStrip() {
+        // Another tab's topic, or the pane that gives the tab its title, can change a name the island shows.
+        for pane in tabs.flatMap(\.ordered) where pane.announced != .quiet { announce(pane) }
+        strip.update(tabItems, selected: selected)
         watchResources()
         statusMenu.setNeedsUpdate()
         // Every change the session holds redraws the strip: the tabs, their order, names, splits and folders, the tool.

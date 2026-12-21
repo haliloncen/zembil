@@ -112,6 +112,8 @@ public struct ZembilMenuTabSource: Equatable, Sendable {
     public var id: String
     /// As the tab strip shows it, already cleaned.
     public var title: String
+    /// The agent whose topic the title is; nil: the title says itself what the tab is.
+    public var agent: String?
     /// Every shell pane of the tab.
     public var panes: [String]
     /// The most urgent state among its panes, and the pane it is about.
@@ -124,10 +126,11 @@ public struct ZembilMenuTabSource: Equatable, Sendable {
     public var words: String?
     public var isCurrent: Bool
 
-    public init(id: String, title: String, panes: [String], state: ZembilMenuTabState = .quiet, statePane: String? = nil, unread: Bool = false,
+    public init(id: String, title: String, agent: String? = nil, panes: [String], state: ZembilMenuTabState = .quiet, statePane: String? = nil, unread: Bool = false,
                 tool: ToolMark? = nil, words: String? = nil, isCurrent: Bool = false) {
         self.id = id
         self.title = title
+        self.agent = agent
         self.panes = panes
         self.state = state
         self.statePane = statePane
@@ -142,6 +145,8 @@ public struct ZembilMenuTabSource: Equatable, Sendable {
 public struct ZembilMenuRow: Equatable, Sendable {
     public var id: String
     public var title: String
+    /// The agent whose topic the title is: its mark shows it, VoiceOver says it before the title.
+    public var agent: String?
     public var state: ZembilMenuTabState
     public var unread: Bool
     public var tool: ToolMark?
@@ -161,10 +166,11 @@ public struct ZembilMenuRow: Equatable, Sendable {
 
     public var action: ZembilMenuAction { .open(row: id, pane: pane) }
 
-    public init(id: String, title: String, state: ZembilMenuTabState, unread: Bool = false, tool: ToolMark? = nil, words: String?, isCurrent: Bool = false,
+    public init(id: String, title: String, agent: String? = nil, state: ZembilMenuTabState, unread: Bool = false, tool: ToolMark? = nil, words: String?, isCurrent: Bool = false,
                 panes: [String], pane: String?, isTab: Bool, parent: String? = nil, detail: String? = nil) {
         self.id = id
         self.title = title
+        self.agent = agent
         self.state = state
         self.unread = unread
         self.tool = tool
@@ -185,7 +191,7 @@ public struct ZembilMenuRow: Equatable, Sendable {
         var rows: [ZembilMenuRow] = []
         for tab in tabs {
             let pane = tab.statePane ?? (tab.state == .quiet ? nil : tab.panes.first)
-            rows.append(ZembilMenuRow(id: tab.id, title: tab.title, state: tab.state, unread: tab.unread, tool: tab.tool, words: tab.words ?? tab.state.words,
+            rows.append(ZembilMenuRow(id: tab.id, title: tab.title, agent: tab.agent, state: tab.state, unread: tab.unread, tool: tab.tool, words: tab.words ?? tab.state.words,
                                       isCurrent: tab.isCurrent, panes: tab.panes, pane: pane, isTab: true,
                                       detail: active.first { $0.tab == pane }.flatMap(detail)))
             for item in active where item.tab != pane && tab.panes.contains(item.tab) {

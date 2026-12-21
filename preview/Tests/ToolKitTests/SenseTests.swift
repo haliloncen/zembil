@@ -31,7 +31,7 @@ struct SenseTests {
         s.handle(.title("✶ Fix the login form"))
         #expect(s.current?.activity == .done)
         #expect(s.current?.topic == "Fix the login form")
-        #expect(s.current?.titles == ["Claude Code · Fix the login form", "Claude Code"])
+        #expect(s.current?.titles(programTitle: "✶ Fix the login form") == ["Claude Code"])
         s.seen()
         #expect(s.current?.activity == .idle)
         s.handle(.semanticPrompt(.promptStart))
@@ -102,6 +102,68 @@ struct SenseTests {
         s.handle(.title("✋  Action Required (web)"))
         #expect(s.current?.activity == .waiting)
         #expect(s.current?.sentence == ToolKitStrings.agentWaiting("Gemini CLI"))
+    }
+
+    /// What the tab is named after: an agent in ~/src/web sets a title of its own form. (command line, title, topic)
+    static let titles: [(String, String, String?)] = [
+        // Claude Code: before the first prompt, at work and at rest, after /rename; an older version's number.
+        ("claude", "✳ Claude Code", nil), ("claude", "⠂ Fix the login form", "Fix the login form"), ("claude", "✳ Fix the login form", "Fix the login form"),
+        ("claude", "✳ Release 1.1", "Release 1.1"), ("claude", "2.1.132", nil), ("claude", "✳ v2.1.132", nil), ("claude", "Claude Code v2.1.132", nil),
+        ("claude", "claude", nil), ("claude", "✳ ", nil), ("claude", "", nil),
+        // A shell that writes the command line into the title before the agent has one.
+        ("claude --continue", "claude --continue", nil),
+        // Its own name is part of what it works on.
+        ("claude", "✳ Claude Code hooks for the tests", "Claude Code hooks for the tests"), ("claude", "✳ Web server", "Web server"),
+        ("claude", "✳ 2.0 release notes", "2.0 release notes"), ("claude", "✳ Waiting. Then what?", "Waiting. Then what?"),
+        // The name its user gave with /rename is whole, whatever it looks like: a folder above, a part, a word for a state.
+        ("claude", "✳ src", "src"), ("claude", "⠂ me", "me"), ("claude", "✳ ~/src", "~/src"), ("claude", "✳ api | web", "api | web"), ("claude", "✳ web | api", "web | api"),
+        ("claude", "✳ Working", "Working"), ("claude", "✳ web", nil), ("claude", "✳ ~/src/web", nil), ("claude", "✳ /Users/me/src/web/", nil), ("claude", "✳ ~", nil),
+        // Codex: the project's folder, or one above; a question.
+        ("codex", "web", nil), ("codex", "⠋ web", nil), ("codex", "Web", nil), ("codex", "src", nil), ("codex", "~/src/web", nil), ("codex", "/Users/me/src/web/", nil), ("codex", "~", nil),
+        ("codex", "…/src/web", nil), ("codex", "[ ! ] Action Required | web", nil), ("codex", "⠋ Fix login | web", "Fix login"), ("codex", "Website", "Website"),
+        // Gemini CLI: its state and the folder in brackets.
+        ("gemini", "◇  Ready (web)", nil), ("gemini", "✦  Working… (web)", nil), ("gemini", "✋  Action Required (web)", nil), ("gemini", "Gemini - web", nil),
+        ("gemini", "✦  Reading the tests (web)", "Reading the tests"),
+        ("opencode", "OpenCode", nil), ("opencode", "OC | Refactor the parser", "Refactor the parser"), ("cursor-agent", "Cursor Agent", nil),
+        ("copilot", "GitHub Copilot", nil), ("aider", "aider", nil), ("amp", "amp - Fix login", "Fix login"), ("crush", "crush ~/src/web", nil),
+    ]
+
+    @Test(arguments: titles)
+    func aTitleThatSaysNothingIsNoTopic(_ sample: (String, String, String?)) {
+        var s = ToolSense()
+        s.handle(.workingDirectory(host: nil, path: "/Users/me/src/web"))
+        s.handle(.semanticPrompt(.promptStart))
+        start(&s, sample.0)
+        s.handle(.title(sample.1))
+        #expect(s.current?.topic == sample.2, "\(sample.1)")
+    }
+
+    /// The title of an agent on another machine: the sign goes, unless it asks. Any other title is left as it is.
+    @Test func aTitleFromAnotherMachineStandsStill() {
+        var s = ToolSense()
+        start(&s, "ssh build-01")
+        let reading = try! #require(s.current)
+        for (title, still) in [("⠂ Fix login", "Fix login"), ("✳  Fix login", "Fix login"), ("✳ ⠂ Fix login", "Fix login"), ("✋  Action Required", "✋  Action Required"),
+                               ("me@build-01: ~/src", "me@build-01: ~/src"), (" spaced", " spaced"), ("⠂", ""), ("", "")] {
+            #expect(reading.still(title) == still, "\(title)")
+        }
+        start(&s, "pnpm test")
+        #expect(s.current?.still("⠂ 12 of 40") == "⠂ 12 of 40")
+    }
+
+    @Test func onlyAgentsWearAnAgentsMark() {
+        for tool in ToolCatalog.all { #expect(tool.mark.isAgent == tool.isAgent, "\(tool.id)") }
+    }
+
+    @Test func aNewTopicTakesOverAtOnce() {
+        var s = ToolSense()
+        start(&s, "claude")
+        s.handle(.title("✳ Fix login"))
+        s.handle(.title("✳ Release"))
+        #expect(s.current?.topic == "Release")
+        // After /clear the agent says its own name again.
+        s.handle(.title("✳ Claude Code"))
+        #expect(s.current?.topic == nil)
     }
 
     @Test func testRunPassesWithCounts() {

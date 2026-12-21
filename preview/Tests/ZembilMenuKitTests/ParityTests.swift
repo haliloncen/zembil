@@ -47,6 +47,20 @@ struct ParityTests {
         }
     }
 
+    /// A tab named after an agent's topic: the row shows the mark and the topic, VoiceOver says the agent too.
+    @Test func aTopicsRowSaysWhoWorksOnIt() throws {
+        let tab = ZembilMenuTabSource(id: "t1", title: "Fix login", agent: "Claude Code", panes: ["1"], tool: .claude)
+        let row = try #require(ZembilMenuRow.rows(tabs: [tab], island: []).first)
+        #expect(row.title == "Fix login" && row.agent == "Claude Code" && row.tool == .claude)
+        let view = TabRowView(row: row, look: PanelLook(theme: .dark, motion: true))
+        #expect(view.title.stringValue == "Fix login" && view.accessibilityLabel() == "Claude Code · Fix login")
+        // Cut at its end like the tab, other titles in the middle.
+        #expect(view.title.lineBreakMode == .byTruncatingTail)
+        let folder = ZembilMenuTabSource(id: "t1", title: "web", panes: ["1"])
+        view.apply(try #require(ZembilMenuRow.rows(tabs: [folder], island: []).first), animated: false)
+        #expect(view.title.lineBreakMode == .byTruncatingMiddle && view.accessibilityLabel() == "web")
+    }
+
     /// A split with a failed build beside a waiting agent: the tab's row opens the agent's pane (the most urgent), and the
     /// build's pane has its own row under it, with the island's words.
     @Test func everyActivePaneOfATabHasItsWayIn() throws {

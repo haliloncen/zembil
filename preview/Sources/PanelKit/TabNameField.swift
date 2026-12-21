@@ -10,21 +10,45 @@ extension TabItem {
 
 /// Chooses the length of a title. Measures only when something it depends on has changed.
 struct TabTitleFit {
-    private var texts: [String] = [], room: CGFloat = -1, chosen = ""
+    private var texts: [String] = [], room: CGFloat = -1, cuts = false, chosen = ""
 
-    /// The longest form that fits, else the shortest. Always measured in the heavier weight: choosing a tab must not change its words.
+    /// The longest form that fits, else the shortest; an agent's topic is cut then. Always measured in the heavier weight:
+    /// choosing a tab must not change its words.
     mutating func text(of item: TabItem, room: CGFloat) -> String {
-        guard !item.shorter.isEmpty else { return item.title }
+        guard !item.shorter.isEmpty || item.agent != nil else { return item.title }
         let all = [item.title] + item.shorter
-        if all != texts || room != self.room {
-            (texts, self.room) = (all, room)
-            chosen = Self.choose(all, room: room, font: .systemFont(ofSize: 13, weight: .semibold))
+        if all != texts || room != self.room || cuts != (item.agent != nil) {
+            (texts, self.room, cuts) = (all, room, item.agent != nil)
+            let font = NSFont.systemFont(ofSize: 13, weight: .semibold)
+            chosen = Self.choose(all, room: room, font: font)
+            if cuts { chosen = Self.cut(chosen, room: room, font: font) }
         }
         return chosen
     }
 
     static func choose(_ texts: [String], room: CGFloat, font: NSFont) -> String {
-        texts.first { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) + 1 <= room } ?? texts.last ?? ""
+        texts.first { fits($0, room, font) } ?? texts.last ?? ""
+    }
+
+    /// As much of the beginning as fits, and an ellipsis. Without any room yet (a strip not laid out) all of it.
+    static func cut(_ text: String, room: CGFloat, font: NSFont) -> String {
+        guard room > 0, !fits(text, room, font) else { return text }
+        var fitting = 0, tooLong = text.count
+        while tooLong - fitting > 1 {
+            let middle = (fitting + tooLong) / 2
+            if fits(ended(text, after: middle), room, font) { fitting = middle } else { tooLong = middle }
+        }
+        return ended(text, after: fitting)
+    }
+
+    private static func ended(_ text: String, after count: Int) -> String {
+        var start = text.prefix(count)
+        while start.last?.isWhitespace == true { start = start.dropLast() }
+        return start + "…"
+    }
+
+    private static func fits(_ text: String, _ room: CGFloat, _ font: NSFont) -> Bool {
+        ceil((text as NSString).size(withAttributes: [.font: font]).width) + 1 <= room
     }
 }
 
@@ -48,8 +72,9 @@ struct TabTitleFit {
     /// `shown`: the length of the title that is on the tab now.
     init(key: String, item: TabItem, shown: String, style: ChromeStyle) {
         self.key = key
-        // Nobody wants to go on typing after "…/".
-        old = shown.hasPrefix("…/") ? item.tip.title : shown
+        // Nobody wants to go on typing after "…/", nor to lose the end of a topic that was cut.
+        let isCut = item.agent != nil && !([item.title] + item.shorter).contains(shown)
+        old = shown.hasPrefix("…/") ? item.tip.title : isCut ? item.title : shown
         automatic = item.automatic ?? old
         self.style = style
         super.init()
