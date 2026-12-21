@@ -155,6 +155,18 @@ test('every docs page is built in every language', { skip }, () => {
   }
 });
 
+test('no docs page shows a bold mark as asterisks', { skip }, () => {
+  // Markdown takes a closing ** for bold only with a space or punctuation after it when punctuation stands before it. Languages
+  // that write the next word right there (`…**を`) use <strong> instead.
+  for (const { path } of locales) {
+    for (const slug of docsSlugs()) {
+      const text = docsPage(path, slug).replace(/<(pre|code|script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '');
+      const at = text.indexOf('**');
+      assert.equal(at, -1, `${docsPath(path, slug)}: ${text.slice(Math.max(0, at - 40), at + 60).trim()}`);
+    }
+  }
+});
+
 test('a docs page a language lacks shows the English text, says so and stays out of search engines', { skip }, () => {
   for (const slug of docsSlugs()) {
     for (const { path } of locales) {
