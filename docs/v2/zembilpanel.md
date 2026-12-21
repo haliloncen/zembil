@@ -66,10 +66,11 @@ pane (the app opens `.open(_, pane)` by the pane's id).
   each tile's tooltip and its VoiceOver help.
 - **Tabs**: the caption "Tabs" with the count, then one 30 pt row per tab, in strip order: the state mark (`MarkLayer`:
   busy ring or progress, waiting, finished, failed; the shell mark when quiet), the tool mark (`ToolMarkView`), the
-  title as the strip shows it (semibold for the current tab, cut in the middle), on the right the tool's own words ("214
-  passed", "waiting for approval") or the state's ("running", "42 %", "waiting for you", "finished", "failed"), and an
-  accent dot for unseen output. More than 8 rows scroll inside the list; the list's edge fades out (a gradient mask,
-  22 pt) where rows lie beyond it, below at first and above once scrolled. Rows glide on springs when tabs come and go.
+  title as the strip shows it (semibold for the current tab, cut in the middle; an agent's topic at its end, and
+  VoiceOver says the agent before it), on the right the tool's own words ("214 passed", "waiting for approval") or the
+  state's ("running", "42 %", "waiting for you", "finished", "failed"), and an accent dot for unseen output. More than 8
+  rows scroll inside the list; the list's edge fades out (a gradient mask, 22 pt) where rows lie beyond it, below at
+  first and above once scrolled. Rows glide on springs when tabs come and go.
   With no tabs: "No open tabs". A click shows Zembil on that tab, on the pane its state is about (the most urgent pane);
   a quiet tab is shown as it was left. VoiceOver and the tooltip add the island's own detail ("Allow?") where the words
   do not say it.

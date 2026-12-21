@@ -19,11 +19,11 @@ All four characters (bat, cat, zembil, flame) sit well in it. A 1 pt rim with a 
 
 From left to right, all on whole points, the margins even:
 
-- **Working.** Mascot (alive, the user's character) · what runs: the agent ("Claude Code"), else the command line · the folder in grey when there is room · `+2` when more tabs run · the time since the work began ("0:42", "12:08", from one hour on "1 sa 4 dk") or the percentage · the busy mark (`GlyphView` as it is). The time's place is laid out for the widest text of its span ("0:00", "00:00", "0 sa 00 dk", "00 sa 00 dk"), and from the last step before a new span for the next one: at 9:59, 59:59 and 9 sa 59 dk the capsule grows on its spring while the narrower text is still on show, so the words never meet ("we1 sa 1 dk" before) and never blink; it does not narrow again on the hour. With a percentage the capsule itself fills softly from left to right behind the text.
+- **Working.** Mascot (alive, the user's character) · what runs: the agent ("Claude Code"), else the command line · the folder, or the topic an agent works on, in grey when there is room · `+2` when more tabs run · the time since the work began ("0:42", "12:08", from one hour on "1 sa 4 dk") or the percentage · the busy mark (`GlyphView` as it is). The time's place is laid out for the widest text of its span ("0:00", "00:00", "0 sa 00 dk", "00 sa 00 dk"), and from the last step before a new span for the next one: at 9:59, 59:59 and 9 sa 59 dk the capsule grows on its spring while the narrower text is still on show, so the words never meet ("we1 sa 1 dk" before) and never blink; it does not narrow again on the hour. With a percentage the capsule itself fills softly from left to right behind the text.
 - **Waiting.** The question's subject and the orange mark; a soft orange light rises in the glass on the mark's side. No time: a question is not a race.
 - **Done / failed.** Name, "bitti" / "hata", how long it took, the green or red mark and a faint light of that colour. When cards open by themselves they say it (see below); when they do not (`cardSeconds` 0), the capsule says it for 5 s. Afterwards it is the mascot and the mark until the result is seen.
 - **Nothing to report.** The capsule closes. Where the mascot lives on this display (no notch display at all) a 42 pt capsule stays as its home.
-- **Long text** loses, in this order: the program's folders (`/usr/local/bin/python3` → `python3`), the verb ("Claude Code çalışıyor" → "Claude Code" when that lets the folder stay), whole words from the end, and only if one word is too long, its middle (`egitim_ve…la.py`), keeping the end of a file name.
+- **Long text** loses, in this order: the program's folders (`/usr/local/bin/python3` → `python3`), the verb ("Claude Code çalışıyor" → "Claude Code" when that lets the folder stay; an agent's topic is cut at its end beside the agent's name), whole words from the end, and only if one word is too long, its middle (`egitim_ve…la.py`), keeping the end of a file name.
 - **VoiceOver.** The capsule is one element: "Claude Code çalışıyor, zembil, 42 saniyedir"; "pnpm build, web, yüzde 66"; "pnpm test, bitti, 1 dakika sürdü"; a click opens the tab as on the notch.
 
 ## Widths and the menus of other apps
@@ -66,7 +66,7 @@ When a notch display exists the mascot lives there; each capsule on another disp
 
 ```swift
 island.capsuleWithoutNotch = true          // the setting that was already there
-island.show(.busy, tab: id, name: folder, text: line, progress: p, headline: h,
+island.show(.busy, tab: id, name: name, text: line, progress: p, headline: h,
             what: activity.workName, elapsed: activity.workSeconds(now: now))   // a result's elapsed is how long it took
 ```
 

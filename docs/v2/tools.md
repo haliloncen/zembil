@@ -21,14 +21,14 @@ the theme, and its state in plain words: "Claude Code is waiting for you", "pnpm
 | `ToolMarks/ToolMarkLayer.swift` | `ToolMarkLayer` (CALayer), `ToolMarkView`, `ToolMarkImage` (template images, bitmaps) |
 | `NotchKit/IslandPicture.swift` | The island and the capsule drawn without the window server (pictures on a locked Mac) |
 | `TerminalPreview/AppController+Tools.swift` | The wiring: `senseTool`, `probeTool`, `countTests`, `Pane.display`, `ctl tools` |
-| `tools-demo/main.swift` | `marks`, `tabs`, `island`, `metrics` pictures, off screen |
+| `tools-demo/main.swift` | `marks`, `tabs`, `topics`, `island`, `metrics` pictures, off screen |
 
 Shared files got small hooks only: `NotchModel` (`NotchItem.mark`, `.status`; `apply(…, mark:, status:)`), `NotchIsland.show(…, mark:,
 status:)`, `IslandPresenter` (mark before the card's title, in the list rows and in the right ear of the mini; `offscreen`),
 `CapsuleContent`/`CapsuleView` (`CapsuleFit.toolX`, a 13 pt mark before the words), `CapsulePresenter` (`offscreen`),
 `TabStripView` (`TabItem.tool`, `TabCell.toolMark`), `ResourceCard` (`TabResources.tool`, `.toolWords`), `TabTitle`
-(`TabFacts.toolTitles`), `Tab.swift` (`Pane.tool`, `Tab.display` uses `Pane.display`), `AppController+Tabs` (`senseTool` in
-`handle`, the probe after the title delay, `pane.tool.seen()`, the tool's words in `announce`, `TabItem.tool` in `refreshStrip`;
+(`TabFacts.toolTitles`, `.setAgent`), `Tab.swift` (`Pane.tool`, `Tab.display` uses `Pane.display`), `AppController+Tabs` (`senseTool` in
+`handle`, the probe after the title delay, `pane.tool.seen()`, the tool's words in `announce`, `TabItem.tool` in `tabItems`;
 `isSeen` no longer private), `AppController+Titles`, `AppController+Resources`, `ControlChannel` (`tools`), `Package.swift`.
 
 ## How a tool is known
@@ -73,22 +73,32 @@ program take the tool's (`docker-compose up` is "docker compose up", `./gradlew`
   "ssh · host" is only its shorter form. Editors and viewers: the file or page.
 
 Where: the tab's leading glyph shows the tool's mark while the tab has no ring or disc (state marks say more and win), with a 0.2 s
-cross-fade; with the Otomatik title way the tab is named by the tool ("Claude Code · Fix login", shorter "Claude Code"; two tabs
-with the same tool are told apart by their folders). The island and the capsule show the mark before the words and the tool's
-sentence; the resource card shows the mark before the title and the state before the tab's age. All text from outside (titles,
-topics, notification bodies) goes through `StatusText.sanitize` in `NotchModel` and the title rules; ToolKit cuts topics to 80 and
-questions to 160 characters.
+cross-fade; with the Otomatik title way the tab is named by the tool, an agent's by its topic alone ("Fix login"; before the first
+prompt "Claude Code"), and two tabs with the same title are told apart by their folders (`docs/v2/tabs.md`). The island and the
+capsule show the mark before the words and the tool's sentence, and name the tab as the strip does; the resource card shows the
+mark before the title and the state before the tab's age. All text from outside (titles, topics, notification bodies) goes
+through `StatusText.sanitize` in `NotchModel` and the title rules; ToolKit cuts topics to 80 and questions to 160 characters.
+
+### The topic
+
+`ToolSense.topic(of:tool:folder:line:)` takes what an agent works on out of its terminal title. Claude Code writes a sign (✳ at
+rest, a turning braille letter while it works) and the topic, about 25 letters and at most 40; the name given with `/rename` or
+`--name` takes the topic's place; before the first prompt the title is "✳ Claude Code". Left out are the sign, the agent's own name
+where it stands apart ("OC | Parser", "opencode: web"; "Claude Code hooks" is a topic), and what says nothing of the work: the
+agent's name or its command line, a bare version number ("2.1.132", older versions of Claude Code), a state ("Working…", "Action
+Required"), the folder's name or path or one above it (Codex: "Fix login | web"; Gemini CLI: "Ready (web)"), an empty title. When
+nothing is left there is no topic, and the agent's name stays.
 
 ## Public API
 
 ```swift
-var sense = ToolSense()                 // one per pane, 424 bytes
+var sense = ToolSense()                 // one per pane, 464 bytes
 sense.handle(event)                     // every SideChannelEvent
 sense.observe(ForegroundProbe.read(terminal: masterFD))   // while sense.wantsProbe
 sense.count(screen: viewportText)       // while sense.wantsCounts, after the command ended: reads below the run's own line
 sense.seen(); sense.seenWhileDone()
-sense.current  -> ToolReading?          // the tool at work: .tool, .mark, .activity, .label, .titles, .stateWords, .sentence, .question, .asks
-reading.titles(programTitle:)           // a remote shell's own title first
+sense.current  -> ToolReading?          // the tool at work: .tool, .mark, .activity, .label, .topic, .stateWords, .sentence, .question, .asks
+reading.titles(programTitle:)           // the tool's name; a remote shell's own title before it
 reading.detail(text)                    // a result's line without the command the headline names
 sense.finished -> ToolReading?          // the last command that ended, with its counts
 ToolRecognizer.match(commandLine:) -> ToolMatch?
@@ -113,7 +123,7 @@ IslandPicture.render(model, look: .card, plain: false)    // CGImage, no window
 
 ## Pictures
 
-`swift run tools-demo marks|tabs|island PATH` draws them without a window (on a locked Mac too). Glass does not render off screen; the
+`swift run tools-demo marks|tabs|topics|island PATH` draws them without a window (on a locked Mac too). Glass does not render off screen; the
 pictures put a plate of the glass's tint in its place.
 
 ## Known problems and what was not seen
@@ -130,4 +140,7 @@ pictures put a plate of the glass's tint in its place.
   It stays because a wrapper script that runs `claude` is known only by it: the process probe sees the script's shell there.
 - Test counts need the echo of the command line on the screen or scrolled away; a prompt that rewrites the line (a transient
   prompt that shows something else) or a multi-line command with continuation prompts falls back to the whole screen.
-- 1x displays and VoiceOver were not tried live. The tab's VoiceOver label is the title, which names the tool in the Otomatik way.
+- 1x displays and VoiceOver were not tried live. The tab's VoiceOver label is the title, with the agent's name
+  before a topic.
+- A session named after its folder, or like a version number, has no topic for us: the tab says "Claude Code".
+- While an agent works its tab shows the turning ring in the mark's place (above); the tip and VoiceOver still name the agent.
