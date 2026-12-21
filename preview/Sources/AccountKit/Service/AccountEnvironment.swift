@@ -17,11 +17,14 @@ public struct AccountEnvironment: Sendable {
     public var userAgent: String
     public var clock: @Sendable () -> Date
     public var lockTimeout: TimeInterval
+    /// The short pause before the second try of a switch; tests take none.
+    public var sleep: @Sendable (TimeInterval) async throws -> Void
 
     public init(home: ClaudeHome, claudeKeychain: any KeychainStore, vaultKeychain: any KeychainStore, vaultService: String = AccountVault.standardService,
                 transport: any HTTPTransport, stateFile: AccountStateFile, historyFile: AccountHistoryFile? = nil, swapTool: any SwapToolDetecting,
                 // l10n-scan: off (the HTTP user agent, not UI)
-                signInDirectory: URL, userAgent: String = "Zembil", clock: @escaping @Sendable () -> Date = { Date() }, lockTimeout: TimeInterval = 9) {
+                signInDirectory: URL, userAgent: String = "Zembil", clock: @escaping @Sendable () -> Date = { Date() }, lockTimeout: TimeInterval = 9,
+                sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
                 // l10n-scan: on
         self.home = home
         self.claudeKeychain = claudeKeychain
@@ -35,6 +38,7 @@ public struct AccountEnvironment: Sendable {
         self.userAgent = userAgent
         self.clock = clock
         self.lockTimeout = lockTimeout
+        self.sleep = sleep
     }
 
     /// This Mac: the user's home, the login keychain, the network. `persist: false` keeps the state in memory (agent

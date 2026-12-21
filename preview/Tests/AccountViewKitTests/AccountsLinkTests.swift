@@ -1,6 +1,7 @@
 import AccountKit
 import AppKit
 import Foundation
+import LocaleKit
 import Testing
 @testable import AccountViewKit
 
@@ -93,6 +94,21 @@ import Testing
         #expect(link.islandNotice(for: .switched(from: work, to: personal, trigger: .fiveHour))?.text == AccountStrings.autoSwitched("Work", "Personal"))
         #expect(link.islandNotice(for: .switchFailed(personal))?.problem == true)
         #expect(link.islandNotice(for: .swapToolChanged(true)) == nil)
+    }
+
+    /// After auto-switch passed over an account that has to sign in again, the island says both; a login that was refused
+    /// is said as that, not as a limit; accounts that go on failing for the same reason are said once.
+    @Test func islandNoticesOfAccountsPassedOver() {
+        LanguageScope.$code.withValue("en") {
+            let (service, work, personal) = demoService()
+            let link = AccountsLink(service: service, mayRun: false)
+            let both = link.islandNotice(for: .switched(from: nil, to: personal, trigger: .fiveHour, signedOut: [work]))
+            #expect(both?.text == "Switched to Personal · Work has to sign in again" && both?.problem == false)
+            #expect(link.islandNotice(for: .switched(from: work, to: personal, trigger: .loginRefused))?.text == "The login of Work was refused; switched to Personal")
+            service.setNoticeForTesting(.noneUsable(signedOut: [personal]))
+            #expect(link.islandNotice(for: .switchFailed(personal))?.text == "No other account could be used · Personal has to sign in again")
+            #expect(link.islandNotice(for: .switchFailed(personal, again: true)) == nil)
+        }
     }
 
     /// The standalone section is the lane's, with the link's clock; in the settings window's presentation a feature that

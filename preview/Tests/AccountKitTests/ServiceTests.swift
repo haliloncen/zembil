@@ -110,7 +110,8 @@ struct ServiceTests {
         let ids = try await twoAccounts(s, f, clock: clock)
         await s.requestSwitch(to: ids.home)
         #expect(s.activeID == ids.home)
-        #expect(f.liveLogin()?.accessToken == "at-home")
+        // Its token was renewed first: the proof that the login works.
+        #expect(f.liveLogin()?.accessToken == "at-home-2")
         #expect(s.state.lastSwitch?.trigger == .manual && s.state.lastSwitch?.from == ids.work)
         #expect(events.contains(.switched(from: ids.work, to: ids.home, trigger: .manual)))
         #expect(s.activity == .idle)
@@ -126,7 +127,7 @@ struct ServiceTests {
         try f.claudeTurnRuns()
         await s.requestSwitch(to: ids.home)
         #expect(s.activeID == ids.home && s.activity == .idle)
-        #expect(f.liveLogin()?.accessToken == "at-home")
+        #expect(f.liveLogin()?.accessToken == "at-home-2")
     }
 
     @Test func autoSwitchLeavesAnAccountAtItsLine() async throws {

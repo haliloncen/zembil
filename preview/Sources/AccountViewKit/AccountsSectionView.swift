@@ -348,19 +348,31 @@ public final class AccountsSectionView: NSView {
         Task { await service.addCurrentLogin() }
     }
 
+    /// A switch in one notice, for the panel and the island. An account that has to sign in again is what the person can
+    /// do something about, so it takes the place of why the switch came.
+    static func switched(_ from: String?, _ to: String, _ trigger: SwitchRecord.Trigger, signedOut: [String]) -> String {
+        guard trigger != .manual, signedOut.isEmpty, let from else { return joined(AccountStrings.switched(to), signedOut: signedOut) }
+        return trigger == .loginRefused ? AccountStrings.leftRefused(from, to) : AccountStrings.autoSwitched(from, to)
+    }
+
+    private static func joined(_ text: String, signedOut: [String]) -> String {
+        ([text] + signedOut.map(AccountStrings.needsSignInNotice)).joined(separator: " · ")
+    }
+
     /// The words for a notice, and whether it reports a problem.
     static func text(for notice: AccountService.Notice, service s: AccountService) -> (title: String, problem: Bool)? {
         func name(_ id: AccountID?) -> String { s.state.account(id)?.name ?? "" }
         switch notice {
-        case let .switched(from, to, trigger):
-            if trigger == .manual || from == nil { return (AccountStrings.switched(name(to)), false) }
-            return (AccountStrings.autoSwitched(name(from), name(to)), false)
-        case let .switchFailed(_, failure):
+        case let .switched(from, to, trigger, signedOut):
+            return (switched(from.map { name($0) }, name(to), trigger, signedOut: signedOut.map { name($0) }), false)
+        case let .noneUsable(signedOut): return (joined(AccountStrings.noneUsable, signedOut: signedOut.map { name($0) }), true)
+        case let .switchFailed(id, failure):
             switch failure {
+            case .needsSignIn: return (AccountStrings.needsSignInNotice(name(id)), true)
             case .switchFailed(.busy): return (AccountStrings.busy, true)
             case .switchFailed(.rollbackFailed): return (AccountStrings.rollbackFailed, true)
             case .switchFailed(.unsupportedStorage), .unsupportedStorage: return (AccountStrings.unsupportedStorage, true)
-            case .keychain, .switchFailed(.vault), .switchFailed(.liveUnreadable): return (AccountStrings.keychainLocked, true)
+            case .keychain, .live, .switchFailed(.vault), .switchFailed(.liveUnreadable): return (AccountStrings.keychainLocked, true)
             default: return (AccountStrings.nothingChanged, true)
             }
         case let .needsSignIn(id): return (AccountStrings.needsSignInNotice(name(id)), true)
