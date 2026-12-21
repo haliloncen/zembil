@@ -12,8 +12,11 @@ public final class AccountService {
     }
 
     public enum Notice: Equatable, Sendable {
-        case switched(from: AccountID?, to: AccountID, trigger: SwitchRecord.Trigger)
+        /// `signedOut`: accounts that turned out to need a sign-in on the way; said with the switch, in one notice.
+        case switched(from: AccountID?, to: AccountID, trigger: SwitchRecord.Trigger, signedOut: [AccountID] = [])
         case switchFailed(AccountID, AccountEngine.Failure)
+        /// Auto-switch tried every account it could and none could be used.
+        case noneUsable(signedOut: [AccountID])
         case needsSignIn(AccountID)
         case added(AccountID)
         case refreshed(AccountID)
@@ -27,8 +30,9 @@ public final class AccountService {
     }
 
     public enum Event: Equatable, Sendable {
-        case switched(from: AccountID?, to: AccountID, trigger: SwitchRecord.Trigger)
-        case switchFailed(AccountID)
+        case switched(from: AccountID?, to: AccountID, trigger: SwitchRecord.Trigger, signedOut: [AccountID] = [])
+        /// Once per pass, however many accounts were tried. `again`: nothing new since the last one; not worth a word.
+        case switchFailed(AccountID, again: Bool = false)
         case swapToolChanged(Bool)
         /// Auto-switch found every account at its limit; said once until something changes.
         case allExhausted(until: Date?)
@@ -72,16 +76,40 @@ public final class AccountService {
     private var signIn: ScratchSignIn?
     /// "Every account is at its limit" was said; it is said again only after the policy decided something else.
     private var toldAllExhausted = false
-    /// Automatic switches that failed, by target. Auto-switch tries a target that failed again only after its wait
-    /// (`retryDelay`: 30 s, doubling up to 10 minutes), and the history writes one entry per reason until a switch succeeds
-    /// or the active account is back under its lines. A failure changes none of the policy's input (no connection, Claude
-    /// Code's lock, a missing keychain item), so before, the same switch was tried and written again at once, pass after
-    /// pass: 700 entries in 2 s, the whole history gone in 3 (review of feat/acct-history).
-    private var failedAuto: [AccountID: FailedAutoSwitch] = [:]
-    struct FailedAutoSwitch {
-        var attempts: Int
-        var retryAt: Date
-        var written: Set<AccountHistoryEntry.FailureReason>
+    /// Accounts auto-switch could not use, each until it works again: a good reading, a switch to it, a new sign-in, or
+    /// auto-switch turned off. Until its wait is over (`retryDelay`: 30 s, doubling up to 10 minutes) the policy leaves the
+    /// account out and takes the next one, and the history says each reason once. Never cleared because the active account
+    /// is under its lines: with this account left out the policy may say so just because of that, and the same failure would
+    /// be tried and written pass after pass (700 entries in 2 s once, review of feat/acct-history).
+    private var troubled: [AccountID: Trouble] = [:]
+    struct Trouble {
+        var attempts = 0
+        var retryAt = Date.distantPast
+        /// The server refuses even a new token of this account: left out until a reading works.
+        var refused = false
+        var written: Set<AccountHistoryEntry.FailureReason> = []
+    }
+    /// A failure of this Mac, not of an account (Claude Code's lock, its login, the config): the whole switch waits.
+    private var blocked: Blocked?
+    struct Blocked {
+        var attempts = 0
+        var retryAt = Date.distantPast
+        var written: Set<Written> = []
+        struct Written: Hashable {
+            var id: AccountID
+            var reason: AccountHistoryEntry.FailureReason
+        }
+    }
+    /// Accounts that turned out to need a sign-in during this pass.
+    private var turnedSignedOut: [AccountID] = []
+    /// The live token the server refused before its date (its one-way name), first and last time.
+    private var liveRefusal: (mark: String, first: Date, last: Date)?
+    /// Claude Code gave the active account's login up (`AccountEngine.LiveState.gaveUp`).
+    private var gaveUp = false
+    /// The active login is dead: given up, or refused twice with time enough in between for Claude Code to renew it.
+    private var activeLoginRefused: Bool {
+        guard activeID != nil else { return false }
+        return gaveUp || liveRefusal.map { $0.last.timeIntervalSince($0.first) >= PollSchedule.secondLook } ?? false
     }
     /// Claude Code's login was read at least once since launch: a change after that is one Zembil can tell.
     private var liveSeen = false
@@ -135,6 +163,7 @@ public final class AccountService {
     public func tick() async -> TimeInterval {
         guard state.settings.enabled else { return 300 }
         let now = env.clock()
+        turnedSignedOut = []
         defer { trace("pass done, next pass in \(Int(regularDelay().rounded())) s") }
         updateSwapTool()
         await readLive()
@@ -159,7 +188,7 @@ public final class AccountService {
     }
 
     private func readLive() async {
-        guard let live = try? await engine.liveState() else { return }
+        guard let live = try? await engine.liveState(saved: state.accounts) else { return }
         let was = liveLogin()
         defer {
             // A change Zembil did not make: Claude Code's `/login`, a sign-out, another tool such as claude-swap. Not at
@@ -189,6 +218,31 @@ public final class AccountService {
             activeID = nil
             unsavedLogin = nil
         }
+        noteLiveLogin(live)
+    }
+
+    /// What the live login says of the active account: given up by Claude Code (its card asks for a sign-in), or good again.
+    private func noteLiveLogin(_ live: AccountEngine.LiveState) {
+        gaveUp = live.gaveUp && activeID != nil
+        var isNew = false
+        if let refusal = liveRefusal, refusal.mark != live.accessMark {
+            // Another token than the one the server refused: Claude Code renewed its login.
+            liveRefusal = nil
+            isNew = true
+        }
+        guard let id = activeID, let account = state.account(id) else { return }
+        if gaveUp {
+            if !account.needsSignIn {
+                trace("Claude Code gave up the login of #\(place(id))")
+                mutate(id) { $0.needsSignIn = true }
+            }
+        } else if account.needsSignIn, live.hasLogin {
+            // Signed in again in Claude Code itself.
+            mutate(id) { $0.needsSignIn = false }
+            troubled[id] = nil
+            isNew = true
+        }
+        if isNew { mutate(id) { $0.fetch.nextAt = nil } }
     }
 
     private func fetchDue(now: Date) async {
@@ -216,6 +270,9 @@ public final class AccountService {
                 $0.fetch.lastError = nil
                 $0.needsSignIn = false
             }
+            if isActive { liveRefusal = nil }
+            // It works again. Trouble with its keychain item is another matter: it reads well all the same.
+            if troubled[id]?.written.isDisjoint(with: [.unsupportedStorage, .keychain]) ?? true { troubled[id] = nil } else { troubled[id]?.refused = false }
         } catch {
             // Stopped while asking: the request was cancelled, not refused. Nothing is counted.
             if Task.isCancelled {
@@ -230,7 +287,7 @@ public final class AccountService {
                     a.fetch.lastError = .rateLimited
                     a.fetch.rateLimitStreak += 1
                     a.fetch.nextAt = now.addingTimeInterval((retry ?? 300) + 60)
-                case .api(.unauthorized): a.fetch.lastError = .unauthorized
+                case .api(.unauthorized), .liveExpired, .liveRefused: a.fetch.lastError = .unauthorized
                 case .needsSignIn:
                     a.fetch.lastError = .needsSignIn
                     a.needsSignIn = true
@@ -241,8 +298,18 @@ public final class AccountService {
                 default: a.fetch.lastError = .network
                 }
             }
+            if case let .liveRefused(mark) = error {
+                if liveRefusal?.mark == mark { liveRefusal?.last = now } else { liveRefusal = (mark, now, now) }
+            }
+            if !isActive, error == .api(.unauthorized) { troubled[id, default: Trouble()].refused = true }
             if error == .needsSignIn {
-                notice = .needsSignIn(id)
+                turnedSignedOut.append(id)
+                // Said together with a switch nobody has seen yet, not in its place.
+                if case let .switched(from, to, trigger, signedOut)? = notice, to != id {
+                    notice = .switched(from: from, to: to, trigger: trigger, signedOut: signedOut.filter { $0 != id } + [id])
+                } else {
+                    notice = .needsSignIn(id)
+                }
                 // Once each time it turns so: while it stays refused nothing more is written.
                 if wasSignedIn, let account = state.account(id) { record(.signInNeeded(AccountRef(account))) }
             }
@@ -253,6 +320,8 @@ public final class AccountService {
                 // A Retry-After already set stays when it is later.
                 if let s = scheduled, a.fetch.lastError != .rateLimited || (a.fetch.nextAt ?? .distantPast) < s { a.fetch.nextAt = s }
                 if scheduled == nil { a.fetch.nextAt = nil }
+                // Refused for the first time: a second look soon tells whether Claude Code renews it.
+                if isActive, let refusal = liveRefusal, refusal.last == now, !activeLoginRefused { a.fetch.nextAt = refusal.first.addingTimeInterval(PollSchedule.secondLook) }
             }
             if onTrace != nil, let a = state.account(id) {
                 let outcome = a.fetch.lastError.map { "\($0)" } ?? "ok"
@@ -266,7 +335,7 @@ public final class AccountService {
     private func place(_ id: AccountID) -> Int { (state.accounts.firstIndex { $0.id == id } ?? -1) + 1 }
 
     private func refreshPlanIfOld(now: Date) async {
-        guard let id = activeID, let account = state.account(id) else { return }
+        guard let id = activeID, let account = state.account(id), !account.needsSignIn else { return }
         if let checked = account.plan?.checkedAt, now.timeIntervalSince(checked) < 6 * 3600 { return }
         if let tried = account.fetch.lastAttemptAt, account.plan?.checkedAt == nil, account.fetch.lastError != nil, now.timeIntervalSince(tried) < 60 { return }
         guard let profile = try? await engine.profile(id, live: true, now: now) else {
@@ -280,58 +349,101 @@ public final class AccountService {
 
     private func regularDelay() -> TimeInterval {
         let now = env.clock()
-        // A switch that waits after a failure is tried again when its wait is over.
-        let retries = failedAuto.values.map(\.retryAt).filter { $0 > now }
+        // An account set aside after a failure, or the whole switch, is tried again when its wait is over.
+        let retries = (troubled.values.map(\.retryAt) + [blocked?.retryAt].compactMap { $0 }).filter { $0 > now }
         let next = (state.accounts.compactMap(\.fetch.nextAt) + retries).min().map { $0.timeIntervalSince(now) } ?? 300
         return min(300, max(5, next))
     }
 
-    /// How long auto-switch waits before it tries a target that failed again: 30 s, doubling with each failure in a row,
+    /// How long auto-switch waits before it tries an account that failed again: 30 s, doubling with each failure in a row,
     /// at most 10 minutes. Claude Code's lock is free again in seconds; a Mac offline all night is asked a few times an hour.
     static func retryDelay(after attempts: Int) -> TimeInterval { min(600, 30 * pow(2, Double(max(0, attempts - 1)))) }
+    /// Before the second try of the same account in one pass.
+    static let secondTryPause: TimeInterval = 2
 
     // MARK: - Policy and switching
 
-    /// The policy's input as things stand now.
-    private func policyInput() -> AutoSwitchPolicy.Input {
-        .init(accounts: state.accounts, activeID: activeID, settings: state.settings, lastSwitch: state.lastSwitch,
-              swapToolRunning: swapToolRunning, now: env.clock())
+    /// The policy's input as things stand now. `tried`: the accounts that failed in this pass; they stay out until it is
+    /// over, also when the tries after them took longer than their wait.
+    private func policyInput(tried: [AccountID] = []) -> AutoSwitchPolicy.Input {
+        let now = env.clock()
+        return .init(accounts: state.accounts, activeID: activeID, settings: state.settings, lastSwitch: state.lastSwitch,
+                     swapToolRunning: swapToolRunning,
+                     setAside: Set(troubled.filter { $0.value.refused || now < $0.value.retryAt }.keys).union(tried),
+                     activeLoginRefused: activeLoginRefused, now: now)
     }
 
+    /// Decides, and when the account it chose cannot be used goes on to the next one in the same pass (the owner,
+    /// 2026-12-21). It ends: an account that failed is left out, so the policy cannot choose it again in this pass.
     private func applyPolicy() async {
         guard activity == .idle else { return }
-        let decision = AutoSwitchPolicy.decide(policyInput())
-        lastDecision = decision
-        if case let .stay(.allExhausted(until)) = decision {
-            if !toldAllExhausted {
-                toldAllExhausted = true
-                onEvent?(.allExhausted(until: until))
-                // Once per episode: a relaunch in the middle of the same one, or a pass whose reading went stale and came
-                // back (no switch since, the same time to come back), adds nothing.
-                let latest = history.first { entry in
-                    switch entry.event {
-                    case .allExhausted, .switched: true
-                    default: false
-                    }
+        var failures: [(id: AccountID, error: AccountEngine.Failure, news: Bool)] = []
+        var trigger: SwitchRecord.Trigger?
+        // l10n-scan: off (the log's words, with places, never names)
+        var lastFailure: String? { failures.last.map { "switch to #\(place($0.id)) failed (\(AccountHistoryEntry.FailureReason($0.error).rawValue))" } }
+        // l10n-scan: on
+        policy: while true {
+            let decision = AutoSwitchPolicy.decide(policyInput(tried: failures.map(\.id)))
+            lastDecision = decision
+            noteExhausted(decision, told: !failures.isEmpty)
+            guard case let .switchTo(id, why) = decision else {
+                switch decision {
+                case .stay(.off):
+                    troubled.removeAll()
+                    blocked = nil
+                // The reason to switch is gone.
+                case .stay(.underLine) where failures.isEmpty && policyInput().setAside.isEmpty: blocked = nil
+                default: break
                 }
-                let same = if case let .allExhausted(written)? = latest?.event { Self.sameEpisode(written, until, now: env.clock()) } else { false }
-                if !same { record(.allExhausted(until: until)) }
+                if let lastFailure { trace("\(lastFailure), nobody left, next pass in \(Int(regularDelay().rounded())) s") }
+                break
             }
-        } else {
+            if let blocked, env.clock() < blocked.retryAt {
+                trace("switch to #\(place(id)) waits \(Int(blocked.retryAt.timeIntervalSince(env.clock()).rounded())) s after \(blocked.attempts) failed")
+                break
+            }
+            if let lastFailure { trace("\(lastFailure), going on to #\(place(id))") }
+            trigger = why
+            switch await perform(id, trigger: why) {
+            case .switched, .stopped: return
+            case let .failed(error, news):
+                failures.append((id, error, news))
+                if error.scope == .mac {
+                    if let lastFailure { trace("\(lastFailure), next try in \(Int(Self.retryDelay(after: blocked?.attempts ?? 1))) s") }
+                    break policy
+                }
+            }
+        }
+        // One word for the whole pass, and only when there is something new to say.
+        guard let last = failures.last else { return }
+        let news = failures.contains(where: \.news)
+        if news {
+            // Back to priority is only a wish: the active account works, so not "no other account could be used".
+            notice = last.error.scope == .mac || trigger == .priority ? .switchFailed(last.id, last.error) : .noneUsable(signedOut: turnedSignedOut)
+        }
+        onEvent?(.switchFailed(last.id, again: !news))
+    }
+
+    /// Every account is at its limit: said and written once per episode. `told`: this pass has its word already (accounts
+    /// that failed); the panel still says when the first comes back.
+    private func noteExhausted(_ decision: AutoSwitchPolicy.Decision, told: Bool) {
+        guard case let .stay(.allExhausted(until)) = decision else {
             toldAllExhausted = false
+            return
         }
-        switch decision {
-        case .stay(.underLine), .stay(.off):
-            // The reason to switch is gone: a failure after this one is tried and written at once.
-            failedAuto.removeAll()
-        case .stay: break
-        case let .switchTo(id, trigger):
-            if let failed = failedAuto[id], env.clock() < failed.retryAt {
-                trace("switch to #\(place(id)) waits \(Int(failed.retryAt.timeIntervalSince(env.clock()).rounded())) s after \(failed.attempts) failed")
-                return
+        guard !toldAllExhausted else { return }
+        toldAllExhausted = true
+        if !told { onEvent?(.allExhausted(until: until)) }
+        // Once per episode: a relaunch in the middle of the same one, or a pass whose reading went stale and came
+        // back (no switch since, the same time to come back), adds nothing.
+        let latest = history.first { entry in
+            switch entry.event {
+            case .allExhausted, .switched: true
+            default: false
             }
-            await perform(id, trigger: trigger)
         }
+        let same = if case let .allExhausted(written)? = latest?.event { Self.sameEpisode(written, until, now: env.clock()) } else { false }
+        if !same { record(.allExhausted(until: until)) }
     }
 
     /// The "every account at its limit" written is the same as this one: the same time to come back (to the minute: a
@@ -349,73 +461,147 @@ public final class AccountService {
         save()
     }
 
-    private func perform(_ id: AccountID, trigger: SwitchRecord.Trigger) async {
+    private enum Attempt {
+        case switched
+        /// Turned off, stopped or taken over in the middle: nothing is counted or written.
+        case stopped
+        /// `news`: the history did not say this of this account yet.
+        case failed(AccountEngine.Failure, news: Bool)
+    }
+
+    /// Switches to one account. An automatic switch proves the account first and tries it once more after a passing
+    /// failure; a second renewal of its token is never asked for in the same try (`AccountEngine.switchTo`).
+    @discardableResult
+    private func perform(_ id: AccountID, trigger: SwitchRecord.Trigger) async -> Attempt {
         updateSwapTool()
         guard !swapToolRunning, state.settings.enabled else {
             activity = .idle
-            return
+            return .stopped
         }
         activity = .switching(id)
-        let now = env.clock()
         // The accounts as they were when the switch was decided, before it changes anything: the history says what both
         // read then.
         let before = state.accounts
-        let wasActive = activeID
         let wasLogin = liveLogin()
-        do {
-            let outcome = try await engine.switchTo(id, saved: state.accounts, now: now)
-            if !outcome.alreadyActive {
-                state.lastSwitch = SwitchRecord(from: outcome.from ?? activeID, to: id, at: now, trigger: trigger)
+        let automatic = trigger != .manual
+        var now = env.clock()
+        var result = await tryOnce(id, automatic: automatic, now: now)
+        if automatic, case let .failure(error) = result, error.deservesSecondTry(after: Self.secondTryPause), isStillWanted(id) {
+            trace("switch to #\(place(id)) failed (\(AccountHistoryEntry.FailureReason(error).rawValue)), once more in \(Int(Self.secondTryPause)) s")
+            try? await env.sleep(Self.secondTryPause)
+            if isStillWanted(id) {
+                now = env.clock()
+                result = await tryOnce(id, automatic: true, now: now)
             }
-            if let rescued = outcome.rescued {
-                state.rescued.append(rescued)
-                notice = .rescuedLogin
-            } else {
-                notice = .switched(from: outcome.from, to: id, trigger: trigger)
-            }
-            if let from = outcome.from { mutate(from) { $0.lastActiveAt = now } }
-            activeID = id
-            unsavedLogin = nil
-            mutate(id) { a in
-                a.lastActiveAt = now
-                a.fetch.nextAt = nil // the new live account is read on the next pass
-            }
-            onEvent?(.switched(from: outcome.from, to: id, trigger: trigger))
-            failedAuto.removeAll()
-            if !outcome.alreadyActive, let to = Self.ref(id, in: before) {
-                // Who was replaced: the saved account whose login it was; a login that belonged to no saved account (its
-                // copy was kept); or none at all (Claude Code was signed out).
-                let from: AccountHistoryEntry.Login = if outcome.rescued != nil { .unsaved } else {
-                    Self.ref(outcome.from ?? wasActive, in: before).map { .account($0) } ?? .signedOut
-                }
-                if outcome.rescued != nil { record(.rescuedLogin, at: now) }
-                record(.switched(from: from, to: to, trigger: trigger, fromUsage: Self.snapshot(from.account?.id, in: before, at: now),
-                                 toUsage: Self.snapshot(id, in: before, at: now)), at: now)
-            }
-        } catch {
-            notice = .switchFailed(id, error)
-            if error == .needsSignIn { mutate(id) { $0.needsSignIn = true } }
-            onEvent?(.switchFailed(id))
-            let reason = AccountHistoryEntry.FailureReason(error)
-            var write = true
-            if trigger != .manual {
-                // Tried again after a wait, not at the next pass; written once per reason until a switch succeeds. A switch
-                // by hand is the person's own each time: written each time.
-                var failed = failedAuto[id] ?? FailedAutoSwitch(attempts: 0, retryAt: now, written: [])
-                failed.attempts += 1
-                failed.retryAt = env.clock().addingTimeInterval(Self.retryDelay(after: failed.attempts))
-                write = failed.written.insert(reason).inserted
-                failedAuto[id] = failed
-                trace("switch to #\(place(id)) failed (\(reason.rawValue)), next try in \(Int(Self.retryDelay(after: failed.attempts))) s")
-            }
-            // A refused login is said by the failure's reason; no second entry for the account turning signed out.
-            if write, let to = Self.ref(id, in: before) {
-                record(.switchFailed(from: wasLogin, to: to, trigger: trigger, reason: reason), at: now)
-            }
+        }
+        let attempt: Attempt
+        switch result {
+        case let .success(outcome):
+            succeeded(outcome, trigger: trigger, before: before, at: now)
+            attempt = .switched
+        // Stopped in the middle: the request was cancelled, not refused.
+        case .failure where automatic && !isStillWanted(id): attempt = .stopped
+        case let .failure(error): attempt = failed(id, error, trigger: trigger, from: wasLogin, before: before, at: now)
         }
         activity = .idle
         save()
-        poke()
+        // The new live account is read at once. An automatic failure changes nothing a pass at once could use.
+        if case .switched = attempt { poke() } else if !automatic { poke() }
+        return attempt
+    }
+
+    private func tryOnce(_ id: AccountID, automatic: Bool, now: Date) async -> Result<AccountSwitcher.Outcome, AccountEngine.Failure> {
+        do { return .success(try await engine.switchTo(id, saved: state.accounts, needsProof: automatic, now: now)) } catch { return .failure(error) }
+    }
+
+    /// The loop still runs and auto-switch may still move to this account.
+    private func isStillWanted(_ id: AccountID) -> Bool {
+        updateSwapTool()
+        return !Task.isCancelled && state.settings.enabled && state.settings.autoSwitch && !swapToolRunning && state.account(id)?.inRotation == true
+    }
+
+    private func succeeded(_ outcome: AccountSwitcher.Outcome, trigger: SwitchRecord.Trigger, before: [Account], at now: Date) {
+        let id = outcome.to, wasActive = activeID
+        if !outcome.alreadyActive {
+            state.lastSwitch = SwitchRecord(from: outcome.from ?? activeID, to: id, at: now, trigger: trigger)
+        }
+        let signedOut = trigger == .manual ? [] : turnedSignedOut.filter { $0 != id }
+        if let rescued = outcome.rescued {
+            state.rescued.append(rescued)
+            notice = .rescuedLogin
+        } else {
+            notice = .switched(from: outcome.from, to: id, trigger: trigger, signedOut: signedOut)
+        }
+        if let from = outcome.from { mutate(from) { $0.lastActiveAt = now } }
+        if let left = outcome.from ?? wasActive, left != id, gaveUp || trigger == .loginRefused {
+            // Its saved copy may still work: read at once as the saved account it is now, which tells.
+            mutate(left) {
+                $0.needsSignIn = false
+                $0.fetch.nextAt = nil
+            }
+        }
+        gaveUp = false
+        liveRefusal = nil
+        activeID = id
+        unsavedLogin = nil
+        mutate(id) { a in
+            a.lastActiveAt = now
+            a.fetch.nextAt = nil // the new live account is read on the next pass
+        }
+        onEvent?(.switched(from: outcome.from, to: id, trigger: trigger, signedOut: signedOut))
+        troubled[id] = nil
+        blocked = nil
+        if !outcome.alreadyActive, let to = Self.ref(id, in: before) {
+            // Who was replaced: the saved account whose login it was; a login that belonged to no saved account (its
+            // copy was kept); or none at all (Claude Code was signed out).
+            let from: AccountHistoryEntry.Login = if outcome.rescued != nil { .unsaved } else {
+                Self.ref(outcome.from ?? wasActive, in: before).map { .account($0) } ?? .signedOut
+            }
+            if outcome.rescued != nil { record(.rescuedLogin, at: now) }
+            record(.switched(from: from, to: to, trigger: trigger, fromUsage: Self.snapshot(from.account?.id, in: before, at: now),
+                             toUsage: Self.snapshot(id, in: before, at: now)), at: now)
+        }
+    }
+
+    private func failed(_ id: AccountID, _ error: AccountEngine.Failure, trigger: SwitchRecord.Trigger, from: AccountHistoryEntry.Login,
+                        before: [Account], at now: Date) -> Attempt {
+        if error == .needsSignIn {
+            mutate(id) { $0.needsSignIn = true }
+            if trigger != .manual { turnedSignedOut.append(id) }
+        }
+        let reason = AccountHistoryEntry.FailureReason(error)
+        var news = true
+        if trigger == .manual {
+            // A switch by hand is the person's own each time: said and written each time.
+            notice = .switchFailed(id, error)
+            onEvent?(.switchFailed(id))
+        } else {
+            news = setAside(id, error, reason)
+        }
+        // A refused login is said by the failure's reason; no second entry for the account turning signed out.
+        if news, let to = Self.ref(id, in: before) {
+            record(.switchFailed(from: from, to: to, trigger: trigger, reason: reason), at: now)
+        }
+        return .failed(error, news: news)
+    }
+
+    /// Auto-switch could not use this account (or this Mac could not switch at all): it waits, longer each time. True when
+    /// the history has not said this reason of it yet.
+    private func setAside(_ id: AccountID, _ error: AccountEngine.Failure, _ reason: AccountHistoryEntry.FailureReason) -> Bool {
+        let now = env.clock()
+        if error.scope == .mac {
+            var b = blocked ?? Blocked()
+            b.attempts += 1
+            b.retryAt = now.addingTimeInterval(Self.retryDelay(after: b.attempts))
+            defer { blocked = b }
+            return b.written.insert(.init(id: id, reason: reason)).inserted
+        }
+        var t = troubled[id] ?? Trouble()
+        t.attempts += 1
+        // A refused login waits for the person, not for a time; a server that named its own wait is not asked before.
+        if error != .needsSignIn { t.retryAt = now.addingTimeInterval(max(Self.retryDelay(after: t.attempts), error.retryAfter ?? 0)) }
+        defer { troubled[id] = t }
+        return t.written.insert(reason).inserted
     }
 
     // MARK: - Accounts
@@ -443,11 +629,13 @@ public final class AccountService {
                 notice = .added(id)
                 record(.added(AccountRef(account)))
             } else {
+                // A login Claude Code gave up does not replace a saved copy that can renew.
                 mutate(id) {
                     $0.identity = captured.identity
-                    $0.needsSignIn = false
+                    $0.needsSignIn = captured.keptSaved
                 }
-                notice = .refreshed(id)
+                if !captured.keptSaved { troubled[id] = nil }
+                notice = captured.keptSaved ? .needsSignIn(id) : .refreshed(id)
             }
             activeID = id
             unsavedLogin = nil
@@ -519,10 +707,13 @@ public final class AccountService {
                 $0.needsSignIn = false
                 $0.fetch = FetchState()
             }
+            troubled[id] = nil
             notice = .refreshed(id)
         }
         save()
         poke()
+        // Claude Code had given this account's login up: the new one goes to it at once, or it would stay signed out.
+        if id == activeID, gaveUp, case .switched = await perform(id, trigger: .manual) { notice = .refreshed(id) }
         return id
     }
 
@@ -548,6 +739,7 @@ public final class AccountService {
     /// Forgets the account and its keychain item. Claude Code stays signed in when it was the live one.
     public func remove(_ id: AccountID) async {
         await engine.forget(id)
+        troubled[id] = nil
         let account = state.account(id)
         state.accounts.removeAll { $0.id == id }
         if let account { record(.removed(AccountRef(account))) }

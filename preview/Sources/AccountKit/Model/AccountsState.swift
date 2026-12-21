@@ -147,8 +147,9 @@ public struct AccountSettings: Equatable, Codable, Sendable {
 }
 
 public struct SwitchRecord: Equatable, Codable, Sendable {
-    /// `priority`: back to a higher account in the list that has room again.
-    public enum Trigger: String, Codable, Sendable { case manual, fiveHour, weekly, exhausted, priority }
+    /// `priority`: back to a higher account in the list that has room again. `loginRefused`: the login of the account left
+    /// had died (Claude Code gave it up, or the server refused it twice).
+    public enum Trigger: String, Codable, Sendable { case manual, fiveHour, weekly, exhausted, priority, loginRefused }
     public var from: AccountID?
     public var to: AccountID
     public var at: Date
@@ -162,7 +163,8 @@ public struct SwitchRecord: Equatable, Codable, Sendable {
     }
 
     // Builds from before the rules know four triggers and would refuse the whole state file for a fifth: `trigger` keeps
-    // a value they know (a return to priority is an automatic switch, as `fiveHour` is), `kind` the real one.
+    // a value they know (the later ones are automatic switches, as `fiveHour` is), `kind` the real one, which a build that
+    // does not know it leaves aside.
     // l10n-scan: off (JSON keys, not UI)
     private enum Keys: String, CodingKey { case from, to, at, trigger, kind }
     // l10n-scan: on
@@ -182,7 +184,7 @@ public struct SwitchRecord: Equatable, Codable, Sendable {
         try c.encodeIfPresent(from, forKey: .from)
         try c.encode(to, forKey: .to)
         try c.encode(at, forKey: .at)
-        try c.encode(trigger == .priority ? Trigger.fiveHour : trigger, forKey: .trigger)
+        try c.encode([.priority, .loginRefused].contains(trigger) ? Trigger.fiveHour : trigger, forKey: .trigger)
         try c.encode(trigger, forKey: .kind)
     }
 }

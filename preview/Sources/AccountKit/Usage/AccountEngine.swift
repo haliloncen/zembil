@@ -20,7 +20,7 @@ actor SerialGate {
 }
 
 /// Everything that touches a token: reading usage, renewing a saved account's token, switching, saving a login.
-/// The live login (Claude Code's) is only ever read for usage; it is renewed by Claude Code, never here.
+/// The live login (Claude Code's) is only ever read, for its usage; it is renewed by Claude Code, never here.
 public actor AccountEngine {
     public let live: LiveLogin
     public let vault: AccountVault
@@ -32,12 +32,22 @@ public actor AccountEngine {
     // l10n-scan: on
     /// Successors the vault refused to store. Written before anything else; never spent again.
     private var unsaved: [AccountID: AccountVault.Entry] = [:]
+    /// The access tokens this engine renewed last, by their one-way names: a young one needs no new proof before a switch,
+    /// and one the server refuses all the same is not renewed again and again.
+    private var renewed: [AccountID: Renewal] = [:]
+    private struct Renewal {
+        var mark: String?
+        var at: Date
+        var refused = false
+    }
 
     /// Renew a saved account's token when it would expire within this time.
     public static let renewalMargin: TimeInterval = 10 * 60
     /// Before a switch the target's token must last this long: twice Claude Code's own 5-minute margin, so a running
     /// Claude Code that looks again under its lock finds a valid token and does not renew it itself.
     public static let switchMargin: TimeInterval = 10 * 60
+    /// A token renewed within this time is proven: the server gave it out itself.
+    public static let proofAge: TimeInterval = 30 * 60
 
     public init(live: LiveLogin, vault: AccountVault, api: AnthropicAPI, locks: ClaudeLocks) {
         self.live = live
@@ -61,17 +71,28 @@ public actor AccountEngine {
         public var hasLogin: Bool
         public var isAPIKey: Bool
         public var subscriptionType: String?
+        /// The access token's one-way name (`ClaudeCredential.accessMark`).
+        public var accessMark: String?
+        /// Claude Code gave this login up: after a refused renewal it empties the refresh token and leaves the access token
+        /// and its date as they were. Told by the saved copy of the same account, which has a refresh token.
+        public var gaveUp = false
     }
 
-    /// Who Claude Code is signed in as. Reads the config always, the login only to see that there is one.
-    public func liveState() async throws -> LiveState {
-        let live = self.live
+    /// Who Claude Code is signed in as. Reads the config always, the login only to see that there is one and that Claude
+    /// Code can renew it.
+    public func liveState(saved: [Account] = []) async throws -> LiveState {
+        let live = self.live, vault = self.vault
         return try await onIO {
             let config = try live.readConfig()
             let id = try LiveLogin.identity(in: config)
             let login = try live.readCredential().credential
+            var gaveUp = false
+            if let login, login.accessToken != nil, login.refreshToken == nil, let identity = id?.identity,
+               let account = saved.first(where: { $0.identity.isSameAccount(as: identity) }) {
+                gaveUp = (try? vault.read(account.id)?.login.refreshToken != nil) ?? false
+            }
             return LiveState(identity: id?.identity, oauthAccount: id?.raw, hasLogin: login?.hasLogin ?? false, isAPIKey: login?.isAPIKey ?? false,
-                             subscriptionType: login?.subscriptionType)
+                             subscriptionType: login?.subscriptionType, accessMark: login?.accessMark, gaveUp: gaveUp)
         }
     }
 
@@ -81,6 +102,10 @@ public actor AccountEngine {
         case api(APIError)
         case keychain(KeychainError)
         case live(LiveLogin.Failure)
+        /// The live token ran out by its date: normal while Claude Code rests; it renews it when it runs next.
+        case liveExpired
+        /// The server refused the live token though its date is good; which one, by its one-way name.
+        case liveRefused(String)
         case switchFailed(AccountSwitcher.Failure)
         case notSignedIn
         case apiKeyLogin
@@ -104,16 +129,26 @@ public actor AccountEngine {
             throw .keychain(.failed(-1))
         }
         guard let login, let token = login.accessToken else { throw .noLogin }
-        if let expires = login.expiresAt, expires <= now { throw .api(.unauthorized) }
-        do { return try await api.usage(accessToken: token, at: now) } catch { throw .api(error) }
+        if let expires = login.expiresAt, expires <= now { throw .liveExpired }
+        do { return try await api.usage(accessToken: token, at: now) } catch {
+            if error == .unauthorized, let mark = login.accessMark { throw .liveRefused(mark) }
+            throw .api(error)
+        }
     }
 
-    /// Usage of a saved account that is not live, renewing its token when needed.
+    /// Usage of a saved account that is not live, renewing its token when needed: when it runs out, and when the server
+    /// refuses it before its date (once; a renewal that is refused too means that the account must sign in again).
     public func savedUsage(_ id: AccountID, now: Date) async throws(Failure) -> UsageReading {
         do {
             return try await gate.run {
                 let token = try await self.accessToken(for: id, margin: Self.renewalMargin, now: now)
-                do { return try await self.api.usage(accessToken: token, at: now) } catch let e as APIError { throw Failure.api(e) }
+                do { return try await self.api.usage(accessToken: token, at: now) } catch APIError.unauthorized {
+                    let next = try await self.renew(id, refused: token, now: now)
+                    do { return try await self.api.usage(accessToken: next, at: now) } catch let e as APIError {
+                        if e == .unauthorized { await self.noteRefused(id) }
+                        throw Failure.api(e)
+                    }
+                } catch let e as APIError { throw Failure.api(e) }
             }
         } catch let f as Failure { throw f } catch { throw .api(.network) }
     }
@@ -140,41 +175,139 @@ public actor AccountEngine {
     /// A usable access token of a saved account. Spends its refresh token when the access token is about to expire,
     /// and keeps the successor before returning.
     private func accessToken(for id: AccountID, margin: TimeInterval, now: Date) async throws(Failure) -> String {
-        if let pending = unsaved[id] {
-            let vault = self.vault
-            if (try? await onIO({ try vault.write(pending, for: id) })) != nil { unsaved[id] = nil }
-            else if pending.login.isFresh(at: now, for: 60), let t = pending.login.accessToken { return t }
-            else { throw .keychain(.failed(-1)) }
+        if let pending = unsaved[id], await !keepUnsaved(id) {
+            if pending.login.isFresh(at: now, for: 60), let t = pending.login.accessToken { return t }
+            throw .keychain(.failed(-1))
         }
-        let vault = self.vault
-        let entry: AccountVault.Entry?
-        do { entry = try await onIO { try vault.read(id) } } catch let k as KeychainError { throw .keychain(k) } catch { throw .keychain(.failed(-1)) }
-        guard let entry else { throw .noLogin }
+        guard let entry = try await savedEntry(id) else { throw .noLogin }
         let login = entry.login
         if login.isFresh(at: now, for: margin), let t = login.accessToken { return t }
-        guard let refresh = login.refreshToken else {
-            if let t = login.accessToken, login.expiresAt == nil { return t } // a long-lived token without renewal
-            throw .needsSignIn
+        if login.refreshToken == nil, let t = login.accessToken, login.expiresAt == nil { return t } // a long-lived token without renewal
+        return try await renew(id, entry, now: now)
+    }
+
+    private func savedEntry(_ id: AccountID) async throws(Failure) -> AccountVault.Entry? {
+        let vault = self.vault
+        do { return try await onIO { try vault.read(id) } } catch let k as KeychainError { throw .keychain(k) } catch { throw .keychain(.failed(-1)) }
+    }
+
+    /// Writes a successor the vault refused before. True when nothing is left to write.
+    private func keepUnsaved(_ id: AccountID) async -> Bool {
+        guard let pending = unsaved[id] else { return true }
+        let vault = self.vault
+        guard (try? await onIO({ try vault.write(pending, for: id) })) != nil else { return false }
+        unsaved[id] = nil
+        return true
+    }
+
+    /// The vault has a newer login of this account (a sign-in, a backup): an older successor must not replace it.
+    private func dropUnsaved(_ id: AccountID) { unsaved[id] = nil }
+
+    /// Claude Code holds this very login now (its config may name someone else for a moment): only Claude Code renews it.
+    private func isLive(_ login: ClaudeCredential) async -> Bool {
+        guard let token = login.refreshToken else { return false }
+        let live = self.live
+        return (try? await onIO { try live.readCredential().credential?.refreshToken == token }) ?? false
+    }
+
+    /// Spends a saved account's refresh token and returns the new access token. Refused: the saved copy is read once more,
+    /// as the person may have signed in again meanwhile, and a new refresh token gets its one try.
+    private func renew(_ id: AccountID, _ entry: AccountVault.Entry, now: Date) async throws(Failure) -> String {
+        guard let token = entry.login.refreshToken else { throw .needsSignIn }
+        if await isLive(entry.login) { throw .api(.unauthorized) }
+        do { return try await spend(token, of: id, entry, now: now) } catch {
+            guard error == .needsSignIn, let again = try await savedEntry(id), let other = again.login.refreshToken, other != token else { throw error }
+            return try await spend(other, of: id, again, now: now)
         }
+    }
+
+    /// One question to the token endpoint. The successor is kept before the new token is used.
+    private func spend(_ refresh: String, of id: AccountID, _ entry: AccountVault.Entry, now: Date) async throws(Failure) -> String {
         let grant: TokenGrant
         do { grant = try await api.refresh(refreshToken: refresh) } catch {
             if error == .invalidGrant { throw .needsSignIn }
             throw .api(error)
         }
-        guard let next = login.refreshed(with: grant, at: now) else { throw .api(.badResponse) }
-        let newEntry = AccountVault.Entry(credential: next, oauthAccount: entry.oauthAccountData)
-        if (try? await onIO({ try vault.write(newEntry, for: id) })) == nil { unsaved[id] = newEntry }
+        guard let next = entry.login.refreshed(with: grant, at: now) else { throw .api(.badResponse) }
+        unsaved[id] = AccountVault.Entry(credential: next, oauthAccount: entry.oauthAccountData)
+        _ = await keepUnsaved(id)
+        renewed[id] = Renewal(mark: next.accessMark, at: now)
         return grant.accessToken
     }
 
+    /// The server refused a saved account's access token before its date. That alone does not prove the login dead: its
+    /// refresh token may work. Renewed once, unless this very token was just renewed.
+    private func renew(_ id: AccountID, refused token: String, now: Date) async throws(Failure) -> String {
+        if isYoung(token, of: id, now: now) {
+            noteRefused(id)
+            throw .api(.unauthorized)
+        }
+        // Its successor still waits for the vault, which holds the spent one.
+        guard unsaved[id] == nil else { throw .keychain(.failed(-1)) }
+        guard let entry = try await savedEntry(id) else { throw .noLogin }
+        // A long-lived token has nothing to renew with; the date of any other says that it was meant to be renewed.
+        if entry.login.refreshToken == nil, entry.login.expiresAt == nil { throw .api(.unauthorized) }
+        return try await renew(id, entry, now: now)
+    }
+
+    /// This engine renewed this access token within `proofAge`.
+    private func isYoung(_ token: String?, of id: AccountID, now: Date) -> Bool {
+        guard let token, let r = renewed[id] else { return false }
+        return r.mark == ClaudeCredential.mark(token) && now.timeIntervalSince(r.at) < Self.proofAge
+    }
+
+    private func noteRefused(_ id: AccountID) { renewed[id]?.refused = true }
+
     // MARK: - Switching
 
-    /// Renews the target's token if needed, asks whose the live token is, then switches under Claude Code's locks.
-    public func switchTo(_ target: AccountID, saved: [Account], now: Date) async throws(Failure) -> AccountSwitcher.Outcome {
+    /// Proves that the target's login works before anything is written (the owner, 2026-12-21: at night auto-switch moved to
+    /// an account whose login had run out before its date, and stayed there). A new token from the token endpoint is the
+    /// proof that both of its tokens work, and gives Claude Code the longest time before it has to renew itself; so it is
+    /// renewed whatever its date says, once per attempt, and not at all when this engine did so a moment ago. When it can
+    /// not be renewed now, the server is asked with the token there is. No answer to that either: an automatic switch
+    /// fails (`needsProof`), one by hand goes on, as the person asked for it and a good date is all there is offline.
+    private func prove(_ id: AccountID, needsProof: Bool, now: Date) async throws(Failure) {
+        guard await keepUnsaved(id) else { throw .keychain(.failed(-1)) }
+        guard let entry = try await savedEntry(id) else { throw .noLogin }
+        let login = entry.login
+        if login.usesSealedStorage { throw .unsupportedStorage }
+        // Claude Code uses this login already: there is nothing to prove, and it is not ours to renew.
+        if await isLive(login) { return }
+        if login.refreshToken == nil {
+            guard login.expiresAt == nil && login.accessToken != nil || login.isFresh(at: now, for: Self.switchMargin) else { throw .needsSignIn }
+            switch await asked(login, now: now) {
+            case nil: return
+            case .unauthorized?: throw login.expiresAt == nil ? .api(.unauthorized) : .needsSignIn
+            case let error?: if needsProof { throw .api(error) }
+            }
+            return
+        }
+        if isYoung(login.accessToken, of: id, now: now), renewed[id]?.refused != true, login.isFresh(at: now, for: Self.switchMargin) { return }
+        do { _ = try await renew(id, entry, now: now) } catch {
+            guard case .api = error, login.isFresh(at: now, for: Self.switchMargin) else { throw error }
+            // Its access token is refused as well, or nobody answers: the renewal's own error says more (how long to wait).
+            guard let refusal = await asked(login, now: now) else { return }
+            if needsProof || refusal == .unauthorized { throw error }
+            return
+        }
+        // The switch reads the vault: the old, spent login must not be what it finds there.
+        if unsaved[id] != nil { throw .keychain(.failed(-1)) }
+    }
+
+    /// Asks the usage endpoint whether it takes this login's access token: nil when it does.
+    private func asked(_ login: ClaudeCredential, now: Date) async -> APIError? {
+        guard let token = login.accessToken else { return .unauthorized }
+        do { _ = try await api.usage(accessToken: token, at: now) } catch { return error }
+        return nil
+    }
+
+    /// Proves the target's login, asks whose the live token is, then switches under Claude Code's locks. `needsProof`: an
+    /// automatic switch, which never goes on without the server's word.
+    public func switchTo(_ target: AccountID, saved: [Account], needsProof: Bool = false, now: Date) async throws(Failure) -> AccountSwitcher.Outcome {
         do {
             return try await gate.run {
-                // A token that lasts: renewed here, outside the locks.
-                _ = try await self.accessToken(for: target, margin: Self.switchMargin, now: now)
+                // A login that works and lasts: proven here, outside the locks.
+                try await self.prove(target, needsProof: needsProof, now: now)
                 // Advisory: whose is the live token? Only with a valid live token; failure means "unknown".
                 var owner: String?
                 let live = self.live
@@ -185,7 +318,9 @@ public actor AccountEngine {
                 let request = AccountSwitcher.Request(target: target, saved: saved, liveOwnerUUID: owner, now: now)
                 let switcher = await self.switcher
                 do {
-                    return try await self.onIO { try switcher.perform(request) }
+                    let outcome = try await self.onIO { try switcher.perform(request) }
+                    if outcome.backup == .updated, let from = outcome.from { await self.dropUnsaved(from) }
+                    return outcome
                 } catch let f as AccountSwitcher.Failure { throw Failure.switchFailed(f) }
             }
         } catch let f as Failure { throw f } catch { throw .switchFailed(.rolledBack(nil)) }
@@ -196,6 +331,8 @@ public actor AccountEngine {
     public struct Captured: Sendable, Equatable {
         public var identity: AccountIdentity
         public var subscriptionType: String?
+        /// Claude Code gave this login up and the saved copy can renew: that copy was kept.
+        public var keptSaved = false
     }
 
     /// Keeps the login Claude Code holds now under `id` (an existing account's id refreshes its copy).
@@ -203,7 +340,7 @@ public actor AccountEngine {
         let live = self.live, vault = self.vault
         do {
             return try await gate.run {
-                try await self.onIO {
+                let captured = try await self.onIO {
                     let (login, _) = try live.readCredential()
                     guard let login, !login.text.isEmpty else { throw Failure.notSignedIn }
                     if login.isAPIKey { throw Failure.apiKeyLogin }
@@ -211,9 +348,14 @@ public actor AccountEngine {
                     if login.usesSealedStorage || live.home.hasSealedOrSplitLogin { throw Failure.unsupportedStorage }
                     let config = try live.readConfig()
                     guard let id_ = try LiveLogin.identity(in: config) else { throw Failure.notSignedIn }
+                    if login.refreshToken == nil, try vault.read(id)?.login.refreshToken != nil {
+                        return Captured(identity: id_.identity, subscriptionType: login.subscriptionType, keptSaved: true)
+                    }
                     try vault.write(AccountVault.Entry(credential: login, oauthAccount: id_.raw), for: id)
                     return Captured(identity: id_.identity, subscriptionType: login.subscriptionType)
                 }
+                if !captured.keptSaved { await self.dropUnsaved(id) }
+                return captured
             }
         } catch let f as Failure { throw f } catch let l as LiveLogin.Failure { throw .live(l) } catch let k as KeychainError { throw .keychain(k) } catch {
             throw .keychain(.failed(-1))
@@ -224,7 +366,10 @@ public actor AccountEngine {
     public func store(_ login: ClaudeCredential, oauthAccount: Data, into id: AccountID) async throws(Failure) {
         let vault = self.vault
         do {
-            try await gate.run { try await self.onIO { try vault.write(AccountVault.Entry(credential: login, oauthAccount: oauthAccount), for: id) } }
+            try await gate.run {
+                try await self.onIO { try vault.write(AccountVault.Entry(credential: login, oauthAccount: oauthAccount), for: id) }
+                await self.dropUnsaved(id)
+            }
         } catch let k as KeychainError { throw .keychain(k) } catch { throw .keychain(.failed(-1)) }
     }
 

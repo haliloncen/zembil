@@ -62,8 +62,14 @@ public struct ClaudeCredential: Sendable, Equatable {
 
     /// A short, one-way name for the login's refresh lineage, to compare two copies without keeping a token.
     public var lineage: String? {
-        guard let token = refreshToken ?? accessToken else { return nil }
-        return SHA256.hash(data: Data(token.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        (refreshToken ?? accessToken).map(Self.mark)
+    }
+
+    /// The same kind of name for the access token alone: whether the token the server refused is still the one in use.
+    public var accessMark: String? { accessToken.map(Self.mark) }
+
+    static func mark(_ token: String) -> String {
+        SHA256.hash(data: Data(token.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
     /// The login to activate: this account's own entries, with the machine-wide entries of the login it replaces

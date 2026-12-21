@@ -19,6 +19,10 @@ import Foundation
 /// - A running Claude turn holds nothing back (owner, 2026-12-19): Claude Code reads the login again within ~30 s and goes
 ///   on with the new account; waiting for the turn let it run into the limit and stop.
 /// - When every account is at its limit it stays and says when the first comes back.
+/// - An account that could not be switched to is left out until its wait is over (`Input.setAside`), so the next one is
+///   chosen (the owner, 2026-12-21: at night auto-switch stayed stuck on an account whose login had run out).
+/// - An active account whose login died (`Input.activeLoginRefused`) is left at once, whatever its usage: no pause, no
+///   minimum gain. When no other account has a fresh reading an older one counts too: the switch proves the login first.
 public enum AutoSwitchPolicy {
     /// The default age past which a reading decides nothing (`AutoSwitchRules.staleAfter`).
     public static let maximumAge: TimeInterval = AutoSwitchRules().staleAfter
@@ -29,15 +33,21 @@ public enum AutoSwitchPolicy {
         public var settings: AccountSettings
         public var lastSwitch: SwitchRecord?
         public var swapToolRunning: Bool
+        /// Accounts that failed a moment ago and wait for their next try.
+        public var setAside: Set<AccountID>
+        /// Claude Code gave the active login up, or the server refused it twice.
+        public var activeLoginRefused: Bool
         public var now: Date
 
         public init(accounts: [Account], activeID: AccountID?, settings: AccountSettings, lastSwitch: SwitchRecord?,
-                    swapToolRunning: Bool, now: Date) {
+                    swapToolRunning: Bool, setAside: Set<AccountID> = [], activeLoginRefused: Bool = false, now: Date) {
             self.accounts = accounts
             self.activeID = activeID
             self.settings = settings
             self.lastSwitch = lastSwitch
             self.swapToolRunning = swapToolRunning
+            self.setAside = setAside
+            self.activeLoginRefused = activeLoginRefused
             self.now = now
         }
     }
@@ -71,6 +81,11 @@ public enum AutoSwitchPolicy {
         guard s.enabled, s.autoSwitch else { return .stay(.off) }
         guard !input.swapToolRunning else { return .stay(.swapToolManages) }
         guard let active = input.accounts.first(where: { $0.id == input.activeID }) else { return .stay(.noActiveAccount) }
+        if input.activeLoginRefused {
+            // Nothing runs on it any more: any account with room is better, now.
+            guard let best = pick(candidates(input), strategy: rules.strategy) ?? candidates(input, anyAge: true).first else { return .stay(.noCandidate) }
+            return .switchTo(best.account.id, .loginRefused)
+        }
         guard let usage = active.usage, isFresh(usage, rules: rules, now: now) else { return .stay(.unknownUsage) }
         let activeRoom = usage.roomLeft(at: now, lines: lines)
         let candidates = self.candidates(input)
@@ -105,17 +120,19 @@ public enum AutoSwitchPolicy {
         now.timeIntervalSince(usage.fetchedAt) <= rules.staleAfter
     }
 
-    /// Every account auto-switch may move to now, in the list's order.
-    static func candidates(_ input: Input) -> [Candidate] {
+    /// Every account auto-switch may move to now, in the list's order. `anyAge`: an old reading counts too, as far as it
+    /// goes (usage only grows until its window resets, so one that left no room then leaves none now).
+    static func candidates(_ input: Input, anyAge: Bool = false) -> [Candidate] {
         let rules = input.settings.rules, now = input.now
         return input.accounts.enumerated().compactMap { rank, account -> Candidate? in
-            guard account.id != input.activeID, account.inRotation, !account.needsSignIn, let u = account.usage else { return nil }
+            guard account.id != input.activeID, account.inRotation, !account.needsSignIn, !input.setAside.contains(account.id),
+                  let u = account.usage else { return nil }
             // Old readings count only when every window it has has reset since: those are empty now whatever they said. A
             // reading without any window says nothing that resets: it counts only while fresh.
             let resetSince = !u.hasNoLimit && u.kinds.allSatisfy { kind in u.window(kind)?.resetsAt.map { $0 <= now } ?? false }
-            guard isFresh(u, rules: rules, now: now) || resetSince else { return nil }
+            guard anyAge || isFresh(u, rules: rules, now: now) || resetSince else { return nil }
             // The account just left: what it said before it was left is not what it says now.
-            if let last = input.lastSwitch, last.from == account.id, u.fetchedAt <= last.at, !resetSince { return nil }
+            if !anyAge, let last = input.lastSwitch, last.from == account.id, u.fetchedAt <= last.at, !resetSince { return nil }
             let room = u.roomLeft(at: now, lines: rules.lines)
             guard room > 0 else { return nil }
             return Candidate(account: account, room: room, rank: rank)
@@ -169,6 +186,19 @@ public enum AutoSwitchPolicy {
     }
 
     public static func forecast(_ input: Input) -> Forecast {
+        let forecast = next(input)
+        guard !input.setAside.isEmpty else { return forecast }
+        switch forecast {
+        // Accounts set aside are back within minutes: said as if they were, not that no account has room.
+        case .noCandidate, .wouldStay:
+            var all = input
+            all.setAside = []
+            return next(all)
+        default: return forecast
+        }
+    }
+
+    private static func next(_ input: Input) -> Forecast {
         let decision = decide(input)
         // Nowhere to go because no other account may be used (left out, signed out), rather than because none has room.
         let usable = input.accounts.contains { $0.id != input.activeID && $0.inRotation && !$0.needsSignIn }

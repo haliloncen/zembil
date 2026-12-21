@@ -181,12 +181,13 @@ public struct PanelHistory: Equatable, Sendable {
             case .weekly: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyWeeklyAt(percent(fromUsage?.weekly))]
             case .exhausted: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyLimitReached]
             case .priority: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyBackToPriority]
+            case .loginRefused: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyLoginRefused]
             // A reason a newer build wrote: what is known of it.
             case nil: reasons = [AccountStrings.historyAutomatic]
             }
             var lines: [(shown: String, spoken: String)] = []
-            // The left account's figures when the reason line does not say them: by hand, back to priority.
-            if trigger == .manual || trigger == .priority, from.account != nil, let usage = fromUsage { lines.append(figures(a, usage)) }
+            // The left account's figures when the reason line does not say them: by hand, back to priority, a refused login.
+            if trigger == .manual || trigger == .priority || trigger == .loginRefused, from.account != nil, let usage = fromUsage { lines.append(figures(a, usage)) }
             if let usage = toUsage { lines.append(figures(b, usage)) }
             if !lines.isEmpty {
                 row.figures = lines.map(\.shown).joined(separator: "\n")

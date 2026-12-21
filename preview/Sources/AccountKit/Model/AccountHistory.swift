@@ -54,7 +54,7 @@ public struct AccountHistoryEntry: Identifiable, Equatable, Codable, Sendable {
         case unsupportedStorage
         /// The target's token could not be renewed: no connection.
         case network
-        /// The target's token could not be renewed: the server failed or asked to wait (500, 429).
+        /// The target's token could not be renewed: the server failed, asked to wait or gave an unknown answer.
         case server
         /// The switch failed and putting things back failed too.
         case rollbackFailed
@@ -67,7 +67,7 @@ public struct AccountHistoryEntry: Identifiable, Equatable, Codable, Sendable {
             case .keychain, .switchFailed(.vault), .switchFailed(.liveUnreadable), .live: .keychain
             case .switchFailed(.unsupportedStorage), .unsupportedStorage: .unsupportedStorage
             case .api(.network): .network
-            case .api(.server), .api(.rateLimited): .server
+            case .api(.server), .api(.rateLimited), .api(.http), .api(.badResponse), .api(.unauthorized): .server
             case .switchFailed(.rollbackFailed): .rollbackFailed
             default: .other
             }

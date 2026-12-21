@@ -24,11 +24,13 @@ struct Fixture {
     var locks: ClaudeLocks { ClaudeLocks(home: home, timeout: 0.6) }
     var switcher: AccountSwitcher { AccountSwitcher(live: live, vault: vault, locks: locks) }
 
-    func environment(swapTool: Bool = false, clock: @escaping @Sendable () -> Date) -> AccountEnvironment {
+    /// `sleep`: the pause before the second try of a switch; none here.
+    func environment(swapTool: Bool = false, clock: @escaping @Sendable () -> Date,
+                     sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { _ in }) -> AccountEnvironment {
         AccountEnvironment(home: home, claudeKeychain: claudeKeychain, vaultKeychain: vaultKeychain, vaultService: "works.halil.zembil.test.vault",
                            transport: transport, stateFile: AccountStateFile(url: root.appendingPathComponent("state/accounts.json")),
                            swapTool: FixedSwapTool(running: swapTool), signInDirectory: root.appendingPathComponent("sign-in"),
-                           userAgent: "Zembil/test", clock: clock, lockTimeout: 0.6)
+                           userAgent: "Zembil/test", clock: clock, lockTimeout: 0.6, sleep: sleep)
     }
 
     // MARK: made-up logins

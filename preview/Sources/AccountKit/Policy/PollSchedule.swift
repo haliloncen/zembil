@@ -15,6 +15,9 @@ public enum PollSchedule {
     /// Points from a line inside which the active account is watched at the floor.
     public static let nearLine: Double = 15
     public static let maximumBackoff: TimeInterval = 1800
+    /// The live token was refused before its date: asked again after this long, and refused again it counts as dead. Claude
+    /// Code renews a refused token within seconds when it runs.
+    public static let secondLook: TimeInterval = 120
     /// The shortest `readEvery`.
     public static let minimumEvery: TimeInterval = AccountSettings.readEveryRange.lowerBound
 
