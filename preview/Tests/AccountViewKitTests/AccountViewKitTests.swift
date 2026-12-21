@@ -267,6 +267,7 @@ struct AccountSectionTests {
             (.switched(from: work, to: personal, trigger: .fiveHour), false),
             (.switchFailed(personal, .switchFailed(.busy(".claude.lock"))), true),
             (.switchFailed(personal, .switchFailed(.rollbackFailed)), true),
+            (.switchFailed(personal, .live(.keychain(.timedOut))), true),
             (.needsSignIn(personal), true), (.added(work), false), (.rescuedLogin, false), (.apiKeyLogin, true), (.keychain, true),
         ]
         for (notice, problem) in cases {
@@ -274,6 +275,27 @@ struct AccountSectionTests {
             #expect(text?.title.isEmpty == false && text?.problem == problem)
         }
         #expect(AccountsSectionView.text(for: .switched(from: work, to: personal, trigger: .fiveHour), service: service)?.title == AccountStrings.autoSwitched("Work", "Personal"))
+        // Claude Code's item could not be read: the same words whether the proof or the switch itself found out.
+        #expect(AccountsSectionView.text(for: .switchFailed(personal, .live(.keychain(.timedOut))), service: service)?.title == AccountStrings.keychainLocked)
+    }
+
+    /// Everybody it could move to has just failed: the auto-switch block says so, as the notice above it does, and not that
+    /// it is moving (review of fix/accounts-next-account).
+    @Test func thePredictionWhenNobodyCouldBeUsed() {
+        let (service, work, personal) = demoService()
+        let now = service.now
+        var state = service.state
+        state.settings.autoSwitch = true
+        service.setStateForTesting(state)
+        service.setActiveForTesting(work)
+        service.setUsageForTesting(work, UsageReading(fiveHour: UsageWindow(percent: 93, resetsAt: now.addingTimeInterval(3600)), weekly: UsageWindow(percent: 20), fetchedAt: now))
+        service.setUsageForTesting(personal, UsageReading(fiveHour: UsageWindow(percent: 5, resetsAt: now.addingTimeInterval(3600)), weekly: UsageWindow(percent: 20), fetchedAt: now))
+        LanguageScope.$code.withValue("en") {
+            #expect(PanelForecast.make(service, now: now).prediction == "Moving to Personal")
+            service.setAsideForTesting([personal])
+            let forecast = PanelForecast.make(service, now: now)
+            #expect(forecast.prediction == "No other account could be used" && forecast.warns)
+        }
     }
 
     /// What the panel says after auto-switch passed over accounts (fix/accounts-next-account), and that it fits two lines

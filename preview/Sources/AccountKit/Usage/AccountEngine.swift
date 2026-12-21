@@ -204,25 +204,30 @@ public actor AccountEngine {
     private func dropUnsaved(_ id: AccountID) { unsaved[id] = nil }
 
     /// Claude Code holds this very login now (its config may name someone else for a moment): only Claude Code renews it.
-    private func isLive(_ login: ClaudeCredential) async -> Bool {
+    /// Fails when its login cannot be read (the keychain tool gave no answer, as on a busy Mac at launch): this may be the
+    /// one it holds, and a renewal would spend its refresh token.
+    private func isLive(_ login: ClaudeCredential) async throws(Failure) -> Bool {
         guard let token = login.refreshToken else { return false }
         let live = self.live
-        return (try? await onIO { try live.readCredential().credential?.refreshToken == token }) ?? false
+        do { return try await onIO { try live.readCredential().credential?.refreshToken == token } } catch let e as LiveLogin.Failure { throw .live(e) } catch {
+            throw .keychain(.failed(-1))
+        }
     }
 
     /// Spends a saved account's refresh token and returns the new access token. Refused: the saved copy is read once more,
     /// as the person may have signed in again meanwhile, and a new refresh token gets its one try.
     private func renew(_ id: AccountID, _ entry: AccountVault.Entry, now: Date) async throws(Failure) -> String {
         guard let token = entry.login.refreshToken else { throw .needsSignIn }
-        if await isLive(entry.login) { throw .api(.unauthorized) }
         do { return try await spend(token, of: id, entry, now: now) } catch {
             guard error == .needsSignIn, let again = try await savedEntry(id), let other = again.login.refreshToken, other != token else { throw error }
             return try await spend(other, of: id, again, now: now)
         }
     }
 
-    /// One question to the token endpoint. The successor is kept before the new token is used.
+    /// One question to the token endpoint, never with the login Claude Code holds. The successor is kept before the new
+    /// token is used.
     private func spend(_ refresh: String, of id: AccountID, _ entry: AccountVault.Entry, now: Date) async throws(Failure) -> String {
+        if try await isLive(entry.login) { throw .api(.unauthorized) }
         let grant: TokenGrant
         do { grant = try await api.refresh(refreshToken: refresh) } catch {
             if error == .invalidGrant { throw .needsSignIn }
@@ -272,7 +277,7 @@ public actor AccountEngine {
         let login = entry.login
         if login.usesSealedStorage { throw .unsupportedStorage }
         // Claude Code uses this login already: there is nothing to prove, and it is not ours to renew.
-        if await isLive(login) { return }
+        if try await isLive(login) { return }
         if login.refreshToken == nil {
             guard login.expiresAt == nil && login.accessToken != nil || login.isFresh(at: now, for: Self.switchMargin) else { throw .needsSignIn }
             switch await asked(login, now: now) {
@@ -302,8 +307,9 @@ public actor AccountEngine {
     }
 
     /// Proves the target's login, asks whose the live token is, then switches under Claude Code's locks. `needsProof`: an
-    /// automatic switch, which never goes on without the server's word.
-    public func switchTo(_ target: AccountID, saved: [Account], needsProof: Bool = false, now: Date) async throws(Failure) -> AccountSwitcher.Outcome {
+    /// automatic switch, which never goes on without the server's word. `decided` and `revives`: `AccountSwitcher.Request`.
+    public func switchTo(_ target: AccountID, saved: [Account], needsProof: Bool = false, decided: AccountSwitcher.Decided? = nil, revives: Bool = false,
+                         now: Date) async throws(Failure) -> AccountSwitcher.Outcome {
         do {
             return try await gate.run {
                 // A login that works and lasts: proven here, outside the locks.
@@ -315,7 +321,7 @@ public actor AccountEngine {
                    login.expiresAt.map({ $0 > now }) ?? false {
                     owner = try? await self.api.profile(accessToken: t, at: now).accountUUID
                 }
-                let request = AccountSwitcher.Request(target: target, saved: saved, liveOwnerUUID: owner, now: now)
+                let request = AccountSwitcher.Request(target: target, saved: saved, liveOwnerUUID: owner, decided: decided, revives: revives, now: now)
                 let switcher = await self.switcher
                 do {
                     let outcome = try await self.onIO { try switcher.perform(request) }

@@ -31,7 +31,7 @@ extension AccountEngine.Failure {
             case .targetMissing, .targetHasNoLogin: .account
             // The target's item was read a moment before: what failed is the backup of the login that is left.
             case .vault: .mac
-            case .liveUnreadable, .liveEmpty, .configUnreadable, .busy, .rolledBack, .rollbackFailed, .unsupportedStorage: .mac
+            case .liveUnreadable, .liveEmpty, .liveChanged, .configUnreadable, .busy, .rolledBack, .rollbackFailed, .unsupportedStorage: .mac
             }
         }
     }

@@ -182,18 +182,21 @@ public enum AutoSwitchPolicy {
         case coolingDown(until: Date)
         /// Over its line and no other account has room.
         case noCandidate
+        /// Over its line (or its login was refused), and every account it could move to failed a moment ago.
+        case noneUsable
         case allExhausted(until: Date?)
     }
 
     public static func forecast(_ input: Input) -> Forecast {
         let forecast = next(input)
         guard !input.setAside.isEmpty else { return forecast }
+        var all = input
+        all.setAside = []
         switch forecast {
-        // Accounts set aside are back within minutes: said as if they were, not that no account has room.
-        case .noCandidate, .wouldStay:
-            var all = input
-            all.setAside = []
-            return next(all)
+        // Accounts set aside are back within minutes, long before the active one is at its line: said as if they were.
+        case .wouldStay: return next(all)
+        // It would move now, but nothing moves until the first wait is over: said as it is, as the notice says it.
+        case .noCandidate: if case .moving = next(all) { return .noneUsable } else { return forecast }
         default: return forecast
         }
     }

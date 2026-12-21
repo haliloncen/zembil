@@ -372,7 +372,7 @@ public final class AccountsSectionView: NSView {
             case .switchFailed(.busy): return (AccountStrings.busy, true)
             case .switchFailed(.rollbackFailed): return (AccountStrings.rollbackFailed, true)
             case .switchFailed(.unsupportedStorage), .unsupportedStorage: return (AccountStrings.unsupportedStorage, true)
-            case .keychain, .switchFailed(.vault), .switchFailed(.liveUnreadable): return (AccountStrings.keychainLocked, true)
+            case .keychain, .live, .switchFailed(.vault), .switchFailed(.liveUnreadable): return (AccountStrings.keychainLocked, true)
             default: return (AccountStrings.nothingChanged, true)
             }
         case let .needsSignIn(id): return (AccountStrings.needsSignInNotice(name(id)), true)

@@ -17915,7 +17915,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ girişi reddedildi; %2$@ hesabına geçildi"
+            "value" : "%1$@ hesabının girişi reddedildi; %2$@ hesabına geçildi"
           }
         },
         "uk" : {

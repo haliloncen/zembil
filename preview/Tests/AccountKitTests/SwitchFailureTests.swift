@@ -22,6 +22,7 @@ struct SwitchFailureTests {
         (.switchFailed(.targetMissing), .account, false), (.switchFailed(.targetHasNoLogin), .account, false),
         (.switchFailed(.busy(".claude.lock")), .mac, true),
         (.switchFailed(.liveUnreadable(.file(1))), .mac, false), (.switchFailed(.liveEmpty), .mac, false),
+        (.switchFailed(.liveChanged), .mac, false),
         (.switchFailed(.configUnreadable(.file(1))), .mac, false), (.switchFailed(.vault(.denied)), .mac, false),
         (.switchFailed(.rolledBack(nil)), .mac, false), (.switchFailed(.rollbackFailed), .mac, false), (.switchFailed(.unsupportedStorage), .mac, false),
     ]
@@ -55,8 +56,15 @@ struct SwitchFailureTests {
         #expect(AutoSwitchPolicy.decide(input(all)) == .switchTo(AccountID("home"), .fiveHour))
         #expect(AutoSwitchPolicy.decide(input(all, aside: ["home"])) == .switchTo(AccountID("side"), .fiveHour))
         #expect(AutoSwitchPolicy.decide(input(all, aside: ["home", "side"])) == .stay(.noCandidate))
-        // Said as if they were back: they are, within minutes.
-        #expect(AutoSwitchPolicy.forecast(input(all, aside: ["home", "side"])) == .moving(to: AccountID("home"), trigger: .fiveHour))
+        // Nothing moves before the first wait is over, and the forecast does not say that it does.
+        #expect(AutoSwitchPolicy.forecast(input(all, aside: ["home"])) == .moving(to: AccountID("side"), trigger: .fiveHour))
+        #expect(AutoSwitchPolicy.forecast(input(all, aside: ["home", "side"])) == .noneUsable)
+        #expect(AutoSwitchPolicy.forecast(input(all, aside: ["home", "side"], refused: true)) == .noneUsable)
+        // Somebody waits, but nobody would have room anyway.
+        #expect(AutoSwitchPolicy.forecast(input([account("work", five: 95), account("home", five: 95)], aside: ["home"])) == .noCandidate)
+        // Far from its line: they are back long before it matters.
+        let far = [account("work", five: 20), account("home", five: 0)]
+        #expect(AutoSwitchPolicy.forecast(input(far, aside: ["home"])) == .wouldMove(to: AccountID("home"), window: .fiveHour, line: 90))
         // Nor is it gone back to.
         let calm = [account("home", five: 0), account("work", five: 20), account("side", five: 0)]
         let last = SwitchRecord(from: AccountID("home"), to: AccountID("work"), at: now.addingTimeInterval(-4000), trigger: .fiveHour)

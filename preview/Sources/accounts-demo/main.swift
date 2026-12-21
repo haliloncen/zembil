@@ -160,7 +160,7 @@ func makeService(scene: String, accounts count: Int = 6, long: Bool = false) -> 
             service.setUsageForTesting(work.id, reading(93, 41))
             service.setUsageForTesting(personal.id, reading(12, 30, ago: 12 * 60))
             service.setUsageForTesting(spare, reading(18, 22))
-            if scene != "noneUsable" { service.setActiveForTesting(spare) }
+            if scene == "noneUsable" { service.setAsideForTesting([spare]) } else { service.setActiveForTesting(spare) }
             service.setNoticeForTesting(scene == "skipped" ? .switched(from: work.id, to: spare, trigger: .fiveHour, signedOut: [personal.id])
                 : scene == "refused" ? .switched(from: work.id, to: spare, trigger: .loginRefused) : .noneUsable(signedOut: [personal.id]))
         default:

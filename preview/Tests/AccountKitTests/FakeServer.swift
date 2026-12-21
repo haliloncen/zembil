@@ -139,13 +139,17 @@ struct Night {
     var live: ClaudeCredential? { f.liveLogin() }
     func account(_ name: String) -> Account { service.state.account(AccountID(name))! }
 
-    /// Passes, as the loop runs them, until this much time has gone by.
-    func run(for seconds: TimeInterval) async {
+    /// Passes, as the loop runs them, until this much time has gone by. Returns how many.
+    @discardableResult
+    func run(for seconds: TimeInterval) async -> Int {
         let end = clock.now.addingTimeInterval(seconds)
+        var passes = 0
         while clock.now < end {
             let wait = await service.tick()
+            passes += 1
             clock.advance(max(1, min(wait, end.timeIntervalSince(clock.now))))
         }
+        return passes
     }
 
     struct Switch: Equatable { var to: String, trigger: String? }
@@ -159,9 +163,35 @@ struct Night {
     }
     var signInNeeded: [String] { service.history.reversed().compactMap { if case let .signInNeeded(a) = $0.event { a.id.raw } else { nil } } }
 
+    /// The person signs in to this account again through Zembil: both old tokens are gone, and the sign-in leaves the
+    /// `n`th pair in its scratch profile ("rt-work-7").
+    func signInAgain(_ name: String, _ n: Int) async throws {
+        _ = try #require(service.beginSignIn())
+        server[name].access = ["at-\(name)-\(n)"]
+        server[name].refresh = ["rt-\(name)-\(n)"]
+        server[name].generation = n
+        let s = ScratchSignIn(directory: f.root.appendingPathComponent("sign-in"), keychain: f.claudeKeychain, userName: "tester")
+        try f.claudeKeychain.write(Fixture.login("\(name)-\(n)", expiresIn: 8 * 3600, from: clock.now).data, service: s.keychainService, account: "tester")
+        try Fixture.config(oauthAccount: Fixture.oauthAccount(name)).write(to: s.directory.appendingPathComponent(".claude.json"))
+        #expect(await service.finishSignIn() == AccountID(name))
+    }
+
+    /// `/login` in Claude Code itself, as this account: the `n`th pair.
+    func claudeSignsIn(_ name: String, _ n: Int) throws { try f.claudeSignsIn(name, n, server, at: clock.now) }
+
     /// Claude Code gave its login up: it writes it back with an empty refresh token and leaves the access token and its date.
     func claudeGivesUp(_ name: String) throws {
         let ms = Int64((clock.now.timeIntervalSince1970 + 6 * 3600) * 1000)
         try f.signIn(name, login: ClaudeCredential(text: #"{"claudeAiOauth":{"accessToken":"at-\#(name)","refreshToken":"","expiresAt":\#(ms),"subscriptionType":"max"}}"#))
+    }
+}
+
+extension Fixture {
+    /// `/login` in Claude Code itself; also while the server answers a question, off the main thread.
+    func claudeSignsIn(_ name: String, _ n: Int, _ server: FakeServer, at now: Date) throws {
+        server[name].access = ["at-\(name)-\(n)"]
+        server[name].refresh = ["rt-\(name)-\(n)"]
+        server[name].generation = n
+        try signIn(name, login: Self.login("\(name)-\(n)", expiresIn: 8 * 3600, from: now))
     }
 }
