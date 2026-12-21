@@ -13,7 +13,8 @@ import Foundation
 /// - The result is capped at `limit` graphemes; an ellipsis marks the cut.
 public enum StatusText {
     public static let defaultLimit = 140
-    public static let nameLimit = 32
+    /// A tab's own name, whole: one its user gave (48 at most) or an agent's topic (about 40).
+    public static let nameLimit = 48
     public static let maxScalarsPerGrapheme = 12
 
     public static func sanitize(_ raw: String?, limit: Int = defaultLimit) -> String {

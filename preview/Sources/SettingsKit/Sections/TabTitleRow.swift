@@ -12,10 +12,11 @@ struct TabTitleRow: View {
         }
     }
 
-    /// A made-up tab in which `claude` runs: the program's name stays, the folder is in the language shown.
+    /// A made-up tab in which `claude` runs: the program's name stays, the folder and the session's topic (which names the
+    /// tab by itself in Automatic) are in the language shown.
     static func example(_ style: SettingsTabTitle) -> String {
         switch style {
-        case .automatic: "claude"
+        case .automatic: SettingsKitStrings.sampleTopic
         case .folder: SettingsKitStrings.sampleFolder
         case .path: SettingsKitStrings.samplePath
         case .program: SettingsKitStrings.dotted("claude", SettingsKitStrings.sampleFolder)

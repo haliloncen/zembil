@@ -1,5 +1,6 @@
 import AppKit
 import MarkKit
+import ToolMarks
 
 // MARK: - Public values
 
@@ -842,6 +843,8 @@ final class TabListView: NSView {
         var startsGroup = false
         var onClick: (() -> Void)?
         let glyph = MarkLayer(side: 18)
+        /// In the prompt's place, as on the tab: a topic does not say which agent works on it.
+        let toolMark = ToolMarkLayer(side: 18)
         private let fill = CALayer(), dot = CALayer()
         private let title: NSTextField, detail: NSTextField
         private let style: ChromeStyle
@@ -862,7 +865,7 @@ final class TabListView: NSView {
             dot.cornerRadius = 3.5
             dot.backgroundColor = style.accent.cgColor
             dot.isHidden = !row.item.isUnread
-            for l in [fill, glyph, dot] { layer?.addSublayer(l) }
+            for l in [fill, glyph, toolMark, dot] { layer?.addSublayer(l) }
             glyph.view = self
             title.font = .systemFont(ofSize: 13, weight: isSelected ? .semibold : .regular)
             title.textColor = style.label
@@ -873,10 +876,12 @@ final class TabListView: NSView {
             addSubview(title)
             addSubview(detail)
             glyph.show(row.item.status, style: style, ink: style.label)
+            if row.item.status == .idle { toolMark.show(row.item.tool, ink: style.label, animated: false) }
+            glyph.opacity = toolMark.mark == nil ? 1 : 0
             addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
             setAccessibilityElement(true)
             setAccessibilityRole(.button)
-            setAccessibilityLabel("\(row.item.title) \(words)")
+            setAccessibilityLabel("\(row.item.spokenTitle) \(words)")
             refresh()
         }
 
@@ -885,6 +890,7 @@ final class TabListView: NSView {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             glyph.placed()
+            toolMark.setScale(window?.backingScaleFactor ?? 2)
         }
 
         private func refresh() {
@@ -903,6 +909,7 @@ final class TabListView: NSView {
             CATransaction.setDisableActions(true)
             fill.frame = bounds
             glyph.position = CGPoint(x: 19, y: bounds.midY)
+            toolMark.position = glyph.position
             let dw = min(120, ceil(detail.intrinsicContentSize.width) + 4)
             detail.frame = CGRect(x: bounds.width - 8 - dw, y: (bounds.height - 16) / 2, width: dw, height: 16)
             dot.frame = CGRect(x: detail.frame.minX - (dw > 0 ? 14 : 9), y: bounds.midY - 3.5, width: 7, height: 7)
@@ -986,7 +993,8 @@ final class ChromeTip: NSView {
         guard !words.isEmpty else { return hide() }
         text.stringValue = words
         keys.stringValue = shortcut
-        let tw = min(340, ceil(text.intrinsicContentSize.width) + 4), kw = shortcut.isEmpty ? 0 : ceil(keys.intrinsicContentSize.width) + 2
+        // "Claude Code · " and a topic of 40 letters fit.
+        let tw = min(420, ceil(text.intrinsicContentSize.width) + 4), kw = shortcut.isEmpty ? 0 : ceil(keys.intrinsicContentSize.width) + 2
         let tail = kw > 0 ? 5 + kw + 10 + 4 : 8
         // Below the first line everything is written out, on as many lines as it takes.
         rest.isHidden = more.isEmpty

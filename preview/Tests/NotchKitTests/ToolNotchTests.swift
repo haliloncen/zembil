@@ -5,6 +5,35 @@ import ToolKit
 
 /// The tool's mark and state words on the island and the capsule (`ToolKit`).
 @Suite struct ToolNotchTests {
+    /// A tab named after an agent's topic keeps its name on the island.
+    @Test func aTopicIsWholeOnTheIsland() {
+        let topic = "Move the whole settings page to SwiftUI."
+        var m = NotchModel()
+        _ = m.apply(state: .busy, tab: "1", name: topic, text: "", progress: nil, what: "Claude Code", mark: .claude, now: 10)
+        #expect(m.focus?.name == topic)
+    }
+
+    /// The capsule is narrower than a topic: the agent gives up its verb, the topic its end, and neither goes away.
+    @Test func theCapsuleCutsATopicAtItsEnd() {
+        let topic = "Move the whole settings page to SwiftUI."
+        func content(_ state: NotchState, _ name: String, text: String = "", mark: ToolMark? = .claude) -> CapsuleContent {
+            var m = NotchModel()
+            _ = m.apply(state: state, tab: "1", name: name, text: text, progress: nil, headline: "Claude Code is working", what: "Claude Code", mark: mark, now: 10)
+            return CapsuleContent(m)
+        }
+        for mascot in [true, false] {
+            let f = CapsuleFit.make(content(.busy, topic), height: 24, room: 260, mascot: mascot, now: 52)
+            #expect(f.lead == "Claude Code" && f.sub.hasSuffix("…") && topic.hasPrefix(f.sub.dropLast()) && f.sub.count > 4 && f.width <= 260, "\(f.sub), \(f.width)")
+            #expect(f.subX + CapsuleText.width(f.sub, .sub) <= f.width - f.valueRight - f.valueWidth + 0.5)
+        }
+        // One that fits stays whole, and where there is hardly any room the agent is alone as before.
+        #expect(CapsuleFit.make(content(.busy, "Tests"), height: 24, room: 260, mascot: true, now: 52).sub == "Tests")
+        let narrow = CapsuleFit.make(content(.busy, topic), height: 24, room: 200, mascot: true, now: 52)
+        #expect(narrow.lead == "Claude Code" && narrow.sub.isEmpty)
+        // VoiceOver has all of it.
+        #expect(content(.busy, topic).spoken(now: 52).contains(topic))
+    }
+
     @Test func theModelKeepsTheMarkAndCleansTheWords() {
         var m = NotchModel()
         _ = m.apply(state: .done, tab: "1", name: "web", text: "pnpm test", progress: nil, headline: "pnpm test · 214 passed", what: "pnpm test",

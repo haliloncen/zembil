@@ -377,7 +377,6 @@ final class TabRowView: MenuItemView {
         self.row = row
         super.init(action: row.action, look: look)
         radius = 8
-        title.lineBreakMode = .byTruncatingMiddle
         words.alignment = .right
         for v in [mark, tool, title, words] as [NSView] { addSubview(v) }
         dot.actions = ["position": NSNull(), "bounds": NSNull(), "backgroundColor": NSNull()]
@@ -388,6 +387,8 @@ final class TabRowView: MenuItemView {
     func apply(_ new: ZembilMenuRow, animated: Bool) {
         row = new
         title.stringValue = new.title
+        // A topic is cut at its end, as on the tab; of a folder or a command both ends say something.
+        title.lineBreakMode = new.agent == nil ? .byTruncatingMiddle : .byTruncatingTail
         title.font = new.parent == nil ? NSFont.systemFont(ofSize: 13, weight: new.isCurrent ? .semibold : .regular) : NSFont.systemFont(ofSize: 12)
         words.stringValue = new.words ?? ""
         words.isHidden = new.words == nil
@@ -399,7 +400,7 @@ final class TabRowView: MenuItemView {
         if let detail = new.detail, detail != new.words { spoken.append(detail) }
         if new.isCurrent { spoken.append(ZembilMenuStrings.currentTab) }
         if new.unread { spoken.append(ZembilMenuStrings.unread) }
-        setAccessibilityLabel(new.title)
+        setAccessibilityLabel(new.agent.map { $0 + " · " + new.title } ?? new.title)
         setAccessibilityValue(spoken.joined(separator: ", "))
         toolTip = new.detail == new.words ? nil : new.detail
         restyle()

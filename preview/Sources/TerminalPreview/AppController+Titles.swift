@@ -10,11 +10,37 @@ extension AppController {
         let facts = tabs.map { tab in
             guard let pane = tab.shell else { return TabFacts(home: NSHomeDirectory(), folder: nil, name: tab.name) }
             var facts = pane.activity.facts(now: now, name: tab.name)
-            // A remote shell's own title (`me@host: ~/src`) stays first; the tool's words are its shorter way.
-            facts.toolTitles = pane.shownTool(now: now)?.titles(programTitle: facts.programTitle) ?? []
+            if let reading = pane.shownTool(now: now) {
+                if reading.tool.isAgent {
+                    facts.setAgent(reading.label, topic: reading.topic)
+                } else {
+                    // A remote shell's own title (`me@host: ~/src`) stays first; the tool's words are its shorter way.
+                    facts.toolTitles = reading.titles(programTitle: facts.programTitle)
+                }
+            }
             return facts
         }
         return titleCache.titles(facts, style: style) { StatusText.sanitize($0, limit: $1) }
+    }
+
+    /// The name of the pane's tab that a program or a folder does not give: the user's, else the topic of the agent in the
+    /// pane as the strip shows it, with its folder where two tabs have the same one. The island says it in place of the folder.
+    func ownName(of pane: Pane) -> String? {
+        guard let index = tabs.firstIndex(where: { $0.panes[pane.id] === pane }) else { return nil }
+        if let given = tabs[index].name { return given }
+        guard settings.model.tabTitle == .automatic, let reading = pane.shownTool(now: now), reading.tool.isAgent, let topic = reading.topic else { return nil }
+        if tabs[index].shell === pane {
+            let title = tabTitles[index]
+            return title.agent == nil ? nil : title.texts[0]
+        }
+        // Another pane of a split: the strip names the tab after the shell with the focus.
+        let clean = StatusText.sanitize(topic, limit: 48)
+        return clean.isEmpty ? nil : clean
+    }
+
+    /// The island's line under or beside that name: a topic that is the name already is not said twice.
+    func islandText(_ text: String, of pane: Pane) -> String {
+        text == pane.tool.current?.topic && tab(of: pane.id)?.name == nil && ownName(of: pane) != nil ? "" : text
     }
 
     func setUpNames() {
@@ -50,5 +76,6 @@ extension TabItem {
         path = title.path
         command = title.command
         tipTitle = title.tipTitle
+        agent = title.agent
     }
 }

@@ -22,9 +22,12 @@ public struct TabFacts: Equatable, Sendable {
     /// The title the running program set.
     public var programTitle: String?
     public var name: String?
-    /// The tool that runs, as `ToolKit` names it, the longest first ("Claude Code · fix the form", "Claude Code"). In the
+    /// The tool that runs, as `ToolKit` names it, the longest first ("me@build-01: ~/src", "ssh · build-01"). In the
     /// automatic title it wins over the program's own title and the command.
     public var toolTitles: [String] = []
+    /// What the agent works on, in its own words ("Fix the login form"): the automatic title, alone. The tool's mark in the
+    /// tab says who works.
+    public private(set) var topic: String?
 
     public init(home: String, folder: String?, isRunning: Bool = false, command: String? = nil, programTitle: String? = nil, name: String? = nil) {
         self.home = home
@@ -33,6 +36,14 @@ public struct TabFacts: Equatable, Sendable {
         self.command = isRunning ? command : nil
         self.programTitle = isRunning ? programTitle : nil
         self.name = name
+    }
+
+    /// An agent at work, by its name. Its own title is taken without the sign that turns in it many times a second, so that
+    /// the same work gives the same facts, and the strip is left alone.
+    public mutating func setAgent(_ name: String, topic: String?) {
+        toolTitles = [name]
+        self.topic = topic
+        if programTitle != nil { programTitle = topic ?? name }
     }
 
     /// What runs, in the words of the automatic title.
@@ -48,8 +59,11 @@ public struct TabTitle: Equatable, Sendable {
     public var path: String
     /// The whole command line while it runs.
     public var command: String?
-    /// The first line of the tip where the shortest text is only the folder; nil: the shortest text.
+    /// The first line of the tip where the shortest text is only the folder, or the title an agent's topic; nil: the
+    /// shortest text.
     public var tipTitle: String?
+    /// The agent whose topic the title is, for whoever cannot see its mark; nil: the title says itself what the tab is.
+    public var agent: String?
 }
 
 public enum TabTitles {
@@ -65,9 +79,12 @@ public enum TabTitles {
         let folders = tabs.map { FolderPath($0.folder, home: $0.home) { clean($0, partLimit) } }
         let names = tabs.map { part($0.name) }
         let running = tabs.map { part($0.running) }
-        let tools = tabs.map { $0.toolTitles.compactMap(part) }
+        let topics = tabs.map { style == .automatic ? part($0.topic) : nil }
+        let tools = tabs.indices.map { i in topics[i].map { [$0] } ?? tabs[i].toolTitles.compactMap(part) }
+        // The tip has room for all of a topic, and for the agent's name before it.
+        let agents = tabs.indices.map { i in topics[i] == nil ? nil : part(tabs[i].toolTitles.first) }
         var texts: [[String]]
-        var tips = [String?](repeating: nil, count: tabs.count)
+        var tips = tabs.indices.map { i in agents[i].map { $0 + dot + clean(tabs[i].topic ?? "", fullLimit) } }
         switch style {
         case .automatic:
             texts = tabs.indices.map { i in tools[i].isEmpty ? [running[i] ?? folders[i].name] : tools[i] }
@@ -91,14 +108,14 @@ public enum TabTitles {
                 guard let more else { continue }
                 texts[i] = [texts[i][0] + dot + more]
                 // What runs is the same in the others, the folder is not: in a narrow tab that is what stays. A tool is
-                // shortened by its own shorter titles ("Claude Code · web"), anything else by its program ("pnpm · web").
+                // shortened by its own shorter titles ("ssh · build-01 · web"), anything else by its program ("pnpm · web").
                 if style == .automatic, let what = tools[i].first ?? running[i] {
                     let program = tabs[i].command.flatMap(Program.init).flatMap { part($0.name) }
                     let shorterNames = tools[i].isEmpty ? [program].compactMap(\.self) : Array(tools[i].dropFirst())
                     for shorter in shorterNames.map({ $0 + dot + more }) + [more] where !texts[i].contains(shorter) {
                         texts[i].append(shorter)
                     }
-                    tips[i] = what
+                    tips[i] = tips[i] ?? what
                 }
             }
         }
@@ -106,7 +123,7 @@ public enum TabTitles {
             let command = tabs[i].command.map { clean($0, fullLimit) } ?? ""
             return TabTitle(texts: names[i].map { [$0] } ?? texts[i], automatic: names[i] == nil ? nil : texts[i][0],
                             path: FolderPath(tabs[i].folder, home: tabs[i].home) { clean($0, 255) }.full, command: command.isEmpty ? nil : command,
-                            tipTitle: names[i] == nil ? tips[i] : nil)
+                            tipTitle: names[i] == nil ? tips[i] : nil, agent: names[i] == nil ? agents[i] : nil)
         }
     }
 

@@ -202,11 +202,52 @@ struct TabTitleTests {
         return t
     }
 
+    private func agent(_ folder: String, _ topic: String?, _ command: String? = "claude", sets title: String? = "✳ Claude Code", name: String? = nil) -> TabFacts {
+        var t = tab(folder, command, sets: title, name: name)
+        t.setAgent("Claude Code", topic: topic)
+        return t
+    }
+
     @Test func automaticNamesTheTool() {
-        #expect(texts(.automatic, tool("/Users/h/x", "claude", ["Claude Code · Fix login", "Claude Code"], sets: "✳ Fix login")) == ["Claude Code · Fix login", "Claude Code"])
+        // An agent is called by what it works on; the tip and VoiceOver say who works.
+        let one = titles(.automatic, agent("/Users/h/x", "Fix login"))[0]
+        #expect(one.texts == ["Fix login"] && one.tipTitle == "Claude Code · Fix login" && one.agent == "Claude Code")
+        let none = titles(.automatic, agent("/Users/h/x", nil))[0]
+        #expect(none.texts == ["Claude Code"] && none.tipTitle == nil && none.agent == nil)
         #expect(texts(.automatic, tool("/Users/h/x", "pnpm test", ["pnpm test"])) == ["pnpm test"])
         // The other ways keep to their word.
         #expect(texts(.folder, tool("/Users/h/işler/katalog", "claude", ["Claude Code"])) == ["katalog"])
+        let ways = [TabTitleStyle.folder, .path, .program].map { titles($0, agent("/Users/h/web", "Fix login"))[0] }
+        #expect(ways.map(\.texts) == [["web"], ["~/web", "web"], ["claude · web", "claude"]] && ways.allSatisfy { $0.agent == nil && $0.tipTitle == nil })
+        // Only its title is known: without the sign.
+        #expect(texts(.program, agent("/Users/h/web", "Fix login", nil, sets: "⠋ Fix login")) == ["Fix login · web", "Fix login"])
+    }
+
+    /// The strip shows as much of a topic as fits, the tip all of it.
+    @Test func aTopicIsWholeInTheTip() {
+        let topic = "Move the whole settings page to SwiftUI.", long = String(repeating: "word ", count: 15) + "end"
+        #expect(titles(.automatic, agent("/Users/h/x", topic))[0].texts == [topic])
+        let title = titles(.automatic, agent("/Users/h/x", long))[0]
+        #expect(title.texts.count == 1 && title.texts[0].count == 48 && title.tipTitle == "Claude Code · " + long)
+    }
+
+    /// The sign in front of the topic turns ten times a second: the titles are worked out once, and again for a new topic.
+    @Test func aTurningSignIsNoNewTitle() {
+        var cache = TabTitleCache(), calls = 0, activity = TabActivity(home: home)
+        let counting: (String, Int) -> String = { calls += 1; return clean($0, $1) }
+        activity.handle(.workingDirectory(host: nil, path: "/Users/h/web"), now: 0, visible: true)
+        activity.handle(.semanticPrompt(.commandStart(commandLine: "claude")), now: 0, visible: true)
+        func title(_ text: String, _ topic: String?) -> [String] {
+            activity.handle(.title(text), now: 1, visible: true)
+            var facts = activity.facts(now: 1)
+            facts.setAgent("Claude Code", topic: topic)
+            return cache.titles([facts], style: .automatic, clean: counting)[0].texts
+        }
+        #expect(title("⠋ Fix login", "Fix login") == ["Fix login"])
+        let once = calls
+        for i in 0 ..< 200 { #expect(title(["⠋ ", "⠙ ", "⠹ "][i % 3] + "Fix login", "Fix login") == ["Fix login"]) }
+        #expect(calls == once)
+        #expect(title("✳ Claude Code", nil) == ["Claude Code"] && calls > once)
     }
 
     @Test func twoToolsOfTheSameNameAreToldApartByTheirFolders() {
@@ -219,20 +260,31 @@ struct TabTitleTests {
     /// Titles lane × tools lane: two tabs with the same tool keep their folder in a narrow tab, shortened by the tool's own
     /// shorter title, not by the program's name; the tip begins with the tool.
     @Test func equalToolsKeepTheirFolderWhenTheyGetNarrow() {
-        let both = titles(.automatic, tool("/Users/h/web", "claude", ["Claude Code · Fix login", "Claude Code"], sets: "✳ Fix login"),
-                          tool("/Users/h/api", "claude", ["Claude Code · Fix login", "Claude Code"], sets: "✳ Fix login"))
-        #expect(both.map(\.texts) == [["Claude Code · Fix login · web", "Claude Code · web", "web"], ["Claude Code · Fix login · api", "Claude Code · api", "api"]])
+        let both = titles(.automatic, agent("/Users/h/web", "Fix login"), agent("/Users/h/api", "Fix login"))
+        #expect(both.map(\.texts) == [["Fix login · web", "web"], ["Fix login · api", "api"]])
         #expect(both.map(\.tipTitle) == ["Claude Code · Fix login", "Claude Code · Fix login"])
+        // In one folder nothing would tell them apart; one with a name of its own leaves the other alone.
+        #expect(titles(.automatic, agent("/Users/h/web", "Fix login"), agent("/Users/h/web", "Fix login")).map(\.texts) == [["Fix login"], ["Fix login"]])
+        let named = titles(.automatic, agent("/Users/h/web", "Fix login", name: "Release"), agent("/Users/h/api", "Fix login"))
+        #expect(named.map(\.texts) == [["Release"], ["Fix login"]] && named[0].automatic == "Fix login" && named[0].agent == nil && named[0].tipTitle == nil)
+        // Before their first prompts.
+        #expect(titles(.automatic, agent("/Users/h/web", nil), agent("/Users/h/api", nil)).map(\.texts) == [["Claude Code · web", "web"], ["Claude Code · api", "api"]])
+        // A tool with a shorter title of its own: a remote shell.
+        let ssh = titles(.automatic, tool("/Users/h/web", "ssh b", ["me@b: ~", "ssh · b"]), tool("/Users/h/api", "ssh b", ["me@b: ~", "ssh · b"]))
+        #expect(ssh.map(\.texts) == [["me@b: ~ · web", "ssh · b · web", "web"], ["me@b: ~ · api", "ssh · b · api", "api"]])
         // A tool with one title: the folder alone is the shorter form.
         let tests = titles(.automatic, tool("/Users/h/web", "pnpm test", ["pnpm test"]), tool("/Users/h/api", "pnpm test", ["pnpm test"]))
         #expect(tests.map(\.texts) == [["pnpm test · web", "web"], ["pnpm test · api", "api"]])
         #expect(tests.map(\.tipTitle) == ["pnpm test", "pnpm test"])
         // Told apart already by their topics: nothing added.
-        let apart = titles(.automatic, tool("/Users/h/web", "claude", ["Claude Code · Fix login", "Claude Code"]), tool("/Users/h/api", "claude", ["Claude Code · Tests", "Claude Code"]))
-        #expect(apart.map(\.texts) == [["Claude Code · Fix login", "Claude Code"], ["Claude Code · Tests", "Claude Code"]] && apart.allSatisfy { $0.tipTitle == nil })
+        let apart = titles(.automatic, agent("/Users/h/web", "Fix login"), agent("/Users/h/api", "Tests"))
+        #expect(apart.map(\.texts) == [["Fix login"], ["Tests"]] && apart.map(\.tipTitle) == ["Claude Code · Fix login", "Claude Code · Tests"])
     }
 
     @Test func toolTitlesAreCleaned() {
-        #expect(texts(.automatic, tool("/Users/h/x", "claude", ["Claude Code · \u{202E}evil"]))[0] == "Claude Code · evil")
+        let evil = titles(.automatic, agent("/Users/h/x", "\u{202E}evil"))[0]
+        #expect(evil.texts == ["evil"] && evil.tipTitle == "Claude Code · evil")
+        // Nothing to see in it: no topic.
+        #expect(texts(.automatic, agent("/Users/h/x", "\u{202E}\u{200B}")) == ["Claude Code"])
     }
 }

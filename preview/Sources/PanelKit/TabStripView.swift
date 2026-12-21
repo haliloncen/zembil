@@ -42,6 +42,9 @@ public struct TabItem: Sendable, Equatable {
     public var tipTitle: String?
     /// The tool at work in the tab (`ToolKit`): its mark takes the prompt's place while no state mark is shown.
     public var tool: ToolMark?
+    /// The agent whose topic the title is ("Claude Code"): its mark shows it, VoiceOver says it before the title. Where the
+    /// topic is longer than its room it ends in an ellipsis.
+    public var agent: String?
 
     public init(_ title: String, accessory: Accessory = .none, id: String = "", paneCount: Int = 1, detail: String? = nil) {
         self.id = id
@@ -70,6 +73,9 @@ extension TabItem {
     }
 
     var isUnread: Bool { accessory == .unread }
+
+    /// The title for VoiceOver, which cannot see the agent's mark.
+    var spokenTitle: String { agent.map { $0 + " · " + title } ?? title }
 
     /// The words at the right of a tab.
     var trailing: String {
@@ -702,7 +708,7 @@ final class TabCell: NSView {
         if animated, !first, toolBefore != showsTool { crossfadeIcon() }
         if let load { gauge.show(load, isPointedAt: look.gaugeHovered || look.gaugeActive, style: style) }
 
-        setAccessibilityLabel(item.title)
+        setAccessibilityLabel(item.spokenTitle)
         setAccessibilityValue(look.selected ? 1 : 0)
         setAccessibilityHelp([item.trailing, item.isUnread ? PanelKitStrings.unread : "", item.status == .failed ? PanelKitStrings.failed : ""]
             .filter { !$0.isEmpty }.joined(separator: ", "))
