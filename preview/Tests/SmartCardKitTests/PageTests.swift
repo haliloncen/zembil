@@ -45,6 +45,31 @@ final class Loopback: @unchecked Sendable {
     }
 }
 
+/// The same for datagrams, which is what WebTransport sends.
+final class LoopbackDatagrams: @unchecked Sendable {
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "loopback-datagrams")
+    private var senders = 0
+    private(set) var port: UInt16 = 0
+
+    init() async throws {
+        let parameters = NWParameters.udp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        listener = try NWListener(using: parameters)
+        listener.newConnectionHandler = { [weak self] in
+            self?.senders += 1
+            $0.cancel()
+        }
+        listener.start(queue: queue)
+        for _ in 0 ..< 200 where listener.state != .ready { try await Task.sleep(for: .milliseconds(10)) }
+        port = listener.port?.rawValue ?? 0
+    }
+
+    deinit { listener.cancel() }
+
+    var count: Int { queue.sync { senders } }
+}
+
 extension NSView {
     /// The first view of a kind inside this one.
     func first<V: NSView>(_ kind: V.Type) -> V? {
@@ -341,6 +366,39 @@ struct PageTests {
         _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25)))
         #expect(await p.press("\u{1b}", 53))
         #expect(!r.presenter.isCardOpen)
+    }
+
+    /// A worker keeps `WebTransport`: the script that takes it out of the page does not run there, and the block list does not
+    /// know it. The dead end stops it.
+    @Test func aWorkerOfAClosedPageReachesNobody() async throws {
+        let server = try await Loopback(), datagrams = try await LoopbackDatagrams(), p = PageRig(), r = p.r
+        await p.open("""
+        <p>bir</p><script>
+        const code = `
+          fetch('http://127.0.0.1:\(server.port)/fetch').catch(() => 0)
+          try { new WebSocket('ws://127.0.0.1:\(server.port)/socket') } catch (e) {}
+          try { new EventSource('http://127.0.0.1:\(server.port)/events') } catch (e) {}
+          let sent = 'no WebTransport'
+          if (typeof WebTransport === 'function') {
+            const t = new WebTransport('https://127.0.0.1:\(datagrams.port)/x')
+            for (const end of [t.ready, t.closed]) end.catch(() => 0)
+            sent = 'sent'
+          }
+          postMessage(sent)`
+        new Worker(URL.createObjectURL(new Blob([code]))).onmessage = e => { window.worker = e.data }
+        </script>
+        """)
+        #expect(await p.until("typeof window.worker", is: "string"))
+        await r.settle(1500)
+        #expect(server.connections == 0 && datagrams.count == 0, "\(server.requests) \(datagrams.count)")
+        // The same worker gets through once the person asks for it: the counters count.
+        r.card.noteButtons.first?.fire()
+        await r.until(15) { server.requests.contains("/fetch") }
+        #expect(server.requests.contains("/fetch"))
+        #expect(await p.until("typeof window.worker", is: "string"))
+        guard await p.js("window.worker") == "sent" else { return }
+        await r.until(15) { datagrams.count > 0 }
+        #expect(datagrams.count > 0)
     }
 
     @Test func aPageOfThisMacAloneSaysNothing() async {
