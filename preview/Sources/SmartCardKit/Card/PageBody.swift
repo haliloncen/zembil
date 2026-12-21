@@ -23,7 +23,9 @@ final class PageBody: NSView, CardBody {
     private var anchor: String?
     /// Where the page was before it is loaded again.
     private var place: CGPoint?
-    private var told = false, crashes = 0
+    /// Shown for the first time, as `onReady` said.
+    private(set) var told = false
+    private var crashes = 0
     /// The WebKit process at work has taken in the file itself: it may read the folder from then on, and it runs.
     private var hasLoaded = false
     /// The first of two steps (`show`): the file itself, for the right to its folder, and the text that follows it.

@@ -157,8 +157,9 @@ extension AppController {
 
     // MARK: - ctl
 
-    /// `ctl preview smart state | click TEXT | open PATH | list | close`. `click` finds TEXT on the focused pane's screen and
-    /// gives that view a synthetic ⌘-click on it, as the bench does; nothing reaches the window server.
+    /// `ctl preview smart state | click TEXT | open PATH | press NAME | list | close`. `click` finds TEXT on the focused pane's
+    /// screen and gives that view a synthetic ⌘-click on it, as the bench does; `press` works a button of the card by its name
+    /// (play, mute, source, load, close, …). Nothing reaches the window server.
     func smartCommand(_ arg: String) {
         let words = arg.split(separator: " ", maxSplits: 1).map(String.init)
         let view = current?.focused?.engine.view as? SmartTerminalView
@@ -177,6 +178,9 @@ extension AppController {
             guard let view, words.count == 2 else { return Log.life("smart open: no pane or no path") }
             if smart.settings.enabled { _ = smart.router.engineWantsToOpen(words[1], in: view) }
             Log.life("smart open: \(smartState)")
+        case "press":
+            let taken = words.count == 2 && card.press(words[1])
+            Log.life("smart press: taken=\(taken) \(smartState)")
         case "list":
             guard let view, let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
                                                          windowNumber: panel.panel.windowNumber, context: nil, characters: "y", charactersIgnoringModifiers: "y",
@@ -194,9 +198,9 @@ extension AppController {
     /// Counts and kinds only: no path.
     var smartState: String {
         "enabled=\(smart.settings.enabled) card=\(card.isCardOpen) list=\(card.isListOpen) unsaved=\(card.isShowingUnsaved) keys=\(card.hasKeys)"
-            + " source=\(card.sourcePaneID ?? "-") host=\(card.host.map { $0 === panel.sheet.terminal ? "panel" : "\(type(of: $0))" } ?? "-")"
+            + " source=\(card.sourcePaneID ?? "-") host=\(card.host.map { $0 === panel?.sheet.terminal ? "panel" : "\(type(of: $0))" } ?? "-")"
             + " frame=\(card.cardView.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)),\(Int($0.frame.width)),\(Int($0.frame.height))" } ?? "-")"
-            + " editor=\(smart.settings.editorID)"
+            + " editor=\(smart.settings.editorID)" + (card.bodyState.map { " body=[\($0)]" } ?? "")
     }
 
     /// The middle of the first cell of `text` on the view's screen.

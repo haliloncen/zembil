@@ -74,4 +74,21 @@ import Testing
         app.cardFollowsTab(to: other)
         #expect(!player.isPlaying && player.closed && !app.card.isCardOpen)
     }
+
+    /// `ctl … smart press play`, as an agent run checks a film: the card's own button, and the state says what became of it.
+    @Test func aScriptPressesTheCardsOwnButtons() async throws {
+        let app = AppController(agentRun: true, ctlTarget: "card-wiring-test", recordsSounds: false)
+        let window = NSWindow(contentRect: CGRect(x: -30000, y: 0, width: 1000, height: 640), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let (player, _) = try await playing(app, in: try #require(window.contentView))
+        #expect(app.smartState.contains("media playing=true time=3.00 of 60.00"))
+        app.smartCommand("press play")
+        #expect(!player.isPlaying)
+        #expect(app.smartState.contains("media playing=false time=3.00 of 60.00"))
+        app.smartCommand("press play")
+        #expect(player.isPlaying)
+        #expect(!app.smartState.contains("silent"), "counts and kinds only, never a name")
+        app.smartCommand("press close")
+        #expect(!app.card.isCardOpen && !app.smartState.contains("media"))
+    }
 }

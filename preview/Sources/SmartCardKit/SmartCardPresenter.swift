@@ -1398,6 +1398,24 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     public var cardView: NSView? { card }
     public var listView: NSView? { list }
 
+    /// What a film, a page or a PDF in the card is doing, for ctl and tests: figures only, no name.
+    public var bodyState: String? {
+        // l10n-scan: off
+        switch card?.body {
+        case let media as MediaBody:
+            guard let c = media.controls else { return "media loading" }
+            return "media playing=\(c.isPlaying) time=\(String(format: "%.2f", c.time)) of \(String(format: "%.2f", c.duration)) muted=\(c.isMuted) bar=\(c.barShown) size=\(media.file?.size.map { "\(Int($0.width))x\(Int($0.height))" } ?? "-")"
+        case let page as PageBody:
+            return "page shown=\(page.told) network=\(page.networkIsOpen ? "open" : "closed") typing=\(page.takesTyping)"
+        case let body as PDFBody:
+            let document = body.pdf.document
+            return "pdf pages=\(document?.pageCount ?? 0) page=\(body.pdf.currentPage.flatMap { document?.index(for: $0) }.map { $0 + 1 } ?? 0) locked=\(document?.isLocked ?? false)"
+        default:
+            return nil
+        }
+        // l10n-scan: on
+    }
+
     public var describe: String {
         var parts: [String] = []
         if let card, let target {
@@ -1410,15 +1428,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             if let body = codeBody {
                 parts.append("code lines=\(body.code.lineCount) offset=\(body.code.lineOffset) caret=\(body.code.caretLine):\(body.code.caretColumn) visible=\(body.code.visibleLines.map { "\($0.lowerBound + 1 + body.code.lineOffset)-\($0.upperBound + body.code.lineOffset)" } ?? "-") stale=\(body.isStale) undo=\(body.code.undoManager.map { "\($0.groupingLevel)/\($0.canUndo)/\($0.canRedo)" } ?? "-")")
             }
-            if let media = card.body as? MediaBody, let c = media.controls {
-                parts.append("media playing=\(c.isPlaying) time=\(String(format: "%.2f", c.time)) of \(String(format: "%.2f", c.duration)) muted=\(c.isMuted) bar=\(c.barShown) size=\(media.file?.size.map { "\(Int($0.width))x\(Int($0.height))" } ?? "-")")
-            }
-            if let page = card.body as? PageBody {
-                parts.append("page network=\(page.networkIsOpen ? "open" : "closed") typing=\(page.takesTyping)")
-            }
-            if let pdf = (card.body as? PDFBody)?.pdf {
-                parts.append("pdf pages=\(pdf.document?.pageCount ?? 0) page=\(pdf.currentPage.flatMap { pdf.document?.index(for: $0) }.map { $0 + 1 } ?? 0) locked=\(pdf.document?.isLocked ?? false)")
-            }
+            if let state = bodyState { parts.append(state) }
             if let folder = card.body as? FolderBody { parts.append("folder entries=\(folder.entries.map(\.name)) total=\(folder.total)") }
         } else {
             parts.append("card=none")
