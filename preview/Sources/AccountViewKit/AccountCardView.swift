@@ -197,7 +197,8 @@ public final class AccountCardView: NSView {
 
     private func updateVisibility() {
         let active = model.isActive
-        switchButton.isHidden = confirmRemove || (active && model.phase != .switching)
+        // The active account has nothing to switch to, but its login can die too (Claude Code gave it up).
+        switchButton.isHidden = confirmRemove || (active && model.phase == .idle)
         rotation.isHidden = confirmRemove
         rotationLabel.isHidden = confirmRemove
         removeButton.isHidden = !confirmRemove

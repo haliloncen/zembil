@@ -159,9 +159,10 @@ public final class AccountsLink {
     public func islandNotice(for event: AccountService.Event) -> (text: String, problem: Bool)? {
         func name(_ id: AccountID) -> String { service.state.account(id)?.name ?? "" }
         switch event {
-        case let .switched(from, to, trigger):
-            if trigger != .manual, let from { return (AccountStrings.autoSwitched(name(from), name(to)), false) }
-            return (AccountStrings.switched(name(to)), false)
+        case let .switched(from, to, trigger, signedOut):
+            return (AccountsSectionView.switched(from.map(name), name(to), trigger, signedOut: signedOut.map(name)), false)
+        // The same accounts still fail for the same reasons: said before.
+        case .switchFailed(_, again: true): return nil
         case .switchFailed:
             if let notice = service.notice, let text = AccountsSectionView.text(for: notice, service: service) { return (text.title, true) }
             return (AccountStrings.nothingChanged, true)

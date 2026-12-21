@@ -93,7 +93,7 @@ extension AppController {
     /// Claude accounts switched by themselves (a limit, a priority): their own event, off by default. The user's own
     /// switch is no news.
     func accountsSound(_ event: AccountService.Event) {
-        guard case let .switched(_, _, trigger) = event, trigger != .manual else { return }
+        guard case let .switched(_, _, trigger, _) = event, trigger != .manual else { return }
         sounds.receive(SoundOccurrence(.accountSwitched, source: SoundOccurrence.accounts))
     }
 

@@ -23,7 +23,10 @@ struct HistoryTests {
                 return .init(json: #"{"account": {"uuid": "uuid-\#(who)"}, "organization": {"uuid": "org-\#(who)", "rate_limit_tier": "default_claude_max_20x"}}"#)
             case "/v1/oauth/token":
                 if refuseRenewal { return .init(status: 400, json: #"{"error": "invalid_grant"}"#) }
-                return .init(json: #"{"access_token": "at-home-2", "refresh_token": "rt-home-2", "expires_in": 28800}"#)
+                // Each account gets its own: an automatic switch renews its target first, whoever that is.
+                let body = request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] } ?? [:]
+                let who = body["refresh_token"]?.hasPrefix("rt-work") == true ? "work" : "home"
+                return .init(json: #"{"access_token": "at-\#(who)-2", "refresh_token": "rt-\#(who)-2", "expires_in": 28800}"#)
             default: return nil
             }
         }
@@ -556,7 +559,7 @@ struct HistoryTests {
         let ids = try await twoAccounts(s, f, clock: clock)
         await s.requestSwitch(to: ids.home)
         #expect(s.activeID == ids.home)
-        #expect(f.liveLogin()?.accessToken == "at-home")
+        #expect(f.liveLogin()?.accessToken == "at-home-2")
         #expect(switches(s).count == 1)
         s.flushHistoryForTesting()
         #expect(s.historyWriteFailuresForTesting >= 3)

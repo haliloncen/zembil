@@ -81,6 +81,12 @@ public enum AccountStrings {
     public static func autoSwitched(_ from: String, _ to: String) -> String {
         String(localized: "\(from) reached its limit; switched to \(to)", bundle: bundle, comment: "Notice after an automatic switch")
     }
+    public static func leftRefused(_ from: String, _ to: String) -> String {
+        String(localized: "The login of \(from) was refused; switched to \(to)", bundle: bundle, comment: "Notice after an automatic switch: the server no longer took the login of the account in use")
+    }
+    public static var noneUsable: String {
+        String(localized: "No other account could be used", bundle: bundle, comment: "Notice: auto-switch tried every other account and none worked; may be followed by · and the accounts that have to sign in again")
+    }
     public static var busy: String { String(localized: "Claude Code is renewing its login. Try again in a moment.", bundle: bundle, comment: "A switch could not take Claude Code's lock") }
     public static var nothingChanged: String { String(localized: "Could not switch; nothing was changed.", bundle: bundle, comment: "A switch failed and was rolled back") }
     public static var rollbackFailed: String {
@@ -390,6 +396,9 @@ public enum AccountStrings {
     }
     public static var historyLimitReached: String {
         String(localized: "limit reached", bundle: bundle, comment: "Accounts history, after Automatic ·: the account left was at 100 % of a limit")
+    }
+    public static var historyLoginRefused: String {
+        String(localized: "login refused", bundle: bundle, comment: "Accounts history, after Automatic ·: the server no longer took the login of the account left")
     }
     public static var historyBackToPriority: String {
         String(localized: "back to priority: it has room again", bundle: bundle,

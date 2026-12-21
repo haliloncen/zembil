@@ -142,7 +142,7 @@ public struct AnthropicAPI: Sendable {
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let body: [String: String] = ["grant_type": "refresh_token", "refresh_token": refreshToken, "client_id": Self.clientID]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        let data = try await send(request)
+        let data = try await send(request, verdict: Self.renewalVerdict)
         guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let access = object["access_token"] as? String, !access.isEmpty,
               let expires = (object["expires_in"] as? NSNumber)?.doubleValue else { throw .badResponse }
@@ -150,9 +150,11 @@ public struct AnthropicAPI: Sendable {
         return TokenGrant(accessToken: access, expiresIn: expires, refreshToken: object["refresh_token"] as? String, scopes: scopes)
     }
 
-    private func send(_ request: URLRequest) async throws(APIError) -> Data {
+    /// `verdict`: what a 400, 401 or 403 of this endpoint means, from its body; nil: only its status counts.
+    private func send(_ request: URLRequest, verdict: ((Data) -> APIError?)? = nil) async throws(APIError) -> Data {
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport.send(request) } catch { throw .network }
+        if let verdict, [400, 401, 403].contains(response.statusCode) { throw verdict(data) ?? .http(response.statusCode) }
         switch response.statusCode {
         case 200 ..< 300: return data
         case 401: throw .unauthorized
@@ -160,15 +162,29 @@ public struct AnthropicAPI: Sendable {
             let retry = response.value(forHTTPHeaderField: "Retry-After").flatMap { Double($0.trimmingCharacters(in: .whitespaces)) }
             // l10n-scan: on
             throw .rateLimited(retryAfter: retry.map { max(0, $0) })
-        case 400, 403:
-            // The token endpoint names its verdict in the body (RFC 6749 §5.2); nothing else of the body is used.
-            let code = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String
-            if code == "invalid_grant" { throw .invalidGrant }
-            if code == "invalid_client" { throw .invalidClient }
-            throw .http(response.statusCode)
         case 500...: throw .server(response.statusCode)
         default: throw .http(response.statusCode)
         }
+    }
+
+    /// The token endpoint names its verdict in the body: `"error": "invalid_grant"` (RFC 6749 §5.2), or Anthropic's own
+    /// shape, an object with a type and a message. Only words that clearly say the refresh token is dead count; anything
+    /// else is unknown (nil) and signs nobody out: if the endpoint changed, every account would get that same answer.
+    static func renewalVerdict(_ body: Data) -> APIError? {
+        guard let error = ((try? JSONSerialization.jsonObject(with: body)) as? [String: Any])?["error"] else { return nil }
+        // l10n-scan: off (the server's words, not UI)
+        if let code = error as? String {
+            return code == "invalid_grant" ? .invalidGrant : code == "invalid_client" ? .invalidClient : nil
+        }
+        guard let object = error as? [String: Any] else { return nil }
+        let type = (object["type"] as? String ?? "").lowercased(), message = (object["message"] as? String ?? "").lowercased()
+        if type == "invalid_grant" || message.contains("invalid_grant") { return .invalidGrant }
+        if type == "invalid_client" { return .invalidClient }
+        let dead = "(invalid|expired|revoked|not found|not valid|no longer valid)"
+        let words = message.replacingOccurrences(of: "_", with: " ")
+        let says = ["\\brefresh token( (is|was|has|has been|already|either))* \(dead)\\b", "\\b(invalid|expired|revoked)( or (invalid|expired|revoked))? refresh token\\b"]
+        // l10n-scan: on
+        return says.contains { words.range(of: $0, options: .regularExpression) != nil } ? .invalidGrant : nil
     }
 
     // MARK: parsing

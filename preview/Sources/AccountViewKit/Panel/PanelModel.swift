@@ -178,6 +178,7 @@ public struct PanelForecast: Equatable, Sendable {
             return (AccountStrings.wouldStay(AccountFormat.percent(line), weekly: window == .weekly), true)
         case let .coolingDown(until): return (AccountStrings.pausedUntil(AccountFormat.time(until, now: now)), false)
         case .noCandidate: return (AccountStrings.noRoom, true)
+        case .noneUsable: return (AccountStrings.noneUsable, true)
         case .noOtherAccount: return (AccountStrings.noOtherAccount, true)
         case let .allExhausted(until):
             return (until.map { AccountStrings.allExhausted(AccountFormat.duration($0.timeIntervalSince(now))) } ?? AccountStrings.allExhaustedNoTime, true)

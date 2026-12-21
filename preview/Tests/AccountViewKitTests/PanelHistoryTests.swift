@@ -136,6 +136,11 @@ struct PanelHistoryTests {
             #expect(weekly.reason == "Automatic · weekly limit at 96%" && weekly.figures == nil)
             #expect(try row(.switched(from: .account(Self.work), to: Self.spare, trigger: .exhausted, fromUsage: nil, toUsage: nil)).reason == "Automatic · limit reached")
             #expect(try row(.switched(from: .account(Self.spare), to: Self.work, trigger: .priority, fromUsage: nil, toUsage: nil)).reason == "Automatic · back to priority: it has room again")
+            // The login in use was refused: its figures are said, as nothing in the reason line does.
+            let refusedLogin = try row(.switched(from: .account(Self.work), to: Self.spare, trigger: .loginRefused, fromUsage: use(38, 69), toUsage: use(0, 22)))
+            #expect(refusedLogin.kind == .automatic && refusedLogin.reason == "Automatic · login refused")
+            #expect(refusedLogin.figures == "Work: 5 h 38% · week 69%\nSpare: 5 h 0% · week 22%")
+            #expect(refusedLogin.spoken.contains("From Work to Spare, Automatic, login refused, Work: 5 hours 38%, week 69%"))
             let failed = try row(.switchFailed(from: .account(Self.work), to: Self.personal, trigger: .manual, reason: .needsSignIn))
             #expect(failed.kind.symbol == "exclamationmark.triangle" && failed.kind.warns)
             #expect(failed.title == "Work → Personal" && failed.reason == "Manual · not switched: it has to sign in again")

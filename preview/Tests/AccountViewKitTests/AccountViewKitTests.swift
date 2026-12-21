@@ -198,6 +198,27 @@ struct AccountCardTests {
         blocked.pressSwitchForTesting()
         #expect(switched == [personal])
     }
+
+    /// The login in use can die (Claude Code gave it up): its card says so and offers the sign-in, as any other card.
+    @Test func theActiveCardOffersTheSignInWhenItsLoginDied() throws {
+        let (service, work, _) = demoService()
+        var a = try #require(service.state.account(work))
+        a.needsSignIn = true
+        let card = AccountCardView(model: AccountCardModel.make(a, activeID: work, activity: .idle, canSwitch: true, settings: service.settings, now: t0), theme: .dark)
+        var signIn: [AccountID] = []
+        card.onSignInAgain = { signIn.append($0) }
+        card.pressSwitchForTesting()
+        #expect(signIn == [work] && card.noteForTesting?.text == AccountStrings.needsSignIn)
+        for width: CGFloat in [300, 380, 520] {
+            card.frame = NSRect(x: 0, y: 0, width: width, height: card.preferredHeight(width: width))
+            card.layoutSubtreeIfNeeded()
+            let frames = card.footerFramesForTesting
+            for (i, f) in frames.enumerated() {
+                #expect(card.bounds.insetBy(dx: 1, dy: 1).contains(f), "outside at \(width): \(f)")
+                for g in frames.dropFirst(i + 1) { #expect(!f.insetBy(dx: 1, dy: 1).intersects(g), "overlap at \(width)") }
+            }
+        }
+    }
 }
 
 @Suite("Accounts view: section, menu and island", .serialized)
@@ -246,6 +267,7 @@ struct AccountSectionTests {
             (.switched(from: work, to: personal, trigger: .fiveHour), false),
             (.switchFailed(personal, .switchFailed(.busy(".claude.lock"))), true),
             (.switchFailed(personal, .switchFailed(.rollbackFailed)), true),
+            (.switchFailed(personal, .live(.keychain(.timedOut))), true),
             (.needsSignIn(personal), true), (.added(work), false), (.rescuedLogin, false), (.apiKeyLogin, true), (.keychain, true),
         ]
         for (notice, problem) in cases {
@@ -253,6 +275,58 @@ struct AccountSectionTests {
             #expect(text?.title.isEmpty == false && text?.problem == problem)
         }
         #expect(AccountsSectionView.text(for: .switched(from: work, to: personal, trigger: .fiveHour), service: service)?.title == AccountStrings.autoSwitched("Work", "Personal"))
+        // Claude Code's item could not be read: the same words whether the proof or the switch itself found out.
+        #expect(AccountsSectionView.text(for: .switchFailed(personal, .live(.keychain(.timedOut))), service: service)?.title == AccountStrings.keychainLocked)
+    }
+
+    /// Everybody it could move to has just failed: the auto-switch block says so, as the notice above it does, and not that
+    /// it is moving (review of fix/accounts-next-account).
+    @Test func thePredictionWhenNobodyCouldBeUsed() {
+        let (service, work, personal) = demoService()
+        let now = service.now
+        var state = service.state
+        state.settings.autoSwitch = true
+        service.setStateForTesting(state)
+        service.setActiveForTesting(work)
+        service.setUsageForTesting(work, UsageReading(fiveHour: UsageWindow(percent: 93, resetsAt: now.addingTimeInterval(3600)), weekly: UsageWindow(percent: 20), fetchedAt: now))
+        service.setUsageForTesting(personal, UsageReading(fiveHour: UsageWindow(percent: 5, resetsAt: now.addingTimeInterval(3600)), weekly: UsageWindow(percent: 20), fetchedAt: now))
+        LanguageScope.$code.withValue("en") {
+            #expect(PanelForecast.make(service, now: now).prediction == "Moving to Personal")
+            service.setAsideForTesting([personal])
+            let forecast = PanelForecast.make(service, now: now)
+            #expect(forecast.prediction == "No other account could be used" && forecast.warns)
+        }
+    }
+
+    /// What the panel says after auto-switch passed over accounts (fix/accounts-next-account), and that it fits two lines
+    /// of the panel in every language.
+    @Test func noticesOfAccountsPassedOver() {
+        let (service, work, personal) = demoService()
+        func text(_ notice: AccountService.Notice) -> (title: String, problem: Bool)? { AccountsSectionView.text(for: notice, service: service) }
+        let skipped = AccountService.Notice.switched(from: work, to: personal, trigger: .fiveHour, signedOut: [work])
+        let refused = AccountService.Notice.switched(from: work, to: personal, trigger: .loginRefused)
+        let nobody = AccountService.Notice.noneUsable(signedOut: [personal])
+        LanguageScope.$code.withValue("en") {
+            #expect(text(skipped)?.title == "Switched to Personal · Work has to sign in again" && text(skipped)?.problem == false)
+            #expect(text(refused)?.title == "The login of Work was refused; switched to Personal" && text(refused)?.problem == false)
+            #expect(text(nobody)?.title == "No other account could be used · Personal has to sign in again" && text(nobody)?.problem == true)
+            #expect(text(.noneUsable(signedOut: []))?.title == "No other account could be used")
+            // A dead login chosen by hand says what to do, not that something failed.
+            #expect(text(.switchFailed(personal, .needsSignIn))?.title == "Personal has to sign in again")
+        }
+        for language in AppLanguages.codes {
+            LanguageScope.$code.withValue(language) {
+                for notice in [skipped, refused, nobody] {
+                    let title = text(notice)?.title ?? ""
+                    let field = NSTextField(wrappingLabelWithString: title)
+                    field.font = AccountStyle.small
+                    let line = NSTextField(labelWithString: "X")
+                    line.font = AccountStyle.small
+                    let height = field.sizeThatFits(NSSize(width: AccountsPanelView.width - 80, height: 1000)).height
+                    #expect(height <= 2 * line.fittingSize.height + 1, "\(language): \(title)")
+                }
+            }
+        }
     }
 
     @Test func theMenu() throws {

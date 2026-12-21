@@ -20,17 +20,21 @@ import AppKit
 //       the item's panel hanging from it; scenes as above plus priority|nearLimit|allFull (three accounts) and windows (an
 //       active account with no 5-hour limit, one without a weekly limit, one without any). The rules are edited in the
 //       settings window's Claude accounts section (feat/v2-sw-sections-b); the panel's "Rules ›" opens it
+//       skipped|refused|noneUsable: the notices after auto-switch passed over an account (fix/accounts-next-account): switched
+//       to Spare as Personal has to sign in again; the login of Work was refused; nobody else could be used
 //   accounts-demo panel <out.png> --scene list --accounts 2|4|6 [--expand N] [--long]   the priority list as one-line cards
 //       (feat/v2-compact-cards): Work (active, both windows), Personal (near its weekly line), Spare (5-hour only), Side
 //       (weekly only), Lab (at its limit), Old laptop (needs sign-in, read 3 h ago: dimmed); --expand N opens the card at
 //       priority N; --long names Personal "Company work account (shared)" (cut on its line, whole in its open card) and
 //       gives Spare a long plan name from the server (cut at the plan column's cap)
 //   accounts-demo heights   the accounts page's height with 2, 4 and 6 accounts (all collapsed, and one open)
-//   accounts-demo history <out.png> [--theme dark|light] [--scene night|empty|confirm|many|door] [--contrast] [--transparency]
+//   accounts-demo history <out.png> [--theme dark|light] [--scene night|skipped|empty|confirm|many|door] [--contrast] [--transparency]
 //       the panel's history page (feat/acct-history) over a made-up night of Work, Personal and Spare: a switch by hand at
 //       23:40 (the target read hours before), a /login to Personal and back outside Zembil, auto-switch at 95 % of 5 h, a
 //       return that the server refused, back to priority, a failed switch that needs a sign-in, every account at its
-//       limit, the way back; the days before with an account added, one refused and removed. confirm: the foot asks before
+//       limit, the way back; the days before with an account added, one refused and removed. skipped: the owner's night
+//       (2026-12-21) as it goes now: the login of the next account was refused, the one after it is used; later the login in
+//       use is refused itself and left. confirm: the foot asks before
 //       it clears; many: 140 entries, the first 100 shown and "Show older"; empty: nothing happened yet; door: no account
 //       saved, the history opened from the header's clock
 //   accounts-demo describe [--scene …]
@@ -110,7 +114,10 @@ func makeService(scene: String, accounts count: Int = 6, long: Bool = false) -> 
     personal.needsSignIn = scene == "signedOut" || long
     if scene != "empty" { state.accounts = [work, personal] }
     // accounts2's panel: a third account and the states the priority list shows.
-    let three = ["priority", "nearLimit", "allFull", "windows"].contains(scene)
+    let skipped = ["skipped", "refused", "noneUsable"].contains(scene)
+    personal.needsSignIn = personal.needsSignIn || skipped && scene != "refused"
+    if skipped { state.accounts[1] = personal }
+    let three = skipped || ["priority", "nearLimit", "allFull", "windows"].contains(scene)
     if three {
         var spare = Account(id: AccountID("demo-spare"), name: "Spare", identity: AccountIdentity(email: "spare@personal.example"), plan: Plan(kind: .max5x),
                             usage: nil, inRotation: scene != "priority")
@@ -149,6 +156,13 @@ func makeService(scene: String, accounts count: Int = 6, long: Bool = false) -> 
             service.setUsageForTesting(work.id, reading(92, 58))
             service.setUsageForTesting(personal.id, reading(97, 40))
             service.setUsageForTesting(spare, reading(18, 22))
+        case "skipped", "refused", "noneUsable":
+            service.setUsageForTesting(work.id, reading(93, 41))
+            service.setUsageForTesting(personal.id, reading(12, 30, ago: 12 * 60))
+            service.setUsageForTesting(spare, reading(18, 22))
+            if scene == "noneUsable" { service.setAsideForTesting([spare]) } else { service.setActiveForTesting(spare) }
+            service.setNoticeForTesting(scene == "skipped" ? .switched(from: work.id, to: spare, trigger: .fiveHour, signedOut: [personal.id])
+                : scene == "refused" ? .switched(from: work.id, to: spare, trigger: .loginRefused) : .noneUsable(signedOut: [personal.id]))
         default:
             service.setUsageForTesting(work.id, reading(100, 71))
             service.setUsageForTesting(personal.id, reading(100, 90))
@@ -204,7 +218,7 @@ func listService(_ count: Int, long: Bool = false) -> AccountService {
 /// A made-up night for the history page (feat/acct-history), as the service would have written it: the times are the
 /// demo's own days (today at 11:40 is `now`), the accounts those of `listService` (Work, Personal, Spare) and one removed.
 @MainActor
-func fillNight(_ service: AccountService, many: Bool = false) {
+func fillNight(_ service: AccountService, many: Bool = false, skipped: Bool = false) {
     let cal = Calendar.current
     func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
         let day = cal.date(byAdding: .day, value: -daysAgo, to: cal.startOfDay(for: now)) ?? now
@@ -224,6 +238,17 @@ func fillNight(_ service: AccountService, many: Bool = false) {
             let (a, b) = i % 2 == 0 ? (work, spare) : (spare, work)
             service.recordForTesting(.switched(from: .account(a), to: b, trigger: i % 3 == 0 ? .manual : .fiveHour, fromUsage: use(91, 40, t), toUsage: use(20, 30, t)), at: t)
         }
+    }
+    if skipped {
+        let night: [(Date, AccountHistoryEntry.Event)] = [
+            (at(1, 23, 40), .switched(from: .account(spare), to: work, trigger: .manual, fromUsage: use(41, 62, at(1, 23, 40)), toUsage: use(8, 12, at(1, 23, 40)))),
+            (at(0, 2, 13), .switchFailed(from: .account(work), to: personal, trigger: .fiveHour, reason: .needsSignIn)),
+            (at(0, 2, 13), .switched(from: .account(work), to: spare, trigger: .fiveHour, fromUsage: use(93, 21, at(0, 2, 13)), toUsage: use(12, 64, at(0, 2, 13)))),
+            (at(0, 5, 47), .switched(from: .account(spare), to: work, trigger: .loginRefused, fromUsage: use(38, 69, at(0, 5, 47)), toUsage: use(0, 22, at(0, 5, 47)))),
+            (at(0, 5, 47), .signInNeeded(spare)),
+        ]
+        for (t, event) in night { service.recordForTesting(event, at: t) }
+        return
     }
     let night: [(Date, AccountHistoryEntry.Event)] = [
         (at(2, 14, 5), .added(spare)),
@@ -508,7 +533,7 @@ MainActor.assumeIsolated {
     case "history":
         // The panel turned to its history page, as the clock beside "Rules ›" turns it.
         let s = listService(3)
-        if options.scene != "empty" { fillNight(s, many: options.scene == "many") }
+        if options.scene != "empty" { fillNight(s, many: options.scene == "many", skipped: options.scene == "skipped") }
         // door: every account removed; the history's door is the header's clock (the auto-switch block is gone).
         if options.scene == "door" {
             var state = s.state
