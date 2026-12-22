@@ -57,11 +57,11 @@ older run (`concurrency`), runs on `main` always finish.
 
 **How long it takes.** On one machine a run took 34 minutes (2026-12-22): 5 to build, 24 for the tests, 4 for the app;
 the settings window's tests alone were 15 of the 24. Now it takes as long as its longest part. GitHub gives the account
-five Macs at once: four are a run's, one is left for a release's `build`. The settings window's tests lay out about 1,000
-windows, in 21 languages and at several sizes. A window that was just made is measured once the run loop has nothing left to
-do (`settleNew`), not after a fixed 0.2 s; 1,207 such windows were compared with themselves 0.2 s later, control by control
-and pixel by pixel, and none differed. After a click a test still waits its 0.2 s: what goes away fades first. Before cutting a wait,
-measure where the time goes; on the runner most of it is the layout itself.
+five Macs at once: four are a run's, one is left for a release's `build`. The settings window's tests lay out more than
+1,200 windows, in 21 languages and at several sizes. A window that was just made is measured once the run loop has nothing
+left to do (`settleNew`), not after a fixed 0.2 s; 1,207 such windows were compared with themselves 0.2 s later on an M3
+Max, control by control and pixel by pixel, and none differed. After a click a test still waits its 0.2 s: what goes away
+fades first. Before cutting a wait, measure where the time goes; on the runner most of it is the layout itself.
 
 **Which Swift tests run.** `swift test --skip-build --skip "$SWIFT_TEST_SKIP"` with
 `SWIFT_TEST_SKIP='^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'`:
@@ -126,7 +126,8 @@ reading the machine; the step "Runner facts" prints these facts on every run):
   scrollers: every failing frame, including the half points rounded on its 1x screen, reproduces exactly on a Mac
   with the style set to `.legacy`. The step "Runner facts", a plain process without the test's windows, reports
   `preferredScrollerStyle` overlay there, so the style a process gets is not only the system setting; the tests pin
-  it either way. That exposed a
+  it either way. SwiftUI and AppKit set the Mac's own style again later, on the runner in the first window of a process,
+  so a pinned scroll view refuses any other (`PinnedScrollers`). The runner's style exposed a
   real bug for every Mac with a mouse or "Show scroll bars: Always": the Settings pane's column, centred in its
   scroll view's clip, moved 8.5 pt left of its title whenever a page scrolled (17 pt scroller). Fixed in SettingsKit
   (`SettingsWindowMetrics.columnInset`: the title, page and foot card stand at the same inset, the scroller sits in

@@ -137,14 +137,19 @@ public final class BenchHost {
 
     public var grid: (columns: Int, rows: Int) { view.gridMetrics.map { (Int($0.columns), Int($0.rows)) } ?? (0, 0) }
 
-    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here. What is due within `seconds`
-    /// has run at the end, also when the process stood still meanwhile (a busy machine): by the clock alone the wait was over
-    /// then, with a timer due and never fired.
+    /// Runs the run loop: engine ticks and delegate callbacks arrive here. What is due within `seconds` has run at the end,
+    /// however slow the machine is: the wait ends with a timer of its own, and the run loop fires timers in the order they are
+    /// due. By the clock the wait could be over with a timer due and never fired (a turn of the loop may serve something
+    /// else first). Twice more for what those timers have just started.
     public func pump(_ seconds: Double) {
-        let end = Date(timeIntervalSinceNow: seconds)
-        while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date(timeIntervalSinceNow: 0.002))) }
-        for _ in 0 ..< 8 { RunLoop.main.run(mode: .default, before: .distantPast) }
+        for wait in [seconds, 0, 0] {
+            let end = PumpEnd()
+            RunLoop.main.add(Timer(timeInterval: wait, repeats: false) { _ in MainActor.assumeIsolated { end.isDue = true } }, forMode: .common)
+            while !end.isDue { RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.002)) }
+        }
     }
+
+    @MainActor private final class PumpEnd { var isDue = false }
 
     public func feed(_ data: Data) {
         session.receive(data)

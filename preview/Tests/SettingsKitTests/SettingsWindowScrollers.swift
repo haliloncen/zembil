@@ -17,22 +17,19 @@ extension SettingsWindowView {
         view.subviews.flatMap { ($0 as? NSScrollView).map { [$0] + scrollViews(in: $0) } ?? scrollViews(in: $0) }
     }
 
-    /// Gives every scroll view in the window `style`, and has the page laid out again in the clip that leaves: SwiftUI
-    /// asks its page again when the window's width changes, not when the scroller's style does (the page would keep the
-    /// width it had under the machine's scrollers). In the first window of a process that layout may give the scroll view
-    /// the machine's style once more, so it is asked until it stays.
+    /// Gives every scroll view in the window `style` for good, and has the page laid out again in the clip that leaves:
+    /// SwiftUI asks its page again when the window's width changes, not when the scroller's style does (the page would keep
+    /// the width it had under the machine's scrollers).
     func pinScrollers(_ style: NSScroller.Style) {
-        for _ in 0 ..< 5 {
-            layoutSubtreeIfNeeded()
-            let others = scrollViewsForTesting.filter { $0.scrollerStyle != style }
-            guard !others.isEmpty else { return }
-            others.forEach { $0.scrollerStyle = style }
-            let size = frame.size
-            setFrameSize(CGSize(width: size.width + 1, height: size.height))
-            layoutSubtreeIfNeeded()
-            setFrameSize(size)
-            layoutSubtreeIfNeeded()
-        }
+        layoutSubtreeIfNeeded()
+        let views = scrollViewsForTesting, others = views.contains { $0.scrollerStyle != style }
+        views.forEach { PinnedScrollers.pin($0, to: style) }
+        guard others else { return }
+        let size = frame.size
+        setFrameSize(CGSize(width: size.width + 1, height: size.height))
+        layoutSubtreeIfNeeded()
+        setFrameSize(size)
+        layoutSubtreeIfNeeded()
     }
 
     /// The pane's scroller where it takes room from the page (a legacy one while the page scrolls), from the window's
@@ -41,6 +38,29 @@ extension SettingsWindowView {
         guard let scroll = paneScrollViewForTesting, scroll.scrollerStyle == .legacy, let scroller = scroll.verticalScroller,
               !scroller.isHidden, scroll.contentView.frame.width < scroll.frame.width else { return nil }
         return scroller.convert(scroller.bounds, to: host)
+    }
+}
+
+/// Scroll views that keep the style a test gave them. SwiftUI sets the Mac's own on its scroll view whenever the view's
+/// properties change, also after the test has set another; and a hosted runner says "overlay" until the first window of a
+/// process is up, then "legacy" (no trackpad). So `setScrollerStyle` gives a pinned view its own style, whoever calls it.
+@MainActor private enum PinnedScrollers {
+    private static var key: UInt8 = 0
+
+    private static let setter: Void = {
+        let selector = #selector(setter: NSScrollView.scrollerStyle)
+        guard let method = class_getInstanceMethod(NSScrollView.self, selector) else { return }
+        let set = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (NSScrollView, Selector, Int) -> Void).self)
+        let pinned: @convention(block) (NSScrollView, Int) -> Void = { view, style in
+            set(view, selector, objc_getAssociatedObject(view, &key) as? Int ?? style)
+        }
+        method_setImplementation(method, imp_implementationWithBlock(pinned))
+    }()
+
+    static func pin(_ view: NSScrollView, to style: NSScroller.Style) {
+        _ = setter
+        objc_setAssociatedObject(view, &key, style.rawValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        view.scrollerStyle = style
     }
 }
 
