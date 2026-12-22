@@ -1,8 +1,8 @@
 # CI/CD
 
 How Zembil is built, tested and released on GitHub: three workflows in `.github/workflows/`, a few small scripts in
-`preview/scripts/ci/`, and the one-time setup the owner does by hand. Nothing here has run on GitHub yet: the repository
-`haliloncen/zembil` does not exist. Everything was checked locally (see "Checked locally" at the end).
+`preview/scripts/ci/`, and the one-time setup the owner does by hand. All of it has run on GitHub since 1.0.0
+(2026-12-19); what was checked locally before that is at the end ("Checked locally").
 
 Distribution: a notarized DMG on GitHub Releases, the Homebrew cask `haliloncen/tap/zembil`, and in-app updates through
 Sparkle from `https://zembil.halil.works/appcast.xml`. Updates and the local release script: `docs/v2/updates.md`.
@@ -11,7 +11,9 @@ Sparkle from `https://zembil.halil.works/appcast.xml`. Updates and the local rel
 
 ```
 pull request / push to main ──► ci.yml
-    swift       (macOS, xcode-27)  Fira Code + build + tests + script tests + bundle + release-script dry runs
+    swift-parts (macOS, xcode-27)  four machines at once: three build and run a share of the tests each,
+                                   one runs the script tests, builds the app and does the release scripts' dry runs
+    swift       (ubuntu)           "Swift package": all four passed
     l10n        (ubuntu)           l10n-scan.py must report 0
     site        (ubuntu)           npm ci, check:i18n, build, npm test
     actionlint  (ubuntu)           actionlint (+ shellcheck on every run block), shellcheck preview/scripts/ci/*.sh
@@ -46,15 +48,27 @@ older run (`concurrency`), runs on `main` always finish.
 
 | Job (check name) | Runner | What |
 |---|---|---|
-| `swift` (Swift package) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), Fira Code 6.2 (a checksum-pinned download, below), SwiftPM dependency cache, `swift build --build-tests --force-resolved-versions`, the tests below, `python3 -m unittest discover -s scripts/tests`, `CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh` + `codesign --verify --strict --deep`, dry runs of the release scripts |
+| `swift-parts` (Swift (settings sections), Swift (settings), Swift (everything else)) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), SwiftPM dependency cache, `swift build --build-tests --force-resolved-versions`, a share of the tests below; `everything else` also Fira Code 6.2 (a checksum-pinned download, below) |
+| `swift-parts` (Swift (app)) | the same | Toolchain check, cache, `python3 -m unittest discover -s scripts/tests`, `CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh` + `codesign --verify --strict --deep`, dry runs of the release scripts |
+| `swift` (Swift package) | ubuntu | Fails unless all four parts passed. The branch rules ask for this name, so the parts can change without them |
 | `l10n` (Language scan) | ubuntu | `l10n-scan.py --summary`; fails unless the `total` row says 0 (the script itself always exits 0) |
 | `site` (Website) | ubuntu | Node 24, `npm ci`, `npm run check:i18n`, `npm run build` (`astro build` and the size report of `scripts/size.mjs`), `npm test` |
 | `actionlint` (Workflows) | ubuntu | actionlint 1.7.12 downloaded with a pinned SHA-256, run over all workflows (it runs shellcheck on every `run:` block); `shellcheck preview/scripts/ci/*.sh` |
 
+**How long it takes.** On one machine a run took 34 minutes (2026-12-22): 5 to build, 24 for the tests, 4 for the app;
+the settings window's tests alone were 15 of the 24. Now it takes as long as its longest part. GitHub gives the account
+five Macs at once: four are a run's, one is left for a release's `build`. The settings window's tests lay out about 1,000
+windows, in 21 languages and at several sizes. A window that was just made is measured once the run loop has nothing left to
+do (`settleNew`), not after a fixed 0.2 s; 1,207 such windows were compared with themselves 0.2 s later, control by control
+and pixel by pixel, and none differed. After a click a test still waits its 0.2 s: what goes away fades first. Before cutting a wait,
+measure where the time goes; on the runner most of it is the layout itself.
+
 **Which Swift tests run.** `swift test --skip-build --skip "$SWIFT_TEST_SKIP"` with
 `SWIFT_TEST_SKIP='^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'`:
-everything except that short skip list, so a test target added later runs in CI without anyone listing it. On
-`release/1.0.0` (2026-12-19) that is 2027 of the 2042 tests `swift test list` names, in all 30 test targets.
+everything except that short skip list. Two parts take the settings window's tests by name (`--filter`), `everything
+else` takes what they do not name (`--skip`), so a test target added later runs in CI without anyone listing it. On
+2026-12-22 that is 2219 of the 2234 tests `swift test list` names, in all 31 test targets: 30, 200 and 1989, each test in
+one part. A part that matches no test fails.
 
 - The four baseline suites of `SmartBenchTests` (11 tests: `TodayTests`, `FolderBenchTests`, `HoverBenchTests`,
   `SmartViewTests`) run the real terminal engine against live `htop` (Homebrew), `vim` and `less` and compare the
@@ -87,7 +101,7 @@ everything except that short skip list, so a test target added later runs in CI 
 - **Fira Code.** `EngineKitTests.GlyphFitRenderTests` draw the owner's terminal font and require it (`try
   #require(offeredHere.contains("Fira Code"))` in `ownersWorkflowBar`, `scriptsKeepTheirFonts`, `takeoverIsVisible`,
   `emojiStayColour`): without it 7 test cases fail. The hosted image installs no font (runner-images
-  `toolset-xcode-27.json`: `cask_packages` is empty), so the `swift` job installs Fira Code 6.2 first: the release zip
+  `toolset-xcode-27.json`: `cask_packages` is empty), so `everything else` installs Fira Code 6.2 first: the release zip
   from `github.com/tonsky/FiraCode`, SHA-256 `0949915b…3e79` pinned in `ci.yml`, its `ttf/*.ttf` into
   `$RUNNER_TEMP/test-fonts`. The Tests step sets `ZEMBIL_TEST_FONTS` to that folder, and `EngineKitTests` registers
   every font file in it for its own process (`CTFontManagerRegisterFontsForURL`, process scope;

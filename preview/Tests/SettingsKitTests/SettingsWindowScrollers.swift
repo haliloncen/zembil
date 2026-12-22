@@ -19,20 +19,20 @@ extension SettingsWindowView {
 
     /// Gives every scroll view in the window `style`, and has the page laid out again in the clip that leaves: SwiftUI
     /// asks its page again when the window's width changes, not when the scroller's style does (the page would keep the
-    /// width it had under the machine's scrollers).
+    /// width it had under the machine's scrollers). In the first window of a process that layout may give the scroll view
+    /// the machine's style once more, so it is asked until it stays.
     func pinScrollers(_ style: NSScroller.Style) {
-        layoutSubtreeIfNeeded()
-        var changed = false
-        for scroll in scrollViewsForTesting where scroll.scrollerStyle != style {
-            scroll.scrollerStyle = style
-            changed = true
+        for _ in 0 ..< 5 {
+            layoutSubtreeIfNeeded()
+            let others = scrollViewsForTesting.filter { $0.scrollerStyle != style }
+            guard !others.isEmpty else { return }
+            others.forEach { $0.scrollerStyle = style }
+            let size = frame.size
+            setFrameSize(CGSize(width: size.width + 1, height: size.height))
+            layoutSubtreeIfNeeded()
+            setFrameSize(size)
+            layoutSubtreeIfNeeded()
         }
-        guard changed else { return }
-        let size = frame.size
-        setFrameSize(CGSize(width: size.width + 1, height: size.height))
-        layoutSubtreeIfNeeded()
-        setFrameSize(size)
-        layoutSubtreeIfNeeded()
     }
 
     /// The pane's scroller where it takes room from the page (a legacy one while the page scrolls), from the window's

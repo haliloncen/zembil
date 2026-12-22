@@ -48,7 +48,7 @@ import Testing
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
         view.pinScrollers(scrollers)
-        settle(view)
+        settleNew(view)
         return (view, window)
     }
 

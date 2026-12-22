@@ -19,13 +19,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  swift:
-    name: Swift package
+  # The package on four machines at once (docs/ci.md, "How long it takes"): three build it and run a share of the tests
+  # each, one builds the app. `swift` below is the check the branch rules ask for.
+  swift-parts:
+    name: Swift (${{ matrix.part }})
+    strategy:
+      # The other parts' answers are worth having when one fails.
+      fail-fast: false
+      matrix:
+        part: [settings sections, settings, everything else, app]
     # GitHub's hosted Xcode 27 image, fixed here on purpose (docs/ci.md, "Runner"): this job runs pull-request code, so
     # it must never land on a self-hosted machine. A larger hosted image (xcode-27-xlarge) is a reviewed change of this
     # line. XCODE_DEVELOPER_DIR picks the Xcode on the image.
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
@@ -55,6 +62,7 @@ jobs:
       # into a folder the test process registers for itself (ZEMBIL_TEST_FONTS, process scope): a font copied into
       # ~/Library/Fonts reached no test process on the first hosted run (docs/ci.md, Fira Code).
       - name: Fira Code 6.2 (the font the engine's symbol tests draw)
+        if: matrix.part == 'everything else'
         env:
           FIRA_CODE_VERSION: '6.2'
           FIRA_CODE_SHA256: 0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79
@@ -79,6 +87,7 @@ jobs:
           key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('preview/Package.resolved') }}
 
       - name: Build (debug, with the tests)
+        if: matrix.part != 'app'
         # --force-resolved-versions: exactly Package.resolved; a manifest that no longer matches it fails here.
         run: swift build --build-tests --force-resolved-versions
 
@@ -86,6 +95,7 @@ jobs:
       # run failed on exactly these facts (legacy scrollers, Reduce Motion and Reduce Transparency on, a small main
       # display without a notch, no user fonts in test processes). Never fails the job.
       - name: Runner facts (displays, scrollers, accessibility, fonts)
+        if: matrix.part == 'everything else'
         continue-on-error: true
         run: |
           cat > "$RUNNER_TEMP/facts.swift" <<'SWIFT'
@@ -105,7 +115,9 @@ jobs:
           swift "$RUNNER_TEMP/facts.swift"
 
       - name: Tests
-        # Everything but a short skip list, so that a test target added later runs here without anyone listing it.
+        if: matrix.part != 'app'
+        # Everything but a short skip list. The settings window's tests are most of the time and have two machines; what no
+        # share names runs in "everything else", so that a test target added later runs here without anyone listing it.
         # Skipped, because they need the owner's Mac, not just macOS:
         # - The four baseline suites of SmartBenchTests (TodayTests, FolderBenchTests, HoverBenchTests, SmartViewTests):
         #   the real terminal engine against live htop (Homebrew), vim and less, compared byte for byte with baselines
@@ -125,18 +137,33 @@ jobs:
         env:
           ZEMBIL_TEST_FONTS: ${{ runner.temp }}/test-fonts
           SWIFT_TEST_SKIP: '^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'
-        run: swift test --skip-build --skip "$SWIFT_TEST_SKIP"
+          PART: ${{ matrix.part }}
+        run: |
+          # Without it `tee` would hide a failed test.
+          set -o pipefail
+          settings='^SettingsKitTests\.' sections='^SettingsKitTests\.SettingsWindowSectionsB?Tests/'
+          case "$PART" in
+            'settings sections') share=(--filter "$sections") ;;
+            settings) share=(--filter "$settings" --skip "$sections") ;;
+            'everything else') share=(--skip "$settings") ;;
+          esac
+          swift test --skip-build --skip "$SWIFT_TEST_SKIP" "${share[@]}" 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          # A share that matches no test would pass.
+          grep -qE 'Test run with [1-9]' "$RUNNER_TEMP/tests.log"
 
       - name: Script tests (l10n export, merge, pseudo)
+        if: matrix.part == 'app'
         run: python3 -m unittest discover -s scripts/tests -v
 
       - name: Bundle (release build, signed ad hoc, no updater)
+        if: matrix.part == 'app'
         run: |
           OUT="$RUNNER_TEMP/bundle" CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh
           codesign --verify --strict --deep "$RUNNER_TEMP/bundle/Zembil.app"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$RUNNER_TEMP/bundle/Zembil.app/Contents/Info.plist"
 
       - name: Release scripts (dry runs, no secrets)
+        if: matrix.part == 'app'
         run: |
           ditto -c -k --keepParent "$RUNNER_TEMP/bundle/Zembil.app" "$RUNNER_TEMP/Zembil.zip"
           scripts/ci/notarize.sh "$RUNNER_TEMP/Zembil.zip" --staple "$RUNNER_TEMP/bundle/Zembil.app" --dry-run
@@ -144,6 +171,22 @@ jobs:
           scripts/ci/keychain.sh cleanup --dry-run
           scripts/ci/release-notes.sh 0.0 --placeholder --dry-run
           scripts/ci/fetch-appcast.sh --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/appcast.xml" --dry-run
+
+  swift:
+    name: Swift package
+    needs: swift-parts
+    # Always: a check that is skipped counts as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.swift-parts.result }}
+        run: |
+          echo "Swift parts: $RESULT"
+          [ "$RESULT" = success ]
 
   l10n:
     name: Language scan
