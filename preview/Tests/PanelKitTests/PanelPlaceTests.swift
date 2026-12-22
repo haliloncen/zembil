@@ -48,6 +48,40 @@ struct PanelPlaceTests {
         #expect(rig.stored.last?.place == 50 && rig.ticks == 1)
     }
 
+    /// An edge taken while the panel glides to another position: the other side goes on to its place there.
+    @Test func aPullOnTheWayKeepsTheNewPlace() {
+        let rig = Rig()
+        defer { rig.panel.panel.close() }
+        rig.panel.reduceMotionOverride = false
+        let seen = rig.panel.restingRect
+        rig.panel.preset = .orta
+        let goal = rig.panel.restingRect, from = CGPoint(x: seen.maxX - 5, y: seen.midY)
+        #expect(goal.minX > seen.minX + 100)
+        rig.panel.sendPull(.leftMouseDown, at: from)
+        rig.panel.sendPull(.leftMouseDragged, at: CGPoint(x: from.x - 60, y: from.y))
+        rig.panel.sendPull(.leftMouseUp, at: CGPoint(x: from.x - 60, y: from.y))
+        #expect(rig.stored.count == 1 && rig.panel.restingRect.minX == goal.minX && abs(rig.panel.restingRect.maxX - (goal.maxX - 60)) <= 1)
+    }
+
+    /// A width that changes little by little (the slider in the settings) leaves the side the panel stands at in its place,
+    /// also on a display far from the first one's corner.
+    @Test(arguments: [0.0, 1728, -2560]) func theStillSideStandsStillOnTheWay(display x: Double) {
+        for isLeft in [true, false] {
+            for speed in [10.0, 60, 120, 240] {
+                func frame(_ width: Double) -> CGRect { CGRect(x: isLeft ? x + 12 : x + 2548 - width, y: 500, width: width, height: 500) }
+                var rest = BodyPanelController.Rest(), worst = 0.0
+                rest.jump(to: frame(1000))
+                for step in 1 ... 480 {
+                    if step <= 240 { rest.glide(to: frame(1000 + speed * Double(step) / 120), response: 0.34, damping: 0.84) }
+                    _ = rest.step(1 / 120)
+                    worst = max(worst, isLeft ? abs(rest.rect.minX - (x + 12)) : abs(rest.rect.maxX - (x + 2548)))
+                }
+                #expect(worst < 0.1, "\(isLeft ? "left" : "right") \(speed)")
+                #expect(!rest.isLive)
+            }
+        }
+    }
+
     /// The Dock comes, moves or goes while the panel is out: at the latest when the panel gets the keyboard it has its place.
     @Test func aDockThatChangesMovesThePanel() {
         let rig = Rig()

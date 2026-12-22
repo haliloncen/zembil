@@ -48,7 +48,7 @@ También puedes elegir la posición en Ajustes → **Panel**.
 
 Apunta al borde izquierdo o derecho, al borde inferior o a una esquina inferior. Una pequeña gota de cristal indica por dónde puedes agarrar. Arrástrala.
 
-- Se mueve el lado que arrastras y el otro se queda donde está, así que el panel puede quedar a la izquierda o a la derecha de la pantalla. En el centro de la pantalla se engancha, y así es fácil centrarlo. Mantén pulsada <kbd>⌥</kbd> para mover los dos lados a la vez. En **Centro**, la parte superior y la inferior se mueven siempre a la vez.
+- Se mueve el lado que arrastras y el otro se queda donde está, así que el panel puede quedar a la izquierda o a la derecha de la pantalla. En el centro de la pantalla se ajusta ligeramente, y así es fácil centrarlo. Mantén pulsada <kbd>⌥</kbd> para mover los dos lados a la vez. En **Centro**, la parte superior y la inferior se mueven siempre a la vez.
 - El alto cambia en filas enteras de texto, así que ninguna fila queda cortada.
 - Mientras arrastras, un indicador muestra cuántas columnas y filas caben.
 - El panel más pequeño ocupa el 28 % de la pantalla en cada dirección y nunca menos de 40 columnas × 6 filas. El más grande ocupa toda la pantalla bajo la barra de menús, sin el Dock si está siempre visible.

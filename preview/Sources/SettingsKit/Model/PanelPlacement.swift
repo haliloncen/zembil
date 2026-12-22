@@ -40,7 +40,10 @@ public struct PanelPlacement: Equatable, Sendable {
 
     /// The size and the place after an edge has been pulled to `point`: the other side stays where it is; with `bothSides`
     /// (⌥) the panel's middle does. The height of a centred panel is mirrored around the middle, the others hang from the top.
-    public func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint, bothSides: Bool = false) -> SettingsSize {
+    /// `catches`: the middle of the screen catches the edge. false at the start of a drag, so that a centred panel leaves the
+    /// middle without a jerk; true from the moment the edge is away from it.
+    public func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint, bothSides: Bool = false,
+                        catches: inout Bool) -> SettingsSize {
         var out = size
         let area = usable
         if edge.movesWidth {
@@ -56,7 +59,10 @@ public struct PanelPlacement: Equatable, Sendable {
             let centred = 2 * (isLeft ? now.maxX - area.midX : area.midX - now.minX)
             let least = SettingsLimits.size.lowerBound
             func percent(_ width: CGFloat) -> Double { Double(width / area.width * 100) }
-            if !bothSides, percent(centred) >= least, centred <= room, abs(percent(asked) - percent(centred)) <= Self.reach {
+            func isNear(_ width: CGFloat) -> Bool { abs(percent(width) - percent(centred)) <= Self.reach }
+            if !isNear(asked) || !isNear(now.width) { catches = true }
+            // The full width is in the middle whatever the pointer does: there the panel keeps its place.
+            if catches, !bothSides, percent(centred) >= least, centred <= room, centred < area.width, isNear(asked) {
                 (out.width, out.place) = (percent(centred), PanelSize.centred)
             } else {
                 out.width = max(least, min(percent(room), Self.magnet(percent(asked), at: [50, 100])))
@@ -74,6 +80,12 @@ public struct PanelPlacement: Equatable, Sendable {
             out.height = Self.magnet(Double(height / area.height * 100), at: [50, 100])
         }
         return out.clamped
+    }
+
+    /// One step of a drag that is already on its way.
+    func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint, bothSides: Bool = false) -> SettingsSize {
+        var catches = true
+        return resized(position, from: size, edge: edge, to: point, bothSides: bothSides, catches: &catches)
     }
 
     /// How near a magnet catches, in percent.

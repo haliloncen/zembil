@@ -102,12 +102,13 @@ public final class BodyPanelController: NSObject {
     public private(set) var frozenProgress: Double?
 
     /// The sheet's resting frame, around its vertical middle line. Middle and width move on the same spring, so a side that
-    /// is at the same place in both frames stands still on the way.
-    private struct Rest {
-        var midX = Spring(0, response: 0.34, damping: 0.84)
-        var top = Spring(0, response: 0.34, damping: 0.84)
-        var width = Spring(800, response: 0.34, damping: 0.84)
-        var height = Spring(500, response: 0.34, damping: 0.84)
+    /// is at the same place in both frames stands still on the way. The middle goes half as far as the width, so it counts as arrived at half
+    /// the distance (`scale`): else one of them would stop while the other goes on, and that side would creep. So with the top.
+    struct Rest {
+        var midX = Spring(0, response: 0.34, damping: 0.84, scale: 400)
+        var top = Spring(0, response: 0.34, damping: 0.84, scale: 400)
+        var width = Spring(800, response: 0.34, damping: 0.84, scale: 800)
+        var height = Spring(500, response: 0.34, damping: 0.84, scale: 800)
 
         var isLive: Bool { midX.isLive || top.isLive || width.isLive || height.isLive }
         var rect: CGRect { Self.rect(midX.value, top.value, width.value, height.value) }
@@ -183,7 +184,9 @@ public final class BodyPanelController: NSObject {
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(gotKeyboard), name: NSWindow.didBecomeKeyNotification, object: panel)
+        NotificationCenter.default.addObserver(self, selector: #selector(lookAtDock), name: NSWindow.didBecomeKeyNotification, object: panel)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(lookAtDock), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(accessibilityChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
@@ -311,8 +314,9 @@ public final class BodyPanelController: NSObject {
         relayout(on: panel.isVisible ? currentScreenOrPointer() : targetScreen())
     }
 
-    /// macOS does not promise a word when the Dock moves, grows or stays hidden: a look when the user comes back to the panel.
-    @objc private func gotKeyboard() {
+    /// macOS tells of a Dock that moves, grows or hides as of a changed display (`screensChanged`; tried on macOS 26), but
+    /// does not promise it: a look also when the user comes back to the panel and when the space changes.
+    @objc private func lookAtDock() {
         guard panel.isVisible, wantShown, pull == nil, let old = geometry, let screen = currentScreenOrPointer() else { return }
         let now = geometryOf(screen)
         guard now.frame == old.frame, now.dock != old.dock else { return }
@@ -429,7 +433,8 @@ public final class BodyPanelController: NSObject {
 
     private func beginPull(_ edge: ResizeEdge, at point: CGPoint) {
         guard let area, panel.isVisible, wantShown, frozenProgress == nil else { return }
-        pull = Pull(way: PanelPull(edge, at: point, sheet: rest.rect, before: sizes[preset] ?? preset.defaultSize, preset: preset, in: area))
+        // From where the sheet rests, or will rest: taken on its way there, the other side must not stay half way.
+        pull = Pull(way: PanelPull(edge, at: point, sheet: rest.target, before: sizes[preset] ?? preset.defaultSize, preset: preset, in: area))
         showReadout()
     }
 

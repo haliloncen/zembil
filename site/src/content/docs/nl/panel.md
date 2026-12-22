@@ -42,7 +42,7 @@ Je kunt de positie ook kiezen in Instellingen → **Paneel**.
 
 Wijs de linker- of rechterrand, de onderrand of een onderhoek aan. Een kleine glazen druppel laat zien waar je kunt pakken. Sleep hem.
 
-- De kant die je sleept beweegt, de andere blijft staan. Zo kan het paneel links of rechts op het scherm staan. In het midden van het scherm klikt het vast, zodat je het makkelijk centreert. Houd <kbd>⌥</kbd> ingedrukt om beide kanten tegelijk te bewegen. Bij **Midden** bewegen de boven- en onderkant altijd samen.
+- De kant die je sleept, beweegt; de andere blijft staan. Zo kan het paneel links of rechts op het scherm staan. In het midden van het scherm klikt het vast, zodat je het makkelijk centreert. Houd <kbd>⌥</kbd> ingedrukt om beide kanten tegelijk te bewegen. Bij **Midden** bewegen de boven- en onderkant altijd samen.
 - De hoogte verandert in hele tekstregels, dus geen regel wordt doormidden gesneden.
 - Tijdens het slepen zie je hoeveel kolommen en regels er passen.
 - Het kleinste paneel is in elke richting 28% van het scherm, en nooit minder dan 40 kolommen × 6 regels. Het grootste is het hele scherm onder de menubalk, zonder het Dock als dat altijd zichtbaar is.

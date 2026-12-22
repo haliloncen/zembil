@@ -287,16 +287,23 @@ public struct SettingsImport: Equatable, Sendable {
 
     public var changesNothing: Bool { changes.isEmpty }
 
-    /// A value in the preview: "Top 100×40, Middle 70×60, Full 100×100" fits.
-    static let describedLimit = 48
+    /// A value in the preview: "Top 100×40 ↔ 100%, Middle 70×60 ↔ 100%, Full 100×100 ↔ 100%" fits.
+    static let describedLimit = 72
 
     /// The file's value for one setting, over the values there are now. Of the three sizes, only those the file changes:
-    /// a size moved since the file was read stays.
+    /// a size moved since the file was read stays, and so does a place the file does not change.
     func value(of setting: SettingsChange.Setting, over now: SettingsSnapshot) -> TransferValue? {
         guard let new = after.values[setting] else { return nil }
         guard setting == .size, case let .object(read)? = before.values[setting], case let .object(file) = new,
               case var .object(current)? = now.values[setting] else { return new }
-        for (key, value) in file where read[key] != value { current[key] = value }
+        for (key, value) in file where read[key] != value {
+            var value = value
+            if case var .object(size) = value, case let .object(old)? = read[key], case let .object(moved)? = current[key], size["place"] == old["place"] {
+                size["place"] = moved["place"]
+                value = .object(size)
+            }
+            current[key] = value
+        }
         return .object(current)
     }
 

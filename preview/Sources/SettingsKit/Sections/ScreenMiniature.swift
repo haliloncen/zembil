@@ -26,6 +26,8 @@ struct ScreenMiniature: View {
     @State private var isFocused = false
     /// Where the panel was picked up, and how far it has been carried (screen points).
     @State private var start = CGPoint.zero
+    /// The middle catches the pulled edge (`PanelPlacement.resized`).
+    @State private var catches = false
     @State private var carried = CGSize.zero
     @State private var landing: PanelPreset?
 
@@ -205,6 +207,7 @@ struct ScreenMiniature: View {
         let frame = placement.frame(model.position, model.size)
         let shown = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
         start = toScreen(press.point)
+        catches = false
         if press.clicks == 2 {
             // Back to the position's own size, in the middle.
             withAnimation(look.settle) { model.size = SettingsModel.defaultSizes[model.position]! }
@@ -218,7 +221,7 @@ struct ScreenMiniature: View {
         let point = toScreen(press.point)
         switch grip {
         case let .edge(edge):
-            let next = placement.resized(model.position, from: model.size, edge: edge, to: point, bothSides: press.modifiers.contains(.option))
+            let next = placement.resized(model.position, from: model.size, edge: edge, to: point, bothSides: press.modifiers.contains(.option), catches: &catches)
             guard next != model.size else { return }
             if next.place == PanelSize.centred, model.size.place != PanelSize.centred { Haptics.level() }
             for (old, new) in [(model.width, next.width), (model.height, next.height)] where old != new && (new == 100 || new == 50) { Haptics.snap() }

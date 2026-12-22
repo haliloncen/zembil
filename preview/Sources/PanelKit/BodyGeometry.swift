@@ -217,7 +217,8 @@ public struct PanelArea: Equatable, Sendable {
         }
     }
 
-    /// The width that puts the sheet in the middle of the usable area while one side is held. nil: no such width.
+    /// The width that puts the sheet in the middle of the usable area while one side is held. nil: no such width, or
+    /// the full one, which is in the middle whatever the pointer does.
     public func centredWidth(_ hold: WidthHold) -> CGFloat? {
         let width: CGFloat
         switch hold {
@@ -225,7 +226,7 @@ public struct PanelArea: Equatable, Sendable {
         case let .right(x): width = 2 * (x - usable.midX)
         case .middle: return nil
         }
-        return width >= minimumSize.width && width <= widest(hold) ? width : nil
+        return width >= minimumSize.width && width <= widest(hold) && width < usable.width ? width : nil
     }
 
     /// The size the pointer asks for. `grab` is the distance from the pointer to the pulled edge at the start, so the

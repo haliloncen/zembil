@@ -193,6 +193,32 @@ struct PanelPlacementTests {
         #expect(mac.resized(.ust, from: off, edge: .right, to: CGPoint(x: mirror + 15, y: 0)).place == 50)
     }
 
+    /// As the pointer comes, step by step: a panel at a side is at that side again after it filled the screen.
+    @Test func aPanelAtASideKeepsItsPlaceAtTheFullWidth() {
+        for (place, edge) in [(0.0, PanelPlacement.Edge.right), (100, .left)] {
+            var size = SettingsSize(width: 60, height: 60, place: place), catches = false
+            let start = mac.frame(.ust, size)
+            for step in 1 ... 130 {
+                let x = edge == .right ? start.maxX + CGFloat(step * 6) : start.minX - CGFloat(step * 6)
+                size = mac.resized(.ust, from: size, edge: edge, to: CGPoint(x: x, y: 0), catches: &catches)
+            }
+            #expect(size == SettingsSize(width: 100, height: 60, place: place))
+        }
+    }
+
+    /// A centred panel follows the pointer from the first points on; the middle catches it only on the way back.
+    @Test func aCentredPanelLeavesTheMiddleWithoutAJerk() {
+        var size = SettingsSize(width: 60, height: 60), catches = false
+        let start = mac.frame(.ust, size)
+        for dx in stride(from: 4.0, through: 80, by: 4) {
+            size = mac.resized(.ust, from: size, edge: .right, to: CGPoint(x: start.maxX + dx, y: 0), catches: &catches)
+            #expect(abs(mac.frame(.ust, size).maxX - (start.maxX + dx)) <= 2, "\(dx)")
+        }
+        #expect(size.place != 50)
+        size = mac.resized(.ust, from: size, edge: .right, to: CGPoint(x: start.maxX + 12, y: 0), catches: &catches)
+        #expect(size.place == 50 && mac.frame(.ust, size) == start)
+    }
+
     @Test func sizesSnapAndStayInRange() {
         #expect(PanelPlacement.magnet(99, at: [50, 100]) == 100)
         #expect(PanelPlacement.magnet(51.2, at: [50, 100]) == 50)

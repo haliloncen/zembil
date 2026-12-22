@@ -164,7 +164,9 @@ struct BodyGeometryTests {
                 #expect(abs(area.frame(PanelSize(width: width, height: 60, place: right.place), preset: .ust).maxX - area.usable.maxX) <= 0.5)
             }
         }
-        // As wide as the display it stands nowhere, and remembers where it stood.
+        // As wide as the display it stands nowhere, and remembers where it stood. The display's side is no middle that catches.
+        let toTheSide = builtIn.usable.maxX - builtIn.frame(PanelSize(width: 50, height: 60, place: 0), preset: .ust).maxX
+        #expect(!pull(.right, PanelSize(width: 50, height: 60, place: 0), in: builtIn, by: CGVector(dx: toTheSide + 4, dy: 0)).pull.isCaught)
         #expect(pull(.right, PanelSize(width: 50, height: 60, place: 0), in: builtIn, by: CGVector(dx: 2000, dy: 0)).pull.stored(in: builtIn) == PanelSize(width: 100, height: 60, place: 0))
     }
 

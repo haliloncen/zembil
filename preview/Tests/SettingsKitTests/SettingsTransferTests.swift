@@ -423,6 +423,12 @@ final class SettingsTransferTests {
         transfer.read(try temporaryFile(json(#""sizes": {"ust": {"width": 70, "height": 50}}"#)))
         transfer.apply()
         #expect(model.sizes[.ust] == SettingsSize(width: 70, height: 50, place: 0))
+        // Moved while the preview was showing: the old file has nothing to say about that either.
+        transfer.read(try temporaryFile(json(#""sizes": {"ust": {"width": 80, "height": 50}}"#)))
+        model.sizes[.ust] = SettingsSize(width: 70, height: 50, place: 100)
+        transfer.apply()
+        #expect(model.sizes[.ust] == SettingsSize(width: 80, height: 50, place: 100))
+        model.sizes[.ust] = SettingsSize(width: 70, height: 50, place: 0)
         let file = try LanguageScope.$code.withValue("en") { try read(json(#""sizes": {"ust": {"width": 70, "height": 50, "place": 900}}"#), into: model).get() }
         #expect(file.changes.first.map { "\($0.from) → \($0.to)" } == "Top 70×50 ↔ 0% → Top 70×50 ↔ 100%")
         guard case let .failure(.damaged(what)) = read(json(#""sizes": {"ust": {"width": 70, "height": 50, "place": "left"}}"#), into: model) else { Issue.record("a word is no place"); return }

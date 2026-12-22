@@ -21,7 +21,7 @@ enum WindowPictures {
     /// the page above them undrawn, whatever the tiles show: measured in review round 2 with made-up editors and symbols),
     /// About from AboutKit, and Claude accounts from a service in memory with made-up accounts (no keychain, no file, no
     /// network).
-    static func context(for model: SettingsModel, lang: String = "en", accounts scene: AccountScene = .three) -> SettingsContext {
+    static func context(for model: SettingsModel, lang: String = "en", accounts scene: AccountScene = .three, dock: DockRoom = .none) -> SettingsContext {
         var context = SettingsContext(
             mascots: MascotKind.offered.map { MascotChoice(id: $0.rawValue, name: $0.title, canHang: $0.canHangBelow) },
             mascotView: { id, size in MascotKind(rawValue: id).map { NotchIsland.mascotPreview($0, size: size) } ?? NSView() },
@@ -29,7 +29,7 @@ enum WindowPictures {
                 guard let kind = MascotKind(rawValue: id) else { return NSView() }
                 return NotchIsland.mascotPreview(kind, size: size, state: NotchState(rawValue: state.rawValue) ?? .idle)
             })
-        context.screen = { SettingsScreen(size: CGSize(width: 1728, height: 1117), menuBarHeight: 33, notchSize: CGSize(width: 185, height: 32)) }
+        context.screen = { SettingsScreen(size: CGSize(width: 1728, height: 1117), menuBarHeight: 33, notchSize: CGSize(width: 185, height: 32), dock: dock) }
         context.accountService = accountService(scene)
         // The cards' doors, which the app gives: here they only say so.
         context.signInAccount = { _ in log("callback signInAccount") }
@@ -64,14 +64,14 @@ enum WindowPictures {
     /// the points.
     /// `dark`: the system's appearance the window follows (feat/v2-sw-wire); nil: the Mac's own.
     static func render(lang: String, themeID: String, section: SettingsWindowSection, size: CGSize, accounts: Bool = true, dark: Bool? = nil,
-                       scene: AccountScene = .three, configure: (SettingsModel) -> Void = { _ in }) -> NSBitmapImageRep? {
+                       scene: AccountScene = .three, dock: DockRoom = .none, configure: (SettingsModel) -> Void = { _ in }) -> NSBitmapImageRep? {
         LanguageScope.$code.withValue(lang) {
             let model = SettingsModel()
             model.themeID = themeID
             model.mascotID = MascotKind.standard.rawValue
             model.claudeAccounts = accounts
             configure(model)
-            let view = SettingsWindowView(model: model, context: context(for: model, lang: lang, accounts: scene))
+            let view = SettingsWindowView(model: model, context: context(for: model, lang: lang, accounts: scene, dock: dock))
             view.reduceMotionOverride = true
             view.section = section
             let controller = SettingsWindowController(view: view)
@@ -175,14 +175,14 @@ enum WindowPictures {
     static func run(_ folder: String, only: Set<String> = []) {
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
         let normal = SettingsWindowMetrics.defaultSize, least = SettingsWindowMetrics.minimumSize
-        typealias Job = (name: String, lang: String, theme: String, section: SettingsWindowSection, size: CGSize, dark: Bool?, scene: AccountScene,
+        typealias Job = (name: String, lang: String, theme: String, section: SettingsWindowSection, size: CGSize, dark: Bool?, scene: AccountScene, dock: DockRoom,
                          configure: (SettingsModel) -> Void)
         var jobs: [Job] = []
         // "dark" and "light" in a name are the system's appearance, which the window follows; the theme is Wombat for
         // dark and Gün for light unless the name says otherwise.
         func add(_ name: String, _ lang: String, _ theme: String, _ section: SettingsWindowSection, _ size: CGSize, dark: Bool? = nil,
-                 scene: AccountScene = .three, _ configure: @escaping (SettingsModel) -> Void = { _ in }) {
-            jobs.append((name, lang, theme, section, size, dark ?? ThemeCatalog.palette(theme).isDark, scene, configure))
+                 scene: AccountScene = .three, dock: DockRoom = .none, _ configure: @escaping (SettingsModel) -> Void = { _ in }) {
+            jobs.append((name, lang, theme, section, size, dark ?? ThemeCatalog.palette(theme).isDark, scene, dock, configure))
         }
         // Every section in every language Zembil ships, dark and light (the site gives each language its own pictures);
         // Appearance and Panel in English at the minimum size. Names use the app's codes (`pt-BR-dark-1-appearance`).
@@ -197,6 +197,10 @@ enum WindowPictures {
         }
         add("en-dark-minimum-1-appearance", "en", "wombat", .appearance, least, dark: true)
         add("en-dark-minimum-2-panel", "en", "wombat", .panel, least, dark: true)
+        // Beside a Dock that is always visible, and a panel at one side (#11, #12).
+        add("en-dark-dock-left-2-panel", "en", "wombat", .panel, normal, dark: true, dock: DockRoom(left: 76))
+        add("en-light-dock-bottom-2-panel", "en", "wombat", .panel, normal, dark: false, dock: DockRoom(bottom: 84)) { $0.position = .tam }
+        add("en-dark-dock-right-2-panel", "en", "wombat", .panel, normal, dark: true, dock: DockRoom(right: 76)) { $0.size = SettingsSize(width: 48, height: 80, place: 0) }
         // Claude accounts' cards (feat/acct-settings): one column at the minimum size, the empty state, the widest window.
         let accounts = "\(SettingsWindowSection.accounts.number)-\(SettingsWindowSection.accounts.rawValue)"
         for lang in ["en", "tr"] {
@@ -209,7 +213,7 @@ enum WindowPictures {
         add("en-dark-widest-\(accounts)", "en", "wombat", .accounts, CGSize(width: SettingsWindowMetrics.maximumSize.width, height: 760), dark: true)
         add("en-dark-off-\(accounts)", "en", "wombat", .accounts, normal, dark: true) { $0.claudeAccounts = false }
         for job in jobs where only.isEmpty || only.contains(job.name) {
-            guard let window = render(lang: job.lang, themeID: job.theme, section: job.section, size: job.size, dark: job.dark, scene: job.scene,
+            guard let window = render(lang: job.lang, themeID: job.theme, section: job.section, size: job.size, dark: job.dark, scene: job.scene, dock: job.dock,
                                       configure: job.configure),
                   let picture = onDesktop(window, dark: job.dark ?? ThemeCatalog.palette(job.theme).isDark) else {
                 log("picture failed \(job.name)")

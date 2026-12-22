@@ -48,7 +48,7 @@ Vous pouvez aussi choisir la position dans Réglages → **Panneau**.
 
 Placez le pointeur sur le bord gauche ou droit, le bord inférieur ou un coin inférieur. Une petite goutte de verre montre où vous pouvez saisir. Faites-la glisser.
 
-- Le côté que vous faites glisser bouge, l’autre reste en place : le panneau peut donc se tenir à gauche ou à droite de l’écran. Au milieu de l’écran, il s’accroche, ce qui permet de le centrer facilement. Maintenez <kbd>⌥</kbd> pour déplacer les deux côtés à la fois. En **Centre**, le haut et le bas bougent toujours ensemble.
+- Le côté que vous faites glisser bouge, l’autre reste en place : le panneau peut donc se tenir à gauche ou à droite de l’écran. Au milieu de l’écran, il s’aimante légèrement, ce qui permet de le centrer facilement. Maintenez <kbd>⌥</kbd> pour déplacer les deux côtés à la fois. En **Centre**, le haut et le bas bougent toujours ensemble.
 - La hauteur change par rangées de texte entières : aucune ligne n’est coupée en deux.
 - Pendant que vous faites glisser, un indicateur montre combien de colonnes et de rangées tiennent.
 - Le plus petit panneau fait 28 % de l’écran dans chaque direction, et jamais moins de 40 colonnes × 6 rangées. Le plus grand occupe tout l’écran sous la barre des menus, sans le Dock s’il est toujours visible.
