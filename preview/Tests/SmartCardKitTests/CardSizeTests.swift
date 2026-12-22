@@ -474,7 +474,7 @@ extension Rig {
     }
 
     /// Shows another file in a new card (the open one closes first), the mention at the left as `open` has it.
-    func open(_ url: URL, line: Int? = nil, wait seconds: Double = 3) async {
+    func open(_ url: URL, line: Int? = nil, wait seconds: Double = 15) async {
         if presenter.isCardOpen { presenter.close() }
         var ready = false
         presenter.onReady = { _, _ in ready = true }

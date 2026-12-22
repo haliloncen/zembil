@@ -53,9 +53,9 @@ final class Rig {
     var space: NSEvent { key(" ", code: 49) }
     var escape: NSEvent { key("\u{1b}", code: 53) }
 
-    func mouse(_ type: NSEvent.EventType, at p: CGPoint, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
+    func mouse(_ type: NSEvent.EventType, at p: CGPoint, _ flags: NSEvent.ModifierFlags = [], count: Int = 1) -> NSEvent {
         NSEvent.mouseEvent(with: type, location: host.convert(p, to: nil), modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber,
-                           context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+                           context: nil, eventNumber: 0, clickCount: count, pressure: 1)!
     }
 
     /// A click as the app's monitor sees it; true when the presenter used it up.
@@ -68,8 +68,9 @@ final class Rig {
 
     var cardCentre: CGPoint { let f = presenter.cardView!.frame; return CGPoint(x: f.midX, y: f.midY) }
 
-    /// Lets the main queue run (the read happens off it, the watcher reports on it).
-    func until(_ seconds: Double = 3, _ done: () -> Bool) async {
+    /// Lets the main queue run (the read happens off it, the watcher reports on it). It ends as soon as it is `done`; the
+    /// limit is for a slow, busy machine: on GitHub's, 3 s were not always enough to read a film.
+    func until(_ seconds: Double = 15, _ done: () -> Bool) async {
         let end = Date().addingTimeInterval(seconds)
         while !done(), Date() < end { try? await Task.sleep(for: .milliseconds(20)) }
     }

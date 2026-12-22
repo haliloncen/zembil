@@ -679,7 +679,8 @@ struct PageTests {
     @Test(arguments: [false, true]) func aPageThatNeverAnswersMakesRoomForItsNextVersion(_ atOnce: Bool) async throws {
         let p = PageRig(), r = p.r
         let url = r.scratch.put("sayfa.html", "<title>eski</title><button style='\(PageRig.at(0))' onclick='for (;;);'>x</button>" + (atOnce ? "<script>for (;;);</script>" : ""))
-        await r.open(url)
+        // One that loops at once is never ready.
+        await r.open(url, wait: atOnce ? 3 : 15)
         r.card.layoutSubtreeIfNeeded()
         if atOnce {
             await r.until(15) { p.web?.url != nil && p.web?.isHidden == false }
@@ -786,7 +787,7 @@ struct PageTests {
         var shown = 1
         func again(_ how: String) async {
             shown += 1
-            let came = await p.until(whole, is: wanted, 5), found = await p.js(whole)
+            let came = await p.until(whole, is: wanted), found = await p.js(whole)
             #expect(came, "\(how): \(found)")
             await r.until { server.requests.count { $0 == "/bir" } >= shown }
             await r.settle(200)

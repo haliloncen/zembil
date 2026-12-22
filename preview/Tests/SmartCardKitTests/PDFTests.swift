@@ -7,7 +7,7 @@ import Testing
 /// PDFs drawn here with CoreGraphics: numbered pages of 400 × 500 points.
 enum TestPDF {
     /// `links`: addresses of the first page, each a band of 50 points over the whole width, from the top. `jumps`: the same,
-    /// to the top of a page of the document.
+    /// to the top of a page of the document; 0 leaves the band free.
     static func make(_ pages: Int, title: String = "Sayfa", links: [String] = [], jumps: [Int] = [], password: String? = nil) -> Data {
         let data = NSMutableData()
         var box = CGRect(x: 0, y: 0, width: 400, height: 500)
@@ -21,7 +21,7 @@ enum TestPDF {
             func band(_ i: Int) -> CGRect { CGRect(x: 0, y: 500 - CGFloat(i + 1) * 50, width: 400, height: 50) }
             if page == 1 {
                 for (i, link) in links.enumerated() { context.setURL(URL(string: link)! as CFURL, for: band(i)) }
-                for (i, target) in jumps.enumerated() { context.setDestination("sayfa\(target)" as CFString, for: band(i)) }
+                for (i, target) in jumps.enumerated() where target > 0 { context.setDestination("sayfa\(target)" as CFString, for: band(i)) }
             }
             if jumps.contains(page) { context.addDestination("sayfa\(page)" as CFString, at: CGPoint(x: 0, y: 500)) }
             context.endPDFPage()
@@ -165,6 +165,34 @@ struct PDFTests {
         send([(.leftMouseDown, 475), (.leftMouseDragged, 474), (.leftMouseUp, 474)])
         send([(.leftMouseDown, 425), (.leftMouseUp, 425)])
         #expect(p.acted == ["openInBrowser https://example.com/0", "openInBrowser https://example.com/1"])
+        // As a click beside it: the keys for a selection are the document's.
+        #expect(p.r.window.firstResponder === v)
+    }
+
+    /// The release of a press held longer than a click's time counts 0, the second click of a double-click 2.
+    @Test func aSlowPressIsAClickAndADoubleClickOpensOnePage() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(12, links: ["https://example.com/0"], jumps: [0, 9]))
+        let v = try #require(view(p)), first = try #require(v.document?.page(at: 0))
+        func press(_ y: CGFloat, _ down: Int, _ up: Int) {
+            let at = p.r.host.convert(v.convert(CGPoint(x: 200, y: y), from: first), from: v)
+            p.r.window.sendEvent(p.r.mouse(.leftMouseDown, at: at, count: down))
+            p.r.window.sendEvent(p.r.mouse(.leftMouseUp, at: at, count: up))
+        }
+        press(475, 1, 0)
+        #expect(p.acted == ["openInBrowser https://example.com/0"])
+        press(475, 1, 1)
+        press(475, 2, 2)
+        #expect(p.acted.count == 2)
+        // In the document every quick click counts.
+        for (down, up) in [(1, 0), (2, 2), (3, 3)] {
+            v.go(to: first)
+            await p.r.until { page(v) == 1 }
+            press(425, down, up)
+            await p.r.until { page(v) == 9 }
+            #expect(page(v) == 9, "\(down) \(up)")
+        }
+        #expect(p.acted.count == 2)
     }
 
     @Test func aLinkInsideTheDocumentMovesInIt() async throws {

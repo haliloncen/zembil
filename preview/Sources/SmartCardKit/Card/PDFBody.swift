@@ -104,7 +104,8 @@ final class PDFBody: NSView, CardBody, @MainActor PDFViewDelegate {
     // A click on a link is this view's: PDFKit does not tell of every one (macOS 27.0.1). It cannot be the PDF view's own,
     // which gives up all its gestures, the selection too, when a subclass takes `mouseDown`. So what a document asks for
     // goes through `CardPDFView.perform` and nowhere else. No selection starts on a link, as in a browser.
-    private var pressed: PDFAnnotation?
+    // The count is the press's: the release of a slow press says 0.
+    private var pressed: (link: PDFAnnotation, count: Int)?
 
     private func link(at point: CGPoint) -> PDFAnnotation? {
         // l10n-scan: off (the PDF's own word, not UI)
@@ -114,7 +115,7 @@ final class PDFBody: NSView, CardBody, @MainActor PDFViewDelegate {
     }
 
     /// The wheel, the pinch, the menu and the pointer's shape are the PDF view's over a link too.
-    private static let passed: Set<NSEvent.EventType> = [.scrollWheel, .magnify, .smartMagnify, .rotate, .swipe, .gesture, .beginGesture, .endGesture, .pressure,
+    private static let passed: Set<NSEvent.EventType> = [.scrollWheel, .magnify, .smartMagnify, .rotate, .swipe, .gesture, .beginGesture, .endGesture, .pressure, .quickLook,
                                                          .rightMouseDown, .otherMouseDown, .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate]
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
@@ -124,13 +125,19 @@ final class PDFBody: NSView, CardBody, @MainActor PDFViewDelegate {
     }
 
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
-    override func mouseDown(with event: NSEvent) { pressed = link(at: pdf.convert(event.locationInWindow, from: nil)) }
+    override func mouseDown(with event: NSEvent) {
+        pressed = link(at: pdf.convert(event.locationInWindow, from: nil)).map { ($0, event.clickCount) }
+        // As a click beside a link: ⌘A and ⌘C are the document's, a field that was typed into is done.
+        window?.makeFirstResponder(pdf)
+    }
     override func mouseDragged(with _: NSEvent) {}
     override func mouseUp(with event: NSEvent) {
-        guard let link = pressed else { return }
+        guard let (link, count) = pressed else { return }
         pressed = nil
-        // The second click of a double-click asks for nothing new.
-        if event.clickCount == 1, self.link(at: pdf.convert(event.locationInWindow, from: nil)) === link { pdf.follow(link) }
+        guard self.link(at: pdf.convert(event.locationInWindow, from: nil)) === link else { return }
+        // A double-click opens a page in the browser once. In the document every click counts ("next", on slide after slide).
+        if count > 1, link.action.map({ $0 is PDFActionURL }) ?? (link.url != nil) { return }
+        pdf.follow(link)
     }
 
     // What PDFKit still tells by itself (VoiceOver).
