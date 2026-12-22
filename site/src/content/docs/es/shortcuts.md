@@ -100,12 +100,14 @@ En la tarjeta de vista previa, una vez que has hecho clic en ella:
 
 | Teclas | Qué hacen |
 |---|---|
-| <kbd>Space</kbd> o <kbd>Esc</kbd> | Cerrar la tarjeta |
+| <kbd>Space</kbd> o <kbd>Esc</kbd> | Cerrar la tarjeta (con un vídeo o un sonido, <kbd>Space</kbd> reproduce y pone en pausa) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Con un vídeo o un sonido: reproducir y poner en pausa, retroceder o avanzar 5 segundos, silenciar |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Desplazarse |
 | <kbd>⌘</kbd><kbd>F</kbd> | Buscar |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Ajustar las líneas largas o no |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copiar, seleccionar todo |
 | <kbd>⌘</kbd><kbd>O</kbd> | Abrir el archivo en tu editor |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostrar el archivo en el Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Cerrar la tarjeta (antes que cualquier otra cosa) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Guardar, mientras editas |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Deshacer, rehacer, mientras editas |

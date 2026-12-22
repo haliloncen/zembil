@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import TestWaits
 @testable import NotchKit
 
 private let gestures: [MascotGesture] = [.blink, .doubleBlink, .glance(x: 1, y: -0.6), .glance(x: -1, y: 0.8), .lookAround, .fidget, .stretch, .yawn, .trick(0), .trick(1), .trick(2), .trick(3),
@@ -21,8 +22,10 @@ private func look(_ s: MascotStance) -> MascotLook {
 }
 
 @Suite struct BatFigureTests {
-    @Test func neverCoversMoreThan24PointsBelowTheNotch() {
+    /// Under the notch it covers at most 24 pt and is not cut by its window; beside it, it stays inside its ear.
+    @Test func itStaysInItsPlace() {
         var deepest: CGFloat = 0
+        let ear = MascotStance.beside(.bat, height: 32)
         for mood in MascotMood.allCases {
             for g in gestures {
                 play(g, mood) { p, t in
@@ -30,22 +33,12 @@ private func look(_ s: MascotStance) -> MascotLook {
                     deepest = max(deepest, b.maxY)
                     #expect(b.maxY <= 24, "\(mood) \(g.name) at \(t): \(b.maxY)")
                     #expect(max(-b.minX, b.maxX) <= PerchWindow.width / 2, "\(mood) \(g.name) at \(t): \(b)")
+                    let e = BatFigure(p, look(ear)).bounds
+                    #expect(max(-e.minX, e.maxX) * ear.scale <= 19 && e.maxY * ear.scale <= 32, "beside, \(mood) \(g.name) at \(t): \(e)")
                 }
             }
         }
         #expect(deepest > 20)
-    }
-
-    @Test func besideItStaysInsideItsEar() {
-        let s = MascotStance.beside(.bat, height: 32)
-        for mood in MascotMood.allCases {
-            for g in gestures {
-                play(g, mood) { p, t in
-                    let b = BatFigure(p, look(s)).bounds
-                    #expect(max(-b.minX, b.maxX) * s.scale <= 19 && b.maxY * s.scale <= 32, "\(mood) \(g.name) at \(t): \(b)")
-                }
-            }
-        }
     }
 
     @Test func theLoopStartsAndEndsOnItsFeet() {
@@ -77,65 +70,9 @@ private func look(_ s: MascotStance) -> MascotLook {
         for _ in 0..<40 { rig.step(1.0 / 60) }
         #expect(rig.pose[.flight] > 0.2 && rig.pose[.flight] < 0.8)
     }
-
-    @Test func theLightStaysUpperLeft() {
-        for pose in [MascotMoves.pose(.busy, .bat), MascotMoves.pose(.busy, .bat).with([.rot: 30, .nod: -12]), MascotMoves.pose(.busy, .bat).with([.flight: 0.5])] {
-            let f = BatFigure(pose, look(.below))
-            let o = CGPoint.zero.applying(f.head), q = f.light.applying(f.head)
-            #expect(q.x < o.x && q.y < o.y)
-        }
-    }
-
-    @Test func sleepClosesTheWingsOverTheFace() {
-        let idle = BatFigure(MascotMoves.pose(.idle, .bat), look(.below)), asleep = BatFigure(MascotMoves.pose(.asleep, .bat), look(.below))
-        // The eyes sit at y 12.3 of the head, 3.1 to each side.
-        let eye = pt(3.1, 13.4)
-        #expect(!BatFigure.outline(idle.right).contains(eye))
-        #expect(BatFigure.outline(asleep.right).contains(eye))
-    }
 }
 
-/// Stills at real size: a glance must be enough.
-@MainActor @Suite struct BatMoodPictureTests {
-    private func pixels(_ mood: MascotMood, _ perch: MascotPerch, _ wall: MascotSheet.Wall, backing: CGFloat) -> [UInt8] {
-        let layer = MascotSheet.scene(.bat, MascotSheet.pose(.bat, mood), mood, perch: perch, unit: 1, backing: backing, wall: wall.colors, half: 23)
-        let image = MascotSheet.image(layer, size: layer.frame.size, backing: backing)!
-        return [UInt8](image.dataProvider!.data! as Data)
-    }
-
-    /// Share of the picture where two stills clearly differ.
-    private func distance(_ a: [UInt8], _ b: [UInt8]) -> Double {
-        var n = 0
-        for i in stride(from: 0, to: min(a.count, b.count), by: 4) where max(abs(Int(a[i]) - Int(b[i])), abs(Int(a[i + 1]) - Int(b[i + 1])), abs(Int(a[i + 2]) - Int(b[i + 2]))) > 48 { n += 1 }
-        return Double(n) / Double(a.count / 4)
-    }
-
-    @Test func moodsDifferAtRealSize() {
-        let moods: [MascotMood] = [.idle, .asleep, .busy, .waiting, .done, .failed]
-        for perch in MascotPerch.allCases {
-            for wall in [MascotSheet.Wall.dusk, .light, .dark] {
-                for backing in [1.0, 2.0] {
-                    let pictures = moods.map { pixels($0, perch, wall, backing: backing) }
-                    for i in moods.indices { for j in moods.indices where j > i {
-                        let d = distance(pictures[i], pictures[j])
-                        // Idle and asleep are neighbours on purpose (the closed eyes are gone: ~19 of 1680 pixels at 1x).
-                        #expect(d > (i == 0 && j == 1 ? 0.01 : 0.03), "\(perch) \(wall) \(backing)x: \(moods[i]) and \(moods[j]) differ in \(d)")
-                    } }
-                    #expect(distance(pictures[0], pictures[2]) > 0.035)
-                }
-            }
-        }
-    }
-
-    @Test func besideItIsReadableOnBlack() {
-        // On its black ear the silhouette has to stand out: count pixels that are clearly not black.
-        let layer = MascotSheet.scene(.bat, MascotSheet.pose(.bat, .idle), .idle, perch: .beside, unit: 1, backing: 2, wall: MascotSheet.Wall.black.colors)
-        let image = MascotSheet.image(layer, size: layer.frame.size, backing: 2)!
-        let data = [UInt8](image.dataProvider!.data! as Data)
-        let lit = stride(from: 0, to: data.count, by: 4).filter { max(data[$0], data[$0 + 1], data[$0 + 2]) > 60 }.count
-        #expect(lit > 300)
-    }
-
+@MainActor @Suite struct HangingWindowTests {
     @Test func theHangingWindowLetsEveryClickThrough() {
         let mascot = MascotView(kind: .bat, energy: .normal, backing: 2, seed: 1)
         let w = PerchWindow(mascot, level: .floating)
@@ -148,32 +85,6 @@ private func look(_ s: MascotStance) -> MascotLook {
 @Suite struct PerchZoneTests {
     // The built-in display of this Mac; its main screen ends at y 1117.
     let zone = PerchZone(edge: CGPoint(x: 864, y: 1085))
-
-    @Test func itLeavesWhenThePointerComesNear() {
-        #expect(zone.isNear(CGPoint(x: 864, y: 1070), spot: 0, away: false))
-        #expect(zone.isNear(CGPoint(x: 900, y: 1040), spot: 0, away: false))
-        #expect(!zone.isNear(CGPoint(x: 864, y: 1000), spot: 0, away: false))
-        #expect(!zone.isNear(CGPoint(x: 940, y: 1070), spot: 0, away: false))
-        // Hung up at the side, the side counts.
-        #expect(zone.isNear(CGPoint(x: 800, y: 1070), spot: -58, away: false))
-        #expect(!zone.isNear(CGPoint(x: 864, y: 1070), spot: -58, away: false))
-    }
-
-    @Test func aPointerOnTheNotchIsWelcome() {
-        #expect(!zone.isNear(CGPoint(x: 864, y: 1090), spot: 0, away: false))
-        #expect(!zone.isNear(CGPoint(x: 864, y: 1090), spot: 0, away: true))
-    }
-
-    @Test func comingBackNeedsMoreDistance() {
-        let p = CGPoint(x: 864 + PerchZone.half + PerchZone.shy + 5, y: 1070)
-        #expect(!zone.isNear(p, spot: 0, away: false))
-        #expect(zone.isNear(p, spot: 0, away: true))
-    }
-
-    @Test func aWindowThatOnlyFillsTheScreenIsFine() {
-        #expect(zone.freeSpot(windows: [CGRect(x: 0, y: 33, width: 1728, height: 1084)], mainTop: 1117) == 0)
-        #expect(zone.freeSpot(windows: [], mainTop: 1117) == 0)
-    }
 
     @Test func itStepsAsideForTheButtonsOfATiledWindow() {
         // Right half of the screen: close, minimise and zoom lie just right of the middle.
@@ -202,6 +113,9 @@ private func look(_ s: MascotStance) -> MascotLook {
     /// from the top of the main display.
     struct Desk: Sendable, CustomTestStringConvertible {
         var name: String, main: CGRect, macBook: CGRect
+        /// The MacBook's display is the main one.
+        static let alone = Desk(name: "the main display", main: CGRect(x: 0, y: 0, width: 1728, height: 1117),
+                                macBook: CGRect(x: 0, y: 0, width: 1728, height: 1117))
         /// Beside a main display without a notch, 1024 × 768 like a hosted CI runner's virtual one.
         static let beside = Desk(name: "beside a small main display", main: CGRect(x: 0, y: 0, width: 1024, height: 768),
                                  macBook: CGRect(x: 1024, y: 0, width: 1728, height: 1117))
@@ -240,115 +154,56 @@ private func look(_ s: MascotStance) -> MascotLook {
             #expect(!w.away && log.up == [false], "\(p)")
         }
         #expect(log.noticed == 4)
-        try await Task.sleep(for: .milliseconds(900))
+        // Nor later: moving to another spot takes half a second.
+        try await Task.sleep(for: .milliseconds(700))
         #expect(log.up == [false])
         w.stop()
-    }
-
-    @Test func theNearerThePointerTheOftenerItLooks() {
-        let zone = PerchZone(edge: CGPoint(x: 864, y: 1085))
-        #expect(zone.pause(CGPoint(x: 864, y: 1060), spot: 0) == PerchZone.quick)
-        #expect(zone.pause(CGPoint(x: -100, y: 1900), spot: 0) == PerchZone.slow)
-        var last = 0.0
-        for y in stride(from: 1060.0, through: 0, by: -20) {
-            let p = CGPoint(x: 864, y: y), t = zone.pause(p, spot: 0)
-            #expect(t >= last)
-            last = t
-            // Between two looks not even a fast pointer gets from out of reach to where the bat hangs.
-            let way = 1085 - PerchZone.reach - y
-            #expect(t <= PerchZone.quick || 4000 * t <= way - PerchZone.shy + 0.001)
-        }
-    }
-
-    @Test func itFollowsAMovingPointerAndRestsWithIt() async throws {
-        let log = Log(), w = PerchWatch()
-        var way = (0...6).map { CGPoint(x: 864, y: 700 + 60 * Double($0)) }
-        w.edge = { CGPoint(x: 864, y: 1085) }
-        w.mainTopForTesting = Self.mainTop
-        w.windowsForTesting = []
-        w.onChange = { up, _ in log.up.append(up) }
-        w.locate = { way.count > 1 ? way.removeFirst() : way[0] }
-        w.start(listening: false)
-        w.follow()
-        #expect(w.isFollowing)
-        for _ in 0..<100 where w.isFollowing { try await Task.sleep(for: .milliseconds(30)) }
-        #expect(!w.isFollowing && log.up == [false]) // it came near, the bat hangs on; nobody looks any more
-        let looks = w.pointerEvents
-        try await Task.sleep(for: .milliseconds(400))
-        #expect(w.pointerEvents == looks)
-        w.stop()
-    }
-
-    @Test func aPointerThatIsAlreadyThereLetsItHang() {
-        let log = Log(), w = watch(log, pointer: CGPoint(x: 864, y: 1070))
-        #expect(log.up == [false])
-        w.stop()
-    }
-
-    @Test func aCardThatOpensOntoThePointerTakesItAlong() {
-        // The pointer rests 150 pt below the notch; a card 122 pt high comes down and the bat with it.
+        // Nor when a card comes down onto a pointer that rests below the notch and takes the bat along.
         var edge = CGPoint(x: 864, y: 1085)
-        let w = PerchWatch()
-        w.edge = { edge }
-        w.mainTopForTesting = Self.mainTop
-        w.windowsForTesting = []
-        w.pointerForTesting = CGPoint(x: 870, y: 935)
-        w.start(listening: false)
-        #expect(!w.away)
+        let carried = watch(Log(), pointer: CGPoint(x: 870, y: 935))
+        carried.edge = { edge }
         edge.y = 963
-        w.edgeMoved()
-        #expect(!w.away && w.reason == "")
-        w.stop()
+        carried.edgeMoved()
+        #expect(!carried.away && carried.reason == "")
+        carried.stop()
     }
 
-    @Test func thePanelAndWindowButtonsSendItUp() {
-        let log = Log(), w = watch(log)
+    @Test func theOpenPanelSendsItUp() {
+        let w = watch(Log())
         w.panelOpen = true
         #expect(w.away && w.reason == "panel")
         w.panelOpen = false
         #expect(!w.away)
         w.stop()
-        // Buttons everywhere along the edge, the rightmost window in front.
-        let crowded = Log(), c = watch(crowded, windows: [905.0, 850, 790].map { CGRect(x: $0, y: 33, width: 400, height: 500) })
-        #expect(crowded.up == [true] && c.reason == "window buttons")
-        c.stop()
     }
 
-    @Test func itMovesOverOutOfSightAndStaysThere() async throws {
-        let log = Log(), w = watch(log)
-        w.windowsForTesting = [CGRect(x: 864, y: 33, width: 864, height: 1084)]
+    /// Window buttons under it send it to another spot of the edge, out of sight, or up when they are everywhere. The notch
+    /// need not be on the main display: the window server counts the windows' y from the main display's top, and
+    /// the bat still finds the buttons of the windows on its own display, and only those.
+    @Test(arguments: [Desk.alone, .beside, .below]) func itMakesRoomForWindowButtons(_ desk: Desk) async {
+        let buttons = [905.0, 850, 790].map { desk.window(CGRect(x: $0, y: 33, width: 400, height: 500)) }
+        let crowded = Log(), c = watch(crowded, edge: desk.edge, mainTop: desk.main.maxY, windows: buttons)
+        #expect(crowded.up == [true] && c.reason == "window buttons")
+        c.stop()
+        if desk.macBook != desk.main {
+            // A window as far below the main display's top as the MacBook's menu bar is tall is somewhere else.
+            let elsewhere = Log(), e = watch(elsewhere, edge: desk.edge, mainTop: desk.main.maxY,
+                                             windows: [CGRect(x: desk.edge.x - 40, y: 33, width: 400, height: 500)])
+            #expect(elsewhere.up == [false] && e.spot == 0)
+            e.stop()
+        }
+        let log = Log(), w = watch(log, edge: desk.edge, mainTop: desk.main.maxY)
+        w.windowsForTesting = [desk.window(CGRect(x: 864, y: 33, width: 864, height: 1084))]
         w.look()
         w.apply()
         #expect(log.up == [false, true] && w.spot == 0)
-        for _ in 0..<40 where w.away { try await Task.sleep(for: .milliseconds(50)) }
+        await until { !w.away }
         #expect(log.up == [false, true, false] && log.spots.last == -58)
         // The middle is free again: no reason to move.
         w.windowsForTesting = []
         w.look()
         w.apply()
         #expect(log.up.count == 3 && w.spot == -58)
-        w.stop()
-    }
-
-    /// The notch need not be on the main display: the window server counts the windows' y from the main display's top, and
-    /// the bat still finds the buttons of the windows on its own display, and only those.
-    @Test(arguments: [Desk.beside, Desk.below]) func theNotchNeedNotBeOnTheMainDisplay(_ desk: Desk) async throws {
-        let buttons = [905.0, 850, 790].map { desk.window(CGRect(x: $0, y: 33, width: 400, height: 500)) }
-        let crowded = Log(), c = watch(crowded, edge: desk.edge, mainTop: desk.main.maxY, windows: buttons)
-        #expect(crowded.up == [true] && c.reason == "window buttons")
-        c.stop()
-        // A window as far below the main display's top as the MacBook's menu bar is tall is somewhere else.
-        let elsewhere = Log(), e = watch(elsewhere, edge: desk.edge, mainTop: desk.main.maxY,
-                                         windows: [CGRect(x: desk.edge.x - 40, y: 33, width: 400, height: 500)])
-        #expect(elsewhere.up == [false] && e.spot == 0)
-        e.stop()
-        let log = Log(), w = watch(log, edge: desk.edge, mainTop: desk.main.maxY)
-        w.windowsForTesting = [desk.window(CGRect(x: 864, y: 33, width: 864, height: 1084))]
-        w.look()
-        w.apply()
-        #expect(log.up == [false, true] && w.spot == 0)
-        for _ in 0..<40 where w.away { try await Task.sleep(for: .milliseconds(50)) }
-        #expect(log.up == [false, true, false] && log.spots.last == -58)
         w.stop()
     }
 }

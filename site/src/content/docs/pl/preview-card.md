@@ -26,10 +26,29 @@ Jak ścieżki są wyszukiwane i sprawdzane oraz jakie wskazówki widzisz po naje
 | Markdown, CSV i TSV | **Widok** pokazuje wersję sformatowaną (CSV i TSV jako tabelę do 1000 wierszy). **Źródło** pokazuje tekst. |
 | Pliki powyżej 12 MB | Ostatnie 5000 wierszy albo 5000 wierszy wokół podanego wiersza. Tylko do odczytu. |
 | Obrazki | Obrazek na szerokość karty. |
-| PDF, audio, wideo i inne pliki | Podgląd z Szybkiego przeglądu macOS. |
+| Wideo i dźwięk | Odtwarzacz z przyciskiem odtwarzania, czasem, paskiem do klikania lub przeciągania i wyciszaniem. Nic nie gra, dopóki nie włączysz odtwarzania. |
+| PDF | Strony, które możesz przewijać i powiększać, z tekstem do zaznaczania. Łącza internetowe otwierają się w przeglądarce. PDF zabezpieczony hasłem prosi o hasło. |
+| Strony internetowe (HTML) | **Widok** pokazuje stronę, a jej przyciski, formularze i skrypty działają. **Źródło** pokazuje tekst. |
+| Dokumenty Office i inne pliki | Podgląd z Szybkiego przeglądu macOS. |
 | Foldery | 12 najnowszych pozycji z rozmiarem i wiekiem, a potem informacja, ile jest jeszcze. Pliki ukryte są pomijane. Kliknij dwukrotnie pozycję, aby otworzyć ją w tej samej karcie. |
 
 Karta używa motywu i czcionki twojego terminalu.
+
+## Wideo i dźwięk
+
+Kliknij przycisk odtwarzania albo obraz, aby odtworzyć, i jeszcze raz, aby wstrzymać. Gdy karta ma klawisze, <kbd>Space</kbd> odtwarza i wstrzymuje, <kbd>←</kbd> i <kbd>→</kbd> przewijają o 5 sekund wstecz i do przodu, a <kbd>M</kbd> wycisza.
+
+Wideo nigdy nie odtwarza się, gdy go nie widzisz. Gdy ukryjesz panel, wstrzymuje się, a gdy panel wróci, czeka w tym samym miejscu. Zamknięcie karty podglądu kończy odtwarzanie, tak samo jak przejście do innej karty terminalu.
+
+Formaty, których macOS nie odtwarza, np. WebM i MKV, pokazują zamiast tego podgląd z Szybkiego przeglądu.
+
+## Strony internetowe
+
+Plik HTML z twojego dysku działa w karcie tak jak w przeglądarce: możesz klikać przyciski, wypełniać formularze i odtwarzać wideo. Gdy polecenie podało wiersz (`index.html:42`), karta otwiera się na tym wierszu w widoku **Źródło**.
+
+- **Nic z internetu bez twojej zgody.** Gdy strona odwołuje się do internetu, karta mówi **Ta strona wczytuje treści z internetu** i niczego nie pobiera, dopóki nie klikniesz **Wczytaj**. Strona może odczytywać tylko pliki z własnego folderu.
+- **Łącza** do adresów internetowych otwierają się w przeglądarce. Łącze do innego pliku na twoim dysku otwiera się w karcie.
+- **Klawisze**: kliknij stronę, a przejmie klawisze i możesz pisać w jej polach. <kbd>Esc</kbd> zamyka kartę.
 
 ## Rozmiar, zawijanie i położenie
 
@@ -42,7 +61,7 @@ Karta używa motywu i czcionki twojego terminalu.
 
 Karta nie przejmuje klawiszy, dopóki jej nie klikniesz. Do tego czasu wszystko, co wpisujesz, trafia jak dotąd do programu w terminalu, a nagłówek karty mówi **Klawisze w terminalu**. Karta nigdy więc nie przechwyci klawisza, na który czekał Claude Code albo twoja powłoka.
 
-Kliknij kartę, a jej nagłówek pokaże **Spacja · Esc zamyka**. (Wąska karta nie ma miejsca na te słowa). Teraz klawisze należą do karty. Gdy nie edytujesz, działają tak:
+Kliknij kartę, a jej nagłówek pokaże **Spacja · Esc zamyka**, a przy wideo lub dźwięku **Spacja odtwarza · Esc zamyka**. (Wąska karta nie ma miejsca na te słowa). Teraz klawisze należą do karty. Gdy nie edytujesz, działają tak:
 
 | Klawisze | Co robią |
 |---|---|
@@ -51,7 +70,8 @@ Kliknij kartę, a jej nagłówek pokaże **Spacja · Esc zamyka**. (Wąska karta
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiowanie, zaznaczenie wszystkiego |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Zawijaj długie wiersze lub nie |
 | <kbd>⌘</kbd><kbd>O</kbd> | Otwarcie pliku w edytorze |
-| <kbd>Space</kbd> lub <kbd>Esc</kbd> | Zamknięcie karty |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Pokazanie pliku w Finderze |
+| <kbd>Space</kbd> lub <kbd>Esc</kbd> | Zamknięcie karty (przy wideo lub dźwięku <kbd>Space</kbd> odtwarza i wstrzymuje) |
 | <kbd>Return</kbd> lub litera | Zamknięcie karty i przekazanie klawisza do programu |
 | <kbd>⌘</kbd><kbd>W</kbd> | Zamknięcie karty podglądu (nie karty terminalu) |
 
@@ -61,8 +81,11 @@ Przyciski w nagłówku karty zależą od pliku:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) otwiera plik w edytorze, w danym wierszu. Przycisk zawsze ma tę nazwę, ale otwiera edytor wybrany w opcji **Edytor dla ⌘O** w Ustawieniach → **Inteligentne łącza**.
 - **Otwórz w Podglądzie** dla obrazków i PDF-ów.
-- **Pokaż w Finderze** dla folderów, audio, wideo i innych plików, które nie są tekstem.
+- **Otwórz w przeglądarce** dla stron internetowych.
+- **Pokaż w Finderze** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) dla każdego pliku i folderu: przycisk z tym napisem albo okrągły przycisk z folderem obok **✕**.
 - **✕** zamyka kartę.
+
+W wąskiej karcie przyciski mają symbole zamiast napisów. Zatrzymaj wskaźnik nad przyciskiem, aby przeczytać, co robi.
 
 ## Edycja i zachowywanie
 
@@ -85,14 +108,16 @@ Agenci często zapisują plik, który właśnie oglądasz. Karta nadąża:
 - **Mimo to naciskasz Zachowaj:** Zembil nie nadpisuje nowszego pliku. Karta mówi **Nie zachowano: na dysku jest nowsza wersja**. Wczytaj plik ponownie i wprowadź zmianę jeszcze raz.
 - **Plik został usunięty lub przeniesiony:** karta mówi **Pliku już nie ma**.
 
+Zmieniona strona internetowa, PDF lub wideo wczytuje się ponownie i zostaje w tym samym miejscu.
+
 Pliki powyżej 12 MB nie są śledzone. Otwórz kartę ponownie, aby zobaczyć nowe wiersze.
 
 ## Zamykanie karty
 
-- Gdy karta ma klawisze, naciśnij <kbd>Space</kbd>, <kbd>Esc</kbd> albo <kbd>⌘</kbd><kbd>W</kbd>. (Zanim klikniesz kartę, <kbd>⌘</kbd><kbd>W</kbd> jak zwykle zamyka okienko).
+- Gdy karta ma klawisze, naciśnij <kbd>Esc</kbd> albo <kbd>⌘</kbd><kbd>W</kbd>. (Zanim klikniesz kartę, <kbd>⌘</kbd><kbd>W</kbd> jak zwykle zamyka okienko).
 - Kliknij **✕**.
 - Kliknij w dowolnym miejscu terminalu poza kartą. To kliknięcie tylko zamyka kartę; program go nie dostaje.
 
 Jeśli masz niezachowane zmiany, karta najpierw pyta: **Niezachowane zmiany**, z przyciskami **Zachowaj**, **Odrzuć** i **Anuluj**. <kbd>Return</kbd> zachowuje, <kbd>Esc</kbd> anuluje. Zembil pyta tak samo, zanim zamkniesz okienko lub kartę, z której pochodzi plik, i zanim zakończysz działanie aplikacji.
 
-Ukrycie panelu zachowuje kartę i twoje poprawki. Wracają, gdy panel znów zjedzie.
+Ukrycie panelu zachowuje kartę i twoje poprawki. Wracają, gdy panel znów zjedzie, a wideo, które było odtwarzane, jest wstrzymane.

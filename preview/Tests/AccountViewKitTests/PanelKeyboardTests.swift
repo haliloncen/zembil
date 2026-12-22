@@ -3,6 +3,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 // The checker of fix/v2-accounts-menubar (2026-12-18) found three things the toggle tests could not see, because they
@@ -62,6 +63,7 @@ struct PanelKeyboardTests {
         panel.sendEvent(Clicks.event(.rightMouseDown, in: panel, at: NSPoint(x: 60, y: 40), time: t + 0.2))
         panel.sendEvent(Clicks.event(.rightMouseUp, in: panel, at: NSPoint(x: 60, y: 40), time: t + 0.25))
         let wheel = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -3, wheel2: 0, wheel3: 0))
+        wheel.flags = [] // not the keys held on the real keyboard: Shift turns a wheel sideways
         panel.sendEvent(try #require(NSEvent(cgEvent: wheel)))
         // Tracking events have no view to go to here; the panel only notes them.
         for type in [NSEvent.EventType.mouseEntered, .mouseExited] {
@@ -95,10 +97,8 @@ struct PanelKeyboardTests {
         window.noteEscape(esc)
         window.keyDown(with: esc)
         #expect(!rig.isOpen)
-        // The fade (0.14 s), then the wait for the key-up (1.5 s at most); other suites share the main thread, so this
-        // waits for the end rather than for a fixed time.
-        try await Task.sleep(for: .milliseconds(1700))
-        for _ in 0 ..< 40 where window.isVisible { try await Task.sleep(for: .milliseconds(100)) }
+        // The fade (0.14 s), then the panel's own wait for the key-up (1.5 s at most).
+        await until { !window.isVisible && rig.givenBack == [terminal] }
         #expect(rig.givenBack == [terminal] && !window.isVisible)
         #expect(!window.escapeIsDown, "the wait ran out: the key-up went elsewhere and is not waited for again")
         rig.pretendKey = false
@@ -107,7 +107,7 @@ struct PanelKeyboardTests {
         rig.clickItem()
         #expect(!rig.isOpen)
         // When the fade has ended the panel is either gone, or held invisible for a key-up (the bug): it must be gone.
-        for _ in 0 ..< 40 where window.isVisible && !window.ignoresMouseEvents { try await Task.sleep(for: .milliseconds(50)) }
+        await until { !window.isVisible || window.ignoresMouseEvents }
         #expect(!window.isVisible && window.alphaValue == 1 && !window.ignoresMouseEvents, "closed by a click, the panel is gone at once")
         #expect(rig.givenBack == [terminal, terminal], "and the keyboard went back at once")
     }

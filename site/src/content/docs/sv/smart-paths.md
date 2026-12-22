@@ -61,6 +61,7 @@ Om du har markerat text kommer **Kopiera** först. Använd pilarna och <kbd>Retu
 
 - <kbd>↑</kbd> och <kbd>↓</kbd> flyttar i listan.
 - <kbd>Space</kbd> visar eller gömmer en förhandsvisning av den valda filen bredvid listan.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> visar den valda filen i Finder.
 - <kbd>Return</kbd> gör det viktigaste för den: kod- och textfiler öppnas i din redigerare, bilder och PDF:er i Förhandsvisning, länkar i webbläsaren, och mappar och andra filer visas i Finder.
 - <kbd>Esc</kbd> eller <kbd>⌘</kbd><kbd>Y</kbd> igen stänger listan. Att skriva en bokstav stänger den också, och bokstaven går till programmet.
 

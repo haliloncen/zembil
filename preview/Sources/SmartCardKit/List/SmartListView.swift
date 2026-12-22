@@ -339,6 +339,7 @@ enum CardPaths {
         case .code, .bigText: "doc.text"
         case .markdown: "doc.richtext"
         case .table: "tablecells"
+        case .page: "macwindow"
         case .image: "photo"
         case .pdf: "doc.text.image"
         case .media: "film"

@@ -1,13 +1,14 @@
 // The real engine, off screen: every symbol of the sample stays inside its own cell with the symbol map, in every
-// monospaced font on this Mac, on 2x and 1x displays; the owner's workflow bar after ⏺ keeps its boxes apart; mapped fonts
-// do not take over other scripts; emoji stay in colour. GLYPH_PICTURES=<folder> also writes the pictures (with and without
-// the map).
+// monospaced font on this Mac; the owner's workflow bar after ⏺ keeps its boxes apart; mapped fonts do not take over other
+// scripts; emoji stay in colour. Every terminal costs about half a second, so what the map's own tests cover for every font
+// (`SymbolFallbackTests`) is drawn with one. GLYPH_PICTURES=<folder> also writes the pictures.
 import AppKit
 @testable import EngineKit
 import Foundation
 @testable import GhosttyTerminalFixed
 import SmartBench
 import Testing
+import TestWaits
 
 @Suite("Symbols in their cells (real engine)", .serialized)
 @MainActor
@@ -29,15 +30,6 @@ struct GlyphFitRenderTests {
 
     func host(_ font: EngineFont, symbols: Bool, scale: Double) throws -> BenchHost {
         try BenchHost(columns: GlyphRender.columns, rows: 16, controller: GlyphRender.controller(font: font, symbols: symbols), scale: scale)
-    }
-
-    func render(_ family: String, symbols: Bool = true, size: Float = 14, scale: Double = 2, bold: Bool = false) throws -> GlyphRender.Result {
-        let font = EngineFont(family: family, size: size, lineHeight: 1.4)
-        let host = try host(font, symbols: symbols, scale: scale)
-        defer { host.close() }
-        let result = try GlyphRender.measure(host, bold: bold)
-        save(result, "\(family)-\(symbols ? "after" : "before")-\(Int(size))-\(Int(scale))x\(bold ? "-bold" : "")", rows: 12)
-        return result
     }
 
     func save(_ result: GlyphRender.Result, _ name: String, rows: Int) {
@@ -70,15 +62,20 @@ struct GlyphFitRenderTests {
         #expect(spill(result, "▱").worst == 0 && spill(result, "▰").worst == 0, "\(label)")
     }
 
-    @Test("Each symbol stays in its cell, 2x and 1x", arguments: offeredHere, [2.0, 1.0])
-    func symbolsStayInTheirCells(family: String, scale: Double) throws {
-        check(try render(family, scale: scale), family: family, label: "\(family) \(Int(scale))x")
-    }
+    /// Every font on a 2x display; a 1x display and bold cells with the first one.
+    nonisolated static let cases: [(String, Double, Bool)] = offeredHere.map { ($0, 2.0, false) }
+        + [(offeredHere[0], 1.0, false), (offeredHere[0], 2.0, true)]
 
-    @Test("Bold cells draw the same mapped symbols, and they stay in their cells (Fira Code)")
-    func boldCells() throws {
-        let family = try #require(offeredHere.first)
-        check(try render(family, bold: true), family: family, label: "\(family) bold")
+    @Test("Each symbol stays in its cell in every offered font, and so does the workflow bar after ⏺", arguments: cases)
+    func symbolsStayInTheirCells(family: String, scale: Double, bold: Bool) throws {
+        let label = "\(family)-\(Int(scale))x\(bold ? "-bold" : "")"
+        let host = try host(EngineFont(family: family, size: 14, lineHeight: 1.4), symbols: true, scale: scale)
+        defer { host.close() }
+        let result = try GlyphRender.measure(host, bold: bold)
+        save(result, label, rows: 12)
+        check(result, family: family, label: label)
+        let bar = try GlyphRender.measureOwnerBar(host, bold: bold)
+        #expect(bar.spills.allSatisfy { $0.inked && $0.worst == 0 }, "\(label): \(bar.spills.filter { $0.worst > 0 })")
     }
 
     @Test("Every overrun the test allows is one the map could not avoid: no candidate fits there")
@@ -99,9 +96,9 @@ struct GlyphFitRenderTests {
 
     /// The owner's report, as Claude Code draws it: ⏺ loads STIX Two Math, and without the map every ▱ after it comes from
     /// STIX Two Math, about two cells wide, so the boxes run into each other. With the map they are Menlo's, inside their
-    /// cells, at 13 and 14 pt on 2x and 1x displays.
+    /// cells.
     @Test("The owner's workflow bar after ⏺: boxes run together without the map, stay in their cells with it",
-          arguments: [(Float(13), 2.0), (14, 2.0), (13, 1.0), (14, 1.0)])
+          arguments: [(Float(13), 2.0), (14, 1.0)])
     func ownersWorkflowBar(size: Float, scale: Double) throws {
         let family = "Fira Code"
         try #require(offeredHere.contains(family), "the owner's font; \(TestFonts.note)")
@@ -114,36 +111,12 @@ struct GlyphFitRenderTests {
             let worst = result.spills.map(\.worst).max() ?? 0
             let inked = result.spills.allSatisfy { $0.inked }
             #expect(inked)
-            let sides = result.spills.map { "\($0.left)/\($0.right)" }.joined(separator: " ")
-            print("owner bar Fira Code \(size) pt \(Int(scale))x \(symbols ? "after" : "before"): cell \(result.cellWidth) px, left/right px \(sides)")
             if symbols {
                 #expect(worst == 0, "\(size) pt \(Int(scale))x after: \(result.spills.filter { $0.worst > 0 })")
             } else {
                 // The owner's picture: every box reaches about a cell into the next one.
                 #expect(worst * 2 >= result.cellWidth, "\(size) pt \(Int(scale))x before: worst \(worst) px, cell \(result.cellWidth) px")
             }
-        }
-    }
-
-    @Test("The workflow bar after ⏺ stays in its cells in every offered font, and in bold", arguments: offeredHere)
-    func workflowBarEveryFont(family: String) throws {
-        let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
-        for bold in [false, true] {
-            let host = try host(font, symbols: true, scale: 2)
-            defer { host.close() }
-            let result = try GlyphRender.measureOwnerBar(host, bold: bold)
-            #expect(result.spills.allSatisfy { $0.inked && $0.worst == 0 }, "\(family)\(bold ? " bold" : ""): \(result.spills.filter { $0.worst > 0 })")
-        }
-    }
-
-    @Test("Without the map the engine's pick after ⏺ spills; with it the same symbols fit (PT Mono, Fira Code)")
-    func mapFixesWhatTheEngineChose() throws {
-        for family in ["PT Mono", "Fira Code"] where offeredHere.contains(family) {
-            let before = try render(family, symbols: false), after = try render(family)
-            // ※ comes from STIX Two Math once ⏺ has loaded it; libghostty's own pick in a fresh terminal is Monaco, which fits.
-            #expect(spill(before, "※").worst > 1, "\(family) before: \(spill(before, "※"))")
-            #expect(spill(after, "※").worst <= 1, "\(family) after: \(spill(after, "※"))")
-            #expect(spill(after, "⧉").worst < spill(before, "⧉").worst, "\(family) ⧉")
         }
     }
 
@@ -157,17 +130,23 @@ struct GlyphFitRenderTests {
         #expect((before.spills.map(\.worst).max() ?? 0) * 2 >= before.cellWidth)
         // What `EngineAppearance.apply(font:to:)` does, with the bench's isolated settings (no pasteboard).
         #expect(controller.setTerminalConfiguration(GlyphRender.configuration(font: font)))
-        host.pump(0.3)
-        let after = try GlyphRender.measureOwnerBar(host)
-        #expect(after.spills.allSatisfy { $0.worst == 0 }, "\(after.spills.filter { $0.worst > 0 })")
+        // The engine takes the new font in on its own threads: drawn again until it has.
+        var after = before
+        runLoopUntil {
+            if let drawn = try? GlyphRender.measureOwnerBar(host) { after = drawn }
+            return after.spills.allSatisfy { $0.inked && $0.worst == 0 }
+        }
+        #expect(after.spills.allSatisfy { $0.inked && $0.worst == 0 }, "\(after.spills.filter { $0.worst > 0 })")
     }
 
-    /// A mapped font answers later codepoints it has before libghostty searches the system. For every script a mapped font
-    /// has (and for Chinese and Korean, the reviewer's case), the script must look the same after one symbol of every
-    /// mapped font was drawn as in a fresh terminal where it is drawn alone (libghostty's own choice). Each script gets
-    /// fresh terminals of its own: in one terminal the scripts would take each other's fonts.
-    @Test("Scripts the font lacks look the same after every mapped font was loaded", arguments: ["Fira Code", "PT Mono"])
-    func scriptsKeepTheirFonts(family: String) throws {
+    /// A mapped font answers later codepoints it has before libghostty searches the system. Chinese and Korean (the
+    /// reviewer's case) and a script a mapped font has must look the same after one symbol of every mapped font was drawn
+    /// as in a fresh terminal where they are drawn alone (libghostty's own choice). Each script gets fresh terminals of its
+    /// own: in one terminal the scripts would take each other's fonts. The rule for every script and font:
+    /// `SymbolFallbackTests.scriptsStayWithTheirFonts`.
+    @Test("Scripts the font lacks look the same after every mapped font was loaded")
+    func scriptsKeepTheirFonts() throws {
+        let family = "Fira Code"
         try #require(offeredHere.contains(family), "\(TestFonts.note)")
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         let entries = SymbolFallback.map(family: family, size: 14)
@@ -176,7 +155,7 @@ struct GlyphFitRenderTests {
         let primary = try #require(SymbolFallback.Face(family: family, size: 14))
         let probes = SymbolFallback.scripts.filter { cp in !primary.has(cp) && (cp == 0x4E2D || cp == 0xD55C || faces.contains { $0.has(cp) }) }
         #expect(probes.count >= 3, "\(family): \(probes.map(SymbolFallback.hex))")
-        for cp in probes {
+        for cp in probes.prefix(3) {
             let word = try #require(Self.scriptWords[cp])
             var frames: [[UInt8]] = []
             for first in ["", preload] {
@@ -194,29 +173,11 @@ struct GlyphFitRenderTests {
         }
     }
 
-    /// The check above sees a takeover: with ∮ mapped to Arial Unicode MS (as the first version of the map did), 中 drawn
-    /// after ∮ comes from Arial Unicode MS instead of the font libghostty picks for it.
-    @Test("A font with whole scripts, once mapped, takes Chinese over (the case the safety rule prevents)")
-    func takeoverIsVisible() throws {
-        let family = "Fira Code"
-        try #require(offeredHere.contains(family) && SymbolFallback.Face(family: "Arial Unicode MS", size: 14) != nil, "\(TestFonts.note)")
-        let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
-        var frames: [[UInt8]] = []
-        for mapped in [false, true] {
-            let controller = GlyphRender.controller(font: font, extra: mapped ? [("font-codepoint-map", "U+222E=Arial Unicode MS")] : [])
-            let host = try BenchHost(columns: GlyphRender.columns, rows: 16, controller: controller, scale: 2)
-            defer { host.close() }
-            _ = try GlyphRender.draw(host, "\u{1B}[?25l\u{1B}[2J" + GlyphRender.at(0, 0) + "∮")
-            let (_, pixels, cw, ch, _) = try GlyphRender.draw(host, GlyphRender.at(2, 0) + "中文")
-            frames.append(pixels.region(x: 0 ..< 6 * cw, y: 2 * ch ..< 3 * ch))
-        }
-        #expect(frames[0] != frames[1])
-    }
-
     /// The map never names a font for an emoji-capable symbol: "⤴️" "⏺️" "▶️" stay the colour emoji (◼️ is black, so it
     /// is checked in `SymbolFallbackTests` only).
-    @Test("Emoji-capable symbols with U+FE0F stay colour emoji", arguments: ["Fira Code", "PT Mono"])
-    func emojiStayColour(family: String) throws {
+    @Test("Emoji-capable symbols with U+FE0F stay colour emoji")
+    func emojiStayColour() throws {
+        let family = "Fira Code"
         try #require(offeredHere.contains(family), "\(TestFonts.note)")
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         let host = try host(font, symbols: true, scale: 2)

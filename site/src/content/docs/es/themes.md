@@ -57,7 +57,7 @@ En **Título de la pestaña** eliges cómo se llama una pestaña cuando no le ha
 
 | Opción | La pestaña muestra |
 |---|---|
-| **Automático** (por omisión) | Lo que se ejecuta en ella, por su propio título o su comando, y la carpeta cuando no se ejecuta nada |
+| **Automático** (por omisión) | De qué trata la sesión de un agente, o qué otra cosa se ejecuta en ella, por su propio título o su comando; la carpeta cuando no se ejecuta nada |
 | **Carpeta** | El nombre de la carpeta |
 | **Ruta** | La ruta de la carpeta, recortada por la izquierda cuando hay poco espacio |
 | **Programa** | El comando y la carpeta, como `pnpm dev · web`; solo la carpeta cuando no se ejecuta nada |

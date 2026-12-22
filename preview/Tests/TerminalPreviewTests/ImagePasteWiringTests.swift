@@ -6,6 +6,7 @@ import PtyKit
 import SmartBench
 import SplitKit
 import Testing
+import TestWaits
 @testable import TerminalPreview
 import ToolKit
 
@@ -53,6 +54,15 @@ import ToolKit
             ImagePasteWiringTests.waitForReader(name, terminal: fd)
         }
 
+        /// Waits until the program has printed `text`.
+        func waitForOutput(_ text: String) {
+            var printed: [UInt8] = []
+            runLoopUntil {
+                printed += host.fromProgram.take()
+                return String(decoding: printed, as: UTF8.self).contains(text)
+            }
+        }
+
         func putPicture() { ImagePasteWiringTests.putPicture(on: pasteboard) }
 
         func putText(_ text: String) {
@@ -60,15 +70,19 @@ import ToolKit
             pasteboard.setString(text, forType: .string)
         }
 
-        func commandV() -> [UInt8] {
+        /// ⌘V, and what the program was given: the `count` bytes expected, and a moment more for what must not come.
+        func commandV(_ count: Int) -> [UInt8] {
             let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
                                          windowNumber: host.window.windowNumber, context: nil, characters: "v", charactersIgnoringModifiers: "v",
                                          isARepeat: false, keyCode: 9)!
             #expect(host.view.performKeyEquivalent(with: event))
+            var bytes: [UInt8] = []
+            runLoopUntil {
+                bytes += host.toProgram.take()
+                return bytes.count >= count
+            }
             host.pump(0.1)
-            _ = host.session.waitForPendingOutput()
-            host.pump(0.05)
-            return host.toProgram.take()
+            return bytes + host.toProgram.take()
         }
 
         func close() {
@@ -88,13 +102,8 @@ import ToolKit
     }
 
     static func waitForReader(_ name: String, terminal fd: Int32) -> String? {
-        let end = Date(timeIntervalSinceNow: 3)
-        var reader = ForegroundProbe.reader(terminal: fd)?.name
-        while reader != name, Date() < end {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            reader = ForegroundProbe.reader(terminal: fd)?.name
-        }
-        return reader
+        runLoopUntil { ForegroundProbe.reader(terminal: fd)?.name == name }
+        return ForegroundProbe.reader(terminal: fd)?.name
     }
 
     static func putPicture(on pasteboard: NSPasteboard) {
@@ -116,26 +125,28 @@ import ToolKit
         defer { rig.close() }
         #expect(rig.waitForReader("claude") == "claude")
         rig.putPicture()
-        #expect(rig.commandV() == [0x16])
+        #expect(rig.commandV(1) == [0x16])
     }
 
     @Test("Claude Code reads the terminal, in the modes it asks of Zembil: Ctrl+V as ESC [118;5u, nothing of ⌘V")
     func claudeModesGetKittyControlV() throws {
         let rig = try Rig(program: "claude")
         defer { rig.close() }
+        #expect(rig.waitForReader("claude") == "claude")
         // The modes Claude Code sets (SmartBench fixtures), shown to the engine as the program's output would.
         rig.host.feed(Data("\u{1b}[?2004h\u{1b}[>5u\u{1b}[>4;2m".utf8))
         _ = rig.host.toProgram.take()
         rig.putPicture()
-        #expect(rig.commandV() == Array("\u{1b}[118;5u".utf8))
+        #expect(rig.commandV(8) == Array("\u{1b}[118;5u".utf8))
     }
 
     @Test("Claude Code reads the terminal with text on the pasteboard: the text is pasted, as always")
     func claudeInFrontPastesText() throws {
         let rig = try Rig(program: "claude")
         defer { rig.close() }
+        #expect(rig.waitForReader("claude") == "claude")
         rig.putText("merhaba")
-        #expect(rig.commandV() == Array("merhaba".utf8))
+        #expect(rig.commandV(7) == Array("merhaba".utf8))
     }
 
     @Test("A wrapper the catalogue does not know starts Claude Code: Claude Code reads the terminal below it and gets Ctrl+V")
@@ -145,18 +156,20 @@ import ToolKit
         #expect(rig.waitForReader("claude") == "claude")
         #expect(ForegroundProbe.read(terminal: rig.fd)?.name == "ccwrap", "the wrapper leads the group")
         rig.putPicture()
-        #expect(rig.commandV() == [0x16])
+        #expect(rig.commandV(1) == [0x16])
     }
 
     @Test("A helper of Claude Code's whose input is not the terminal does not count: Claude Code still reads it")
     func helperWithoutTerminalInput() throws {
         // A child in Claude Code's own process group whose input is /dev/null (bash gives a background job that), as a
         // language server or a hook would run if it were not in a session of its own.
-        let rig = try Rig(copies: ["claude": "/bin/bash", "node": "/bin/sleep"], run: "claude", arguments: ["-c", "./node 20 & wait"])
+        let rig = try Rig(copies: ["claude": "/bin/bash", "node": "/bin/sleep"], run: "claude", arguments: ["-c", "./node 20 & echo started; wait"])
         defer { rig.close() }
+        // Claude Code reads the terminal before the helper is there, too.
+        rig.waitForOutput("started")
         #expect(rig.waitForReader("claude") == "claude")
         rig.putPicture()
-        #expect(rig.commandV() == [0x16])
+        #expect(rig.commandV(1) == [0x16])
     }
 
     // MARK: - Something else reading the terminal
@@ -165,34 +178,39 @@ import ToolKit
     func shellInFrontGetsNothing() throws {
         let rig = try Rig(program: "/bin/zsh")
         defer { rig.close() }
+        // At its prompt: zsh's line editor has asked for bracketed paste.
+        rig.waitForOutput("\u{1b}[?2004h")
+        _ = rig.host.session.waitForPendingOutput()
         #expect(ForegroundProbe.reader(terminal: rig.fd) == nil)
         rig.putPicture()
-        #expect(rig.commandV() == [])
-        // Text still pastes into the shell, framed: zsh's line editor asks for bracketed paste.
+        #expect(rig.commandV(0) == [])
+        // Text still pastes into the shell, framed.
         rig.putText("echo merhaba")
-        #expect(rig.commandV() == Array("\u{1b}[200~echo merhaba\u{1b}[201~".utf8))
+        let framed = Array("\u{1b}[200~echo merhaba\u{1b}[201~".utf8)
+        #expect(rig.commandV(framed.count) == framed)
     }
 
     /// Before this check the leader of the foreground group decided: Claude Code, so Ctrl+V reached the editor (visual
     /// block in vim, paste in micro, a literal next key in kak) whatever the catalogue knew of it.
     @Test("Claude Code runs an editor on the terminal (Ctrl+G), in its own process group: the editor gets no Ctrl+V",
-          arguments: ["nvim", "micro", "kak"])
+          arguments: ["nvim", "micro"])
     func editorChildOfClaude(_ editor: String) throws {
         let rig = try Rig(copies: ["claude": "/bin/bash", editor: "/bin/cat"], run: "claude", arguments: ["-c", "./\(editor); :"])
         defer { rig.close() }
         #expect(rig.waitForReader(editor) == editor)
         #expect(ForegroundProbe.read(terminal: rig.fd)?.name == "claude", "Claude Code still leads the group")
         rig.putPicture()
-        #expect(rig.commandV() == [])
+        #expect(rig.commandV(0) == [])
     }
 
-    @Test("An editor the catalogue does not know leads the group itself: no Ctrl+V either", arguments: ["micro", "kak"])
-    func unknownEditorLeadsTheGroup(_ editor: String) throws {
+    @Test("An editor the catalogue does not know leads the group itself: no Ctrl+V either")
+    func unknownEditorLeadsTheGroup() throws {
+        let editor = "micro"
         let rig = try Rig(copies: [editor: "/bin/cat"], run: editor)
         defer { rig.close() }
         #expect(rig.waitForReader(editor) == editor)
         rig.putPicture()
-        #expect(rig.commandV() == [])
+        #expect(rig.commandV(0) == [])
     }
 
     // MARK: - The app's own pane

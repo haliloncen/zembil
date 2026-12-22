@@ -89,12 +89,14 @@ Zembil 的按键在面板降下并接收键盘输入时有效。Zembil 不用的
 
 | 按键 | 作用 |
 |---|---|
-| <kbd>Space</kbd> 或 <kbd>Esc</kbd> | 关闭卡片 |
+| <kbd>Space</kbd> 或 <kbd>Esc</kbd> | 关闭卡片（对于视频或音频，<kbd>Space</kbd> 播放和暂停） |
+| <kbd>Space</kbd>、<kbd>←</kbd> <kbd>→</kbd>、<kbd>M</kbd> | 对于视频或音频：播放和暂停、后退或前进 5 秒、静音 |
 | <kbd>↑</kbd> <kbd>↓</kbd>、<kbd>Page Up</kbd> <kbd>Page Down</kbd>、<kbd>Home</kbd> <kbd>End</kbd> | 滚动 |
 | <kbd>⌘</kbd><kbd>F</kbd> | 查找 |
 | <kbd>⌥</kbd><kbd>Z</kbd> | 长行自动换行或不换行 |
 | <kbd>⌘</kbd><kbd>C</kbd>、<kbd>⌘</kbd><kbd>A</kbd> | 拷贝、全选 |
 | <kbd>⌘</kbd><kbd>O</kbd> | 在编辑器中打开文件 |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | 在访达中显示文件 |
 | <kbd>⌘</kbd><kbd>W</kbd> | 关闭卡片（优先于其他一切） |
 | <kbd>⌘</kbd><kbd>S</kbd> | 编辑时存储 |
 | <kbd>⌘</kbd><kbd>Z</kbd>、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | 编辑时撤销、重做 |

@@ -89,12 +89,14 @@ Zembil की कीज़ तब काम करती हैं जब पै
 
 | कीज़ | क्या करती हैं |
 |---|---|
-| <kbd>Space</kbd> या <kbd>Esc</kbd> | कार्ड बंद करें |
+| <kbd>Space</kbd> या <kbd>Esc</kbd> | कार्ड बंद करें (वीडियो या ऑडियो हो, तो <kbd>Space</kbd> चलाती और रोकती है) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | वीडियो या ऑडियो में: चलाएँ और रोकें, 5 सेकंड पीछे या आगे जाएँ, म्यूट करें |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | स्क्रॉल करें |
 | <kbd>⌘</kbd><kbd>F</kbd> | खोजें |
 | <kbd>⌥</kbd><kbd>Z</kbd> | लंबी पंक्तियाँ लपेटें या नहीं |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | कॉपी करें, सब चुनें |
 | <kbd>⌘</kbd><kbd>O</kbd> | फ़ाइल को अपने एडिटर में खोलें |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | फ़ाइल को Finder में दिखाएँ |
 | <kbd>⌘</kbd><kbd>W</kbd> | कार्ड बंद करें (किसी और चीज़ से पहले) |
 | <kbd>⌘</kbd><kbd>S</kbd> | संपादित करते समय सहेजें |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | संपादित करते समय पूर्ववत करें, फिर से करें |

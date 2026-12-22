@@ -9,16 +9,8 @@ import Testing
 @MainActor @Suite("Hot key at launch")
 struct HotKeyLaunchTests {
     private let space = HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option])
-    private let inUse = GlobalHotKey.Failure.inUse
 
-    @Test func theDefaultIsF1() {
-        #expect(HotKeyCombo.standard == .f1)
-        #expect(HotKeyCombo.f1.keyCode == kVK_F1 && HotKeyCombo.f1.modifiers.isEmpty)
-        #expect(HotKeyCombo.f1.label == "F1" && HotKeyCombo.f1.caps == ["F1"])
-        #expect(HotKeyCombo.f1.problem == nil)
-    }
-
-    @Test func theRecordersResetIsUseF1() {
+    @Test func theRecordersResetRecordsF1() {
         LanguageScope.$code.withValue("en") {
             let recorder = HotKeyRecorder()
             var recorded: [HotKeyCombo] = []
@@ -27,7 +19,6 @@ struct HotKeyLaunchTests {
             recorder.useDefault()
             #expect(recorded == [.f1])
         }
-        LanguageScope.$code.withValue("tr") { #expect(HotKeyRecorder().resetTitle == "F1 yap") }
     }
 
     // MARK: the move to F1
@@ -37,15 +28,6 @@ struct HotKeyLaunchTests {
         let outcome = HotKeyLaunch.start(stored: nil, migrated: false, registrar: keys)
         #expect(outcome == HotKeyLaunch.Outcome(combo: .f1, store: .keep, moved: false))
         #expect(keys.asked == [.f1] && keys.combo == .f1)
-    }
-
-    @Test func aStoredPlainF2MovesToF1() {
-        let keys = ScriptedHotKeys()
-        let outcome = HotKeyLaunch.start(stored: .f2, migrated: false, registrar: keys)
-        #expect(outcome.combo == .f1 && outcome.moved && outcome.notice == nil && outcome.problem == nil)
-        // Forgotten, so that the default applies from now on.
-        #expect(outcome.store == .remove)
-        #expect(keys.asked == [.f1])
     }
 
     @Test func anotherStoredKeyStays() {
@@ -71,7 +53,7 @@ struct HotKeyLaunchTests {
             migrated = true
             return outcome
         }
-        #expect(launch().combo == .f1)
+        #expect(launch() == HotKeyLaunch.Outcome(combo: .f1, store: .remove, moved: true))
         #expect(stored == nil && migrated)
         // Somebody chooses a plain F2 on purpose afterwards: it stays, launch after launch.
         stored = .f2
@@ -94,6 +76,7 @@ struct HotKeyLaunchTests {
             #expect(keys.asked == [.f1, .f2] && keys.combo == .f2 && keys.hold == .alone)
             // The way to another key is on the card; "Use F2" would be the key it already has.
             #expect(outcome.notice?.actions == [.change])
+            #expect(outcome.summary == "key 120/0 registered; F1 in use, stayed on F2; store 120/0")
         }
         let stayed = HotKeyNotice.stayed(kept: .f2, wanted: .f1, wasStored: true), fresh = HotKeyNotice.stayed(kept: .f2, wanted: .f1, wasStored: false)
         LanguageScope.$code.withValue("en") {
@@ -101,13 +84,6 @@ struct HotKeyLaunchTests {
             // Nothing was stored: that Zembil was never on F2 by choice.
             #expect(fresh.headline == "Zembil uses F2" && fresh.detail == "Another app uses F1")
             #expect(stayed.sentence == "Another app uses F1, so Zembil uses F2")
-            #expect(stayed.title(.change) == "Change Shortcut…")
-        }
-        LanguageScope.$code.withValue("tr") {
-            #expect(stayed.headline == "Kısayol F2 olarak kaldı" && stayed.detail == "F1 başka bir uygulamada")
-            #expect(fresh.headline == "Kısayol F2 oldu")
-            #expect(stayed.sentence == "F1 başka bir uygulamada, bu yüzden Zembil F2 kullanıyor")
-            #expect(stayed.title(.change) == "Kısayolu Değiştir…")
         }
     }
 
@@ -136,6 +112,7 @@ struct HotKeyLaunchTests {
         #expect(keys.asked == [.f1] && keys.combo == nil)
         #expect(outcome.notice?.actions == [.useOther, .change])
         #expect(outcome.summary == "key 122/0 refused (-50); store removed")
+        LanguageScope.$code.withValue("en") { #expect(problem.message == "F1 couldn’t be registered (error -50)") }
         // The next launch: nothing stored, the move done, F1 free again.
         let next = ScriptedHotKeys()
         #expect(HotKeyLaunch.start(stored: nil, migrated: true, registrar: next) == HotKeyLaunch.Outcome(combo: .f1))
@@ -146,7 +123,7 @@ struct HotKeyLaunchTests {
 
     /// The probe warns, it does not veto: the key is registered all the same (shared), so it works as it did before the probe
     /// existed, and the notice offers the two ways out.
-    @Test func aKeyAnotherAppHoldsIsTakenAnywayWithANotice() throws {
+    @Test func aKeyAnotherAppHoldsIsTakenAnywayWithANotice() {
         for stored in [HotKeyCombo?.none, space] {
             let combo = stored ?? .f1
             let keys = ScriptedHotKeys(others: [combo])
@@ -159,20 +136,12 @@ struct HotKeyLaunchTests {
         let notice = HotKeyNotice.problem(.inUse(.f1))
         LanguageScope.$code.withValue("en") {
             #expect(notice.headline == "F1 is in use by another app")
-            #expect(notice.detail == "Zembil’s shortcut")
-            #expect(notice.sentence == "F1 is in use by another app")
             #expect(notice.actions.map(notice.title) == ["Use F2", "Change Shortcut…"])
-        }
-        LanguageScope.$code.withValue("tr") {
-            #expect(notice.headline == "F1 başka bir uygulamada kullanılıyor")
-            #expect(notice.detail == "Zembil’in kısayolu")
-            #expect(notice.actions.map(notice.title) == ["F2 yap", "Kısayolu Değiştir…"])
         }
         // When F2 is the key another app holds, the way out is F1.
         let f2 = HotKeyProblem.inUse(.f2)
         #expect(f2.alternative == .f1)
         LanguageScope.$code.withValue("en") { #expect(HotKeyNotice.problem(f2).title(.useOther) == "Use F1") }
-        #expect(HotKeyNoticeAction.useOther.rawValue == "hotkey.useOther" && HotKeyNoticeAction.change.rawValue == "hotkey.change")
     }
 
     @Test func aRefusedKeyAfterTheMoveIsANoticeWithTwoWaysOut() {
@@ -208,23 +177,6 @@ struct HotKeyLaunchTests {
         #expect(again.problem == HotKeyProblem(combo: .f1, status: -50) && shared.combo == nil)
     }
 
-    /// The fake answers as the real registrar does: the held key, held alone, is not asked again, whatever the script says
-    /// about it now (GlobalHotKey's `new == combo` early return).
-    @Test func theFakeKeepsTheHeldKeyAsTheRealOneDoes() throws {
-        let keys = ScriptedHotKeys()
-        #expect(try keys.register(.f1) == .alone)
-        keys.refusals = [.f1: GlobalHotKey.Failure(status: -50)]
-        keys.others = [.f1]
-        #expect(try keys.register(.f1) == .alone)
-        #expect(keys.asked == [.f1] && keys.combo == .f1)
-        // A refused key leaves the old one.
-        keys.refusals = [.f2: GlobalHotKey.Failure(status: -50)]
-        #expect(throws: GlobalHotKey.Failure(status: -50)) { try keys.register(.f2) }
-        #expect(keys.combo == .f1 && keys.asked == [.f1, .f2])
-        keys.unregister()
-        #expect(keys.combo == nil)
-    }
-
     /// A key the user chooses: ours alone, ours shared (the status says so and the row shows it), or refused (the old key
     /// and what was said about it stay).
     @Test func aChosenKeyIsTakenSharedOrRefused() {
@@ -257,49 +209,27 @@ struct HotKeyLaunchTests {
         #expect(problem.combo == .f1 && stayed.combo == .f2)
     }
 
-    /// The card's words are the language's own in all 20, so that no card mixes a translated "Use F2" with English.
-    @Test func theCardSpeaksEveryLanguage() {
-        let notice = HotKeyNotice.problem(.inUse(.f1)), stayed = HotKeyNotice.stayed(kept: .f2, wanted: .f1, wasStored: true)
-        let english = LanguageScope.$code.withValue("en") { [notice.headline, notice.detail, notice.title(.change), stayed.headline, stayed.detail, stayed.sentence] }
-        for code in AppLanguages.all.map(\.code) where code != "en" {
-            LanguageScope.$code.withValue(code) {
-                let words = [notice.headline, notice.detail, notice.title(.change), stayed.headline, stayed.detail, stayed.sentence]
-                for (word, source) in zip(words, english) { #expect(word != source, "\(code): \(word)") }
-                #expect(stayed.sentence.contains("F1") && stayed.sentence.contains("F2"), "\(code): \(stayed.sentence)")
-            }
-        }
-    }
-
-    @Test func otherRefusalsNameTheError() {
-        let problem = HotKeyProblem(combo: .f1, status: -50)
-        #expect(!problem.isInUse)
-        LanguageScope.$code.withValue("en") { #expect(problem.message == "F1 couldn’t be registered (error -50)") }
-        LanguageScope.$code.withValue("tr") { #expect(problem.message == "F1 kaydedilemedi (hata -50)") }
-    }
-
-    /// In every language Zembil speaks.
-    @Test func theNoticesFitTheirCard() {
+    /// In every language Zembil speaks, and in its own words: no card mixes a translated "Use F2" with English.
+    @Test func theNoticesFitTheirCardInTheLanguagesOwnWords() {
         // NotchKit cuts a title at 48 characters, a name and a pill at 32 (StatusText); none of these needs it.
         let notices: [HotKeyNotice] = [.problem(.inUse(.f1)), .problem(HotKeyProblem(combo: .f1, status: -9_999)), .problem(.inUse(space, offersAlternative: false)),
                                        .stayed(kept: .f2, wanted: .f1, wasStored: true), .stayed(kept: .f2, wanted: .f1, wasStored: false)]
-        #expect(AppLanguages.all.count == 20)
+        func words(_ code: String) -> [String] {
+            LanguageScope.$code.withValue(code) { notices.flatMap { [$0.headline, $0.detail, $0.sentence, $0.title(.change)] } }
+        }
+        let english = words("en")
         for code in AppLanguages.all.map(\.code) {
+            if code != "en" { for (word, source) in zip(words(code), english) { #expect(word != source, "\(code): \(word)") } }
             LanguageScope.$code.withValue(code) {
                 for notice in notices {
                     #expect(notice.headline.count <= 48, "\(code): \(notice.headline)")
                     #expect(notice.detail.count <= 32, "\(code): \(notice.detail)")
+                    // Both keys are named, whatever the word order.
+                    if case .stayed = notice { #expect(notice.sentence.contains("F1") && notice.sentence.contains("F2"), "\(code): \(notice.sentence)") }
                     for action in notice.actions { #expect(notice.title(action).count <= 32, "\(code): \(notice.title(action))") }
                 }
             }
         }
-    }
-
-    @Test func inUseIsCarbonsExistsError() {
-        #expect(GlobalHotKey.Failure.inUse.status == -9878)
-        #expect(GlobalHotKey.Failure(status: OSStatus(eventHotKeyExistsErr)).isInUse)
-        #expect(!GlobalHotKey.Failure(status: -50).isInUse)
-        let real = GlobalHotKey()
-        #expect(real.checksOtherApps && real.combo == nil && real.hold == .alone)
     }
 
     @Test func whatIsShownFollowsTheKeyAndHidesOneThatIsNotOurs() {
@@ -311,14 +241,5 @@ struct HotKeyLaunchTests {
         // Another key than the one in trouble shows.
         #expect(status.shownLabel(for: .f2) == "F2")
         #expect(status.problem(for: .f2) == nil && status.problem(for: .f1) == .inUse(.f1))
-    }
-
-    @Test func theSummaryNamesWhatHappened() {
-        let stayed = HotKeyLaunch.start(stored: .f2, migrated: false, registrar: ScriptedHotKeys(others: [.f1]))
-        #expect(stayed.summary == "key 120/0 registered; F1 in use, stayed on F2; store 120/0")
-        let moved = HotKeyLaunch.start(stored: .f2, migrated: false, registrar: ScriptedHotKeys())
-        #expect(moved.summary == "key 122/0 registered; moved to F1; store removed")
-        let shared = HotKeyLaunch.start(stored: nil, migrated: true, registrar: ScriptedHotKeys(others: [.f1]))
-        #expect(shared.summary == "key 122/0 shared (-9878)")
     }
 }

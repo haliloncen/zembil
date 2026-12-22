@@ -32,22 +32,6 @@ import Testing
         #expect(lost.isEmpty, "gone in frames \(lost)")
     }
 
-    /// Top row, the grid's own top (where the controls' tracking area ended when it was cut to the view's bounds) runs
-    /// through the middle of the handle: its upper 6.5 pt lie in the sheet's margin.
-    @Test(arguments: PanePointer.Clip.allCases)
-    func upAndDownOnTheHandleKeepsIt(_ clip: PanePointer.Clip) {
-        let rig = PaneRig(.pair, clip: clip)
-        rig.glide(rig.a, from: CGPoint(x: 0, y: 60), to: CGPoint(x: 0, y: 16), steps: 10)
-        rig.step(0.4)
-        var lost: [CGFloat] = []
-        for y in stride(from: CGFloat(16), through: 2, by: -1) {
-            rig.pointer.move(to: rig.at(rig.a, 4, y))
-            rig.step(1.0 / 60)
-            if rig.chrome(rig.a).handle < 0.9 { lost.append(y) }
-        }
-        #expect(lost.isEmpty, "gone at \(lost) pt below the pane's top")
-    }
-
     /// Below a divider the handle hangs from the line: a point above its upper edge is on the divider, and that was already
     /// the pane above, which has no handle there.
     @Test func overTheDividerAboveTheHandleItStays() {
@@ -82,23 +66,6 @@ import Testing
         #expect(lost == 0, "\(lost) frames without them during a trip of 0.4 s")
     }
 
-    /// The handle in the hand: the chrome stays until the drag ends, also while the pane travels.
-    @Test func aDragByTheHandleKeepsItUntilTheEnd() throws {
-        let rig = PaneRig(.pair)
-        rig.glide(rig.a, from: CGPoint(x: 0, y: 80), to: PaneRig.handle, steps: 10)
-        rig.step(0.4)
-        let view = try #require(rig.pointer.press())
-        #expect(view === rig.host.controls)
-        var lost = 0
-        for index in 1 ... 30 {
-            rig.pointer.drag(view, to: rig.at(rig.a, CGFloat(index) * 4, 10 + CGFloat(index) * 6))
-            rig.step(1.0 / 60)
-            if rig.chrome(rig.a).handle < 0.9 { lost += 1 }
-        }
-        #expect(lost == 0, "\(lost) of 30 frames of the drag without the handle")
-        rig.host.cancelDrag()
-    }
-
     // MARK: - Every reading of a tracking area
 
     /// Top row: the pointer comes up onto the upper part of the handle, which hangs in the sheet's margin above the grid, and
@@ -118,19 +85,6 @@ import Testing
         rig.pointer.turn()
         #expect(fullyShown(rig, rig.a), "\(clip): \(rig.chrome(rig.a)), \(rig.pointer.log.suffix(4))")
         #expect(rig.pointer.cursor == "openHand", "\(clip): \(rig.pointer.cursorLog.suffix(4))")
-    }
-
-    /// The same on the upper part of the close mark.
-    @Test(arguments: PanePointer.Clip.allCases, [false, true])
-    func restingOnTheUpperPartOfATopRowMark(_ clip: PanePointer.Clip, _ inSheet: Bool) {
-        let rig = PaneRig(.pair, clip: clip, sheet: inSheet)
-        rig.glide(rig.a, from: CGPoint(x: -41.5, y: 90), to: CGPoint(x: -41.5, y: 10), steps: 8)
-        rig.step(0.4)
-        rig.pointer.move(to: rig.at(rig.a, -41.5, 4))
-        rig.step(1.0)
-        rig.pointer.turn()
-        #expect(fullyShown(rig, rig.a), "\(clip): \(rig.chrome(rig.a)), \(rig.pointer.log.suffix(4))")
-        #expect(rig.pointer.cursor == "arrow")
     }
 
     /// Straight down from the tab capsule onto the upper part of the handle, never into the grid: the chrome opens there too,

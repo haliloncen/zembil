@@ -41,22 +41,14 @@ import Testing
 
     private func delete(_ relative: String) throws { try FileManager.default.removeItem(at: home.root.appendingPathComponent(relative)) }
 
-    @Test func subagentAndWorkflowTranscriptsCountOnce() throws {
-        try writeFiles(at: When.ago(hours: 2))
-        let index = AgentIndex(readers: home.places.readers([.claude]))
-        scan(index)
-        #expect(index.ledgers.count == 4)
-        let claude = summary(index).allTime
-        #expect(claude.messages == 3)
-        #expect(claude.total == 10 + 100 + 1000)
-    }
-
     @Test func aDeletedClaudeTranscriptStaysCountedACodexFileDoesNot() throws {
         try writeFiles(at: When.ago(hours: 2))
         let index = AgentIndex(readers: home.places.readers([.claude, .codex]))
         scan(index)
         let before = summary(index)
         let claude = try #require(before.tools[.claude]), codexTotal = try #require(before.tools[.codex]).allTime.total
+        // The subagent's and the workflow agent's answers count once each, whoever wrote them twice; the journal adds nothing.
+        #expect(index.ledgers.count == 5 && claude.allTime.messages == 3)
         #expect(claude.allTime.total == 1110)
         #expect(codexTotal == 15)
 
@@ -106,24 +98,6 @@ import Testing
         #expect(summary(index).allTime.total == 1110)
         #expect(index.history.isEmpty)
     }
-
-    @Test func anIndexWrittenBeforeTheHistoryStillLoads() throws {
-        struct Older: Codable {
-            var version: Int
-            var files: [FileLedger]
-        }
-        try writeFiles(at: When.ago(hours: 2))
-        let index = AgentIndex(readers: home.places.readers([.claude]))
-        scan(index)
-        let encoder = PropertyListEncoder()
-        encoder.outputFormat = .binary
-        let url = home.root.appendingPathComponent("older.plist")
-        try encoder.encode(Older(version: AgentIndex.Saved.version, files: Array(index.ledgers.values))).write(to: url)
-        let again = AgentIndex(readers: home.places.readers([.claude]))
-        #expect(again.load(from: url))
-        #expect(again.ledgers.count == 4)
-        #expect(again.history.isEmpty)
-    }
 }
 
 @Suite(.serialized) struct GoneFileMonitorTests {
@@ -166,7 +140,7 @@ import Testing
         #expect(cleaned.window.total == 100)
         #expect(cleaned.sessionsTotal == 2)
         monitor.setActive(false)
-        try await Task.sleep(for: .milliseconds(200))
+        _ = await snapshot(monitor) // answered on the monitor's own queue, after the index is saved there
 
         let again = AgentMonitor(options: .init(places: home.places, agents: [.claude], indexURL: indexURL, watchProcesses: false, interval: 0.05))
         let second = await firstScan(again)

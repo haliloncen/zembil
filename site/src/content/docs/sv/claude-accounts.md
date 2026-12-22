@@ -57,10 +57,11 @@ Ett byte, för hand eller automatiskt, sker direkt, även medan Claude svarar. C
 
 Så här går ett byte till, steg för steg:
 
-1. Zembil tar samma lås som Claude Code använder för sin inloggning, så att de två aldrig skriver samtidigt.
-2. Det sparar den aktuella inloggningen i kontots kopia i din nyckelring. En inloggning som inte hör till något sparat konto sparas också, den går aldrig förlorad.
-3. Det lägger det valda kontots inloggning där Claude Code förvarar den och ändrar bara kontoposten i `~/.claude.json`. Varje annan byte i filen förblir som den var.
-4. Det läser tillbaka båda. Om något misslyckas lägger det tillbaka den gamla inloggningen.
+1. Zembil kontrollerar först att det valda kontot fortfarande kan logga in, genom att förnya dess inloggning hos Anthropic. Om Anthropic nekar den ändras ingenting, och kontot visar **Logga in igen**.
+2. Det tar samma lås som Claude Code använder för sin inloggning, så att de två aldrig skriver samtidigt.
+3. Det sparar den aktuella inloggningen i kontots kopia i din nyckelring. En inloggning som inte hör till något sparat konto sparas också, den går aldrig förlorad.
+4. Det lägger det valda kontots inloggning där Claude Code förvarar den och ändrar bara kontoposten i `~/.claude.json`. Varje annan byte i filen förblir som den var.
+5. Det läser tillbaka båda. Om något misslyckas lägger det tillbaka den gamla inloggningen.
 
 Zembil förnyar aldrig det aktiva kontots inloggning; det gör Claude Code själv, och två program som förnyar samma inloggning skulle ta ut varandra.
 
@@ -103,6 +104,15 @@ Några saker som är bra att veta:
 - **En gräns gäller bara de begränsningar ett konto har.** Vissa konton har ingen 5-timmarsgräns eller ingen veckogräns; de visar **Ingen 5-timmarsgräns** eller **Ingen veckogräns** i stället för en stapel.
 - **Att gå tillbaka följer bara ett automatiskt byte, och bara med Efter prioritet.** När du har bytt för hand, eller själv loggat in på ett annat konto i Claude Code, låter Zembil dig stanna där.
 - **När alla konton har nått sin gräns** stannar Zembil där det är och säger det i notchen, med hur lång tid det är kvar tills det första kontot har utrymme igen.
+
+### När ett konto inte går att använda
+
+Före varje byte kontrollerar Zembil kontots inloggning hos Anthropic, så att autobytet aldrig flyttar Claude Code till en inloggning som har slutat fungera.
+
+- **Kontots inloggning har gått ut:** Zembil går direkt vidare till nästa konto som passar och talar om det för dig: ”Bytte till Personal · Work måste logga in igen”.
+- **Kontrollen misslyckas av någon annan orsak**, till exempel att anslutningen saknas eller att servern är överbelastad: Zembil försöker en gång till med samma konto efter två sekunder och går sedan vidare till nästa. Det återkommer till kontot senare, först efter 30 sekunder och som mest efter 10 minuter.
+- **Det aktiva kontots inloggning slutar fungera:** Zembil lämnar det kontot också, utan att vänta tills det når en gräns. Om du själv loggar ut med `/logout` ändrar Zembil ingenting.
+- **Inget annat konto går att använda:** Zembil stannar där det är och säger **Inget annat konto kunde användas**.
 
 ## Historik
 

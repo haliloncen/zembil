@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import TestWaits
 @testable import NotchKit
 
 /// The one watcher of the pointer that the perch watch, the game and the strolls share; without its event monitors, the
@@ -18,10 +19,11 @@ import Testing
         #expect(w.monitors.global == 0 && w.monitors.local == 0)
         w.setOff()
         #expect(w.isFollowing)
-        for _ in 0..<500 where w.isFollowing { try await Task.sleep(for: .milliseconds(20)) }
+        await until { !w.isFollowing }
         #expect(!w.isFollowing)
-        #expect(heard.perch == heard.play && heard.play.count >= 7)
-        // A fifth of a second of rest takes twelve looks at the quick listener's pace, one at the slow one's.
+        #expect(heard.perch == heard.play && heard.play.count == 9)
+        // A fifth of a second of rest takes twelve looks at the quick listener's pace, one at the slow one's. The watch adds up
+        // the pauses it asked for, not the time they took, so a slow machine counts the same.
         #expect(w.looks >= heard.play.count + 10, "\(w.looks) looks")
         let looks = w.looks
         try await Task.sleep(for: .milliseconds(300))
@@ -35,8 +37,8 @@ import Testing
         w.locate = { x += 1; return CGPoint(x: x, y: 0) } // a pointer that never rests
         w.add("play", pause: { _ in 1.0 / 60 }, moved: { _ in })
         w.setOff()
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(w.isFollowing)
+        await until { w.looks > 2 }
+        #expect(w.isFollowing && w.looks > 2)
         w.remove("play")
         #expect(!w.isFollowing && w.names.isEmpty)
         let looks = w.looks
@@ -47,7 +49,7 @@ import Testing
         #expect(!w.isFollowing)
     }
 
-    @Test func aPretendedPointerIsSeenLikeARealOne() async throws {
+    @Test func aPretendedPointerIsSeenLikeARealOne() async {
         let heard = Heard(), w = PointerWatch()
         w.listening = false
         w.locate = { CGPoint(x: -1, y: -1) }
@@ -57,7 +59,7 @@ import Testing
         // While it follows, a movement does not wake it: only its looks see where the pointer went.
         for i in 1...20 { w.pretend(CGPoint(x: 10 + Double(i), y: 10)) }
         #expect(w.wakes == 1 && heard.play.count == 1)
-        for _ in 0..<500 where w.isFollowing { try await Task.sleep(for: .milliseconds(20)) }
+        await until { !w.isFollowing }
         #expect(heard.play.last == CGPoint(x: 30, y: 10))
         w.pretend(nil)
         #expect(w.current() == CGPoint(x: -1, y: -1))

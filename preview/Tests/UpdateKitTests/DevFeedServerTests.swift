@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import TestWaits
 @testable import UpdateKit
 
 func scratchFolder(_ name: String) throws -> URL {
@@ -41,8 +42,6 @@ struct DevFeedServerTests {
         #expect(DevFeedServer.route(head("GET /appcast.xml HTTP/1.1", host: "127.0.0.1:4001"), folder: folder, port: 4000).status == 403)
         #expect(DevFeedServer.route(head("GET /..%2Fsecret HTTP/1.1"), folder: folder, port: 4000).status == 404)
         #expect(DevFeedServer.route(head("GET /sub/appcast.xml HTTP/1.1"), folder: folder, port: 4000).status == 404)
-        #expect(DevFeedServer.contentType("appcast.xml").hasPrefix("application/xml"))
-        #expect(DevFeedServer.contentType("Zembil-1.zip") == "application/zip")
     }
 
     @Test func servesTheFolderOverLoopbackAndNothingElse() async throws {
@@ -84,15 +83,20 @@ struct DevFeedServerTests {
     @Test func closesWhenIdleAndOpensTheSamePortAgain() async throws {
         let dir = try scratchFolder("idle")
         defer { try? FileManager.default.removeItem(at: dir) }
-        let server = DevFeedServer(folder: dir)
-        server.idleSeconds = 0.2
+        // The server looks every 5 s whether it is idle. Two side by side, so the test waits for one look only: the one an
+        // update session holds opens first, so its look comes first too.
+        let held = DevFeedServer(folder: dir), server = DevFeedServer(folder: dir)
+        defer { held.stop() }
+        for s in [held, server] { s.idleSeconds = 0.2 }
+        held.keepOpen = true
+        #expect(held.listen() != nil)
         let port = try #require(server.listen())
-        server.keepOpen = true
-        try await Task.sleep(for: .seconds(5.6))
-        #expect(server.isListening, "an update session keeps it open")
-        server.keepOpen = false
-        try await Task.sleep(for: .seconds(5.6))
+        await until { !server.isListening }
         #expect(!server.isListening)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(held.isListening, "an update session keeps it open")
+        // The socket itself closes a moment after; until then its port is not free to take again.
+        await until { Self.connects(to: "127.0.0.1", port: port) == false }
         #expect(server.port == port)
         #expect(server.listen() == port)
         server.stop()

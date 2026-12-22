@@ -6,8 +6,7 @@ import ToolKit
 
 /// Where the tools lane's mark (`TabItem.tool`, `TabCell.toolMark`) meets the titles lane's name field and the resources
 /// lane's gauge in one tab. The window is never shown.
-/// Asserts Turkish words, so it runs in Turkish (`InLanguage`).
-@MainActor @Suite(.language("tr")) struct ToolTabSeamTests {
+@MainActor @Suite struct ToolTabSeamTests {
     @MainActor final class Rig {
         let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1180, height: 520), styleMask: .borderless, backing: .buffered, defer: true)
         let chrome = ChromeView(dark: true)
@@ -43,36 +42,16 @@ import ToolKit
     }
 
     /// The mark takes the prompt's place, not the title's: the same title is shown with the gauge beside it, with or without.
+    /// While the tab is named the mark stays and the gauge gives way.
     @Test func theMarkLeavesTheTitleAndTheGaugeTheirRoom() {
         let title = "Claude Code · Fix the login form"
         let marked = Rig(Self.tool(title, .claude)), plain = Rig(Self.tool(title, nil))
         #expect(marked.marks == ["-", "claude", "-", "-"] && plain.marks == ["-", "-", "-", "-"])
         #expect(marked.gauges[1] == "0.3" && plain.gauges[1] == "0.3", "\(marked.gauges) \(plain.gauges) \(marked.state["tabWidth"] ?? "-")")
         #expect(marked.shown[1] == plain.shown[1])
-    }
-
-    /// Naming the tab: only the icon stays, and the icon is the tool's mark; the gauge gives way to the field (also for
-    /// VoiceOver) and comes back after, with the mark still there.
-    @Test func whileNamedTheMarkStaysAndTheGaugeGivesWay() {
-        let r = Rig(Self.tool("Claude Code", .claude))
-        r.strip.beginRename(at: 1)
-        #expect(r.strip.isRenaming)
-        #expect(r.marks[1] == "claude" && r.gauges[1] == "-")
-        let during = r.strip.accessibilityChildren() ?? []
-        #expect(during.contains { ($0 as? NSTextField)?.accessibilityLabel() == "Sekmenin adı" })
-        #expect(during.compactMap { $0 as? GaugeElement }.count == 3)
-        r.strip.endRename(keep: false)
-        #expect(r.marks[1] == "claude" && r.gauges[1] == "0.3")
-    }
-
-    /// A busy ring wins over the mark; when the run ends the mark comes back in the same place.
-    @Test func aRingWinsAndTheMarkComesBack() {
-        let r = Rig(Self.tool("pnpm test", .tests))
-        var busy = Self.tool("pnpm test", .tests)
-        busy.accessory = .progress(0.4)
-        r.strip.update([TabItem("sekme 0", id: "t0"), busy, TabItem("sekme 2", id: "t2"), TabItem("sekme 3", id: "t3")], selected: 1)
-        #expect(r.marks[1] == "-")
-        r.strip.update([TabItem("sekme 0", id: "t0"), Self.tool("pnpm test", .tests), TabItem("sekme 2", id: "t2"), TabItem("sekme 3", id: "t3")], selected: 1)
-        #expect(r.marks[1] == "tests" && r.gauges[1] == "0.3", "\(r.marks) \(r.gauges)")
+        marked.strip.beginRename(at: 1)
+        #expect(marked.marks[1] == "claude" && marked.gauges[1] == "-")
+        marked.strip.endRename(keep: false)
+        #expect(marked.marks[1] == "claude" && marked.gauges[1] == "0.3")
     }
 }

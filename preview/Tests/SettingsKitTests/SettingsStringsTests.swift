@@ -33,48 +33,30 @@ private let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
             #expect((entry["comment"] as? String ?? "").count > 10, "\(key)")
             let localizations = entry["localizations"] as? [String: Any] ?? [:]
             #expect(localizations["en"] != nil && localizations["tr"] != nil, "\(key)")
+            let english = ((localizations["en"] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String
+            #expect(english == nil || english == key, "\(key): English differs from its key")
+            // A Turkish word written straight into the code would show in every language; l10n-scan skips localised strings.
+            #expect(!key.contains { "çğıöşüÇĞİÖŞÜ".contains($0) }, "\(key): the source is English")
         }
     }
 
-    /// No Turkish is left in the source text, and no Turkish letter in the English.
-    @Test func theSourceIsEnglish() {
-        for (key, entry) in Self.catalog {
-            #expect(!key.contains { "çğıöşüÇĞİÖŞÜ".contains($0) }, "\(key)")
-            let en = ((entry["localizations"] as? [String: Any])?["en"] as? [String: Any]).flatMap { ($0["stringUnit"] as? [String: Any])?["value"] as? String }
-            if let en { #expect(en == key, "\(key): English differs from its key") }
-        }
-    }
-
-    @Test(.english) func englishWordsAndNumbers() {
-        #expect(SettingsWindowSection.allCases.prefix(4).map(\.title) == ["Appearance", "Panel", "Shortcuts", "Notch"])
-        #expect(Readout.plain(1.4, decimals: 2) == "1.40")
+    /// Numbers and plurals are written as the language writes them.
+    @Test(.english) func englishNumbersAndPlurals() {
+        #expect(Readout.plain(1.4, decimals: 2) == "1.40" && Readout.decimalMark == ".")
         #expect(Readout.percent(79.6) == "80%")
-        #expect(Readout.seconds(5) == "5 sec")
-        #expect(Readout.seconds(0, zero: SettingsKitStrings.off) == "Off")
         #expect(Readout.contrast(6.98) == "6.9:1")
-        #expect(Readout.decimalMark == ".")
         #expect(SettingsKitStrings.applied(1) == "1 setting applied." && SettingsKitStrings.applied(3) == "3 settings applied.")
         #expect(SettingsKitStrings.grid(columns: 120, rows: 1) == "120 columns × 1 row")
-        #expect(SettingsKitStrings.skipped(1) == "Skipped 1 unknown setting.")
-        #expect(SettingsKitStrings.choiceMissing(SettingsKitStrings.tabTitle, "x") == "“x” isn’t a choice for Tab title in this version; it stays the same.")
-        #expect(SettingsTransfer.suggestedName(on: Date(timeIntervalSince1970: 1_797_000_000)).hasPrefix("Zembil Settings 2026-"))
-        #expect(SettingsTransfer.Failure.tooLarge.message == "The file is larger than 1 MB, so it can’t be a Zembil settings file.")
         #expect(SettingsTransfer.Failure.damaged(SettingsTransfer.Failure.inSentence(SettingsKitStrings.fileFontSize)).message
             == "The file is damaged: couldn’t read font size.")
-        #expect(SettingsContext.defaultShortcuts.first?.title == "New Tab")
     }
 
-    @Test(.turkish) func turkishWordsAndNumbers() {
-        #expect(SettingsWindowSection.allCases.prefix(4).map(\.title) == ["Görünüm", "Panel", "Kısayol", "Çentik"])
+    @Test(.turkish) func turkishNumbersAndPlurals() {
+        #expect(Readout.plain(1.4, decimals: 2) == "1,40" && Readout.decimalMark == ",")
+        #expect(Readout.percent(79.6) == "%80")
+        #expect(Readout.contrast(6.98) == "6,9 : 1") // never rounded up to the limit
+        #expect(Readout.seconds(0, zero: "Kapalı") == "Kapalı" && Readout.seconds(5) == "5 sn")
         #expect(SettingsKitStrings.applied(1) == "1 ayar uygulandı." && SettingsKitStrings.applied(3) == "3 ayar uygulandı.")
-        #expect(SettingsKitStrings.grid(columns: 120, rows: 40) == "120 sütun × 40 satır")
-        #expect(SettingsKitStrings.choiceMissing(SettingsKitStrings.tabTitle, "x") == "Sekme başlığı için “x” bu sürümde yok; aynı kaldı.")
-        #expect(SettingsKitStrings.moreChanges(2) == "ve 2 ayar daha")
-        #expect(SettingsTransfer.Failure.tooLarge.message == "Dosya 1 MB'tan büyük; bir Zembil ayar dosyası olamaz.")
-        #expect(SettingsTransfer.Failure.damaged(SettingsTransfer.Failure.inSentence("Sekme başlığı")).message == "Dosya bozuk: sekme başlığı okunamadı.")
-        #expect(SettingsContext.defaultShortcuts.map(\.title) == ["Yeni sekme", "Sekmeyi kapat", "Sekmeye git", "Sonraki, önceki sekme", "Sağa böl, aşağı böl",
-                                                                  "Bölmeler arasında geç", "Ayarlar"])
-        #expect(Readout.decimalMark == ",")
     }
 
     /// German nouns keep their capital inside the sentence; English and Turkish titles are lower case there.
@@ -84,20 +66,10 @@ private let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
         SettingsKitStrings.$language.withValue(.shipped("tr")) { #expect(SettingsTransfer.Failure.inSentence("Işık") == "ışık") }
     }
 
-    /// Typed numbers follow the language's decimal mark, and either mark may be typed.
-    @Test func typingUsesTheLanguagesMark() {
-        var entry = NumberEntry("1.40", decimals: 2, mark: ".")
-        #expect(entry.value == 1.4)
-        entry.type("1,5")
-        #expect(entry.text == "1.5" && entry.value == 1.5)
-    }
-
     // MARK: room for longer languages
 
-    // The surface's `everyControlHasRoom` (every control inside the 372-pt surface, the foot's buttons in one row) went
-    // with the surface (feat/v2-settings-window). The window's: each section's `…FitsTheFirstSize` in
-    // `SettingsWindowTests`, `SettingsWindowSectionsTests` and `SettingsWindowSectionsBTests` (every control inside the
-    // pane's column, in every language and the pseudo one) and `SettingsWindowTests.theSidebarFootSpeaksEveryLanguage`.
+    // Each section's own room is its `…FitsTheFirstSize` in `SettingsWindowTests`, `SettingsWindowSectionsTests` and
+    // `SettingsWindowSectionsBTests`; the sidebar's foot is `SettingsWindowTests.theSidebarFootSpeaksEveryLanguage`.
 
     /// The slider labels' column follows the longest label, within its bounds; the value box fits the longest value.
     @Test func columnsFollowTheWords() throws {

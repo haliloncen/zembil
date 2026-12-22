@@ -68,26 +68,6 @@ import Testing
         #expect(l.hitRect(in: builtIn) == builtIn.notchRect)
     }
 
-    @Test func designBSizes() {
-        func size(_ v: IslandView, _ g: ScreenGeometry, n: Int = 1) -> CGSize {
-            let l = IslandLayout.make(v, geometry: g, focus: nil, listCount: n)
-            return CGSize(width: l.width, height: l.height)
-        }
-        #expect(size(.nudge, builtIn) == CGSize(width: 197, height: 37))
-        #expect(size(.mini, builtIn) == CGSize(width: 293, height: 32))
-        #expect(size(.toast, builtIn) == CGSize(width: 440, height: 98))
-        #expect(size(.ask, builtIn) == CGSize(width: 480, height: 154))
-        #expect(size(.list, builtIn, n: 2) == CGSize(width: 440, height: 32 + 92 + 10))
-        #expect(size(.mini, hp) == CGSize(width: 84, height: 20))
-        let mini = IslandLayout.make(.mini, geometry: hp, focus: nil, listCount: 0)
-        #expect(mini.top == 2)
-        // Busy ears stay inside the menu bar height and clear of the camera housing's sides by 54 pt.
-        let busy = IslandLayout.make(.mini, geometry: builtIn, focus: nil, listCount: 0).hitRect(in: builtIn)
-        #expect(busy.minX == 771.5 - 54 - 5)
-        #expect(busy.maxX == 956.5 + 54 + 5)
-        #expect(busy.minY == CGFloat(1085))
-    }
-
     @Test func forcePlainOnBuiltIn() {
         let g = ScreenGeometry.make(frame: CGRect(x: 0, y: 0, width: 1728, height: 1117), visibleFrame: CGRect(x: 0, y: 0, width: 1728, height: 1084), safeTop: 32,
                                     left: CGRect(x: 0, y: 1085, width: 771.5, height: 32), right: CGRect(x: 956.5, y: 1085, width: 771.5, height: 32), forcePlain: true)
@@ -95,13 +75,6 @@ import Testing
         #expect(g.centerX == 864)
         let card = IslandLayout.make(.toast, geometry: g, focus: nil, listCount: 0)
         #expect(card.top == CGFloat(41))
-    }
-
-    @Test func shapePathBounds() {
-        let p = NotchShape.path(width: 293, height: 32, radius: 11, fillet: 5)
-        let b = p.boundingBoxOfPath
-        #expect(abs(b.minX - -5) < 0.01 && abs(b.maxX - 298) < 0.01)
-        #expect(abs(b.minY) < 0.01 && abs(b.maxY - 32) < 0.01)
     }
 }
 

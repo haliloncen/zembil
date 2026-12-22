@@ -19,7 +19,7 @@ Polecenia uruchamiane w Zembilu działają jako część Zembila. Dlatego gdy po
 
 ## Co idzie przez sieć
 
-Tylko dwie rzeczy, a druga tylko wtedy, gdy ją włączysz.
+Tylko trzy rzeczy, a dwie ostatnie tylko wtedy, gdy sam o nie poprosisz.
 
 **Uaktualnienia.** Raz dziennie Zembil pyta `zembil.halil.works`, czy jest nowsza wersja. Zapytanie mówi serwerowi, jaką wersję Zembila masz; opcjonalny profil systemu, który może wysyłać mechanizm uaktualnień (Sparkle), jest wyłączony. Nowa wersja jest pobierana z wydań Zembila na GitHubie, a Zembil sprawdza jej podpis, zanim ją rozpakuje. Możesz instalować uaktualnienia samodzielnie: zobacz [Uaktualnienia](/docs/updates/).
 
@@ -30,7 +30,9 @@ Tylko dwie rzeczy, a druga tylko wtedy, gdy ją włączysz.
 
 Zembil nigdy nie odnawia logowania, którego używa Claude Code; Claude Code robi to sam. Gdy konta Claude są wyłączone, Zembil nie odczytuje żadnego logowania i nic nie wysyła do Anthropic. Zobacz [Konta Claude](/docs/claude-accounts/).
 
-Wszystko inne, co widzisz w Zembilu, np. notch, panel agentów i karta podglądu, powstaje na twoim Macu.
+**Strony internetowe w karcie podglądu**, dopiero gdy klikniesz **Wczytaj**. Plik HTML otwarty w [karcie podglądu](/docs/preview-card/) nie może sam połączyć się z internetem. Gdy się do niego odwołuje, karta o tym mówi, a **Wczytaj** pozwala tej jednej stronie pobierać to, o co prosi, dopóki nie zamkniesz karty.
+
+Wszystko inne, co widzisz w Zembilu, np. notch, panel agentów i reszta karty podglądu, powstaje na twoim Macu.
 
 ## Co Zembil odczytuje na twoim Macu
 

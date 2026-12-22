@@ -1,6 +1,7 @@
 import AccountViewKit
 import AppKit
 import Testing
+import TestWaits
 @testable import ZembilMenuKit
 
 /// A key whose press closes the panel keeps the keyboard with the panel, out of sight, until the key comes up: its repeats
@@ -83,10 +84,7 @@ struct HoldTests {
     }
 
     /// A key-up that never comes (it went to another window): the keyboard goes back after a moment anyway.
-    ///
-    /// Waited for rather than timed: the limit is a run loop timer, and with every suite of the target sharing the main
-    /// thread (pack9 with fix/v2-menubar-real-clicks) a 0.05 s timer fired 0.3 to 0.5 s late, after a fixed 0.25 s sleep.
-    @Test func aKeyUpThatNeverComesLetsGoAfterALimit() async throws {
+    @Test func aKeyUpThatNeverComesLetsGoAfterALimit() async {
         let rig = Rig()
         let terminal = terminalPanel()
         defer { terminal.orderOut(nil) }
@@ -95,7 +93,7 @@ struct HoldTests {
         rig.clickItem()
         rig.controller.view.keyDown(with: key(esc, "\u{1b}"))
         #expect(rig.keyboard.givenBack.isEmpty && rig.controller.holdingKey == esc, "held, not given back at once")
-        for _ in 0 ..< 100 where rig.keyboard.givenBack.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        await until { !rig.keyboard.givenBack.isEmpty }
         #expect(rig.keyboard.givenBack.count == 1 && rig.controller.holdingKey == nil)
         #expect(rig.keyboard.givenBack.first === terminal && rig.keyboard.key === terminal, "back to the terminal")
     }
@@ -121,6 +119,7 @@ struct HoldTests {
     @Test func aScriptsPanelWaitsForNothing() throws {
         let rig = Rig()
         rig.controller.open(below: NSRect(x: -30000, y: 900, width: 30, height: 22), screen: nil, takeKey: false)
+        #expect(rig.controller.isOpen && !rig.controller.tookKey && rig.keyboard.taken.isEmpty)
         let panel = try #require(rig.controller.windowForTesting)
         panel.keyDown(with: key(esc, "\u{1b}"))
         #expect(!rig.controller.isOpen && rig.controller.holdingKey == nil && rig.keyboard.givenBack.isEmpty)

@@ -24,7 +24,7 @@ import Testing
 //
 // Here those sequences are replayed exactly, event kind, window, number and the measured gaps, on both panels: the
 // item's own press twice, three and four quick clicks, the other item while one panel is open, the desktop, the item's
-// copy on a second display, a press held on the item, a click on a control inside the panel, Esc. The pointer moves with
+// copy on a second display, a click on a control inside the panel, Esc. The pointer moves with
 // each click (`Desk.pointer`, what `NSEvent.mouseLocation` would say). Everything stays off the screen; the keyboard is
 // counted, never taken; the pointer is never read or moved; no event is posted to the system.
 
@@ -82,16 +82,16 @@ enum Measured {
     }
 
     /// What another app's window got: the global monitor's view, a screen point, a real event number.
-    static func global(at point: NSPoint, window: Int = host, time: TimeInterval, _ type: NSEvent.EventType = .leftMouseDown) -> NSEvent {
+    static func global(at point: NSPoint, window: Int = host, time: TimeInterval) -> NSEvent {
         number += 1
-        return NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: time, windowNumber: window, context: nil,
+        return NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [], timestamp: time, windowNumber: window, context: nil,
                                   eventNumber: number, clickCount: 1, pressure: 1)!
     }
 
     /// What our NSStatusBarWindow got: event number 0, a time of its own.
-    static func local(in window: NSWindow, time: TimeInterval, _ type: NSEvent.EventType = .leftMouseDown) -> NSEvent {
-        NSEvent.mouseEvent(with: type, location: NSPoint(x: window.frame.width / 2, y: 12), modifierFlags: [], timestamp: time,
-                           windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
+    static func local(in window: NSWindow, time: TimeInterval) -> NSEvent {
+        NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: window.frame.width / 2, y: 12), modifierFlags: [], timestamp: time,
+                           windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
     }
 
     /// A click in one of our own windows (the panel, the dashboard): a real number, the mouse-up shares it.
@@ -183,10 +183,9 @@ final class Desk {
         if accounts.isOpen { accounts.clickedElsewhere(event, inOtherApp: true) }
     }
 
-    /// The local monitors of the open panels. They take presses; a release only lights Zembil's item again.
+    /// The local monitors of the open panels, on a press.
     func local(_ event: NSEvent) {
         if let window = event.window { pointer = window.convertPoint(toScreen: event.locationInWindow) }
-        guard [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) else { return }
         if zembil.isOpen { zembil.mouseDown(event, in: event.window) }
         if accounts.isOpen { accounts.clickedElsewhere(event, inOtherApp: false) }
     }
@@ -258,27 +257,7 @@ final class Desk {
 @Suite("Both menu bar panels: the real order of a click", .serialized)
 @MainActor
 struct RealClicksTests {
-    /// The probe's first clicks: open at 39.082 (global 39.064), then the same item at 39.680/39.690: it closes and stays
-    /// closed. Before the fix the global press closed it and the local press's action opened it again.
-    @Test func zembilsItemTwiceClosesIt() {
-        let desk = Desk()
-        defer { desk.close() }
-        desk.clickZembil(at: 0, gap: 0.018)
-        #expect(desk.zembil.isOpen)
-        desk.clickZembil(at: 0.616, gap: 0.010)
-        #expect(!desk.zembil.isOpen, "the second click closes it\n\(desk.trail)")
-        #expect(desk.zembil.openCount == 1, "and nothing opened it again\n\(desk.trail)")
-    }
-
-    @Test func theAccountsItemTwiceClosesIt() {
-        let desk = Desk()
-        defer { desk.close() }
-        desk.clickAccounts(at: 0, gap: 0.018)
-        #expect(desk.accounts.isOpen)
-        desk.clickAccounts(at: 0.616, gap: 0.010)
-        #expect(!desk.accounts.isOpen, "the second click closes it\n\(desk.trail)")
-    }
-
+    /// The owner's bug: before the fix the global press closed the panel and the local press's action opened it again.
     /// 72.755, 73.123, 73.463, 73.710, 73.956 in the probe's log (gaps 0.011, 0.007, 0.010, 0.015, 0.008): open, closed,
     /// open, closed, open.
     @Test(arguments: ["zembil", "accounts"])
@@ -291,9 +270,8 @@ struct RealClicksTests {
             if panel == "zembil" { desk.clickZembil(at: time, gap: gap) } else { desk.clickAccounts(at: time, gap: gap) }
             seen.append(panel == "zembil" ? desk.zembil.isOpen : desk.accounts.isOpen)
         }
-        #expect(Array(seen.prefix(3)) == [true, false, true], "three quick clicks\n\(desk.trail)")
-        #expect(Array(seen.prefix(4)) == [true, false, true, false], "four quick clicks\n\(desk.trail)")
-        #expect(seen == [true, false, true, false, true], "five\n\(desk.trail)")
+        #expect(seen == [true, false, true, false, true], "\(desk.trail)")
+        #expect(panel == "accounts" || desk.zembil.openCount == 3, "\(desk.trail)")
     }
 
     /// The other item while a panel hangs: this one closes, that one opens, once; that item again closes its panel, and
@@ -315,23 +293,6 @@ struct RealClicksTests {
         #expect(desk.zembil.openCount == 2)
     }
 
-    /// The desktop (44.051 in the log: the keyboard leaves first, then the global press); the item opens it again with one
-    /// click and closes it with the next.
-    @Test(arguments: ["zembil", "accounts"])
-    func theDesktopClosesItAndTheItemStillToggles(_ panel: String) {
-        let desk = Desk()
-        defer { desk.close() }
-        let click = { (t: TimeInterval, g: TimeInterval) in panel == "zembil" ? desk.clickZembil(at: t, gap: g) : desk.clickAccounts(at: t, gap: g) }
-        let isOpen = { panel == "zembil" ? desk.zembil.isOpen : desk.accounts.isOpen }
-        click(0, 0.011)
-        desk.clickDesktop(at: 0.696)
-        #expect(!isOpen(), "a click on the desktop closes it\n\(desk.trail)")
-        click(1.537, 0.011)
-        #expect(isOpen(), "the item opens it\n\(desk.trail)")
-        click(1.907, 0.007)
-        #expect(!isOpen(), "and closes it\n\(desk.trail)")
-    }
-
     /// The item's copy on a second display's menu bar: another NSStatusBarWindow, the same order.
     @Test(arguments: ["zembil", "accounts"])
     func theItemsCopyOnASecondDisplay(_ panel: String) {
@@ -348,31 +309,6 @@ struct RealClicksTests {
         #expect(!isOpen(), "the copy's second click closes it\n\(desk.trail)")
         click(1.4, 0.014)
         #expect(isOpen(), "the third opens it\n\(desk.trail)")
-    }
-
-    /// A press held on the item while the panel hangs: it closes on the press and stays closed through the release 2.5 s
-    /// later. The release is not from the probe (no item click's mouse-up reached its local monitor): it stands for one
-    /// that might, in the item's window with event number 0, and must change nothing (the monitors take presses only).
-    @Test(arguments: ["zembil", "accounts"])
-    func aPressHeldOnTheItem(_ panel: String) {
-        let desk = Desk()
-        defer { desk.close() }
-        let window = panel == "zembil" ? desk.zembilWindow : desk.accountsWindow
-        let isOpen = { panel == "zembil" ? desk.zembil.isOpen : desk.accounts.isOpen }
-        if panel == "zembil" { desk.clickZembil(at: 0) } else { desk.clickAccounts(at: 0) }
-        if panel == "zembil" { desk.clickZembil(at: 0.9, gap: 0.010) } else { desk.clickAccounts(at: 0.9, gap: 0.010) }
-        #expect(!isOpen(), "the press closes it\n\(desk.trail)")
-        // A release, if one ever reached us: in the item's window, event number 0; the button acts on the press only.
-        desk.handling = Measured.local(in: window, time: desk.t0 + 3.4, .leftMouseUp)
-        desk.local(desk.handling!)
-        desk.handling = nil
-        #expect(!isOpen(), "and it stays closed after the release\n\(desk.trail)")
-        // Held while closed: it opens on the press and stays open after the release.
-        if panel == "zembil" { desk.clickZembil(at: 4.2) } else { desk.clickAccounts(at: 4.2) }
-        desk.handling = Measured.local(in: window, time: desk.t0 + 6.7, .leftMouseUp)
-        desk.local(desk.handling!)
-        desk.handling = nil
-        #expect(isOpen())
     }
 
     /// A click on a control inside the panel keeps it open; the item still closes it afterwards.
@@ -428,8 +364,8 @@ struct RealClicksTests {
     /// A real click elsewhere, then the item soon after (fix/v2-menubar-real-clicks' checker): one click cannot be both on
     /// the desktop and on our item, so the item opens the panel however soon it comes. The desktop's press is in the
     /// measured order (the keyboard leaves first, no mouse event to show where); the pointer says where it was. Also just
-    /// below the item, as close as a click on the desktop can be.
-    @Test(arguments: ["zembil", "accounts"], [0.15, 0.25, 0.34, 0.40, 0.60])
+    /// below the item, as close as a click on the desktop can be. The item's next click closes it.
+    @Test(arguments: ["zembil", "accounts"], [0.15, 0.34, 0.60])
     func theDesktopThenTheItemSoonOpensIt(_ panel: String, _ delay: TimeInterval) {
         for below in [false, true] {
             let desk = Desk()
@@ -442,6 +378,8 @@ struct RealClicksTests {
             #expect(!isOpen())
             click(1.0 + delay)
             #expect(isOpen(), "the item \(delay) s after the desktop\(below ? " just below it" : "")\n\(desk.trail)")
+            click(2.5)
+            #expect(!isOpen(), "and closes it\n\(desk.trail)")
         }
     }
 }

@@ -33,7 +33,7 @@ Gdy [konta Claude](/docs/claude-accounts/) są włączone, wiersz na dole listy 
 
 ## Bez notcha
 
-Na ekranie bez notcha Zembil umieszcza zamiast tego na środku paska menu małą szklaną **kapsułę**. Pokazuje ona maskotkę, to, co działa (np. „Claude Code” albo polecenie), folder, gdy jest miejsce, oraz czas działania albo procent. Karty i lista wyrastają z niej tak samo jak z notcha.
+Na ekranie bez notcha Zembil umieszcza zamiast tego na środku paska menu małą szklaną **kapsułę**. Pokazuje ona maskotkę, to, co działa (np. „Claude Code” albo polecenie), temat agenta lub folder, gdy jest miejsce, oraz czas działania albo procent. Karty i lista wyrastają z niej tak samo jak z notcha.
 
 ![Kapsuła na pasku menu: nietoperz, pnpm test działający w folderze web od 42 minut i obracający się pierścień](/img/docs/capsules.webp "Kapsuła na ekranie bez notcha")
 

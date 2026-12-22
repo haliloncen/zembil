@@ -52,7 +52,7 @@ Links op elk tabblad staat een klein teken:
 
 Een stip rechts betekent dat een programma de bel liet gaan of een melding stuurde terwijl je niet naar het tabblad keek. Een tabblad met een splitsing toont naast de titel een klein deelvensterteken, en zijn tekens gelden voor zijn dringendste deelvenster: eerst een dat op je wacht, dan een dat mislukt is, dan een dat aan het werk is.
 
-Houd de aanwijzer op een tabblad om de hele titel, de map en de opdracht die erin draait te zien.
+Houd de aanwijzer op een tabblad om de hele titel, de map en de opdracht die erin draait te zien. Draait er een agent in het tabblad, dan noemt de eerste regel ook de agent.
 
 ## Gebruik
 

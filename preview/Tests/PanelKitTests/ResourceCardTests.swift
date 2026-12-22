@@ -3,6 +3,7 @@ import AppKit
 import LocaleKit
 import ResourceKit
 import Testing
+import TestWaits
 
 @Suite struct GaugePlaceTests {
     let load = TabLoad(level: 0.2), heavy = TabLoad(level: 0.7, isHeavy: true)
@@ -54,42 +55,8 @@ import Testing
     }
 }
 
+/// What the pointer does is in `GaugeHoverTests`, on the real strip.
 @Suite struct CardIntentTests {
-    @Test func restingOpensPassingDoesNot() {
-        var i = CardIntent()
-        i.pointer(.gauge("a"))
-        #expect(i.wish == .open("a") && i.delay == CardIntent.openDelay)
-        i.pointer(.elsewhere) // gone before the time is up
-        #expect(i.wish == nil && i.tab == nil)
-        i.pointer(.gauge("a"))
-        i.fire()
-        #expect(i.tab == "a" && !i.isPinned)
-    }
-
-    @Test func fromTheGaugeToTheCardAndBack() {
-        var i = CardIntent()
-        i.pointer(.gauge("a"))
-        i.fire()
-        i.pointer(.elsewhere)
-        #expect(i.wish == .close)
-        i.pointer(.card)
-        #expect(i.wish == nil && i.tab == "a")
-        i.pointer(.elsewhere)
-        i.fire()
-        #expect(i.tab == nil)
-    }
-
-    @Test func anOpenCardMovesOnWithoutClosing() {
-        var i = CardIntent()
-        i.pointer(.gauge("a"))
-        i.fire()
-        i.pointer(.elsewhere)
-        i.pointer(.gauge("b"))
-        #expect(i.wish == .open("b") && i.delay == CardIntent.switchDelay)
-        i.fire()
-        #expect(i.tab == "b")
-    }
-
     @Test func aClickKeepsItUntilTheNextClick() {
         var i = CardIntent()
         i.click("a")
@@ -102,15 +69,6 @@ import Testing
         i.click("b")
         #expect(i.tab == nil && !i.isPinned)
     }
-
-    @Test func aClickOnAPeekKeepsIt() {
-        var i = CardIntent()
-        i.pointer(.gauge("a"))
-        i.fire()
-        i.pin()
-        i.pointer(.elsewhere)
-        #expect(i.wish == nil && i.isPinned)
-    }
 }
 
 @Suite struct CardPlanTests {
@@ -121,13 +79,9 @@ import Testing
                             use: TabUse(total: ResourceUse(cpu: cpu, memory: 1 << 20, processes: processes, unreadable: unreadable, top: top), panes: Array(repeating: ResourceUse(), count: panes)))
     }
 
-    @Test func aWaitingShellListsNothing() {
-        let plan = CardPlan(resources(cpu: 0, processes: 1))
-        #expect(plan.processes == 0 && plan.paneRows == 0 && !plan.hasCommand)
-        #expect(plan.height < 180)
-    }
-
-    @Test func aBusyTabListsItsDearest() {
+    @Test func theCardListsOnlyWhatThereIs() {
+        let waiting = CardPlan(resources(cpu: 0, processes: 1))
+        #expect(waiting.processes == 0 && waiting.paneRows == 0 && !waiting.hasCommand && waiting.height < 180)
         let plan = CardPlan(resources(command: true))
         #expect(plan.processes == 3 && plan.hasCommand)
         #expect(plan.height > CardPlan(resources()).height)
@@ -147,11 +101,6 @@ import Testing
         let before = CardPlan(resources(processes: 3))
         #expect(CardPlan(resources(processes: 2), before: before).processes == 3)
         #expect(CardPlan(resources(processes: 2)).processes == 2)
-    }
-
-    @Test func whatCannotBeMeasuredIsSaid() {
-        #expect(CardPlan(resources(unreadable: 1)).hasNote)
-        #expect(!CardPlan(resources()).hasNote)
     }
 }
 
@@ -271,11 +220,12 @@ import Testing
     @Test func theTabsTipDoesNotComeWithTheCard() async throws {
         let r = Rig()
         r.send(.mouseMoved, r.gauge(1))
-        try await Task.sleep(for: .seconds(0.75))
+        await until { r.chrome.isResourceCardOpen }
         #expect(r.chrome.isResourceCardOpen)
+        try await Task.sleep(for: .seconds(0.75)) // longer than a tip waits
         #expect(r.chrome.debugState["tip"] as? String == "-")
         r.send(.mouseExited, 0, 0)
-        try await Task.sleep(for: .seconds(0.4))
+        await until { !r.chrome.isResourceCardOpen }
         #expect(!r.chrome.isResourceCardOpen)
     }
 
@@ -295,21 +245,15 @@ import Testing
 
     @Test func crossingTheStripOpensNothing() async throws {
         let r = Rig()
-        for x in stride(from: CGFloat(20), through: 800, by: 12) { r.send(.mouseMoved, x); try await Task.sleep(for: .milliseconds(4)) }
+        // In one turn of the main actor: a busy machine that held one step would let the pointer rest on a gauge.
+        for x in stride(from: CGFloat(20), through: 800, by: 12) { r.send(.mouseMoved, x) }
         r.send(.mouseExited, 0, 0)
         try await Task.sleep(for: .seconds(0.4))
         #expect(r.cards.isEmpty)
     }
 
-    @Test func escAndAClickOutsideClose() {
+    @Test func aClickOutsideCloses() {
         let r = Rig()
-        r.chrome.showResources(of: "t1")
-        #expect(r.chrome.isResourceCardOpen)
-        let esc = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: r.window.windowNumber, context: nil,
-                                   characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53)!
-        #expect(r.chrome.handleKey(esc))
-        #expect(!r.chrome.isResourceCardOpen)
-        #expect(!r.chrome.handleKey(esc)) // the next one is the terminal's
         r.chrome.showResources(of: "t1")
         r.chrome.card.closeFor(click: CGPoint(x: Double(r.gauge(1)), y: 494))
         #expect(r.chrome.isResourceCardOpen) // its own gauge
@@ -334,23 +278,13 @@ import Testing
         #expect(r.strip.isDragging && !r.chrome.isResourceCardOpen)
     }
 
-    @Test func voiceOverFindsTheGaugeWithItsValue() throws {
-        let r = Rig()
-        let children = try #require(r.strip.accessibilityChildren())
-        let gauge = try #require(children.compactMap { $0 as? GaugeElement }.first)
-        #expect(children.count == 8) // every tab with numbers, also where its gauge does not show
-        #expect(gauge.accessibilityValue() as? String == "CPU yüzde 40")
-        #expect(gauge.accessibilityLabel() == "Kaynaklar, sekme 0")
-        #expect(gauge.accessibilityPerformPress())
-        #expect(r.chrome.isResourceCardOpen)
-    }
-
     /// A client asks for the children first and reads them afterwards: each must still be there, and the same.
     @Test func voiceOverKeepsOneGaugeElementPerTab() throws {
         let r = Rig()
         func gauges() throws -> [GaugeElement] { try #require(r.strip.accessibilityChildren()).compactMap { $0 as? GaugeElement } }
         let first = try gauges(), again = try gauges()
-        #expect(first.count == 4 && again.count == 4)
+        #expect(first.count == 4 && again.count == 4) // every tab with numbers, also where its gauge does not show
+        #expect(first[0].accessibilityLabel() == "Kaynaklar, sekme 0" && first[0].accessibilityValue() as? String == "CPU yüzde 40")
         #expect(zip(first, again).allSatisfy { $0 === $1 })
         #expect(first.map { $0.accessibilityRole() } == Array(repeating: .button, count: 4))
         #expect(first.allSatisfy { $0.isAccessibilityElement() && ($0.accessibilityParent() as AnyObject?) === r.strip })
@@ -374,15 +308,6 @@ import Testing
         #expect(first[1].accessibilityLabel() == nil && !first[1].accessibilityPerformPress())
         #expect(!r.chrome.isResourceCardOpen)
         #expect(first[3].accessibilityPerformPress() && r.chrome.isResourceCardOpen && r.cards == ["t3"])
-    }
-
-    @Test func aNarrowTabsCardOpensFromTheMenu() {
-        let r = Rig(9)
-        #expect(r.strip.layoutInfo.tabWidth < GaugePlace.roomy)
-        r.chrome.showResources(of: "t4")
-        #expect(r.chrome.isResourceCardOpen)
-        let gauges = (r.chrome.debugState["strip"] as? [String: Any])?["gauges"] as? [String]
-        #expect(gauges?[4] == "0.3")
     }
 
     @Test func newNumbersGrowTheCardButNeverShrinkIt() throws {

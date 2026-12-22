@@ -57,10 +57,11 @@ Un cambio, manual o automático, se hace al instante, incluso mientras Claude re
 
 Lo que hace un cambio, paso a paso:
 
-1. Zembil toma los mismos bloqueos que usa Claude Code para su inicio de sesión, para que los dos nunca escriban a la vez.
-2. Guarda el inicio de sesión actual en la copia de esa cuenta en tu llavero. Un inicio de sesión que no pertenece a ninguna cuenta guardada también se conserva; nunca se pierde.
-3. Coloca el inicio de sesión de la cuenta elegida donde lo guarda Claude Code y cambia solo la entrada de la cuenta en `~/.claude.json`. Todos los demás bytes de ese archivo se quedan como estaban.
-4. Vuelve a leer ambos. Si algo falla, restaura el inicio de sesión anterior.
+1. Zembil comprueba primero que la cuenta elegida todavía puede iniciar sesión; para ello renueva su inicio de sesión con Anthropic. Si Anthropic lo rechaza, no cambia nada y la cuenta muestra **Volver a iniciar sesión**.
+2. Toma los mismos bloqueos que usa Claude Code para su inicio de sesión, para que los dos nunca escriban a la vez.
+3. Guarda el inicio de sesión actual en la copia de esa cuenta en tu llavero. Un inicio de sesión que no pertenece a ninguna cuenta guardada también se conserva; nunca se pierde.
+4. Coloca el inicio de sesión de la cuenta elegida donde lo guarda Claude Code y cambia solo la entrada de la cuenta en `~/.claude.json`. Todos los demás bytes de ese archivo se quedan como estaban.
+5. Vuelve a leer ambos. Si algo falla, restaura el inicio de sesión anterior.
 
 Zembil nunca renueva el inicio de sesión de la cuenta activa; eso lo hace Claude Code, y dos programas renovando el mismo inicio de sesión se anularían entre sí.
 
@@ -103,6 +104,15 @@ Algunas cosas que conviene saber:
 - **Un umbral solo cuenta para los límites que tiene una cuenta.** Algunas cuentas no tienen límite de 5 horas o no tienen límite semanal; en lugar de una barra muestran **Sin límite de 5 horas** o **Sin límite semanal**.
 - **La vuelta solo sigue a un cambio automático, y solo con Por prioridad.** Si cambias a mano, o inicias tú la sesión con otra cuenta en Claude Code, Zembil te deja ahí.
 - **Cuando todas las cuentas están en su límite**, Zembil se queda donde está y lo dice en la muesca, con cuánto falta para que la primera cuenta vuelva a tener margen.
+
+### Cuando una cuenta no se puede usar
+
+Antes de cambiar, Zembil comprueba con Anthropic el inicio de sesión de la cuenta, así que el cambio automático nunca pasa Claude Code a un inicio de sesión que ya no funciona.
+
+- **El inicio de sesión de la cuenta ha caducado:** Zembil pasa directamente a la siguiente cuenta que cumpla las condiciones y te avisa: «Se ha cambiado a Personal · Work debe volver a iniciar sesión».
+- **La comprobación falla por otro motivo**, como la falta de conexión o un servidor saturado: Zembil prueba la misma cuenta otra vez a los dos segundos y luego pasa a la siguiente. Más tarde vuelve a intentarlo con esa cuenta: al principio a los 30 segundos y, como mucho, a los 10 minutos.
+- **El inicio de sesión de la cuenta en uso deja de funcionar:** Zembil también deja esa cuenta, sin esperar a que llegue a un umbral. Si cierras tú la sesión con `/logout`, Zembil no cambia nada.
+- **No se puede usar ninguna otra cuenta:** Zembil se queda donde está y dice **No se ha podido usar ninguna otra cuenta**.
 
 ## Historial
 

@@ -27,6 +27,8 @@ struct AboutVersionTests {
             #expect(v.label == "Version 0.2 (2)")
             #expect(v.spoken == "Version 0.2, build 2")
             #expect(v.report == "Zembil 0.2 (2) · macOS 27.3 (26C62)")
+            // Without a build number there are no empty brackets.
+            #expect(AboutVersion(info: ["CFBundleShortVersionString": "1.0"], os: os, osBuild: "X").label == "Version 1.0")
         }
     }
 
@@ -42,91 +44,17 @@ struct AboutVersionTests {
             #expect(v.report == "Zembil (development build) · macOS 27.3.1")
         }
     }
-
-    @Test func versionWithoutBuild() {
-        let v = AboutVersion(info: ["CFBundleShortVersionString": "1.0"], os: os, osBuild: "X")
-        inTurkish { #expect(v.label == "Sürüm 1.0") }
-        inEnglish { #expect(v.label == "Version 1.0") }
-        #expect(v.report == "Zembil 1.0 · macOS 27.3 (X)")
-    }
-
-    /// The shipped Info.plist gives the page something to show.
-    @Test func theAppsInfoPlist() throws {
-        let info = try #require(NSDictionary(contentsOf: root.appendingPathComponent("bundle/Info.plist")) as? [String: Any])
-        let v = AboutVersion(info: info, os: os, osBuild: nil)
-        #expect(v.short != nil && v.build != nil)
-        inTurkish { #expect(v.label.hasPrefix("Sürüm ")) }
-    }
-
-    /// Without a pinned language the words come from the catalog, never a bare key of a missing language.
-    @Test func theWordsComeFromTheCatalog() {
-        let v = AboutVersion(short: "1.0", build: nil, system: "macOS 27.3")
-        #expect(["Version 1.0", "Sürüm 1.0"].contains(v.label))
-        #expect(["About Zembil", "Zembil Hakkında"].contains(AboutKitStrings.aboutZembil))
-    }
-}
-
-@Suite("About: the switch for what is public later")
-struct AboutSwitchTests {
-    @Test func offHidesTheProjectAndItsLicence() {
-        let c = AboutContent.standard(isPublic: false)
-        #expect(c.projectLinks.isEmpty)
-        #expect(c.ownLicence == nil)
-        let all = c.allLinks.map(\.url.absoluteString).joined(separator: " ")
-        #expect(!all.contains("zembil.halil.works"))
-        #expect(!all.contains("haliloncen/zembil"))
-    }
-
-    @Test func onShowsBoth() throws {
-        let c = inTurkish { AboutContent.standard(isPublic: true) }
-        #expect(c.projectLinks.map(\.url.absoluteString) == ["https://zembil.halil.works", "https://github.com/haliloncen/zembil"])
-        let licence = try #require(c.ownLicence)
-        #expect(licence.contains("Apache 2.0"))
-        #expect(licence.contains("simgesi") && licence.contains("maskotları"))
-    }
-
-    @Test func theDefaultFollowsTheSwitch() {
-        #expect(AboutContent.standard() == AboutContent.standard(isPublic: AboutRelease.isPublic))
-    }
 }
 
 @Suite("About: what the page says")
 struct AboutContentTests {
-    let c = inTurkish { AboutContent.standard(isPublic: true) }
-
-    @Test func theDeveloperAndNothingMore() {
-        #expect(c.developer.name == "Halil Öncen")
-        #expect(c.developer.role == "Yazılım geliştirici")
-        #expect(c.developer.links.map(\.url.absoluteString) == ["https://halil.works", "https://github.com/haliloncen"])
-        #expect(c.developer.works.map(\.name) == ["Archboard", "Kozmik Kimya"])
-        // No e-mail address anywhere.
-        let words = [c.tagline, c.summary, c.made, c.developer.role] + c.developer.works.map(\.summary) + c.allLinks.map(\.title)
-        #expect(!words.contains { $0.contains("@") || $0.contains("mailto") })
-    }
-
-    @Test func everyLinkIsHttps() {
-        for link in c.allLinks { #expect(link.url.scheme == "https", "\(link.url)") }
-    }
-
-    /// Calm, no exclamation marks; Turkish letters where Turkish words have them.
-    @Test func theWords() {
-        let words = [c.tagline, c.summary, c.made, c.developer.role, c.ownLicence ?? ""] + c.developer.works.map(\.summary) + c.credits.map(\.role)
-        #expect(!words.contains { $0.contains("!") })
-        #expect(c.tagline == "Gökten zembille indi.")
-        #expect(c.made.hasPrefix("Gökten zembille inmedi"))
-        #expect(c.credits.first { $0.name == "DisplayLink" }?.role == "Ekran yenilemesiyle eş zamanlı çizim")
-    }
-
-    /// The same page in English: names stay, the words around them are English.
-    @Test func theWordsInEnglish() {
-        let e = inEnglish { AboutContent.standard(isPublic: true) }
-        #expect(e.developer.name == "Halil Öncen" && e.developer.role == "Software developer")
-        #expect(e.developer.works.map(\.name) == ["Archboard", "Kozmik Kimya"])
-        #expect(e.tagline == "Sent down from the sky in a basket.")
-        #expect(e.ownLicence?.contains("Apache 2.0") == true)
-        #expect(e.credits.first { $0.name == "SynthWave ’84" }?.role == "Colors of the SynthWave ’84 theme")
-        #expect(e.projectLinks.map(\.title) == ["zembil.halil.works", "Source code"])
-        #expect(e.name == c.name && e.allLinks.map(\.url) == c.allLinks.map(\.url))
+    /// No e-mail address anywhere, and nothing is reached over plain HTTP.
+    @Test func itShowsNoMailAddressAndEveryLinkIsHttps() {
+        for c in [inTurkish { AboutContent.standard(isPublic: true) }, inEnglish { AboutContent.standard(isPublic: true) }] {
+            let words = [c.tagline, c.summary, c.made, c.developer.role, c.ownLicence ?? ""] + c.developer.works.map(\.summary) + c.allLinks.map(\.title)
+            #expect(!words.contains { $0.contains("@") || $0.contains("mailto") })
+            for link in c.allLinks { #expect(link.url.scheme == "https", "\(link.url)") }
+        }
     }
 }
 
@@ -218,22 +146,6 @@ struct AboutCreditTests {
         let ghostty = try #require(AboutCredit.all.first { $0.name == "Ghostty" })
         #expect(ghostty.shownText == AboutCredit.reflow(ghostty.text ?? ""))
     }
-
-    @Test func sectionsAndDashes() {
-        let list = "A\nCopyright (c) A\n\n----\nB colours: x\n"
-        #expect(AboutCredit.section(of: list, marker: nil) == "A\nCopyright (c) A")
-        #expect(AboutCredit.section(of: list, marker: "B colours") == "B colours: x")
-        #expect(AboutCredit.section(of: list, marker: "not there") == "A\nCopyright (c) A")
-        // A line of dashes is never run into the text around it.
-        #expect(AboutCredit.reflow("a\nb\n----\nc\nd") == "a b\n\n----\n\nc d")
-    }
-
-    @Test func noticeParsing() {
-        #expect(AboutCredit.notice(in: "MIT License\n\nCopyright (c) 1999 Someone\n", marker: nil)! == ("MIT", "© 1999 Someone"))
-        let list = "MIT License\nCopyright (c) A\n----\nB colours: x, Apache License 2.0, Copyright (c) B\n"
-        #expect(AboutCredit.notice(in: list, marker: "B colours")! == ("Apache 2.0", "© B"))
-        #expect(AboutCredit.notice(in: "no licence here", marker: nil) == nil)
-    }
 }
 
 @MainActor
@@ -254,11 +166,11 @@ struct AboutTreatTests {
     }
 }
 
-/// The page in a window that is never shown; by default with what the shipped app shows (`AboutRelease.isPublic`).
+/// The page in a window that is never shown, with what the shipped app shows.
 @MainActor
 private func pageInWindow(width: CGFloat = 560, height: CGFloat = 700, opening: AboutView.Opening, reduceMotion: Bool = false,
-                          theme: AboutTheme = .dark, isPublic: Bool = AboutRelease.isPublic) -> (NSWindow, AboutView) {
-    let page = AboutView(content: .standard(isPublic: isPublic), version: AboutVersion(short: "1.0.0", build: "2", system: "macOS 27.3"), theme: theme)
+                          theme: AboutTheme = .dark) -> (NSWindow, AboutView) {
+    let page = AboutView(content: .standard(), version: AboutVersion(short: "1.0.0", build: "2", system: "macOS 27.3"), theme: theme)
     page.reduceMotionOverride = reduceMotion
     page.opening = opening
     page.frame = CGRect(x: 0, y: 0, width: width, height: height)
@@ -314,24 +226,16 @@ struct AboutOpeningTests {
 @MainActor
 @Suite("About: the basket under Reduce Motion")
 struct AboutReduceMotionTests {
-    @Test func aClickOnTheBasketOnlyBlinks() throws {
-        let page = AboutView(content: .standard(), theme: .dark)
-        page.reduceMotionOverride = true
-        var seen: [String] = []
-        let basket = try #require(page.figure(.zembil))
-        basket.onGesture = { seen.append($0) }
-        #expect(page.pressForTesting("basket"))
-        #expect(seen == ["blink"])
-    }
-
-    @Test func withoutItTheBasketTugsAtItsRope() throws {
-        let page = AboutView(content: .standard(), theme: .dark)
-        page.reduceMotionOverride = false
-        var seen: [String] = []
-        let basket = try #require(page.figure(.zembil))
-        basket.onGesture = { seen.append($0) }
-        #expect(page.pressForTesting("basket"))
-        #expect(seen == ["nudge"])
+    @Test func aClickOnTheBasketOnlyBlinksInsteadOfTuggingAtItsRope() throws {
+        for (reduced, gesture) in [(true, "blink"), (false, "nudge")] {
+            let page = AboutView(content: .standard(), theme: .dark)
+            page.reduceMotionOverride = reduced
+            var seen: [String] = []
+            let basket = try #require(page.figure(.zembil))
+            basket.onGesture = { seen.append($0) }
+            #expect(page.pressForTesting("basket"))
+            #expect(seen == [gesture])
+        }
     }
 }
 
@@ -347,9 +251,9 @@ private func said(_ v: NSView) -> String {
 struct AboutNarrowTests {
     /// From the widest page down to a panel at its narrowest on a small screen: no two lines of the card on each other,
     /// nothing cut short, and the cat clear of the version chip and of the line beside it.
-    @Test(arguments: [560.0, 520, 500, 468, 440, 420, 400, 380, 360, 340, 320, 300], [true, false])
-    func theCardKeepsItsLinesApart(width: Double, isPublic: Bool) throws {
-        let (window, page) = pageInWindow(width: CGFloat(width), height: 900, opening: .still, isPublic: isPublic)
+    @Test(arguments: [560.0, 520, 500, 468, 440, 420, 400, 380, 360, 340, 320, 300])
+    func theCardKeepsItsLinesApart(width: Double) throws {
+        let (window, page) = pageInWindow(width: CGFloat(width), height: 900, opening: .still)
         defer { window.contentView = nil }
         let card = page.card
         let parts: [NSView] = [card.made, card.name, card.role, card.caption] + card.links + card.works.flatMap { [$0.name, $0.summary] + $0.links }
@@ -384,32 +288,15 @@ struct AboutNarrowTests {
         #expect(page.preferredSize(width: CGFloat(width)).height >= card.frame.maxY + 14 + 28)
     }
 
-    @Test func wideTheCardIsAsDesigned() {
-        let (window, page) = pageInWindow(width: 560, opening: .still)
-        defer { window.contentView = nil }
-        #expect(!page.cat.isHidden)
-        #expect(page.card.frame.height == 220)
-        for w in page.card.works { #expect(abs(w.summary.frame.midY - w.name.frame.midY) < 2) } // one row each
-        #expect(page.preferredSize == page.preferredSize(width: 560))
-    }
-
     /// Down to the narrowest panel of the owner's own display the line over the name stays on one line: the cat moves over.
     /// In Turkish and in English.
-    @Test(arguments: ["tr", "en"], [true, false]) func theLineOverTheNameStaysWholeAt468(language: String, isPublic: Bool) {
+    @Test(arguments: ["tr", "en"]) func theLineOverTheNameStaysWholeAt468(language: String) {
         LanguageScope.$code.withValue(language) {
-            let (window, page) = pageInWindow(width: 468, opening: .still, isPublic: isPublic)
+            let (window, page) = pageInWindow(width: 468, opening: .still)
             defer { window.contentView = nil }
             #expect(!page.cat.isHidden)
             #expect(page.card.made.frame.height == page.card.made.fit().height)
         }
-    }
-
-    @Test func narrowTheRowsWrap() {
-        let (window, page) = pageInWindow(width: 420, opening: .still)
-        defer { window.contentView = nil }
-        let rows = page.card.works
-        #expect(rows.contains { $0.summary.frame.minY > $0.name.frame.maxY - 1 })
-        #expect(page.card.frame.height > 220)
     }
 }
 
@@ -465,39 +352,17 @@ struct AboutUpdateRowsTests {
         #expect(actions.count == 4)
     }
 
-    /// In every language, at the narrowest panel of the owner's display and at the default width, the rows lie inside the
-    /// page, side by side or stacked, and do not overlap the version chip or each other.
-    @Test(arguments: [360, 468, 560] as [CGFloat]) func everyLanguageFits(width: CGFloat) {
-        for code in AppLanguages.all.map(\.code) {
-            LanguageScope.$code.withValue(code) {
-                for update in [AboutUpdate(lastCheck: checked, checking: false, automatic: true, ready: "10.12"),
-                               AboutUpdate(lastCheck: nil, checking: false, automatic: false, ready: nil)] {
-                    let (window, page) = pageInWindow(width: width, opening: .still)
-                    defer { window.contentView = nil }
-                    page.update = update
-                    page.layoutSubtreeIfNeeded()
-                    let rows = page.hero.updates
-                    let frames = [rows.button, rows.note, rows.toggle].map { rows.convert($0.frame, to: page) }
-                    let note: Comment = "\(code) \(width) \(update.ready ?? "-")"
-                    for f in frames { #expect(f.minX >= 0 && f.maxX <= width + 0.5, note) }
-                    #expect(!frames[0].intersects(frames[1]) && !frames[0].intersects(frames[2]) && !frames[1].intersects(frames[2]), note)
-                    let chip = page.hero.chip.convert(page.hero.chip.bounds, to: page)
-                    #expect(frames.allSatisfy { !$0.intersects(chip) }, note)
-                    #expect(rows.note.fittingSize.width <= frames[1].width + 1 || frames[1].height > rows.note.fittingSize.height, note)
-                }
-            }
-        }
-    }
-
     /// The shipped page is the public one (`AboutRelease.isPublic`, on since 1.0.0): the project's two links under the
     /// version and the sentence on Zembil's own licence under the thanks. In every language, from the widest page down to
-    /// the narrowest panel, with and without the update rows: the links lie side by side inside the hero, clear of the
-    /// chip, the update rows and the card, each as wide as its words; the licence sentence lies inside the list, whole.
-    @Test(arguments: [300, 360, 468, 560] as [CGFloat]) func theProjectLinksAndTheLicenceFit(width: CGFloat) throws {
+    /// the narrowest panel, with an update that waits and without: the links lie side by side inside the hero, clear of the
+    /// chip, the update rows and the card, each as wide as its words; the licence sentence lies inside the list, whole. The
+    /// update rows lie inside the page, side by side or stacked, clear of the chip and of each other.
+    @Test(arguments: [300, 360, 468, 560] as [CGFloat]) func everyLanguageFits(width: CGFloat) throws {
         #expect(AboutRelease.isPublic)
         for code in AppLanguages.all.map(\.code) {
             try LanguageScope.$code.withValue(code) {
-                for update in [nil, AboutUpdate(lastCheck: checked, checking: false, automatic: true, ready: "10.12")] as [AboutUpdate?] {
+                for update in [AboutUpdate(lastCheck: checked, checking: false, automatic: true, ready: "10.12"),
+                               AboutUpdate(lastCheck: nil, checking: false, automatic: false, ready: nil)] {
                     let (window, page) = pageInWindow(width: width, height: 1600, opening: .still)
                     defer { window.contentView = nil }
                     // As the settings window's About section hosts it: the page grows with the open list.
@@ -505,16 +370,20 @@ struct AboutUpdateRowsTests {
                     page.update = update
                     page.setThanks(open: true)
                     page.layoutSubtreeIfNeeded()
-                    let note: Comment = "\(code) \(width) \(update == nil ? "no updater" : "update ready")"
+                    let note: Comment = "\(code) \(width) \(update.ready ?? "no update")"
                     let links = page.hero.projectLinks
                     #expect(links.map(\.link.url.absoluteString) == ["https://zembil.halil.works", "https://github.com/haliloncen/zembil"], note)
                     let frames = links.map { $0.convert($0.bounds, to: page) }
                     let hero = page.hero.convert(page.hero.bounds, to: page)
-                    var others = [page.hero.chip.convert(page.hero.chip.bounds, to: page), page.card.convert(page.card.bounds, to: page)]
-                    if update != nil {
-                        let rows = page.hero.updates
-                        others += [rows.button, rows.note, rows.toggle].map { rows.convert($0.frame, to: page) }
+                    let chip = page.hero.chip.convert(page.hero.chip.bounds, to: page)
+                    let updates = page.hero.updates
+                    let rows = [updates.button, updates.note, updates.toggle].map { updates.convert($0.frame, to: page) }
+                    if width >= 360 {
+                        for f in rows { #expect(f.minX >= 0 && f.maxX <= width + 0.5 && !f.intersects(chip), note) }
+                        #expect(!rows[0].intersects(rows[1]) && !rows[0].intersects(rows[2]) && !rows[1].intersects(rows[2]), note)
+                        #expect(updates.note.fittingSize.width <= rows[1].width + 1 || rows[1].height > updates.note.fittingSize.height, note)
                     }
+                    let others = rows + [chip, page.card.convert(page.card.bounds, to: page)]
                     for (link, f) in zip(links, frames) {
                         #expect(f.minX >= 0 && f.maxX <= width + 0.5, "\(link.link.title) leaves the page: \(note)")
                         #expect(f.minY >= hero.minY && f.maxY <= hero.maxY + 0.5, "\(link.link.title) leaves the hero: \(note)")

@@ -41,7 +41,7 @@ Um agente está sempre num destes estados:
 
 Você vê o estado em três lugares:
 
-- **Na aba.** Com o título da aba em **Automático** (Ajustes → **Aparência**), a aba ganha o nome do agente, por exemplo "Claude Code · Fix login".
+- **Na aba.** Com o título da aba em **Automático** (Ajustes → **Aparência**), a aba diz qual é o assunto da sessão, por exemplo "Fix the login form", ao lado da marca do agente. O próprio Claude Code encontra esse assunto na sua conversa; se você der um nome à sessão com `/rename`, é ele que aparece. Enquanto não há um assunto, a aba diz "Claude Code".
 - **No entalhe**, enquanto o painel está oculto. A ilha mostra a marca do agente e o que ele está fazendo. Aponte para a ilha para ver todas as abas em que algo está acontecendo. Mais em [O entalhe e os mascotes](/docs/notch/).
 - **Na barra de menus.** O item do Zembil na barra de menus assume a marca da aba que mais precisa de você. Clique nele para ver cada aba com o estado ao lado, como **em execução**, **aguardando você** ou **concluído**.
 

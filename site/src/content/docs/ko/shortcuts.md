@@ -89,12 +89,14 @@ Zembil의 키는 패널이 내려와 키보드를 받고 있을 때 동작합니
 
 | 키 | 하는 일 |
 |---|---|
-| <kbd>Space</kbd> 또는 <kbd>Esc</kbd> | 카드 닫기 |
+| <kbd>Space</kbd> 또는 <kbd>Esc</kbd> | 카드 닫기(비디오나 오디오에서는 <kbd>Space</kbd>가 재생과 일시 정지) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | 비디오나 오디오: 재생과 일시 정지, 5초 이동, 음소거 |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | 스크롤 |
 | <kbd>⌘</kbd><kbd>F</kbd> | 찾기 |
 | <kbd>⌥</kbd><kbd>Z</kbd> | 긴 줄 바꿈 켜기/끄기 |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | 복사, 모두 선택 |
 | <kbd>⌘</kbd><kbd>O</kbd> | 파일을 편집기에서 열기 |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | 파일을 Finder에서 보기 |
 | <kbd>⌘</kbd><kbd>W</kbd> | 카드 닫기(다른 무엇보다 먼저) |
 | <kbd>⌘</kbd><kbd>S</kbd> | 편집하는 중: 저장 |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | 편집하는 중: 실행 취소, 실행 복귀 |

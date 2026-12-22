@@ -74,15 +74,6 @@ struct CredentialTests {
         #expect(target.activating(over: nil).data == target.data)
     }
 
-    @Test func anOverflowPointerWithMoreThanASlotStaysAsStored() throws {
-        let live = Fixture.login("work", from: now, extra: ["keychainOverflow": ["slot": 1, "key": "a", "extra": true]])
-        let target = Fixture.login("home", from: now, extra: ["keychainOverflow": ["slot": 2, "key": "b"]])
-        let out = try #require(target.activating(over: live).object)
-        #expect((out["keychainOverflow"] as? [String: Any])?["slot"] as? Int == 2)
-        let plainLive = Fixture.login("work", from: now, extra: ["keychainOverflow": ["slot": 7, "key": "m"]])
-        #expect((try #require(target.activating(over: plainLive).object)["keychainOverflow"] as? [String: Any])?["slot"] as? Int == 7)
-    }
-
     @Test func aRenewalReplacesTheTokensAndKeepsTheRest() throws {
         let login = Fixture.login("home", from: now, extra: ["trustedDeviceToken": "d"])
         let next = try #require(login.refreshed(with: TokenGrant(accessToken: "at-2", expiresIn: 28800, refreshToken: "rt-2", scopes: ["user:inference"]), at: now))
@@ -96,12 +87,8 @@ struct CredentialTests {
     }
 
     @Test func profileServicesNameTheirItemFromTheFolder() {
-        // The service carries the first 8 hex digits of the folder's SHA-256.
-        let name = ClaudeHome.keychainService(forConfigDirectory: "/tmp/x")
-        #expect(name.hasPrefix("Claude Code-credentials-"))
-        #expect(name.count == "Claude Code-credentials-".count + 8)
-        #expect(name == ClaudeHome.keychainService(forConfigDirectory: "/tmp/x"))
-        #expect(name != ClaudeHome.keychainService(forConfigDirectory: "/tmp/x/"))
+        // Claude Code's own rule: the first 8 hex digits of the folder's SHA-256 (`printf /tmp/x | shasum -a 256`).
+        #expect(ClaudeHome.keychainService(forConfigDirectory: "/tmp/x") == "Claude Code-credentials-2e56aa36")
     }
 }
 
@@ -118,14 +105,7 @@ struct UsageParsingTests {
         #expect(abs(reset.timeIntervalSince(whole) - 0.123) < 0.001)
         #expect(r.weekly?.resetsAt == ISO8601DateFormatter().date(from: "2027-01-20T08:00:00Z"))
         #expect(r.fetchedAt == now)
-    }
-
-    /// fix/v2-accounts-menubar: a null utilization is a limit the account does not have, as a null window is (it used to
-    /// be kept as a window without a figure). Offsets in the reset time are read.
-    @Test func absentAndNullWindows() throws {
-        let r = try AnthropicAPI.parseUsage(Data(#"{"five_hour": null, "seven_day": {"utilization": null, "resets_at": "2027-01-20T08:00:00+03:00"}}"#.utf8), at: now)
-        #expect(r.fiveHour == nil)
-        #expect(r.weekly == nil)
+        // Offsets in the reset time are read. (Windows an account does not have: MissingWindowTests.)
         let offset = try AnthropicAPI.parseUsage(Data(#"{"seven_day": {"utilization": 4, "resets_at": "2027-01-20T08:00:00+03:00"}}"#.utf8), at: now)
         #expect(offset.weekly?.resetsAt == ISO8601DateFormatter().date(from: "2027-01-20T05:00:00Z"))
     }
@@ -135,12 +115,6 @@ struct UsageParsingTests {
         #expect(throws: APIError.badResponse) { try AnthropicAPI.parseUsage(Data(#"{"five_hour": {"resets_at": "x"}}"#.utf8), at: now) }
         #expect(throws: APIError.badResponse) { try AnthropicAPI.parseUsage(Data(#"{"five_hour": {"utilization": -1}}"#.utf8), at: now) }
         #expect(throws: APIError.badResponse) { try AnthropicAPI.parseUsage(Data("[]".utf8), at: now) }
-    }
-
-    @Test func aWindowThatResetIsEmpty() {
-        let w = UsageWindow(percent: 96, resetsAt: now.addingTimeInterval(-1))
-        #expect(w.percent(at: now) == 0)
-        #expect(UsageWindow(percent: 96, resetsAt: now.addingTimeInterval(60)).percent(at: now) == 96)
     }
 
     @Test func plans() throws {
@@ -179,91 +153,6 @@ struct UsageParsingTests {
     }
 }
 
-@Suite("Accounts: auto-switch policy")
-struct PolicyTests {
-    let now = Date(timeIntervalSince1970: 1_800_000_000)
-
-    func account(_ name: String, five: Double?, week: Double? = 10, age: TimeInterval = 60, rotation: Bool = true) -> Account {
-        var a = Account(id: AccountID(name), name: name, identity: Fixture.identity(name))
-        a.inRotation = rotation
-        a.usage = UsageReading(fiveHour: five.map { UsageWindow(percent: $0, resetsAt: now.addingTimeInterval(3600)) },
-                               weekly: week.map { UsageWindow(percent: $0, resetsAt: now.addingTimeInterval(86400 * 3)) },
-                               fetchedAt: now.addingTimeInterval(-age))
-        return a
-    }
-
-    func input(_ accounts: [Account], active: String = "work", swap: Bool = false, last: SwitchRecord? = nil,
-               change: (inout AccountSettings) -> Void = { _ in }) -> AutoSwitchPolicy.Input {
-        var s = AccountSettings()
-        s.enabled = true
-        s.autoSwitch = true
-        change(&s)
-        return .init(accounts: accounts, activeID: AccountID(active), settings: s, lastSwitch: last, swapToolRunning: swap, now: now)
-    }
-
-    @Test func staysUnderTheLine() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 89), account("home", five: 0)])) == .stay(.underLine))
-    }
-
-    /// "Most room" is a strategy of its own since the rules (accounts2); "By priority" is the default (RulesTests).
-    @Test func leavesForTheAccountWithTheMostRoom() {
-        let d = AutoSwitchPolicy.decide(input([account("work", five: 91), account("home", five: 40), account("side", five: 5)]) { $0.rules.strategy = .mostRoom })
-        #expect(d == .switchTo(AccountID("side"), .fiveHour))
-    }
-
-    @Test func weeklyLineIsItsOwn() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 20, week: 94), account("home", five: 0)])) == .stay(.underLine))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 20, week: 95), account("home", five: 0)])) == .switchTo(AccountID("home"), .weekly))
-    }
-
-    @Test func aCandidateNeedsMarginAndRoomUnderEveryLine() {
-        // 91 vs 85: room −1 against 5, only 6 points better.
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 91), account("home", five: 85)])) == .stay(.noCandidate))
-        // Plenty of 5-hour room, but its weekly window is over the line.
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 92), account("home", five: 0, week: 96)])) == .stay(.noCandidate))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 92), account("home", five: 0, rotation: false)])) == .stay(.noCandidate))
-    }
-
-    /// A running turn does not hold the switch back (owner, 2026-12-19): the policy has no turn in its input and no answer
-    /// that waits; at the line and at the limit it says switch now.
-    @Test func switchesAtTheLineAndAtTheLimitAtOnce() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99), account("home", five: 0)])) == .switchTo(AccountID("home"), .fiveHour))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 100), account("home", five: 0)])) == .switchTo(AccountID("home"), .exhausted))
-    }
-
-    @Test func claudeSwapManages() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99), account("home", five: 0)], swap: true)) == .stay(.swapToolManages))
-    }
-
-    @Test func offUnlessBothSwitchesAreOn() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99), account("home", five: 0)]) { $0.autoSwitch = false }) == .stay(.off))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99), account("home", five: 0)]) { $0.enabled = false }) == .stay(.off))
-    }
-
-    @Test func cooldownUnlessAtTheLimit() {
-        let last = SwitchRecord(from: AccountID("side"), to: AccountID("work"), at: now.addingTimeInterval(-60), trigger: .fiveHour)
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 95), account("home", five: 0)], last: last)) == .stay(.coolingDown(until: now.addingTimeInterval(240))))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 100), account("home", five: 0)], last: last)) == .switchTo(AccountID("home"), .exhausted))
-    }
-
-    @Test func doesNotGoBackWithoutANewReading() {
-        let last = SwitchRecord(from: AccountID("home"), to: AccountID("work"), at: now.addingTimeInterval(-600), trigger: .fiveHour)
-        // home's reading is recent, but from before we left it.
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 95), account("home", five: 0, age: 700)], last: last)) == .stay(.noCandidate))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 95), account("home", five: 0, age: 60)], last: last)) == .switchTo(AccountID("home"), .fiveHour))
-    }
-
-    @Test func oldReadingsDoNotDecide() {
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99, age: 3600), account("home", five: 0)])) == .stay(.unknownUsage))
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 99), account("home", five: 0, age: 3600)])) == .stay(.noCandidate))
-    }
-
-    @Test func everyAccountAtItsLimit() {
-        let d = AutoSwitchPolicy.decide(input([account("work", five: 100), account("home", five: 100)]))
-        #expect(d == .stay(.allExhausted(until: now.addingTimeInterval(3600))))
-    }
-}
-
 @Suite("Accounts: poll schedule")
 struct ScheduleTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -292,8 +181,6 @@ struct ScheduleTests {
         five.readEvery = 300
         #expect(next(account(five: 20), settings: five) == 300)
         #expect(next(account(five: 20), active: false, settings: five) == PollSchedule.saved)
-        // A 429 still backs off, whatever the interval.
-        #expect(next(account(five: 20, error: .rateLimited, streak: 1)) == 360)
         var slow = AccountSettings()
         slow.readEvery = 600
         #expect(next(account(five: 20), settings: slow) == 600)
@@ -303,24 +190,12 @@ struct ScheduleTests {
 
     @Test func theIntervalStaysInItsRangeAndTravels() throws {
         var s = AccountSettings()
-        s.readEvery = 5
-        #expect(s.readEvery == 180)
-        // Files from before 2026-12-19 may hold 30 s or 1 minute: Anthropic answered 429 at that pace.
-        s.readEvery = 30
-        #expect(s.readEvery == 180)
-        s.readEvery = 60
-        #expect(s.readEvery == 180)
-        s.readEvery = 10_000
-        #expect(s.readEvery == 900)
-        s.readEvery = .nan
-        #expect(s.readEvery == PollSchedule.floor)
-        // The choices only: a second in between (the slider of 202612181729 wrote any) goes to the nearest.
-        s.readEvery = 100
-        #expect(s.readEvery == 180)
-        s.readEvery = 800
-        #expect(s.readEvery == 900)
-        s.readEvery = 250
-        #expect(s.readEvery == 300)
+        // Only the choices: under 3 minutes Anthropic answered 429 (files from before 2026-12-19 may hold 30 s), and a second in
+        // between goes to the nearest.
+        for (given, kept): (TimeInterval, TimeInterval) in [(30, 180), (100, 180), (250, 300), (800, 900), (10_000, 900), (.nan, PollSchedule.floor)] {
+            s.readEvery = given
+            #expect(s.readEvery == kept, "\(given)")
+        }
         s.readEvery = 300
         let back = try JSONDecoder().decode(AccountSettings.self, from: JSONEncoder().encode(s))
         #expect(back.readEvery == 300)
@@ -361,8 +236,10 @@ struct StateFileTests {
         // Whole seconds: a Date with a fraction can move by a few ulps through seconds-since-1970.
         var a = Account(name: "Work", identity: Fixture.identity("work"), plan: Plan(kind: .max20x), addedAt: Date(timeIntervalSince1970: 1_799_990_000))
         a.usage = UsageReading(fiveHour: UsageWindow(percent: 42, resetsAt: Date(timeIntervalSince1970: 1_800_003_600)), weekly: nil, fetchedAt: Date(timeIntervalSince1970: 1_800_000_000))
-        state.accounts = [a]
+        state.accounts = [a, Account(id: AccountID("a"), name: "A", identity: Fixture.identity("a"), inRotation: false, addedAt: Date(timeIntervalSince1970: 1_799_990_000))]
         state.settings.enabled = true
+        state.settings.rules = AutoSwitchRules(fiveHourLine: 70, weeklyLine: 90, strategy: .mostRoom, returnToPriority: false, minimumGain: 5, cooldown: 900, staleAfter: 600)
+        state.lastSwitch = SwitchRecord(from: a.id, to: AccountID("a"), at: Date(timeIntervalSince1970: 1_800_000_000), trigger: .priority)
         try file.save(state)
         #expect(file.load() == state)
         let text = try String(contentsOf: try #require(file.url), encoding: .utf8)

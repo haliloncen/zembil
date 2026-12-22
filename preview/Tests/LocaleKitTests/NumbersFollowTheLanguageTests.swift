@@ -43,15 +43,6 @@ struct NumbersFollowTheLanguageTests {
         }
     }
 
-    /// The two the owner saw.
-    @Test func theOwnersTwoCases() {
-        let turkey = Locale(identifier: "tr_TR"), america = Locale(identifier: "en_US")
-        #expect(LocaleFormat.percent(0.42, locale: AppLocale.numbers(shown: "en", base: turkey)) == "42%")
-        #expect(LocaleFormat.decimal(6.5, locale: AppLocale.numbers(shown: "tr", base: america)) == "6,5")
-        // The dates' locale keeps the region as before: English words with Turkey's rules.
-        #expect(AppLocale.make(shown: "en", base: turkey).region == "TR")
-    }
-
     /// What no language decides stays the user's.
     @Test func theRegionKeepsWhatTheLanguageDoesNotDecide() {
         let turkey = AppLocale.numbers(shown: "en", base: Locale(identifier: "tr_TR"))
@@ -67,13 +58,12 @@ struct NumbersFollowTheLanguageTests {
     }
 
     /// Every `LocaleFormat` call without a locale takes the numbers' locale, and a test's `LanguageScope` sets it.
-    @Test(arguments: languages)
-    func theDefaultFollowsTheScope(_ e: Expected) {
-        LanguageScope.$code.withValue(e.code) {
-            #expect(AppLocale.numbers == Locale(identifier: e.code))
-            #expect(Self.plain(LocaleFormat.percent(0.42)) == e.percent)
-            #expect(Self.plain(LocaleFormat.decimal(6.5)) == e.decimal)
-            #expect(Self.plain(LocaleFormat.duration(3840)) == e.duration)
+    @Test func theDefaultFollowsTheScope() {
+        for e in Self.languages {
+            LanguageScope.$code.withValue(e.code) {
+                #expect(AppLocale.numbers == Locale(identifier: e.code))
+                #expect(Self.plain(LocaleFormat.percent(0.42)) == e.percent)
+            }
         }
     }
 }

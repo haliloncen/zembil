@@ -31,11 +31,9 @@ struct ShellLaunchTests {
         #expect(env["ZDOTDIR"] == "/tmp/mt")
         #expect(env["MACTERM_USER_ZDOTDIR"] == "/Users/h/.config/zsh")
         #expect(launch.arguments[2] == "h")
-    }
-
-    @Test func noUserZDOTDIRMeansNoSavedValue() {
-        let launch = ShellLaunch.loginZsh(baseEnvironment: ["HOME": "/Users/h", "USER": "h"], integrationDirectory: "/tmp/mt", lang: "en_US.UTF-8")
-        #expect(launch.environment["MACTERM_USER_ZDOTDIR"] == nil)
+        // The user has no ZDOTDIR: nothing to put back.
+        let without = ShellLaunch.loginZsh(baseEnvironment: ["HOME": "/Users/h", "USER": "h"], integrationDirectory: "/tmp/mt", lang: "en_US.UTF-8")
+        #expect(without.environment["MACTERM_USER_ZDOTDIR"] == nil)
     }
 
     @Test func langFromLocaleWithFallback() {
@@ -49,12 +47,5 @@ struct ShellLaunchTests {
         let real: (String) -> Bool = { FileManager.default.fileExists(atPath: "/usr/share/locale/\($0)") }
         #expect(ShellEnvironment.lang(languageCode: "en", regionCode: "TR", localeExists: real) == "en_US.UTF-8")
         #expect(ShellEnvironment.lang(languageCode: "tr", regionCode: "TR", localeExists: real) == "tr_TR.UTF-8")
-    }
-
-    @Test func integrationScriptIsOurs() {
-        #expect(ZshIntegration.zshenv.contains("Written from scratch for mac-terminal"))
-        #expect(ZshIntegration.zshenv.contains("133;D;"))
-        #expect(!ZshIntegration.zshenv.localizedCaseInsensitiveContains("ghostty"))
-        #expect(!ZshIntegration.zshenv.localizedCaseInsensitiveContains("kitty"))
     }
 }

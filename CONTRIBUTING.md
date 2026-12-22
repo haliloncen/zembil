@@ -14,11 +14,12 @@ Thank you for helping. Zembil is a small project with one maintainer, so a short
 
 1. Fork, create a branch, make the change. [docs/development.md](docs/development.md) shows how to build and test.
 2. Keep the gates green, the same ones CI runs ([docs/ci.md](docs/ci.md)):
-   - `cd preview && swift build --build-tests && swift test --skip-build --skip '^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'` (the skip list of CI, docs/ci.md)
+   - `cd preview && scripts/test.sh`, the command CI runs
    - `python3 preview/scripts/l10n-scan.py --summary` reports a total of 0: every string a user sees is localised;
    - for the website: `cd site && npm ci && npm run check:i18n && npm run build && npm test`.
 3. Add or update tests with the change. A test is never loosened to make it pass; if one fails only in your setup, say so
-   in the pull request.
+   in the pull request. A test waits until what it expects is there, never for a fixed time (`Tests/TestWaits`), and one
+   test per behaviour is enough.
 4. Describe what changed and why, and how you checked it.
 
 ## Ground rules

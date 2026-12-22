@@ -1,8 +1,8 @@
 # CI/CD
 
 How Zembil is built, tested and released on GitHub: three workflows in `.github/workflows/`, a few small scripts in
-`preview/scripts/ci/`, and the one-time setup the owner does by hand. Nothing here has run on GitHub yet: the repository
-`haliloncen/zembil` does not exist. Everything was checked locally (see "Checked locally" at the end).
+`preview/scripts/ci/`, and the one-time setup the owner does by hand. All of it has run on GitHub since 1.0.0
+(2026-12-19); what was checked locally before that is at the end ("Checked locally").
 
 Distribution: a notarized DMG on GitHub Releases, the Homebrew cask `haliloncen/tap/zembil`, and in-app updates through
 Sparkle from `https://zembil.halil.works/appcast.xml`. Updates and the local release script: `docs/v2/updates.md`.
@@ -11,7 +11,9 @@ Sparkle from `https://zembil.halil.works/appcast.xml`. Updates and the local rel
 
 ```
 pull request / push to main ──► ci.yml
-    swift       (macOS, xcode-27)  Fira Code + build + tests + script tests + bundle + release-script dry runs
+    swift-parts (macOS, xcode-27)  two machines at once: one builds and runs the tests, one runs the script tests,
+                                   builds the app and does the release scripts' dry runs
+    swift       (ubuntu)           "Swift package": both passed
     l10n        (ubuntu)           l10n-scan.py must report 0
     site        (ubuntu)           npm ci, check:i18n, build, npm test
     actionlint  (ubuntu)           actionlint (+ shellcheck on every run block), shellcheck preview/scripts/ci/*.sh
@@ -46,25 +48,52 @@ older run (`concurrency`), runs on `main` always finish.
 
 | Job (check name) | Runner | What |
 |---|---|---|
-| `swift` (Swift package) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), Fira Code 6.2 (a checksum-pinned download, below), SwiftPM dependency cache, `swift build --build-tests --force-resolved-versions`, the tests below, `python3 -m unittest discover -s scripts/tests`, `CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh` + `codesign --verify --strict --deep`, dry runs of the release scripts |
+| `swift-parts` (Swift (tests)) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), SwiftPM dependency cache, Fira Code 6.2 (a checksum-pinned download, below), `swift build --build-tests --force-resolved-versions`, `scripts/test.sh --no-build` |
+| `swift-parts` (Swift (app)) | the same | Toolchain check, cache, `python3 -m unittest discover -s scripts/tests`, `CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh` + `codesign --verify --strict --deep`, dry runs of the release scripts |
+| `swift` (Swift package) | ubuntu | Fails unless both parts passed. The branch rules ask for this name, so the parts can change without them |
 | `l10n` (Language scan) | ubuntu | `l10n-scan.py --summary`; fails unless the `total` row says 0 (the script itself always exits 0) |
 | `site` (Website) | ubuntu | Node 24, `npm ci`, `npm run check:i18n`, `npm run build` (`astro build` and the size report of `scripts/size.mjs`), `npm test` |
 | `actionlint` (Workflows) | ubuntu | actionlint 1.7.12 downloaded with a pinned SHA-256, run over all workflows (it runs shellcheck on every `run:` block); `shellcheck preview/scripts/ci/*.sh` |
 
-**Which Swift tests run.** `swift test --skip-build --skip "$SWIFT_TEST_SKIP"` with
-`SWIFT_TEST_SKIP='^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'`:
-everything except that short skip list, so a test target added later runs in CI without anyone listing it. On
-`release/1.0.0` (2026-12-19) that is 2027 of the 2042 tests `swift test list` names, in all 30 test targets.
+**How long it takes.** On 2026-12-22 one machine needed 34 minutes: 5 to build, 24 for the tests, 4 for the app. Three
+things changed that day. The tests run side by side: `scripts/test.sh` starts every test target as a process of its own.
+Inside a process they run one after the other: a process has one main thread, nearly every test needs it, and hundreds of
+tests at once only kept each other waiting (more time in all, and waits that ran out). They no longer wait fixed times.
+And 2,235 tests became 1,801: what another test already proved, what repeated a constant or a translated word, and what
+tested a helper or somebody else's program is gone, and a surface is laid out in all 20 languages by one test, not by
+several (design notes in `docs/v2/` may still name a removed test). On an M3 Max all targets took 231 s side by side
+before and take 90 s now; at background priority on its efficiency cores, four at a time (`--slow`, a stand-in for a small
+machine), 936 s.
 
-- The four baseline suites of `SmartBenchTests` (11 tests: `TodayTests`, `FolderBenchTests`, `HoverBenchTests`,
-  `SmartViewTests`) run the real terminal engine against live `htop` (Homebrew), `vim` and `less` and compare the
-  screen byte for byte with baselines recorded on the owner's Mac. Another htop version, terminal size or GPU changes
-  the bytes, not the code (the htop column shift of 2026-12-18 was exactly that). They stay a local gate:
-  `swift test --filter SmartBenchTests`. The target's other suites (`ImagePasteTests`, `HoverHintTests`,
-  `PaneChromeClaimTests`, `PopupBenchTests`, 32 tests) replay recorded bytes with no outside program and run in CI; the
-  first version of this list skipped the whole target, which would have hidden `ImagePasteTests` (added later) too.
+**How a test waits.** The runner is several times slower than a Mac on a desk, and four rounds fell on that alone. So no
+test waits a time for something it expects: it waits until it is there (`until` and `runLoopUntil`, `Tests/TestWaits`).
+The limit is a minute and at least 500 looks, which only something that hangs ever takes. A fixed sleep is only for
+proving that something does *not* happen, after the thing before it has been seen. A window that was just made is measured
+once the run loop has nothing left to do (`settleNew`). What is only true within a time of the product's (a card that
+stays open for half a second) is judged only if that time was not over yet. Before a push: `scripts/test.sh`, then
+`scripts/test.sh --no-build --slow`.
+
+**Which Swift tests run.** `scripts/test.sh` finds the targets itself (`Tests/*Tests`), so one added later runs without
+anyone listing it, and a target that runs no test fails. Not on the runner:
+
+- What measures speed (`.enabled(if: measuresSpeed)`: a look under the pointer below 3 ms, a large PDF without a pause, …).
+  There it would measure the runner. `scripts/test.sh --mac` runs them on the owner's Mac before a release.
+- Three suites of `SmartBenchTests` (`SmartViewTests`, `FolderBenchTests`, `HoverBenchTests`): the real terminal engine
+  against live `htop` (Homebrew), `vim` and `less`, compared byte for byte with a recording made on the owner's Mac. Another
+  htop version, terminal size or GPU changes the bytes, not the code (the htop column shift of 2026-12-18 was exactly that).
+  Also with `--mac`. The target's other suites replay recorded bytes with no outside program and run in CI.
 - `RealKeychainTests` (4 tests) write throwaway items into the real login keychain. On a runner that keychain may be
   locked or ask for a password; the same code runs against `MemoryKeychain` in the other AccountKit suites.
+- `SmartCardKitTests/RealPlayerTests` (1 test) skips itself where the environment has `CI`: the real AVPlayer plays a
+  two-second silent film and the test waits for its clock to move. Whether that clock can be trusted on a hosted VM without
+  a sound output has not been measured. The rest of the film card runs in CI with a fake player.
+- `SmartCardKitTests/PageTests.outOfSightAFilmInThePageStops` (1 test) skips itself where the environment has `CI`, for the
+  same reason: a film in a web page has to play before it can be stopped. The other page tests start WebKit's processes and
+  run in CI. A page is clicked only once the card shows it: "loaded", as the page's own scripts see it, comes a moment
+  earlier, and on the runner that moment was long enough for a click to miss.
+- `SmartCardKitTests/PDFTests` runs whole. PDFKit itself does not tell its delegate of every link clicked on the runner
+  (1537, macOS 27.0.1; two rounds of 2026-12-22 fell on it), which people on that macOS would meet too, so the card takes
+  these clicks itself (docs/v2/smartcard.md, "PDF and web pages").
 - Everything else is logic, AppKit off screen, or the real engine off screen: windows at x −30000 or never ordered in,
   events sent to the test's own windows (never posted with CGEvent), sounds to a fake player, private named pasteboards,
   temporary folders, the Sparkle probe in its own defaults domain, a loopback HTTP server for the development feed. No
@@ -75,9 +104,9 @@ everything except that short skip list, so a test target added later runs in CI 
   limitation of Apple's Virtualization Framework", source 8); its paravirtual GPU offers Metal, not Metal Performance
   Shaders. Not yet proven by a hosted run of this suite (see "What still blocks").
 - **Fira Code.** `EngineKitTests.GlyphFitRenderTests` draw the owner's terminal font and require it (`try
-  #require(offeredHere.contains("Fira Code"))` in `ownersWorkflowBar`, `scriptsKeepTheirFonts`, `takeoverIsVisible`,
-  `emojiStayColour`): without it 7 test cases fail. The hosted image installs no font (runner-images
-  `toolset-xcode-27.json`: `cask_packages` is empty), so the `swift` job installs Fira Code 6.2 first: the release zip
+  #require(offeredHere.contains("Fira Code"))` in `ownersWorkflowBar`, `scriptsKeepTheirFonts`,
+  `emojiStayColour`): without it they fail. The hosted image installs no font (runner-images
+  `toolset-xcode-27.json`: `cask_packages` is empty), so the tests' machine installs Fira Code 6.2 first: the release zip
   from `github.com/tonsky/FiraCode`, SHA-256 `0949915b…3e79` pinned in `ci.yml`, its `ttf/*.ttf` into
   `$RUNNER_TEMP/test-fonts`. The Tests step sets `ZEMBIL_TEST_FONTS` to that folder, and `EngineKitTests` registers
   every font file in it for its own process (`CTFontManagerRegisterFontsForURL`, process scope;
@@ -92,8 +121,7 @@ everything except that short skip list, so a test target added later runs in CI 
   `npm test` there means the static, timer and trailer tests. Run the WebKit ones on a Mac after a build:
   `node --test tests/webkit.test.mjs`.
 
-A test that fails only on the runner (the hosted M1 has 3 CPUs and 7 GB, timing tests may feel it) is reported and
-fixed, or moved to the skip list in a reviewed pull request with the reason next to it. Never loosened.
+A test that fails only on the runner (the hosted M1 has 3 CPUs and 7 GB) is reported and fixed, never loosened.
 
 **The hosted runner** (learnt on the first hosted run, 2026-12-19, 7 suites and 1,000+ issues, all of them the tests
 reading the machine; the step "Runner facts" prints these facts on every run):
@@ -102,14 +130,15 @@ reading the machine; the step "Runner facts" prints these facts on every run):
   scrollers: every failing frame, including the half points rounded on its 1x screen, reproduces exactly on a Mac
   with the style set to `.legacy`. The step "Runner facts", a plain process without the test's windows, reports
   `preferredScrollerStyle` overlay there, so the style a process gets is not only the system setting; the tests pin
-  it either way. That exposed a
+  it either way. SwiftUI and AppKit set the Mac's own style again later, on the runner in the first window of a process,
+  so a pinned scroll view refuses any other (`PinnedScrollers`). The runner's style exposed a
   real bug for every Mac with a mouse or "Show scroll bars: Always": the Settings pane's column, centred in its
   scroll view's clip, moved 8.5 pt left of its title whenever a page scrolled (17 pt scroller). Fixed in SettingsKit
   (`SettingsWindowMetrics.columnInset`: the title, page and foot card stand at the same inset, the scroller sits in
   the right margin). The window's layout tests pin the style on the window they make (`pinScrollers`, overlay unless a
-  test asks for legacy) and legacy has explicit twins (`thePaneColumnIsCentred(scrollers:)`,
-  `theColumnStaysPutBesideALegacyScroller`, `accountsStaysPutBesideALegacyScroller`,
-  `theRightMarginHoldsALegacyScroller`). The all-language sweeps run with overlay scrollers; the twins prove the
+  test asks for legacy) and legacy has tests of its own
+  (`theColumnStaysPutBesideALegacyScroller`, `accountsStaysPutBesideALegacyScroller`,
+  `theRightMarginHoldsALegacyScroller`). The all-language sweeps run with overlay scrollers; these prove the
   frames are the same under both.
 - *Reduce Motion and Reduce Transparency are on* (runner-images `configure-system.sh` writes
   `com.apple.universalaccess` `reduceMotion` and `reduceTransparency`). A test about motion or translucency pins the

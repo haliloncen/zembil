@@ -26,7 +26,7 @@ struct WideGeneralSection: View {
 
     static let columnGap: CGFloat = 24
     /// The language's column is never narrower than the surface's: the list hangs from the button at its width, and every
-    /// language's two names fit there (`SettingsLanguageTests.noNameIsCut`).
+    /// language's two names fit there (`SettingsWindowSectionsTests.generalFitsTheFirstSize`).
     static var leastLanguage: CGFloat { SurfaceMetrics.contentWidth }
 
     /// What the right column needs: the button that opens Login Items, whole on its line (it does not wrap), and the

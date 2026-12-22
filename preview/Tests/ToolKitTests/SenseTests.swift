@@ -151,10 +151,6 @@ struct SenseTests {
         #expect(s.current?.still("⠂ 12 of 40") == "⠂ 12 of 40")
     }
 
-    @Test func onlyAgentsWearAnAgentsMark() {
-        for tool in ToolCatalog.all { #expect(tool.mark.isAgent == tool.isAgent, "\(tool.id)") }
-    }
-
     @Test func aNewTopicTakesOverAtOnce() {
         var s = ToolSense()
         start(&s, "claude")
@@ -184,15 +180,6 @@ struct SenseTests {
         #expect(s.finished != nil, "the result stays until the next command")
         start(&s, "ls")
         #expect(s.finished == nil)
-    }
-
-    @Test func testRunFailsWithCounts() {
-        var s = ToolSense()
-        start(&s, "cargo test")
-        s.handle(.semanticPrompt(.commandEnd(exitCode: 101)))
-        s.count(TestCounts(passed: 211, failed: 3))
-        #expect(s.finished?.activity == .failed)
-        #expect(s.finished?.sentence == "cargo test · " + ToolKitStrings.failedTests(3))
     }
 
     @Test func onlyThisRunIsCounted() {

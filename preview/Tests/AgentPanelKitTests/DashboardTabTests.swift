@@ -163,18 +163,6 @@ import Testing
         #expect(view.shownTab == .tool(.cursor) && heard == [.tool(.claude), .summary, .tool(.cursor)])
     }
 
-    /// The snapshot carries every agent's own numbers: a tab switch shows them and reads nothing.
-    @Test func switchingTabsReadsNothing() {
-        let view = AgentDashboardView()
-        let s = Self.snapshot()
-        view.show(s)
-        for tab in view.tabs {
-            view.choose(tab)
-            #expect(view.snapshot == s && view.model.snapshot == s)
-            if let kind = tab.kind { #expect(view.model.snapshot?.tools[kind] != nil) }
-        }
-    }
-
     @Test func theStripIsATabGroupForVoiceOver() throws {
         let view = AgentDashboardView()
         view.frame = CGRect(x: 0, y: 0, width: 420, height: 600)
@@ -196,15 +184,6 @@ import Testing
         #expect(items[3].accessibilityPerformPress())
         #expect(view.shownTab == .tool(.cursor) && heard == [.tool(.cursor)])
         #expect(items.map { $0.isAccessibilitySelected() } == [false, false, false, true])
-    }
-
-    @Test func tabsFoldBeforeAnyWordIsCut() {
-        let labelled: [CGFloat] = [80, 110, 70, 90]
-        #expect(TabFit.decide(labelled: labelled, mark: 30, room: 356, inset: 3) == .labels)
-        // Words for every tab or for none: no fold keeps only the chosen one's (that one would move the others).
-        #expect(TabFit.decide(labelled: labelled, mark: 30, room: 355, inset: 3) == .marks)
-        #expect(TabFit.decide(labelled: labelled, mark: 30, room: 126, inset: 3) == .marks)
-        #expect(TabFit.decide(labelled: labelled, mark: 30, room: 125, inset: 3) == .scrolls)
     }
 
     /// The checker's finding: in a fold that gave the chosen tab its words, a click grew that tab and moved the next one

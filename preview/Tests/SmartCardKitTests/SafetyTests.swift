@@ -18,6 +18,9 @@ extension Rig {
     var disk: String { (try? String(contentsOf: file, encoding: .utf8)) ?? "" }
     var body: CodeBody? { presenter.codeBody }
 
+    /// What was typed or reloaded so far is a step of ⌘Z of its own: the event it belongs to has ended.
+    func endUndoStep() async { await until { presenter.codeView?.undoManager?.groupingLevel == 0 } }
+
     func edit() async {
         await open(keys: true)
         _ = presenter.press("edit")
@@ -48,7 +51,7 @@ struct SaveSafetyTests {
         let r = Rig()
         await r.edit()
         r.type("XYZ")
-        await r.settle()
+        await r.endUndoStep()
         let typed = try #require(r.presenter.codeView?.string)
         #expect(typed.contains("XYZ"))
         #expect(r.presenter.isShowingUnsaved)
@@ -56,6 +59,7 @@ struct SaveSafetyTests {
         let claude = r.disk.replacingOccurrences(of: "const satir38 = 38", with: "// claude")
         r.scratch.replace(r.file, with: claude)
         await r.until { r.body?.isStale == true }
+        #expect(r.presenter.describe.contains("note=Changed on disk"))
         #expect(r.presenter.handle(key: r.commandS))
         #expect(r.disk == claude)
         #expect(r.presenter.describe.contains("note=Not saved"))
@@ -63,7 +67,7 @@ struct SaveSafetyTests {
         #expect(r.presenter.press("reload"))
         #expect(r.presenter.codeView?.string == claude)
         #expect(!r.presenter.isShowingUnsaved)
-        await r.settle()
+        await r.endUndoStep()
 
         // ⌘Z takes the reload back: the typing returns, and with it the older base and the stale mark.
         #expect(r.presenter.handle(key: r.commandZ))
@@ -119,30 +123,29 @@ struct ConfirmTests {
         return r
     }
 
-    @Test func aClickOutsideKeepsTheQuestion() async {
+    @Test func aClickOutsideAndCommandWKeepTheQuestion() async {
         let r = await unsaved()
         var answer: Bool?
         r.presenter.confirmUnsaved(.quit) { answer = $0 }
         // A plain click outside is swallowed; the question and its Cancel stay.
         #expect(r.click(CGPoint(x: 40, y: 40)))
-        #expect(answer == nil)
-        #expect(r.presenter.isCardOpen)
+        #expect(answer == nil && r.presenter.isCardOpen)
         #expect(r.presenter.describe.contains("[save,discard,cancel]"))
-        #expect(r.presenter.press("discard"))
-        #expect(answer == true)
-        #expect(!r.presenter.isCardOpen)
-    }
-
-    @Test func commandWKeepsTheQuestion() async {
-        let r = await unsaved()
-        var answer: Bool?
-        r.presenter.confirmUnsaved(.quit) { answer = $0 }
         #expect(r.presenter.handle(key: r.key("w", code: 13, .command)))
-        #expect(answer == nil)
+        #expect(answer == nil && r.presenter.isCardOpen)
         #expect(r.presenter.describe.contains("[save,discard,cancel]"))
         #expect(r.presenter.press("save"))
-        #expect(answer == true)
+        #expect(answer == true && !r.presenter.isCardOpen)
         #expect(r.disk.contains("Y"))
+    }
+
+    /// Hiding the panel keeps the card and its edits as they are, without asking.
+    @Test func hidingThePanelAsksNothing() async {
+        let r = await unsaved()
+        var answer: Bool?
+        r.presenter.confirmUnsaved(.hidePanel) { answer = $0 }
+        #expect(answer == true)
+        #expect(r.presenter.isCardOpen && r.presenter.isShowingUnsaved && r.card.noteText == nil)
     }
 
     @Test func everyCallerGetsAnAnswer() async {
@@ -250,20 +253,16 @@ struct PlacementTests {
     @Test func gutterFitsLongNumbers() async throws {
         let r = Rig(text: (1 ... 12000).map { "x\($0)" }.joined(separator: "\n") + "\n")
         await r.open()
-        await r.settle()
         let pane = try #require(r.body?.pane)
         let digit = ("0" as NSString).size(withAttributes: [.font: pane.style.codeFont]).width
+        await r.until { pane.gutter.frame.maxX >= 5 * digit + 12 }
         #expect(pane.gutter.frame.maxX >= 5 * digit + 12)
     }
 
     @Test func narrowTablesSpreadAndNumberTitlesAlignRight() async throws {
         let r = Rig()
         let csv = r.scratch.put("fiyat.csv", "ad,fiyat\nkalem,12\ndefter,40\n")
-        var ready = false
-        r.presenter.onReady = { _, _ in ready = true }
-        r.presenter.show(target: SmartTarget(url: csv, sourcePaneID: "p1"), from: CGRect(x: 100, y: 300, width: 120, height: 20), in: r.host, keysToCard: false)
-        await r.until { ready }
-        await r.settle()
+        await r.open(csv)
         let table = try #require(r.presenter.cardView.flatMap { ($0 as? SmartCardView)?.body as? TableBody })
         let sheet = try #require(table.sheetForTests)
         let room = (sheet.superview?.bounds.width ?? 0) - 8

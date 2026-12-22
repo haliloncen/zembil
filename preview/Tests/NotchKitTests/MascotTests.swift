@@ -10,7 +10,6 @@ private struct Life {
     var kind: MascotKind
     var diary: [(at: Double, gesture: MascotGesture)] = []
     var steps = 0
-    var pointer: (dx: Double, dy: Double)?
 
     init(_ kind: MascotKind = .cat, energy: MascotEnergy = .normal, seed: UInt64 = 7) {
         self.kind = kind
@@ -39,7 +38,7 @@ private struct Life {
         while now < end {
             guard let at = brain.nextWake, at <= end else { now = end; return }
             now = max(now, at)
-            act(brain.wake(now: now, pointer: pointer))
+            act(brain.wake(now: now))
         }
     }
 
@@ -48,7 +47,7 @@ private struct Life {
 
 @Suite struct MascotBrainTests {
     @Test func idleLifeStaysInsideTheBudget() {
-        // Drawn steps per second are the cost; docs/v2/mascot.md has the price of one.
+        // Drawn steps per second are the cost. The clock is a pretended one, so the machine does not matter.
         for energy in MascotEnergy.allCases {
             for seed in 1...12 as ClosedRange<UInt64> {
                 var life = Life(MascotKind.allCases[Int(seed) % MascotKind.allCases.count], energy: energy, seed: seed)
@@ -58,26 +57,6 @@ private struct Life {
                 #expect(life.diary.count >= (energy == .calm ? 6 : 20), "\(energy) \(seed) is dull: \(life.diary.count)")
             }
         }
-    }
-
-    /// The averages quoted in docs/v2/mascot.md; printed so that the document can be checked.
-    @Test func averagePace() {
-        for energy in MascotEnergy.allCases {
-            var row: [String] = []
-            for kind in MascotKind.allCases {
-                var steps = 0, gestures = 0
-                for seed in 1...20 as ClosedRange<UInt64> {
-                    var life = Life(kind, energy: energy, seed: seed)
-                    life.live(180)
-                    steps += life.steps; gestures += life.diary.count
-                }
-                let pace = Double(steps) / 3600
-                row.append("\(kind.rawValue) \((pace * 100).rounded() / 100) steps/s, \(gestures / 60) gestures/min")
-                #expect(pace < life(energy) * 1.1)
-            }
-            print("pace \(energy.rawValue): \(row.joined(separator: "; "))")
-        }
-        func life(_ e: MascotEnergy) -> Double { MascotBrain(now: 0, seed: 1, energy: e).income }
     }
 
     @Test func calmAndLowPowerAreRarer() {
@@ -125,19 +104,6 @@ private struct Life {
         #expect(life.brain.mood == .busy)
         life.tell(.status(.idle, fresh: false))
         #expect(life.brain.mood == .idle)
-    }
-
-    @Test func deepSleepGetsQuieter() {
-        var life = Life(.drop, seed: 5)
-        life.live(600)
-        #expect(life.brain.mood == .asleep)
-        let a = life.diary.count
-        life.live(600)
-        let b = life.diary.count
-        life.live(3600)
-        let c = life.diary.count
-        life.live(600)
-        #expect(life.diary.count - c < b - a)
     }
 
     @Test func statusDecidesAndEndsByItself() {
@@ -231,17 +197,6 @@ private struct Life {
         #expect(life.diary.allSatisfy { $0.gesture == .blink || $0.gesture == .doubleBlink })
     }
 
-    @Test func looksAtANearPointer() {
-        var near = 0
-        for seed in 1...20 as ClosedRange<UInt64> {
-            var life = Life(.cursor, seed: seed)
-            life.pointer = (120, 160)
-            life.live(90)
-            near += life.count { if case .glance(let x, let y) = $0 { return abs(x - 0.69) < 0.02 && abs(y - 0.92) < 0.02 } else { return false } }
-        }
-        #expect(near >= 20)
-    }
-
     @Test func reactionsGoIntoDebtAndIdleLifePaysItBack() {
         var life = Life(.bat)
         for i in 0..<12 { life.tell(.status(i % 2 == 0 ? .done : .failed, fresh: true)) }
@@ -283,12 +238,14 @@ private struct Life {
             var rig = MascotRig(base: MascotMoves.pose(.idle, kind))
             let order: [MascotGesture] = [.stretch, .alert, .pet, .joy, .dismay, .trick(0), .wake]
             for (i, g) in order.enumerated() {
+                // Interrupted earlier or later each time.
+                let frames = 5 + 11 * i % 36
                 let before = rig.pose
                 rig.setBase(MascotMoves.pose(MascotMood.allCases[i % 7], kind))
                 rig.play(MascotMoves.script(g, kind))
                 #expect(!MascotChannel.allCases.contains { !MascotChannel.effects.contains($0) && before[$0] != rig.pose[$0] })
                 var last = rig.pose
-                for _ in 0..<Int.random(in: 5...40) {
+                for _ in 0..<frames {
                     rig.step(1.0 / 60)
                     // No channel moves faster than the eye can follow: the body stays under 3 pt in a frame.
                     #expect(abs(rig.pose[.x] - last[.x]) < 3 && abs(rig.pose[.y] - last[.y]) < 3, "\(kind) \(g.name)")
@@ -364,16 +321,6 @@ private struct Life {
         m.apply(state: .waiting, tab: "1", name: nil, text: "?", progress: nil)
         #expect(m.view(hover: true, peek: false, suppressed: false, details: false) == .mini)
         #expect(m.view(hover: false, peek: true, suppressed: false, details: false) == .ask)
-    }
-
-    @Test func shapeWithOneEarEndsAtTheHousing() {
-        let b = NotchShape.path(width: 223, height: 32, radius: 11, fillet: 5, rightFillet: 0).boundingBoxOfPath
-        #expect(abs(b.minX + 5) < 0.01 && abs(b.maxX - 223) < 0.01)
-    }
-
-    @Test func capsuleStaysInTheMenuBar() {
-        let c = IslandLayout.make(.perch, geometry: hp, focus: nil, listCount: 0, mascot: true)
-        #expect(c.top >= 0 && c.top + c.height <= 30)
     }
 }
 

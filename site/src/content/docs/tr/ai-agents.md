@@ -47,7 +47,7 @@ Bir ajan her zaman şu durumlardan birindedir:
 
 Durumu üç yerde görürsünüz:
 
-- **Sekmede.** Sekme başlığı **Otomatik** olarak ayarlıysa (Ayarlar → **Görünüm**) sekme ajanın adını alır, örneğin "Claude Code · Fix login".
+- **Sekmede.** Sekme başlığı **Otomatik** olarak ayarlıysa (Ayarlar → **Görünüm**) sekmede ajanın işaretinin yanında oturumun konusu yazar, örneğin "Fix the login form". Claude Code bu konuyu konuşmanızdan kendisi çıkarır; oturuma `/rename` ile bir ad verirseniz onun yerine o ad görünür. Henüz bir konu yoksa sekmede "Claude Code" yazar.
 - **Çentikte**, panel gizliyken. Ada ajanın işaretini ve ne yaptığını gösterir. Bir şeyler olan bütün sekmeleri görmek için imleci adanın üzerine getirin. Daha fazlası: [Çentik ve maskotlar](/tr/docs/notch/).
 - **Menü çubuğunda.** Zembil'in menü çubuğu öğesi, size en çok ihtiyaç duyan sekmenin işaretini alır. Her sekmeyi yanında **çalışıyor**, **seni bekliyor** ya da **bitti** gibi durumuyla görmek için ona tıklayın.
 

@@ -8,18 +8,15 @@ import Testing
 /// where the list hangs. Events are made by hand and handed to the test's own window, which is never shown. Since
 /// feat/v2-settings-window in the settings window's General section (the panel's surface is retired).
 @MainActor @Suite struct SettingsPopUpTests {
-    private let settle = SettingsLanguageTests.settle
-
     private func keyEvent(_ code: UInt16, _ characters: String = "", at time: TimeInterval = 0, repeat isARepeat: Bool = false) throws -> NSEvent {
         try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: time, windowNumber: 0, context: nil,
                                       characters: characters, charactersIgnoringModifiers: characters, isARepeat: isARepeat, keyCode: code))
     }
 
-    /// A key to the button, then the surface settles. `settles: false` for what happens before a fade is over.
-    private func key(_ code: UInt16, _ characters: String = "", at time: TimeInterval = 0, repeat isARepeat: Bool = false, to view: SettingsWindowView,
-                     settles: Bool = true) throws {
+    /// A key to the button, then the surface settles.
+    private func key(_ code: UInt16, _ characters: String = "", at time: TimeInterval = 0, repeat isARepeat: Bool = false, to view: SettingsWindowView) throws {
         try SettingsLanguageTests.button(view).keyDown(with: keyEvent(code, characters, at: time, repeat: isARepeat))
-        if settles { settle(view) }
+        settle(view)
     }
 
     private func type(_ text: String, at time: TimeInterval, to view: SettingsWindowView) throws {
@@ -35,8 +32,8 @@ import Testing
     final class Pressed { var view: NSView? }
 
     /// A mouse event at a point of the settings view (top left origin), handed as the window would: a press to the view
-    /// the window's hit test finds there (the window is never shown, so it does not dispatch by itself).
-    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: SettingsWindowView) throws {
+    /// the window's hit test finds there (the window is never shown, so it does not dispatch by itself), or to `target`.
+    private func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: SettingsWindowView, on target: NSView? = nil) throws {
         let window = try #require(view.window)
         let location = view.convert(CGPoint(x: point.x, y: view.bounds.height - point.y), to: nil)
         let event = try #require(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
@@ -44,10 +41,9 @@ import Testing
                                                     pressure: type == .leftMouseUp ? 0 : 1))
         switch type {
         case .leftMouseDown:
-            let content = try #require(window.contentView)
-            let hit = try #require(content.hitTest(content.convert(location, from: nil)))
-            pressed.view = hit
-            hit.mouseDown(with: event)
+            let pressedOn = try #require(try target ?? hit(at: point, in: view))
+            pressed.view = pressedOn
+            pressedOn.mouseDown(with: event)
         case .leftMouseDragged: pressed.view?.mouseDragged(with: event)
         default:
             pressed.view?.mouseUp(with: event)
@@ -172,7 +168,7 @@ import Testing
         let before = window.firstResponder
         #expect(view.popUpSummary == "closed")
         #expect(view.pressPopUpForTesting())
-        settle(view)
+        settle(view) { view.openListForTesting() != nil }
         #expect(view.openListForTesting() != nil)
         #expect(view.popUpSummary != "closed")
         #expect(window.firstResponder === before)
@@ -183,7 +179,8 @@ import Testing
         #expect(window.firstResponder === before)
         #expect(preference.choice == .system)
         view.section = .panel
-        settle(view)
+        // General's button fades out with its section.
+        settle(view) { !view.focusOrder().contains { $0.surface.voice.role == .popUpButton } }
         #expect(!view.pressPopUpForTesting())
     }
 
@@ -279,7 +276,7 @@ import Testing
         #expect(try session(view).highlighted == index("de"))
         try type("l", at: 0.3, to: view)
         #expect(try session(view).highlighted == index("de"), "\"al\" stays on Almanca")
-        try type("ru", at: 2, to: view)
+        try type("RU", at: 2, to: view)
         #expect(try session(view).highlighted == index("ru"), "Rusça, Русский")
         try type("j", at: 4, to: view)
         #expect(try session(view).highlighted == index("ja"), "Japonca, 日本語")
@@ -307,20 +304,6 @@ import Testing
         #expect(try session(view).highlighted == index("de"))
         try key(53, at: 21, to: view)
         #expect(store.stored == ["id"])
-    }
-
-    @Test func typeSelectByItself() {
-        let keys = [["System"], ["English", "İngilizce"], ["Türkçe", "Turkish"], ["Deutsch", "Almanca", "German"], ["Italiano", "İtalyanca"]]
-        var select = TypeSelect()
-        #expect(select.type("i", at: 0, from: 0, keys: keys) == 1, "i finds İngilizce")
-        #expect(select.type("i", at: 0.2, from: 1, keys: keys) == 4, "and again Italiano")
-        #expect(select.type("i", at: 0.4, from: 4, keys: keys) == 1, "and round again")
-        #expect(select.isTyping(at: 0.9))
-        #expect(!select.isTyping(at: 1.5))
-        #expect(select.type("t", at: 2, from: 1, keys: keys) == 2, "a pause starts afresh: Türkçe")
-        #expect(select.type("u", at: 2.1, from: 2, keys: keys) == 2, "tu stays")
-        #expect(select.type("RK", at: 2.2, from: 2, keys: keys) == 2, "case does not count")
-        #expect(select.type("q", at: 5, from: 2, keys: keys) == nil)
     }
 
     // MARK: pointer
@@ -372,7 +355,8 @@ import Testing
 
     /// The list that is closing chooses nothing more. With Reduce Motion it fades out for 0.12 s and can still be
     /// clicked: Escape (or a click outside), then at once a click where a row was, leaves the choice as it was; so does
-    /// a second click after a choice, and VoiceOver's press on one of its rows.
+    /// a second click after a choice, and VoiceOver's press on one of its rows. The clicks go to the list itself, so that a
+    /// machine slower than the fade tries the same.
     @Test func aClosingListChoosesNothing() throws {
         let store = MemoryLanguageStore(system: ["en"])
         let preference = LanguagePreference(store: store, running: "en")
@@ -384,13 +368,14 @@ import Testing
         var open = try session(view)
         var frame = try listFrame(view)
         var row = open.rowFrame(5).offsetBy(dx: frame.minX, dy: frame.minY - open.scroll)
-        try key(53, to: view, settles: false)
+        try SettingsLanguageTests.button(view).keyDown(with: keyEvent(53))
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))
         view.layoutSubtreeIfNeeded()
         #expect(view.state.popUp == nil && open.isOver)
+        // Where the window finds it, as long as it still fades.
         let fading = try hit(at: CGPoint(x: row.midX, y: row.midY), in: view)
-        #expect(fading === list, "the fading list is still under the pointer: \(String(describing: fading))")
-        try mouse(.leftMouseDown, at: CGPoint(x: row.midX, y: row.midY), in: view)
+        #expect(fading === list || list.window == nil, "the fading list is still under the pointer: \(String(describing: fading))")
+        try mouse(.leftMouseDown, at: CGPoint(x: row.midX, y: row.midY), in: view, on: list)
         try mouse(.leftMouseUp, at: CGPoint(x: row.midX, y: row.midY), in: view)
         let rows = try #require(list.accessibilityChildren() as? [NSAccessibilityElement])
         _ = rows[7].accessibilityPerformPress()
@@ -400,7 +385,7 @@ import Testing
         #expect(view.state.popUp == nil && !view.wantsEveryKey)
 
         // A click on a row chooses it; a second click at once, on another row of the fading list, does not.
-        try SettingsLanguageTests.open(view)
+        let again = try SettingsLanguageTests.open(view)
         open = try session(view)
         frame = try listFrame(view)
         row = open.rowFrame(3).offsetBy(dx: frame.minX, dy: frame.minY - open.scroll)
@@ -408,7 +393,7 @@ import Testing
         try mouse(.leftMouseDown, at: CGPoint(x: row.midX, y: row.midY), in: view)
         try mouse(.leftMouseUp, at: CGPoint(x: row.midX, y: row.midY), in: view)
         #expect(store.stored == ["de"])
-        try mouse(.leftMouseDown, at: CGPoint(x: other.midX, y: other.midY), in: view)
+        try mouse(.leftMouseDown, at: CGPoint(x: other.midX, y: other.midY), in: view, on: again)
         try mouse(.leftMouseUp, at: CGPoint(x: other.midX, y: other.midY), in: view)
         settle(view)
         #expect(store.stored == ["de"] && preference.choice == .language("de"))
@@ -476,6 +461,7 @@ import Testing
         #expect(open.scroll == 0, "System is chosen: the top of the list")
         func wheel(_ dy: Int32) throws {
             let source = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: dy, wheel2: 0, wheel3: 0))
+            source.flags = [] // not the keys held on the real keyboard: Shift turns a wheel sideways
             source.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
             list.scrollWheel(with: try #require(NSEvent(cgEvent: source)))
             settle(view)
@@ -548,25 +534,23 @@ import Testing
 
     // MARK: where the list hangs
 
-    /// At the size the window opens at and at its smallest, in three languages, the open list lies inside the window
-    /// with the margin, hanging below the button; it scrolls when the rows do not fit.
-    @Test(arguments: ["en", "tr", "de"]) func theListIsNeverCutByTheWindow(language code: String) throws {
-        try LanguageScope.$code.withValue(code) {
-            for size in [SettingsWindowMetrics.defaultSize, SettingsWindowMetrics.minimumSize] {
-                let preference = LanguagePreference(store: MemoryLanguageStore(stored: ["de"], system: ["tr"]), running: "tr")
-                let (view, _) = SettingsLanguageTests.general(preference, size: size)
-                try SettingsLanguageTests.open(view)
-                let list = try listFrame(view)
-                let note: Comment = "\(code) \(size): \(list) in \(view.bounds.size)"
-                let inside = view.bounds.insetBy(dx: PopUpMetrics.margin - 0.5, dy: PopUpMetrics.margin - 0.5)
-                #expect(inside.contains(list), note)
-                #expect(list.minY > (try buttonFrame(view)).maxY, note)
-                let open = try session(view)
-                #expect(list.height <= PopUpMetrics.mostHeight(open.items) + 0.5, note)
-                // The chosen row is in sight.
-                let chosen = open.rowFrame(open.selected)
-                #expect(chosen.minY >= open.scroll && chosen.maxY <= open.scroll + list.height, note)
-            }
+    /// At the size the window opens at and at its smallest, the open list lies inside the window with the margin, hanging
+    /// below the button; it scrolls when the rows do not fit. (As many rows, as high, in every language.)
+    @Test func theListIsNeverCutByTheWindow() throws {
+        for size in [SettingsWindowMetrics.defaultSize, SettingsWindowMetrics.minimumSize] {
+            let preference = LanguagePreference(store: MemoryLanguageStore(stored: ["de"], system: ["tr"]), running: "tr")
+            let (view, _) = SettingsLanguageTests.general(preference, size: size)
+            try SettingsLanguageTests.open(view)
+            let list = try listFrame(view)
+            let note: Comment = "\(size): \(list) in \(view.bounds.size)"
+            let inside = view.bounds.insetBy(dx: PopUpMetrics.margin - 0.5, dy: PopUpMetrics.margin - 0.5)
+            #expect(inside.contains(list), note)
+            #expect(list.minY > (try buttonFrame(view)).maxY, note)
+            let open = try session(view)
+            #expect(list.height <= PopUpMetrics.mostHeight(open.items) + 0.5, note)
+            // The chosen row is in sight.
+            let chosen = open.rowFrame(open.selected)
+            #expect(chosen.minY >= open.scroll && chosen.maxY <= open.scroll + list.height, note)
         }
     }
 

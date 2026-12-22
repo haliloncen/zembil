@@ -153,6 +153,27 @@ struct RouterTests {
         #expect(router.menuItems(for: app, target: view.target(for: app)!, selection: nil).map(\.id) == ["finder", "copy-path"])
     }
 
+    /// Every kind of file the card or Preview shows has "Show in Finder" in the menu, and it only selects the file (the
+    /// owner, 2026-12-21). A folder has "Open in Finder", which opens the folder itself.
+    @Test func everyFileCanBeShownInFinder() throws {
+        let fm = FileManager.default
+        for name in ["film.mp4", "ses.m4a", "BENIOKU.md", "fiyat.csv", "sayfa.html", "kayit.bin"] {
+            try Data([0, 1, 2]).write(to: things.root.appending(path: name))
+        }
+        try fm.createDirectory(at: things.root.appending(path: "belge.rtfd"), withIntermediateDirectories: true)
+        for (name, folder) in [("a.swift", false), ("ikon.svg", false), ("resim.png", false), ("belge.pdf", false), ("film.mp4", false), ("ses.m4a", false),
+                               ("BENIOKU.md", false), ("fiyat.csv", false), ("sayfa.html", false), ("kayit.bin", false), ("betik.sh", false),
+                               ("belge.rtfd", true), ("Uygulama.app", true)] {
+            let file = found(name, folder: folder), target = view.target(for: file)!
+            let items = router.menuItems(for: file, target: target, selection: nil)
+            let item = items.first { $0.id == "finder" }
+            #expect(item?.title == SmartKitStrings.showInFinder, "\(name): \(items.map(\.id))")
+            guard let item else { continue }
+            router.perform(item, found: file, target: target, selection: nil, rect: .zero, in: view)
+            #expect(opener.take() == ["reveal \(target.url.path)"], "\(name)")
+        }
+    }
+
     @Test func menuActions() {
         let file = found("a.swift", line: 12)
         let target = view.target(for: file)!
@@ -184,20 +205,6 @@ struct RouterTests {
         #expect(presenter.calls.isEmpty)
     }
 
-    @Test func noCardYet() {
-        router.presenter = nil
-        click(found("a.swift"))
-        #expect(opener.take().isEmpty)
-        #expect(!router.listsTargets)
-    }
-
-    @Test func settingsReadOld() throws {
-        let decoded = try JSONDecoder().decode(SmartSettings.self, from: Data("{}".utf8))
-        #expect(decoded == SmartSettings(enabled: true, editorID: "com.microsoft.VSCode"))
-        let off = try JSONDecoder().decode(SmartSettings.self, from: JSONEncoder().encode(SmartSettings(enabled: false, editorID: "dev.zed.Zed")))
-        #expect(off.enabled == false && off.editorID == "dev.zed.Zed")
-    }
-
     /// pack6: the card's buttons (SmartCardKit's `onAction`) go through the same doors and rules as a ⌘ gesture: the editor
     /// at the line, links by LinkPolicy (a code scheme never opens), pictures only to Preview, Finder only shows.
     @Test func theCardsButtonsUseTheSameRules() {
@@ -208,6 +215,12 @@ struct RouterTests {
         #expect(opener.take() == ["web https://example.com/b"])
         router.openInBrowser(URL(string: "javascript:alert(1)")!)
         #expect(opener.take().isEmpty)
+        // An HTML file's card: the file itself in the browser; Finder where there is none.
+        router.openInBrowser(URL(filePath: things.path("sayfa.html")))
+        #expect(opener.take() == ["browser \(things.path("sayfa.html"))"])
+        opener.hasBrowser = false
+        router.openInBrowser(URL(filePath: things.path("sayfa.html")))
+        #expect(opener.take() == ["reveal \(things.path("sayfa.html"))"])
         router.openInPreview(URL(filePath: things.path("resim.png")))
         #expect(opener.take() == ["open com.apple.Preview \(things.path("resim.png"))"])
         opener.apps["com.apple.Preview"] = nil

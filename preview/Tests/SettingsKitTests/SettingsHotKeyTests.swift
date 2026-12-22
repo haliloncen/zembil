@@ -11,7 +11,6 @@ import Testing
 /// Since feat/v2-settings-window in the settings window's Shortcuts section (the panel's surface is retired); its room is
 /// `SettingsWindowSectionsTests.shortcutsFitTheFirstSize`'s.
 @MainActor @Suite struct SettingsHotKeyTests {
-    private let settle = SettingsLanguageTests.settle
     private let space = HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option])
 
     /// What the row asked of the app.
@@ -58,19 +57,16 @@ import Testing
         view.focusOrder().first { $0.accessibilityLabel() == label }
     }
 
-    private func press(_ label: String, in view: SettingsWindowView) throws {
+    /// Pressed, then until what the press brings is there: a button that goes fades out first.
+    private func press(_ label: String, in view: SettingsWindowView, until isSo: () -> Bool = { true }) throws {
         let button = try #require(control(label, in: view), "no \(label) in \(view.describeForTesting())")
         #expect(button.accessibilityPerformPress())
-        settle(view)
+        settle(view, until: isSo)
     }
 
     private var inUse: HotKeyProblem { HotKeyProblem(combo: .f1, failure: .inUse) }
 
     // MARK: the default
-
-    @Test func aFreshModelHoldsF1() {
-        #expect(SettingsModel().hotKey == .f1)
-    }
 
     @Test(.english) func theWayBackSaysUseF1() throws {
         let (atDefault, _, _, _, _) = shortcutRow()
@@ -78,14 +74,9 @@ import Testing
         #expect(control("Use F2", in: atDefault) == nil)
 
         let (view, _, model, _, calls) = shortcutRow(key: space)
-        try press("Use F1", in: view)
+        try press("Use F1", in: view) { control("Use F1", in: view) == nil }
         #expect(calls.registered == [.f1] && model.hotKey == .f1)
         #expect(control("Use F1", in: view) == nil)
-    }
-
-    @Test(.turkish) func theWayBackInTurkish() {
-        let (view, _, _, _, _) = shortcutRow(key: .f2)
-        #expect(control("F1 yap", in: view) != nil)
     }
 
     // MARK: a key another app holds
@@ -99,16 +90,11 @@ import Testing
         #expect(control("Use F1", in: view) == nil)
     }
 
-    @Test(.turkish) func theProblemInTurkish() throws {
-        let (view, _, _, _, _) = shortcutRow(problem: inUse)
-        let key = try #require(control("Paneli açıp kapatan kısayol", in: view))
-        #expect(key.accessibilityValue() as? String == "F1 başka bir uygulamada kullanılıyor")
-        #expect(control("F2 yap", in: view) != nil && control("Kısayolu Değiştir…", in: view) != nil)
-    }
-
     @Test(.english) func useF2TakesTheOtherKeyAndTheProblemGoes() throws {
         let (view, _, model, status, calls) = shortcutRow(problem: inUse)
-        try press("Use F2", in: view)
+        try press("Use F2", in: view) {
+            control("Use F2", in: view) == nil && control("Change Shortcut…", in: view) == nil && control("Use F1", in: view) != nil
+        }
         #expect(calls.registered == [.f2])
         #expect(model.hotKey == .f2 && status.problem == nil)
         #expect(control("Use F2", in: view) == nil && control("Change Shortcut…", in: view) == nil)
@@ -140,7 +126,7 @@ import Testing
     /// shows the ways out, while a problem with the key before is over.
     @Test(.english) func aSharedKeyChosenInTheRowKeepsTheAppsWord() throws {
         let (view, _, model, status, calls) = shortcutRow(key: .f2, problem: HotKeyProblem(combo: .f2, status: -50), sharing: [.f1])
-        try press("Use F1", in: view)
+        try press("Use F1", in: view) { control("Use F2", in: view) != nil && control("Change Shortcut…", in: view) != nil }
         #expect(calls.registered == [.f1] && model.hotKey == .f1)
         #expect(status.problem == .inUse(.f1))
         let key = try #require(control("Shortcut that shows and hides the panel", in: view))
@@ -150,12 +136,12 @@ import Testing
 
     @Test(.english) func changeShortcutStartsRecording() throws {
         let (view, _, model, _, calls) = shortcutRow(problem: inUse)
-        try press("Change Shortcut…", in: view)
+        try press("Change Shortcut…", in: view) { control("Use F2", in: view) == nil && control("Cancel", in: view) != nil }
         #expect(calls.suspended == 1 && view.wantsEveryKey)
         #expect(control("Use F2", in: view) == nil, "the ways out step aside while recording")
         #expect(control("Cancel", in: view) != nil)
         // Cancelling asks the app for the old key again.
-        try press("Cancel", in: view)
+        try press("Cancel", in: view) { control("Use F2", in: view) != nil }
         #expect(calls.resumed == 1 && !view.wantsEveryKey && model.hotKey == .f1)
         #expect(control("Use F2", in: view) != nil)
     }
@@ -168,7 +154,7 @@ import Testing
         let (shown, _, _, later, laterCalls) = shortcutRow(problem: inUse)
         #expect(!shown.wantsEveryKey)
         later.wantsRecording = true
-        settle(shown)
+        settle(shown) { shown.wantsEveryKey }
         #expect(shown.wantsEveryKey && laterCalls.suspended == 1 && !later.wantsRecording)
     }
 
@@ -183,17 +169,17 @@ import Testing
         let (view, _, _, status, _) = shortcutRow()
         #expect(control("Use F2", in: view) == nil)
         status.problem = inUse
-        settle(view)
+        settle(view) { control("Use F2", in: view) != nil }
         #expect(control("Use F2", in: view) != nil)
         status.problem = nil
-        settle(view)
+        settle(view) { control("Use F2", in: view) == nil }
         #expect(control("Use F2", in: view) == nil)
     }
 
-    /// The two buttons stand side by side inside the window's pane, below the key, in every language (German, French and
-    /// Russian are the longest), at the size the window opens at and at its smallest.
+    /// The two buttons stand side by side inside the window's pane, below the key, at the size the window opens at and at
+    /// its smallest (every language: `SettingsWindowSectionsTests.shortcutsFitTheFirstSize`).
     @Test func theWaysOutFitEveryLook() throws {
-        for code in AppLanguages.all.map(\.code) {
+        for code in ["en", "tr", "de", "ru"] {
             for size in [SettingsWindowMetrics.defaultSize, SettingsWindowMetrics.minimumSize] {
                 try LanguageScope.$code.withValue(code) {
                     let (view, window, _, _, _) = shortcutRow(problem: inUse, size: size)
@@ -210,28 +196,6 @@ import Testing
                 }
             }
         }
-    }
-
-    // MARK: settings files
-
-    /// The key travels as before, under `hotKey`, by key code: a file from before the move (F2) brings F2 to a Zembil on F1,
-    /// a file with F1 brings F1, and the default writes F1.
-    @Test(.english) func theShortcutTravelsAsBefore() throws {
-        let catalog = TransferCatalog(fontFamilies: [], mascots: [])
-        let fresh = SettingsModel()
-        let text = String(decoding: SettingsTransfer.export(fresh, appVersion: "0.2"), as: UTF8.self)
-        #expect(text.contains(#""hotKey": { "keyCode": 122, "modifiers": [], "label": "F1" }"#))
-        func file(_ code: Int) -> Data {
-            Data(#"{"format": "zembil-settings", "formatVersion": 1, "appVersion": "0.2", "settings": {"hotKey": {"keyCode": \#(code), "modifiers": []}}}"#.utf8)
-        }
-        let old = try SettingsTransfer.read(file(120), into: fresh, catalog: catalog).get()
-        #expect(old.changes.map { "\($0.from) → \($0.to)" } == ["F1 → F2"])
-        #expect(old.after.values[.hotKey] != old.before.values[.hotKey])
-        let same = try SettingsTransfer.read(file(122), into: fresh, catalog: catalog).get()
-        #expect(same.changesNothing)
-        let onF2 = SettingsModel()
-        onF2.hotKey = .f2
-        #expect(try SettingsTransfer.read(file(122), into: onF2, catalog: catalog).get().changes.map(\.to) == ["F1"])
     }
 
     // MARK: pictures

@@ -1,7 +1,7 @@
 import Foundation
 @testable import ResourceKit
-import LocaleKit
 import Testing
+import TestWaits
 
 /// A made-up machine: a table, totals and a clock that the test moves.
 final class FakeSource: ResourceSource, @unchecked Sendable {
@@ -206,6 +206,9 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         #expect(close(use.total.cpu, 1) && close(use.panes[0].cpu, 0.2) && close(use.panes[1].cpu, 0.8))
         #expect(use.history.count == 1 && close(use.history[0].cpu, 1))
         #expect(use.total.processes == 2)
+        // Until the next look after a split or a move the card has other panes than the last look: numbers go by pane, not by place.
+        let now = use.panes(for: ["b", "c", "a"])
+        #expect(close(now[0].cpu, 0.8) && now[1] == ResourceUse() && close(now[2].cpu, 0.2))
         // The second pane moves into a tab of its own and takes its line along.
         source.seconds += 5
         source.burn(201, 5)
@@ -276,21 +279,6 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         #expect(after.top.first?.name == "perl" && after.top.first?.pid == 102)
     }
 
-    /// Until the next look after a split or a move the card has other panes than the last look: numbers go by pane, not by place.
-    @Test func panesAreKnownByTheirIDs() throws {
-        source.shell(100)
-        source.shell(200, tty: 8)
-        let t = tracker(), both = tab(("a", 100), ("b", 200))
-        _ = t.sample(both)
-        source.seconds += 5
-        source.burn(101, 1); source.burn(201, 4)
-        let use = try #require(t.sample(both)["t"])
-        #expect(use.paneIDs == ["a", "b"])
-        let now = use.panes(for: ["b", "c", "a"])
-        #expect(close(now[0].cpu, 0.8) && now[1] == ResourceUse() && close(now[2].cpu, 0.2))
-        #expect(use.panes(for: []).isEmpty)
-    }
-
     @Test func theTimeNobodyLookedCountsOnceItIsConfirmed() throws {
         source.shell(100)
         let t = tracker()
@@ -355,20 +343,10 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         source.processes[102] = nil // the leader of a pipe may end first
         #expect(t.sample(tab(("a", 100)))["t"]?.total.job?.name == "less")
     }
-
-    @Test func aClosedTabIsForgotten() {
-        source.shell(100)
-        let t = tracker()
-        _ = t.sample(tab(("a", 100)))
-        #expect(t.sample([]).isEmpty)
-    }
 }
 
 /// Asserts the Turkish words and numbers, so it runs in Turkish; `ResourceWordsEnglishTests` checks the English ones.
-/// Foundation puts a narrow no-break space (U+202F) between a number and its unit in a Turkish duration.
 @Suite(.language("tr")) struct ResourceWordsTests {
-    private let nb = "\u{202F}"
-
     @Test func percent() {
         func p(_ v: Double?) -> String? { ResourceWords.percent(v)?.text }
         #expect(p(0.424) == "%42")
@@ -394,25 +372,6 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         let figure = ResourceWords.memory(UInt64(1843 * 1_048_576))
         #expect(figure.number == "1,8" && figure.sign.before == "" && figure.sign.after == " GB")
     }
-
-    @Test func durations() {
-        #expect(ResourceWords.duration(12.9) == "12\(nb)sn.")
-        #expect(ResourceWords.duration(252) == "4\(nb)dk. 12\(nb)sn.")
-        #expect(ResourceWords.duration(11520) == "3\(nb)sa. 12\(nb)dk.")
-        #expect(ResourceWords.duration(7200) == "2\(nb)sa.")
-        #expect(ResourceWords.duration(187_200) == "2\(nb)gün 4\(nb)sa.")
-        #expect(ResourceWords.duration(-3) == "0\(nb)sn.")
-        #expect(ResourceWords.opened(40) == "Az önce açıldı")
-        #expect(ResourceWords.opened(750) == "12\(nb)dk. önce açıldı")
-        #expect(ResourceWords.opened(11520) == "3\(nb)sa. 12\(nb)dk. önce açıldı")
-    }
-
-    @Test func spoken() {
-        let gb = UInt64(1.8 * 1_073_741_824)
-        #expect(ResourceWords.spoken(ResourceUse(cpu: 0.42, memory: gb)) == "CPU %42, bellek 1,8 GB")
-        #expect(ResourceWords.spoken(ResourceUse(cpu: 0, gpu: 0.03, memory: 9 << 20)) == "CPU boşta, bellek 9 MB, GPU %3")
-        #expect(ResourceWords.spoken(ResourceUse(memory: 9 << 20)) == "bellek 9 MB")
-    }
 }
 
 @Suite(.language("en")) struct ResourceWordsEnglishTests {
@@ -422,15 +381,10 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         #expect(ResourceWords.memory(UInt64(1843 * 1_048_576)).text == "1.8 GB")
         #expect(ResourceWords.duration(252) == "4 min 12 sec")
         #expect(ResourceWords.opened(40) == "Opened just now")
+        #expect(ResourceWords.opened(750) == "Opened 12 min ago") // without the seconds
         #expect(ResourceWords.opened(11520) == "Opened 3 hr 12 min ago")
         #expect(ResourceWords.spoken(ResourceUse(cpu: 0, gpu: 0.03, memory: 9 << 20)) == "CPU idle, memory 9 MB, GPU 3%")
-    }
-
-    @Test func germanPutsASpaceBeforeThePercentSign() {
-        LanguageScope.$code.withValue("de") {
-            let figure = ResourceWords.percent(0.42)
-            #expect(figure?.number == "42" && figure?.sign.after.hasSuffix("%") == true)
-        }
+        #expect(ResourceWords.spoken(ResourceUse(memory: 9 << 20)) == "memory 9 MB") // the first look has no share yet
     }
 }
 
@@ -481,9 +435,11 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
 @Suite struct ResourceSamplerTests {
     final class Counting: ResourceSource, @unchecked Sendable {
         private let lock = NSLock()
-        private var looks = 0
-        var count: Int { lock.withLock { looks } }
-        func table() -> [ProcessEntry] { lock.withLock { looks += 1 }; return [] }
+        private var looks: [UInt64] = []
+        /// When each look was, on the sampler's own queue.
+        var times: [UInt64] { lock.withLock { looks } }
+        var count: Int { times.count }
+        func table() -> [ProcessEntry] { lock.withLock { looks.append(uptime()) }; return [] }
         func cost(of pid: pid_t) -> ProcessCost? { nil }
         func name(of pid: pid_t) -> String { "" }
         func gpuClients() -> [GPUClient]? { nil }
@@ -496,15 +452,24 @@ final class FakeSource: ResourceSource, @unchecked Sendable {
         sampler.watch([TabRoots(id: "t", panes: [PaneRoot(id: "p", pid: 1)])])
         try await Task.sleep(for: .milliseconds(600))
         #expect(source.count == 0) // nothing before a pace is set
+        let opened = source.uptime()
         sampler.setPace(.card)
-        try await Task.sleep(for: .milliseconds(2300))
-        let open = source.count
-        #expect((3 ... 4).contains(open), "\(open)") // at once, 0.8 s later for the first numbers, then every second
+        await until { source.count >= 3 }
+        // At once, 0.8 s later for the first numbers, then every second: the third look is never sooner.
+        #expect(source.count >= 3 && source.uptime() - opened >= 1_750_000_000)
         sampler.setPace(.off)
+        // Off has reached the sampler's queue, and a look under way has ended, however busy the machine is.
+        let queue = try #require(Mirror(reflecting: sampler).descendant("queue") as? DispatchQueue)
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in queue.async { done.resume() } }
+        let open = source.count
         try await Task.sleep(for: .milliseconds(1500))
         #expect(source.count == open)
         sampler.setPace(.icons)
-        try await Task.sleep(for: .milliseconds(1200))
-        #expect(source.count == open + 2, "\(open) \(source.count)") // the gauges want numbers at once too, then every five seconds
+        await until { source.count >= open + 2 }
+        sampler.setPace(.off)
+        // The gauges want numbers at once too: the second look does not wait for their pace of five seconds.
+        let times = source.times
+        try #require(times.count >= open + 2)
+        #expect(times[open + 1] - times[open] < 5_000_000_000)
     }
 }

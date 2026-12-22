@@ -46,7 +46,7 @@ Saat [Akun Claude](/id/docs/claude-accounts/) menyala, satu baris di bagian bawa
 
 ## Tanpa notch
 
-Di layar tanpa notch, Zembil menaruh **kapsul** kaca kecil di tengah bar menu sebagai gantinya. Kapsul itu menampilkan maskot, apa yang berjalan (misalnya "Claude Code" atau perintahnya), foldernya jika ada ruang, dan berapa lama sudah berjalan atau persentasenya. Kartu dan daftar muncul darinya, sama seperti dari notch.
+Di layar tanpa notch, Zembil menaruh **kapsul** kaca kecil di tengah bar menu sebagai gantinya. Kapsul itu menampilkan maskot, apa yang berjalan (misalnya "Claude Code" atau perintahnya), topik agen atau foldernya jika ada ruang, dan berapa lama sudah berjalan atau persentasenya. Kartu dan daftar muncul darinya, sama seperti dari notch.
 
 ![Kapsul di bar menu: kelelawar, pnpm test berjalan di folder web selama 42 menit, dan cincin yang berputar](/img/docs/capsules.webp "Kapsul di layar tanpa notch")
 

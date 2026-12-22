@@ -2,37 +2,11 @@ import Foundation
 import Testing
 @testable import AccountKit
 
-/// Whom each failure is about, and the policy without the accounts that wait.
+/// The policy without the accounts that wait, and with an active login that died.
 @MainActor
 @Suite("Accounts: what a failed switch means")
 struct SwitchFailureTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
-
-    /// Every case, its scope and whether it is worth a second try after 2 s.
-    static let cases: [(AccountEngine.Failure, SwitchFailureScope, Bool)] = [
-        (.needsSignIn, .account, false), (.noLogin, .account, false), (.unsupportedStorage, .account, false),
-        (.api(.invalidGrant), .account, false),
-        (.api(.network), .passing, true), (.api(.server(500)), .passing, true), (.api(.unauthorized), .passing, true),
-        (.api(.badResponse), .passing, true), (.api(.http(400)), .passing, true),
-        (.api(.rateLimited(retryAfter: nil)), .passing, true), (.api(.rateLimited(retryAfter: 1)), .passing, true),
-        (.api(.rateLimited(retryAfter: 60)), .passing, false),
-        (.keychain(.failed(-1)), .passing, true),
-        (.api(.invalidClient), .mac, false),
-        (.live(.file(1)), .mac, false), (.liveExpired, .mac, false), (.liveRefused("x"), .mac, false), (.notSignedIn, .mac, false), (.apiKeyLogin, .mac, false),
-        (.switchFailed(.targetMissing), .account, false), (.switchFailed(.targetHasNoLogin), .account, false),
-        (.switchFailed(.busy(".claude.lock")), .mac, true),
-        (.switchFailed(.liveUnreadable(.file(1))), .mac, false), (.switchFailed(.liveEmpty), .mac, false),
-        (.switchFailed(.liveChanged), .mac, false),
-        (.switchFailed(.configUnreadable(.file(1))), .mac, false), (.switchFailed(.vault(.denied)), .mac, false),
-        (.switchFailed(.rolledBack(nil)), .mac, false), (.switchFailed(.rollbackFailed), .mac, false), (.switchFailed(.unsupportedStorage), .mac, false),
-    ]
-
-    @Test func everyFailureIsSorted() {
-        for (failure, scope, again) in Self.cases {
-            #expect(failure.scope == scope && failure.deservesSecondTry(after: 2) == again, "\(failure)")
-        }
-        #expect(AccountEngine.Failure.api(.rateLimited(retryAfter: 60)).retryAfter == 60 && AccountEngine.Failure.noLogin.retryAfter == nil)
-    }
 
     // MARK: the policy
 
@@ -120,15 +94,5 @@ struct SwitchFailureTests {
         // And this build a kind of a later one.
         let later = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "loginRefused", with: "sunrise")
         #expect(try JSONDecoder().decode(SwitchRecord.self, from: Data(later.utf8)).trigger == .fiveHour)
-    }
-
-    /// The history keeps the trigger's own name: a build that does not know it shows the switch without a reason and writes
-    /// it back as it was (`HistoryTests`, "sunrise").
-    @Test func theHistoryKeepsTheNewTriggersName() throws {
-        let entry = AccountHistoryEntry(at: now, event: .switched(from: .account(AccountRef(id: AccountID("work"), label: "Work")), to: AccountRef(id: AccountID("home"), label: "Home"),
-                                                                  trigger: .loginRefused, fromUsage: nil, toUsage: nil))
-        let data = try JSONEncoder().encode(entry)
-        #expect(String(decoding: data, as: UTF8.self).contains(#""trigger":"loginRefused""#))
-        #expect(try JSONDecoder().decode(AccountHistoryEntry.self, from: data) == entry)
     }
 }

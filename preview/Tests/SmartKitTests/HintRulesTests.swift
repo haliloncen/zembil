@@ -161,58 +161,25 @@ struct HintRulesTests {
         }
     }
 
-    @Test func theWordsPerKind() {
+    @Test func theFilesTipPromisesTheEditorOnlyWithOne() {
         let router = SmartRouter(opener: RecordingOpener())
         let view = SmartTerminalView(frame: NSRect(x: 0, y: 0, width: 400, height: 200))
         view.router = router
         // With an editor ⌘O can reach, the file's tip says so; without one it does not promise it.
         #expect(router.canHandOff)
         #expect(view.tipText(.file) == SmartKitStrings.tipFileAndEditor)
-        router.editorID = "none"
         let without = SmartRouter(opener: RecordingOpener(apps: [:]))
         view.router = without
         #expect(!without.canHandOff && view.tipText(.file) == SmartKitStrings.tipFile)
-        LanguageScope.$code.withValue("en") {
-            #expect(view.tipText(.folder) == "⌘-click to look inside")
-            #expect(view.tipText(.picture) == "⌘-click to open in Preview")
-            #expect(view.tipText(.link) == "⌘-click to open")
-            #expect(view.tipText(.app) == "⌘-click to show in Finder")
-            #expect(SmartKitStrings.tipFileAndEditor == "⌘-click to preview · ⌘O opens in your editor")
-            #expect(SmartHoverHints.allCases.map(\.label) == ["Off", "Underline only", "Underline and tip"])
-        }
-        LanguageScope.$code.withValue("tr") {
-            #expect(view.tipText(.folder) == "İçine bakmak için ⌘ ile tıkla")
-            #expect(view.tipText(.link) == "Açmak için ⌘ ile tıkla")
-            #expect(SmartKitStrings.tipFileAndEditor == "Önizlemek için ⌘ ile tıkla · ⌘O editöründe açar")
-            #expect(SmartKitStrings.hintsTitle == "Üzerine gelince")
-            #expect(SmartHoverHints.allCases.map(\.label) == ["Kapalı", "Yalnız alt çizgi", "Alt çizgi ve ipucu"])
-        }
     }
 
     @Test func theSettingReadsOldFiles() throws {
-        #expect(SmartSettings().hints == .underlineAndTip)
-        let old = try JSONDecoder().decode(SmartSettings.self, from: Data(#"{"enabled": false, "editorID": "dev.zed.Zed"}"#.utf8))
-        #expect(old == SmartSettings(enabled: false, editorID: "dev.zed.Zed", hints: .underlineAndTip))
-        let unknown = try JSONDecoder().decode(SmartSettings.self, from: Data(#"{"hints": "sparkles"}"#.utf8))
-        #expect(unknown.hints == .underlineAndTip)
-        let off = SmartSettings(hints: .off)
-        #expect(try JSONDecoder().decode(SmartSettings.self, from: JSONEncoder().encode(off)) == off)
-    }
-
-    /// The underline is the accent, quieter than the mark's solid line, stronger with Increase Contrast, dashed.
-    @Test func theUnderlineIsQuiet() {
-        for theme in [SmartTheme.dark, .light] {
-            var alpha: CGFloat = 0
-            HintLineView.stroke(theme, strong: false).getRed(nil, green: nil, blue: nil, alpha: &alpha)
-            #expect(alpha >= 0.5 && alpha <= 0.65)
-            HintLineView.stroke(theme, strong: true).getRed(nil, green: nil, blue: nil, alpha: &alpha)
-            #expect(alpha >= 0.85)
-        }
-        let line = HintLineView(frame: NSRect(x: 0, y: 0, width: 200, height: 40))
-        line.show([NSRect(x: 10, y: 10, width: 80, height: 19)])
-        let layer = line.layer?.sublayers?.first as? CAShapeLayer
-        #expect(layer?.lineDashPattern == [3, 2.5])
-        line.clear()
-        #expect(line.layer?.sublayers == nil && line.frames.isEmpty)
+        func read(_ json: String) throws -> SmartSettings { try JSONDecoder().decode(SmartSettings.self, from: Data(json.utf8)) }
+        #expect(try read("{}") == SmartSettings(enabled: true, editorID: EditorCatalog.defaultID, hints: .underlineAndTip, folderAction: .finder))
+        #expect(try read(#"{"enabled": false, "editorID": "dev.zed.Zed"}"#) == SmartSettings(enabled: false, editorID: "dev.zed.Zed"))
+        // A choice of a later version: the default.
+        #expect(try read(#"{"hints": "sparkles", "folderAction": "sparkles"}"#) == SmartSettings())
+        let changed = SmartSettings(enabled: false, editorID: "dev.zed.Zed", hints: .off, folderAction: .card)
+        #expect(try JSONDecoder().decode(SmartSettings.self, from: JSONEncoder().encode(changed)) == changed)
     }
 }

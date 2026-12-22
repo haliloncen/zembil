@@ -137,10 +137,19 @@ public final class BenchHost {
 
     public var grid: (columns: Int, rows: Int) { view.gridMetrics.map { (Int($0.columns), Int($0.rows)) } ?? (0, 0) }
 
-    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here.
+    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here. A busy machine may stand still
+    /// meanwhile, or serve something else first: what was due in the wait nearly always has run at the end (the turns after
+    /// it), not always. A test that expects a thing waits for the thing (`pump(until:)`).
     public func pump(_ seconds: Double) {
         let end = Date(timeIntervalSinceNow: seconds)
         while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date(timeIntervalSinceNow: 0.002))) }
+        for _ in 0 ..< 8 { RunLoop.main.run(mode: .default, before: .distantPast) }
+    }
+
+    /// Runs them until `isSo`, at most `limit` seconds: for what a timer or the engine brings.
+    public func pump(until isSo: () -> Bool, limit: Double = 5) {
+        let end = Date(timeIntervalSinceNow: limit)
+        while !isSo(), Date() < end { pump(0.02) }
     }
 
     public func feed(_ data: Data) {

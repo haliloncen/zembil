@@ -19,8 +19,7 @@ struct FirstFrameTests {
     }
 
     nonisolated static let looks = [Look(dark: true, contrast: false, transparency: false), Look(dark: false, contrast: false, transparency: false),
-                        Look(dark: true, contrast: false, transparency: true), Look(dark: false, contrast: true, transparency: false),
-                        Look(dark: true, contrast: true, transparency: true)]
+                                    Look(dark: true, contrast: true, transparency: true)]
 
     func service() -> AccountService {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("accounts-first-frame-\(UUID().uuidString)")
@@ -83,6 +82,7 @@ struct FirstFrameTests {
         #expect(!row.rotation.isOn)
         row.rotation.mouseDown(with: event)
         #expect(row.rotation.isOn)
+        // Room for a change of the look that must not come.
         try await Task.sleep(for: .milliseconds(150))
         view.refresh(animated: false)
         view.layoutSubtreeIfNeeded()

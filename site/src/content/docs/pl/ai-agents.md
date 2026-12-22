@@ -41,7 +41,7 @@ Agent jest zawsze w jednym z tych stanów:
 
 Stan widzisz w trzech miejscach:
 
-- **Na karcie.** Gdy tytuł karty jest ustawiony na **Automatycznie** (Ustawienia → **Wygląd**), karta nosi nazwę agenta, np. „Claude Code · Fix login”.
+- **Na karcie.** Gdy tytuł karty jest ustawiony na **Automatycznie** (Ustawienia → **Wygląd**), karta pokazuje obok znaku agenta, czego dotyczy sesja, np. „Fix the login form”. Claude Code sam znajduje ten temat w rozmowie; jeśli nadasz sesji nazwę poleceniem `/rename`, zajmie ona jego miejsce. Dopóki nie ma tematu, na karcie widnieje „Claude Code”.
 - **W notchu**, gdy panel jest ukryty. Wyspa pokazuje znak agenta i to, co robi. Wskaż wyspę, aby zobaczyć każdą kartę, w której coś się dzieje. Więcej w [Notch i maskotki](/docs/notch/).
 - **Na pasku menu.** Element Zembila na pasku menu przyjmuje znak karty, która najbardziej cię potrzebuje. Kliknij go, aby zobaczyć każdą kartę z jej stanem obok, np. **działa**, **czeka na Ciebie** albo **gotowe**.
 

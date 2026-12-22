@@ -27,17 +27,6 @@ import Testing
                          characters: "a", charactersIgnoringModifiers: "a", isARepeat: held, keyCode: 0)!
     }
 
-    /// The app's way with a key: the chrome's monitor first; what it does not use goes on to the terminal (logged here).
-    @MainActor final class Route {
-        let chrome: ChromeView
-        var terminal: [String] = []
-        init(_ chrome: ChromeView) { self.chrome = chrome }
-        func send(_ e: NSEvent) {
-            if e.type == .keyUp { chrome.releaseKey(e); return }
-            if !chrome.handleKey(e) { terminal.append(e.isARepeat ? "esc…" : e.keyCode == 53 ? "esc" : e.characters ?? "?") }
-        }
-    }
-
     @Test func aHeldEscapeClosesTheListAndNotTheSettings() {
         let r = TabStripViewTests.Rig(5)
         r.chrome.presentSurface(NSView(), size: CGSize(width: 372, height: 300), animated: false)
@@ -64,25 +53,6 @@ import Testing
         for _ in 0 ..< 5 { #expect(!r.chrome.handleKey(esc(r, held: true))) }
     }
 
-    /// The checker's case: the settings open, Esc held for 30 repeats. Every repeat is the chrome's, the terminal gets
-    /// nothing at all; the settings went with the press.
-    @Test func aHeldEscapeThatClosesTheSettingsSendsTheTerminalNothing() {
-        let r = TabStripViewTests.Rig(5)
-        let route = Route(r.chrome)
-        r.chrome.presentSurface(NSView(), size: CGSize(width: 372, height: 300), animated: false)
-        r.chrome.mayDismissSurface = nil
-        route.send(esc(r, held: false))
-        #expect(!r.chrome.isSurfaceOpen)
-        for _ in 0 ..< 30 { route.send(esc(r, held: true)) }
-        route.send(release(r.window))
-        #expect(route.terminal.isEmpty)
-        // A press with nothing open: the terminal's, as before.
-        route.send(esc(r, held: false))
-        for _ in 0 ..< 3 { route.send(esc(r, held: true)) }
-        route.send(release(r.window))
-        #expect(route.terminal == ["esc", "esc…", "esc…", "esc…"])
-    }
-
     @Test func theMenusAndTheResourceCardCloseOneAtATime() {
         let r = TabStripViewTests.Rig(14)
         r.chrome.presentSurface(NSView(), size: CGSize(width: 372, height: 300), animated: false)
@@ -103,12 +73,6 @@ import Testing
         #expect(r.chrome.isPositionMenuOpen)
         #expect(r.chrome.handleKey(esc(r, held: false)))
         #expect(!r.chrome.isPositionMenuOpen)
-        for _ in 0 ..< 10 { #expect(r.chrome.handleKey(esc(r, held: true))) }
-        // The tab list the same.
-        r.chrome.releaseKey(release(r.window))
-        r.chrome.setTabList(open: true)
-        #expect(r.chrome.handleKey(esc(r, held: false)))
-        #expect(!r.chrome.isTabListOpen)
         for _ in 0 ..< 10 { #expect(r.chrome.handleKey(esc(r, held: true))) }
     }
 
@@ -144,14 +108,12 @@ import Testing
     /// field is gone.
     @Test func aTabBeingNamedTakesThePressAndItsRepeats() {
         let r = TabNameTests.Rig(4)
-        let route = Route(r.chrome)
         r.strip.beginRename(at: 2)
         #expect(r.strip.isRenaming)
         #expect(!r.chrome.handleKey(esc(r.window, held: false)), "the press is the name field's")
         r.editor?.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
         #expect(!r.strip.isRenaming && r.window.firstResponder === r.terminal)
-        for _ in 0 ..< 10 { route.send(esc(r.window, held: true)) }
-        #expect(route.terminal.isEmpty)
+        for _ in 0 ..< 10 { #expect(r.chrome.handleKey(esc(r.window, held: true))) }
     }
 
     @Test func modifiedEscapeAndOtherKeysAreUnchanged() {

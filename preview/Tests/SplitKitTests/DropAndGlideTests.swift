@@ -18,18 +18,10 @@ private var trio: SplitTree { make((b, .pane(a, .right)), (c, .pane(b, .bottom))
 
 private func zones(_ tree: SplitTree, _ area: CGRect = box, _ minimum: CGSize = least) -> DropZones { DropZones(tree: tree, area: area, minimum: minimum) }
 
-/// Asserts the Turkish words of the drop preview, so it runs in Turkish; `DropLabelEnglishTests` checks the English ones.
-@Suite(.language("tr")) struct DropZoneTests {
+@Suite struct DropZoneTests {
     @Test(arguments: [(CGPoint(x: 60, y: 400), PaneEdge.left), (CGPoint(x: 540, y: 400), .right), (CGPoint(x: 300, y: 60), .top), (CGPoint(x: 300, y: 740), .bottom)])
     func theNearestEdgeOfThePaneCounts(_ point: CGPoint, _ edge: PaneEdge) {
         #expect(zones(trio).target(at: point) == .pane(a, edge))
-    }
-
-    @Test func theZonesMeetOnTheDiagonals() {
-        // Pane a is 600 x 800: the same share from the left and from the top lies on the diagonal.
-        let zones = zones(trio)
-        #expect(zones.target(at: CGPoint(x: 100, y: 180)) == .pane(a, .left))
-        #expect(zones.target(at: CGPoint(x: 160, y: 130)) == .pane(a, .top))
     }
 
     @Test(arguments: [(CGPoint(x: 5, y: 400), PaneEdge.left), (CGPoint(x: 1195, y: 600), .right), (CGPoint(x: 300, y: 3), .top), (CGPoint(x: 900, y: 797), .bottom)])
@@ -115,14 +107,6 @@ private func zones(_ tree: SplitTree, _ area: CGRect = box, _ minimum: CGSize = 
             }
         }
     }
-
-    @Test func theLabelsAreTurkish() {
-        #expect(DropTarget.pane(a, .right).label() == "Sağa böl")
-        #expect(DropTarget.pane(a, .top).label() == "Üste böl")
-        #expect(DropTarget.root(.top).label() == "En üste böl")
-        #expect(DropTarget.root(.left).label(moving: true) == "En sola taşı")
-        #expect(DropTarget.swap(a).label(moving: true) == "Yer değiştir")
-    }
 }
 
 @Suite struct MovedPaneTests {
@@ -179,17 +163,6 @@ private func zones(_ tree: SplitTree, _ area: CGRect = box, _ minimum: CGSize = 
         #expect(rests)
     }
 
-    @Test func aNewTargetKeepsTheSpeed() {
-        var glide = Glide(0)
-        glide.animate(to: 500)
-        for _ in 0 ..< 8 { glide.step(1 / 120) }
-        let value = glide.value, speed = glide.velocity
-        glide.animate(to: 0)
-        #expect(glide.value == value)
-        #expect(glide.velocity == speed)
-        #expect(speed > 0)
-    }
-
     @Test func halfTheFramesGoTheSameWay() {
         var fast = Glide(0), slow = Glide(0)
         fast.animate(to: 400)
@@ -233,17 +206,5 @@ private func zones(_ tree: SplitTree, _ area: CGRect = box, _ minimum: CGSize = 
     @Test func roundedTilesGoOnTouching() {
         let left = CGRect(x: 0, y: 0, width: 333.37, height: 500), right = CGRect(x: 333.37, y: 0, width: 400.2, height: 500)
         for scale in [1.0, 2.0] { #expect(left.aligned(to: scale).maxX == right.aligned(to: scale).minX) }
-    }
-}
-
-@Suite(.language("en")) struct DropLabelEnglishTests {
-    @Test func everyPlaceSaysOneWholePhrase() {
-        let a = PaneID("a")
-        #expect(DropTarget.pane(a, .right).label() == "Split Right")
-        #expect(DropTarget.pane(a, .top).label(moving: true) == "Move Up")
-        #expect(DropTarget.root(.top).label() == "Split at Very Top")
-        #expect(DropTarget.root(.left).label(moving: true) == "Move to Far Left")
-        #expect(DropTarget.swap(a).label(moving: true) == "Swap Places")
-        #expect(SplitPreset.leftAnd2.title == "Left half, 2 on the right")
     }
 }

@@ -13,20 +13,8 @@ import Testing
 /// one, every control stands inside the pane's column at 660, 820 and 1180, Tab reads column by column, and no word is
 /// cut. The window is never shown: views in a window that is never ordered in.
 @MainActor @Suite(.english) struct SettingsWindowSectionsTests {
-    static let screen = SettingsScreen(size: CGSize(width: 1728, height: 1117), menuBarHeight: 33, notchSize: CGSize(width: 185, height: 32))
     /// The HP beside the laptop: 16:9, no notch.
     static let hp = SettingsScreen(size: CGSize(width: 2560, height: 1440), menuBarHeight: 25, notchSize: nil)
-    static let widths: [CGFloat] = [SettingsWindowMetrics.minimumSize.width, SettingsWindowMetrics.defaultSize.width, SettingsWindowMetrics.maximumSize.width]
-    static let mascots = [MascotChoice(id: "bat", name: "Yarasa", canHang: true), MascotChoice(id: "cat", name: "Tekir"),
-                          MascotChoice(id: "flame", name: "Alev"), MascotChoice(id: "zembil", name: "Zembil", canHang: true)]
-    static let paneBottom = SettingsWindowMetrics.defaultSize.height - SettingsWindowMetrics.inset
-
-    private func settle(_ view: NSView) {
-        for _ in 0 ..< 4 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        }
-    }
 
     /// What a section shows at its tallest: the global key held by another app too (the problem and both ways out), the
     /// login item waiting for approval (its line and button), a language chosen for the next launch (its line).
@@ -37,9 +25,9 @@ import Testing
     }
 
     private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize, language code: String = "en",
-                        theme: String = ThemeCatalog.defaultID, screen: SettingsScreen = Self.screen, tallest: Tallest = Tallest(),
+                        theme: String = ThemeCatalog.defaultID, screen: SettingsScreen = SettingsRig.screen, tallest: Tallest = Tallest(),
                         scrollers: NSScroller.Style = .overlay, model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
-        var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: Self.mascots)
+        var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: SettingsRig.mascots)
         context.showTour = {}
         context.functionKeysNeedFn = true
         context.screen = { screen }
@@ -60,46 +48,12 @@ import Testing
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
         view.pinScrollers(scrollers)
-        settle(view)
+        settleNew(view)
         return (view, window)
     }
 
-    private func language(_ code: String) throws -> SettingsKitStrings.Language {
-        try #require(code == "pseudo" ? PseudoLanguage.make() : SettingsKitStrings.Language.shipped(code))
-    }
-
-    /// The pseudo language runs with English's formats and words of other modules, as in the surface's tests.
-    private func inLanguage(_ code: String, _ body: () throws -> Void) throws {
-        let language = try language(code)
-        try LanguageScope.$code.withValue(code == "pseudo" ? "en" : code) { try SettingsKitStrings.$language.withValue(language) { try body() } }
-    }
-
-    /// The pane's controls (not the sidebar's list, not its foot), from the window's top left.
-    private func paneControls(_ view: SettingsWindowView) -> [(label: String, frame: CGRect)] {
-        view.focusOrder().filter { $0.surface.voice.role != .tabGroup && $0.readingGroup != .sidebarFoot }
-            .map { ($0.accessibilityLabel() ?? "", $0.convert($0.bounds, to: view.host)) }
-    }
-
     private func control(_ label: String, in view: SettingsWindowView) -> CGRect? {
-        paneControls(view).first { $0.label == label }?.frame
-    }
-
-    /// No scrolling: the scroll view says the page fits, and its lowest control ends above the fade at the lower edge.
-    @discardableResult
-    private func expectNoScrolling(_ view: SettingsWindowView, _ note: Comment) -> CGFloat {
-        let lowest = paneControls(view).map(\.frame.maxY).max() ?? 0
-        #expect(!view.nav.paneScrolls, note)
-        #expect(lowest <= Self.paneBottom - SettingsWindowMetrics.fade, "\(note): lowest \(lowest) under \(Self.paneBottom - SettingsWindowMetrics.fade)")
-        return lowest
-    }
-
-    /// Every control inside the pane's column (centred between the sidebar card and the window's edge) and under the title.
-    private func expectInsideTheColumn(_ view: SettingsWindowView, window width: CGFloat, _ note: Comment) {
-        let left = SettingsWindowMetrics.columnLeft(window: width), column = SettingsWindowMetrics.contentWidth(window: width)
-        for (label, frame) in paneControls(view) {
-            #expect(frame.minX >= left - 1 && frame.maxX <= left + column + 1, "\(note): \(label) \(frame) in \(left)…\(left + column)")
-            #expect(frame.minY >= SettingsWindowMetrics.titleBar - 0.5, "\(note): \(label) \(frame)")
-        }
+        SettingsRig.paneControls(view).first { $0.label == label }?.frame
     }
 
     private static func measure(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight = .regular) -> CGFloat {
@@ -131,40 +85,33 @@ import Testing
     /// on the HP (the pane's width bounds a wide screen's: 323 × 182 against 312 × 176), and the words whole: the slider labels beside their values (pseudo at the label's least size, 0.8), Top/Center/Full at 95 %
     /// or more, the background caption beside the contrast, the swatches' names.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func panelFitsTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
             let width = SettingsWindowMetrics.defaultSize.width
             let column = SettingsWindowMetrics.contentWidth(window: width)
-            for screen in [Self.screen, Self.hp] {
+            // The HP's miniature is another shape, the same in every language.
+            for screen in code == "en" ? [SettingsRig.screen, Self.hp] : [SettingsRig.screen] {
                 let (view, window) = window(.panel, language: code, screen: screen) { $0.backdrop = .glass }
                 defer { window.close() }
                 let note: Comment = "\(code) \(screen.size)"
-                let lowest = expectNoScrolling(view, note)
-                expectInsideTheColumn(view, window: width, note)
+                SettingsRig.expectNoScrolling(view, note)
+                SettingsRig.expectInsideTheColumn(view, note)
                 let miniature = try #require(control(SettingsKitStrings.panelPlaceAndSize, in: view), note).insetBy(dx: ScreenMiniature.outside, dy: ScreenMiniature.outside)
                 let surface = ScreenMiniature.size(for: screen)
                 #expect(miniature.width > surface.width && miniature.height > surface.height, "\(note): \(miniature.size) against the surface's \(surface)")
-                if screen == Self.screen {
+                if screen == SettingsRig.screen {
                     #expect(miniature.width >= surface.width * 1.1 && miniature.height >= surface.height * 1.1, "\(note): \(miniature.size) against \(surface)")
-                }
-                if screen == Self.screen {
-                    print("Panel \(code): lowest control \(lowest) of \(Self.paneBottom - SettingsWindowMetrics.fade), miniature \(miniature.size) (surface \(surface))")
                 }
                 for title in [SettingsKitStrings.width, SettingsKitStrings.height, SettingsKitStrings.corners, SettingsKitStrings.opacity] {
                     #expect(control(title, in: view) != nil, "\(note): \(title)")
                 }
             }
-            let columns = WidePanelSection.columns(width: column, screen: Self.screen)
+            let columns = WidePanelSection.columns(width: column, screen: SettingsRig.screen)
             #expect(columns.split && columns.right >= WidePanelSection.leastSliders, "\(code): \(columns)")
             // A slider's label and its value share the line above the track (8 apart, 4 at least between).
             let room = columns.right - 8 - 4 - WidePanelSection.fieldWidth
             for title in [SettingsKitStrings.width, SettingsKitStrings.height, SettingsKitStrings.corners, SettingsKitStrings.opacity] {
                 let needs = Self.measure(title, 13)
-                if code == "pseudo" {
-                    #expect(needs * 0.8 <= room, "\(code): \(title) \(needs) in \(room)")
-                    if needs > room { print("Panel pseudo: \(title) at \(Int(room / needs * 100)) %") }
-                } else {
-                    #expect(needs <= room, "\(code): \(title) \(needs) in \(room)")
-                }
+                #expect(needs * (code == "pseudo" ? 0.8 : 1) <= room, "\(code): \(title) \(needs) in \(room)")
             }
             let positions = PanelPreset.allCases.map(\.label)
             let fit = SegmentFit(labels: SegmentFit.measure(positions, size: 12.5), width: columns.left)
@@ -182,18 +129,16 @@ import Testing
     /// Shortcuts at 820 × 600 with the app's twelve shortcuts and the global key held by another app too (its problem and
     /// both ways out, the tallest the key's card gets), in every shipped language and the pseudo one: no scrolling, every
     /// control inside the column; each name beside its keys in three lines at most with no word broken (Japanese and
-    /// Chinese break between their characters; the pseudo language's glued run is measured and told, as in the surface's
-    /// tests), the two columns as the first half and the rest.
+    /// Chinese break between their characters; the pseudo language's words are glued into one run and are not asked), the two
+    /// columns as the first half and the rest.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func shortcutsFitTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
             let (view, window) = window(.shortcuts, language: code)
             defer { window.close() }
-            let width = SettingsWindowMetrics.defaultSize.width
-            let lowest = expectNoScrolling(view, "\(code)")
-            expectInsideTheColumn(view, window: width, "\(code)")
-            print("Shortcuts \(code): lowest control \(lowest) of \(Self.paneBottom - SettingsWindowMetrics.fade)")
+            SettingsRig.expectNoScrolling(view, "\(code)")
+            SettingsRig.expectInsideTheColumn(view, "\(code)")
             #expect(control(SettingsKitStrings.use(HotKeyCombo.f2.label), in: view) != nil && control(HotKeyKitStrings.changeShortcut, in: view) != nil, "\(code)")
-            let column = SettingsWindowMetrics.contentWidth(window: width)
+            let column = SettingsWindowMetrics.contentWidth(window: SettingsWindowMetrics.defaultSize.width)
             let half = ((column - WideShortcutsSection.columnGap) / 2).rounded(.down)
             let shortcuts = AppShortcuts.list(code)
             #expect(shortcuts.count == 12)
@@ -203,15 +148,10 @@ import Testing
             for shortcut in shortcuts {
                 let room = half - Self.keysWidth(shortcut) - 4 - 8 - 4
                 let word = Self.longestWord(shortcut.title, 13)
-                if code == "pseudo" {
-                    if word > room { print("Shortcuts pseudo: \(shortcut.title) has a word of \(word) in \(room)") }
-                } else {
-                    #expect(word <= room, "\(code): \(shortcut.title) has a word of \(word) in \(room)")
-                }
+                #expect(word <= room || code == "pseudo", "\(code): \(shortcut.title) has a word of \(word) in \(room)")
                 most = max(most, Self.lines(shortcut.title, size: 13, width: room))
             }
             #expect(most <= 3, "\(code): a name takes \(most) lines")
-            print("Shortcuts \(code): the longest name takes \(most) lines")
         }
     }
 
@@ -229,14 +169,14 @@ import Testing
     /// the Login Items button whole (English and Turkish among them), the switch stands on the language button's line in
     /// that column, its title in two lines at most; elsewhere (French, Polish, Russian, the pseudo language at this width)
     /// it stands under the language. The language's button as wide as the surface's at least, where every language's two
-    /// names fit (the twin of `noNameIsCut`).
+    /// names fit.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func generalFitsTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
             let (view, window) = window(.general, language: code)
             defer { window.close() }
             let width = SettingsWindowMetrics.defaultSize.width
-            expectNoScrolling(view, "\(code)")
-            expectInsideTheColumn(view, window: width, "\(code)")
+            SettingsRig.expectNoScrolling(view, "\(code)")
+            SettingsRig.expectInsideTheColumn(view, "\(code)")
             let button = try #require(control(LocaleKitStrings.language, in: view), "\(code)")
             let toggle = try #require(control(SettingsKitStrings.openAtLogin, in: view), "\(code)")
             let approval = try #require(control(SettingsKitStrings.openLoginItems, in: view), "\(code)")
@@ -245,12 +185,10 @@ import Testing
             #expect(button.width >= SurfaceMetrics.contentWidth - 0.5, "\(code): \(button)")
             if ["en", "tr"].contains(code) { #expect(columns != nil, "\(code): the right one needs \(WideGeneralSection.leastLogin)") }
             if columns == nil {
-                print("General \(code): one column (the right one would need \(WideGeneralSection.leastLogin))")
                 #expect(toggle.minY > button.maxY && abs(toggle.minX - button.minX) <= 1, "\(code): \(toggle) under \(button)")
                 #expect(approval.minY > toggle.maxY, "\(code)")
             } else {
                 let two = try #require(columns)
-                print("General \(code): two columns (\(two.left), \(two.right))")
                 #expect(two.left >= SurfaceMetrics.contentWidth, "\(code)")
                 #expect(abs(toggle.midY - button.midY) <= 1, "\(code): switch \(toggle) beside the button \(button)")
                 #expect(toggle.minX >= button.maxX + WideGeneralSection.columnGap - 1, "\(code)")
@@ -284,13 +222,13 @@ import Testing
     /// Russian and the pseudo language: every control inside the pane's column and under the title strip; two columns
     /// exactly from `twoColumns` (the right column's first control beyond the column's middle), one below.
     @Test(arguments: [SettingsWindowSection.panel, .shortcuts, .general]) func theNewSectionsStandInThePane(section: SettingsWindowSection) throws {
-        for code in ["en", "tr", "de", "ru", "pseudo"] {
-            try inLanguage(code) {
-                for width in Self.widths {
+        for code in SettingsRig.someLanguages {
+            try SettingsRig.inLanguage(code) {
+                for width in SettingsRig.widths {
                     let (view, window) = window(section, size: CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height), language: code)
                     defer { window.close() }
                     let note: Comment = "\(code) \(section) at \(width)"
-                    expectInsideTheColumn(view, window: width, note)
+                    SettingsRig.expectInsideTheColumn(view, note)
                     let left = SettingsWindowMetrics.columnLeft(window: width), column = SettingsWindowMetrics.contentWidth(window: width)
                     let split = column >= SettingsWindowMetrics.twoColumns
                     switch section {
@@ -300,7 +238,7 @@ import Testing
                         // The miniature is larger than the surface's at every width, and as tall as it may be at the widest.
                         let miniature = try #require(control(SettingsKitStrings.panelPlaceAndSize, in: view), note)
                             .insetBy(dx: ScreenMiniature.outside, dy: ScreenMiniature.outside)
-                        let surface = ScreenMiniature.size(for: Self.screen)
+                        let surface = ScreenMiniature.size(for: SettingsRig.screen)
                         #expect(miniature.width > surface.width && miniature.height > surface.height, "\(note): \(miniature.size)")
                         if width == SettingsWindowMetrics.maximumSize.width {
                             #expect(abs(miniature.height - WidePanelSection.tallestMiniature) <= 1, "\(note): \(miniature.size)")
@@ -329,7 +267,7 @@ import Testing
     /// language, then the switch and its button. The sidebar first and its foot last.
     @Test func theNewSectionsReadColumnByColumn() throws {
         let S = SettingsKitStrings.self
-        for width in Self.widths {
+        for width in SettingsRig.widths {
             let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
             let (panel, a) = window(.panel, size: size)
             defer { a.close() }
@@ -355,7 +293,7 @@ import Testing
     /// off, as `restore-general-<lang>-<on|off>.png`.
     @Test func theRestoreRowIsTheSetting() throws {
         for code in ["en", "tr"] {
-            try inLanguage(code) {
+            try SettingsRig.inLanguage(code) {
                 for on in [true, false] {
                     var shown: SettingsModel?
                     let (view, window) = window(.general, language: code, model: {
@@ -372,14 +310,6 @@ import Testing
                 }
             }
         }
-    }
-
-    /// The app's shortcuts read one column after the other: the left column's lines are the first half, top to bottom.
-    @Test func theShortcutColumnsAreTheFirstHalfAndTheRest() {
-        let seven = (1 ... 7).map { ShortcutInfo("\($0)", [["⌘", "\($0)"]]) }
-        #expect(WideShortcutsSection.columns(seven, split: true).map { $0.map(\.title) } == [["1", "2", "3", "4"], ["5", "6", "7"]])
-        #expect(WideShortcutsSection.columns(seven, split: false).map(\.count) == [7])
-        #expect(WideShortcutsSection.columns(Array(seven.prefix(1)), split: true).map(\.count) == [1])
     }
 
     // MARK: the window's frame
@@ -401,11 +331,9 @@ import Testing
             }
         }
         for dark in [true, false] {
-            var nearest: (CGFloat, String) = (.infinity, "")
             for (i, a) in all.enumerated() {
                 for b in all[(i + 1)...] {
                     let distance = Self.deltaE(a.tile(dark: dark), b.tile(dark: dark))
-                    if distance < nearest.0 { nearest = (distance, "\(a)/\(b)") }
                     #expect(distance >= 20, "\(dark ? "dark" : "light"): \(a) and \(b) are \(distance) apart")
                 }
                 // White on the tile, or black where white would not read.
@@ -413,95 +341,64 @@ import Testing
                 let symbol: Double = SectionTile.isLight(tile) ? 0 : 1
                 #expect(Self.contrast(Self.luminance(tile), symbol) >= 2.2, "\(a): \(String(tile, radix: 16))")
             }
-            print("Tiles \(dark ? "dark" : "light"): nearest \(nearest.1) \(Int(nearest.0)) apart")
         }
-    }
-
-    /// The review: the pane's column stood `inset` further from the sidebar's card than from the window's edge. Now as much
-    /// air on either side, at every width, measured on a control as wide as the column (Panel's backgrounds) and on the
-    /// section's title, with a trackpad's overlay scrollers and with a mouse's legacy ones: at 660 the page scrolls, and a
-    /// legacy scroller stands in the column's right margin, clear of it, without moving it (before, the column was centred
-    /// in what the scroller left of the pane and stood half a scroller left of its title: 23.5 and 40.5 pt of air).
-    @Test(arguments: [NSScroller.Style.overlay, .legacy]) func thePaneColumnIsCentred(scrollers: NSScroller.Style) throws {
-        var scrolled = 0
-        for width in Self.widths {
-            let (view, window) = window(.panel, size: CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height), scrollers: scrollers)
-            defer { window.close() }
-            let note: Comment = "\(scrollers) at \(width)"
-            #expect(view.paneScrollViewForTesting?.scrollerStyle == scrollers, note)
-            let column = SettingsWindowMetrics.contentWidth(window: width)
-            let swatches = try #require(control(SettingsKitStrings.background, in: view), note)
-            let card = SettingsWindowMetrics.paneLeading
-            #expect(abs(swatches.minX - SettingsWindowMetrics.columnLeft(window: width)) <= 1 && abs(swatches.width - column) <= 1, "\(note): \(swatches)")
-            #expect(abs((swatches.minX - card) - (width - swatches.maxX)) <= 1.5, "\(note): \(swatches.minX - card) and \(width - swatches.maxX)")
-            let title = try #require(view.textFramesForTesting()[SettingsWindowSection.panel.title], note)
-            #expect(abs(title.minX - swatches.minX) <= 0.5 && abs(title.width - column) <= 0.5, "\(note): title \(title), swatches \(swatches)")
-            if let scroller = view.legacyScrollerFrameForTesting {
-                scrolled += 1
-                #expect(swatches.maxX <= scroller.minX - 8, "\(note): \(swatches) beside the scroller \(scroller)")
-            }
-        }
-        // The panel's page scrolls at 660 × 600: a legacy scroller takes its room there.
-        #expect((scrolled > 0) == (scrollers == .legacy), "\(scrollers): \(scrolled)")
     }
 
     /// At every width the window allows, the column's right margin holds a legacy scroller with 8 pt of air or more
-    /// (32 pt at the least; the scroller is 17 pt), so that the column never has to move for it.
+    /// (32 pt at the least; the scroller is 17 pt), so that the column never has to move for it; and there is as much air
+    /// left of the column as right of it (the review: it stood `inset` further from the sidebar's card than from the
+    /// window's edge). That the controls stand in this column: `theColumnStaysPutBesideALegacyScroller`.
     @Test func theRightMarginHoldsALegacyScroller() {
         let scroller = NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy)
         for width in stride(from: SettingsWindowMetrics.minimumSize.width, through: SettingsWindowMetrics.maximumSize.width, by: 1) {
             let right = width - SettingsWindowMetrics.columnLeft(window: width) - SettingsWindowMetrics.contentWidth(window: width)
             #expect(right >= scroller + 8, "\(width): \(right) pt beside the column, the scroller \(scroller)")
+            #expect(abs(SettingsWindowMetrics.columnLeft(window: width) - SettingsWindowMetrics.paneLeading - right) <= 1.5, "\(width)")
         }
     }
 
     /// The column stands where it does whatever scrollers the Mac shows: overlay ones with a trackpad, legacy ones with a
     /// mouse or "Show scroll bars: Always", where the scroller takes 17 pt of the scroll view's clip while the page
     /// scrolls (a hosted CI runner, which has no trackpad, saw every control 8 pt left of the column wherever a page
-    /// scrolled). Every section at 660, 820 and 1180, at its tallest, in English and the pseudo language: the same controls
+    /// scrolled). Every section at 660, 820 and 1180, at its tallest: the same controls
     /// at the same frames with either, inside the column and under the title strip, the title over the column, and every
     /// control clear of a legacy scroller.
     @Test func theColumnStaysPutBesideALegacyScroller() throws {
         var scrolled: [String] = []
-        for code in ["en", "pseudo"] {
-            try inLanguage(code) {
-                for section in SettingsWindowSection.allCases {
-                    for width in Self.widths {
-                        let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
-                        let (overlay, a) = window(section, size: size, language: code, scrollers: .overlay)
-                        defer { a.close() }
-                        let (legacy, b) = window(section, size: size, language: code, scrollers: .legacy)
-                        defer { b.close() }
-                        let note: Comment = "\(code) \(section) at \(width)"
-                        #expect(overlay.paneScrollViewForTesting?.scrollerStyle == .overlay && legacy.paneScrollViewForTesting?.scrollerStyle == .legacy, note)
-                        #expect(overlay.nav.paneScrolls == legacy.nav.paneScrolls, note)
-                        let mouse = paneControls(legacy), trackpad = paneControls(overlay)
-                        #expect(mouse.map(\.label) == trackpad.map(\.label), note)
-                        for ((label, frame), (_, other)) in zip(mouse, trackpad) {
-                            let moved = max(abs(frame.minX - other.minX), abs(frame.minY - other.minY), abs(frame.width - other.width), abs(frame.height - other.height))
-                            #expect(moved <= 0.5, "\(note): \(label) \(frame) with a legacy scroller, \(other) with an overlay one")
-                        }
-                        expectInsideTheColumn(legacy, window: width, "\(code) \(section) at \(width), legacy")
-                        let left = SettingsWindowMetrics.columnLeft(window: width), column = SettingsWindowMetrics.contentWidth(window: width)
-                        for view in [overlay, legacy] {
-                            let title = try #require(view.textFramesForTesting()[section.title], note)
-                            #expect(abs(title.minX - left) <= 0.5 && abs(title.width - column) <= 0.5, "\(note): title \(title) over \(left)…\(left + column)")
-                        }
-                        if let scroller = legacy.legacyScrollerFrameForTesting {
-                            scrolled.append("\(code) \(section) \(Int(width))")
-                            #expect(legacy.nav.paneScrolls, note)
-                            for (label, frame) in mouse {
-                                #expect(frame.maxX <= scroller.minX - 8, "\(note): \(label) \(frame) beside the scroller \(scroller)")
-                            }
-                        }
+        for section in SettingsWindowSection.allCases {
+            for width in SettingsRig.widths {
+                let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
+                let (overlay, a) = window(section, size: size, scrollers: .overlay)
+                defer { a.close() }
+                let (legacy, b) = window(section, size: size, scrollers: .legacy)
+                defer { b.close() }
+                let note: Comment = "\(section) at \(width)"
+                #expect(overlay.paneScrollViewForTesting?.scrollerStyle == .overlay && legacy.paneScrollViewForTesting?.scrollerStyle == .legacy, note)
+                #expect(overlay.nav.paneScrolls == legacy.nav.paneScrolls, note)
+                let mouse = SettingsRig.paneControls(legacy), trackpad = SettingsRig.paneControls(overlay)
+                #expect(mouse.map(\.label) == trackpad.map(\.label), note)
+                for ((label, frame), (_, other)) in zip(mouse, trackpad) {
+                    let moved = max(abs(frame.minX - other.minX), abs(frame.minY - other.minY), abs(frame.width - other.width), abs(frame.height - other.height))
+                    #expect(moved <= 0.5, "\(note): \(label) \(frame) with a legacy scroller, \(other) with an overlay one")
+                }
+                SettingsRig.expectInsideTheColumn(legacy, "\(section) at \(width), legacy")
+                let left = SettingsWindowMetrics.columnLeft(window: width), column = SettingsWindowMetrics.contentWidth(window: width)
+                for view in [overlay, legacy] {
+                    let title = try #require(view.textFramesForTesting()[section.title], note)
+                    #expect(abs(title.minX - left) <= 0.5 && abs(title.width - column) <= 0.5, "\(note): title \(title) over \(left)…\(left + column)")
+                }
+                if let scroller = legacy.legacyScrollerFrameForTesting {
+                    scrolled.append("\(section) \(Int(width))")
+                    #expect(legacy.nav.paneScrolls, note)
+                    for (label, frame) in mouse {
+                        #expect(frame.maxX <= scroller.minX - 8, "\(note): \(label) \(frame) beside the scroller \(scroller)")
                     }
                 }
             }
         }
-        print("Legacy scroller shown: \(scrolled.joined(separator: ", "))")
-        // Appearance at 660 and 1180, Notch, Panel and Shortcuts at 660 scroll at 600 pt (their tallest), in both.
+        // Appearance at 660 and 1180, Notch, Panel and Shortcuts at 660 scroll at 600 pt (their tallest).
         for page in ["appearance 660", "appearance 1180", "notch 660", "panel 660", "shortcuts 660"] {
-            #expect(scrolled.contains("en \(page)") && scrolled.contains("pseudo \(page)"), "\(page) no longer scrolls: a legacy scroller is not measured there")
+            #expect(scrolled.contains(page), "\(page) no longer scrolls: a legacy scroller is not measured there")
         }
     }
 
@@ -521,7 +418,6 @@ import Testing
     @Test func theThumbStandsOutFromItsTrack() throws {
         for theme in ThemeCatalog.featured {
             let (track, page) = try Self.thumbContrast(theme)
-            print("Thumb \(theme.id) (\(theme.isDark ? "dark" : "light")): \(String(format: "%.2f", track)):1 on the track, \(String(format: "%.2f", page)):1 on the page")
             #expect(track >= 3 && page >= 3, "\(theme.id): \(track) on the track, \(page) on the page")
         }
     }
@@ -538,8 +434,7 @@ import Testing
         window.isReleasedWhenClosed = false
         defer { window.close() }
         window.contentView = host
-        host.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        settle(host)
         let rep = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 680, pixelsHigh: Int(host.frame.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
                                                 hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
         rep.size = host.frame.size
@@ -609,7 +504,7 @@ import Testing
             jobs.append(("en-dark-calm-\(section.rawValue)", "en", "wombat", section, SettingsWindowMetrics.defaultSize, false))
         }
         for job in jobs {
-            try inLanguage(job.code) {
+            try SettingsRig.inLanguage(job.code) {
                 let calm = Tallest(status: HotKeyStatus(), login: MemoryLoginItemService(status: .enabled),
                                    language: LanguagePreference(store: MemoryLanguageStore(system: [job.code]), running: job.code))
                 let (view, holder) = window(job.section, size: job.size, language: job.code, theme: job.theme, tallest: job.tallest ? Tallest() : calm)

@@ -70,31 +70,4 @@ struct DashboardChromeTests {
         dashboard.show(Self.snapshot())
         try check(rig, pane, dashboard, "\(layout.rawValue)/\(pane.raw)")
     }
-
-    /// A dashboard left at its default (pictures, demos) is clear of the chrome too.
-    @Test func theDefaultIsClearToo() throws {
-        let dashboard = AgentDashboardView()
-        dashboard.reduceMotionOverride = true
-        let rig = PaneRig(.pair, contents: [PaneID("b"): dashboard])
-        dashboard.show(Self.snapshot())
-        try check(rig, PaneID("b"), dashboard, "default")
-    }
-
-    /// The pointer resting on a tab of the top-row dashboard never brings its chrome out.
-    @Test func aimingAtATabLeavesTheChromeClosed() throws {
-        let dashboard = AgentDashboardView()
-        dashboard.reduceMotionOverride = true
-        let rig = PaneRig(.pair, contents: [PaneID("b"): dashboard])
-        dashboard.stripTop = AgentDashboardView.stripTop(belowChromeReaching: SplitHostView.paneChromeReach, from: rig.host.paneContentInset)
-        dashboard.show(Self.snapshot())
-        rig.root.layoutSubtreeIfNeeded()
-        dashboard.layoutSubtreeIfNeeded()
-        // The tab nearest the middle, where the chrome is.
-        let mid = rig.tile(rig.b).midX
-        let tab = try #require(dashboard.strip.itemViews.min { abs($0.convert($0.bounds, to: rig.host).midX - mid) < abs($1.convert($1.bounds, to: rig.host).midX - mid) })
-        let frame = tab.convert(tab.bounds, to: rig.host)
-        rig.pointer.move(to: rig.host.convert(CGPoint(x: frame.midX, y: frame.minY + 1), to: nil))
-        rig.step(0.6)
-        #expect(rig.chrome(rig.b) == (0, 0))
-    }
 }

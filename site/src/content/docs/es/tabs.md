@@ -64,7 +64,7 @@ A la izquierda de cada pestaña hay una pequeña marca:
 
 Un punto a la derecha significa que un programa tocó la campana o envió un aviso mientras no mirabas la pestaña. Una pestaña con divisiones muestra una pequeña marca de división junto a su título, y sus marcas hablan por su división más urgente: primero la que te espera, luego la que ha fallado y después la que está trabajando.
 
-Deja el puntero sobre una pestaña para ver su título completo, su carpeta y el comando que se ejecuta en ella.
+Deja el puntero sobre una pestaña para ver su título completo, su carpeta y el comando que se ejecuta en ella. Cuando en la pestaña se ejecuta un agente, la primera línea dice también cuál es.
 
 ## Recursos
 

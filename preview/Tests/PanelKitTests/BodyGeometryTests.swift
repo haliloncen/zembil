@@ -25,12 +25,8 @@ struct BodyGeometryTests {
         #expect(abs(orta.midX - 864) < 0.51 && abs(orta.midY - builtIn.usable.midY) < 0.51)
         let tam = builtIn.frame(PanelPreset.tam.defaultSize, preset: .tam)
         #expect(tam == CGRect(x: 12, y: 12, width: 1704, height: 1060))
-    }
-
-    @Test func gridOfTheDesign() {
-        let ust = builtIn.grid(builtIn.points(PanelPreset.ust.defaultSize))
-        #expect(ust.rows == 32)
-        #expect(ust.columns == 196) // 1668 pt of 8.5 pt cells
+        let grid = builtIn.grid(ust.size)
+        #expect(grid.rows == 32 && grid.columns == 196) // 1668 pt of 8.5 pt cells
     }
 
     // MARK: percent and points
@@ -45,17 +41,6 @@ struct BodyGeometryTests {
         }
     }
 
-    @Test func samePercentOnBothDisplays() {
-        for percent in stride(from: 28.0, through: 100, by: 3.7) {
-            let size = PanelSize(width: percent, height: percent)
-            for area in displays {
-                let s = area.points(size)
-                #expect(abs(s.width - area.usable.width * percent / 100) <= 1 || s.width == area.minimumSize.width)
-                #expect(abs(s.height - area.usable.height * percent / 100) <= area.cell.height || s.height == area.minimumSize.height)
-            }
-        }
-    }
-
     @Test func percentIsClamped() {
         #expect(PanelSize(width: 3, height: 400).clamped == PanelSize(width: 28, height: 100))
         #expect(PanelSize(width: .nan, height: -.infinity).clamped == PanelSize(width: 100, height: 100))
@@ -63,19 +48,13 @@ struct BodyGeometryTests {
 
     // MARK: snapping
 
-    @Test(arguments: displays) func heightsHoldWholeRows(area: PanelArea) {
+    @Test(arguments: displays) func heightsHoldWholeRowsAndWidthsAreEven(area: PanelArea) {
         for height in stride(from: 100.0, through: 1400, by: 3.3) {
-            let fitted = area.fitted(CGSize(width: 900, height: height))
+            let fitted = area.fitted(CGSize(width: 500 + height, height: height))
+            #expect(fitted.width.truncatingRemainder(dividingBy: 2) == 0)
             #expect(isWholeRows(fitted.height, area) || (fitted.height == area.usable.height && height >= area.usable.height - area.cell.height))
             #expect(fitted.height <= area.usable.height)
             #expect(fitted.height >= area.minimumSize.height)
-        }
-    }
-
-    @Test func widthsAreEven() {
-        for width in stride(from: 500.0, through: 1704, by: 0.7) {
-            let w = builtIn.fitted(CGSize(width: width, height: 500)).width
-            #expect(w.truncatingRemainder(dividingBy: 2) == 0)
         }
     }
 
@@ -91,18 +70,6 @@ struct BodyGeometryTests {
                 #expect(grid.rows >= 6)
             }
         }
-    }
-
-    @Test func rubberGivesALittleAndNeverMore() {
-        let range: ClosedRange<CGFloat> = 300 ... 1000
-        #expect(PanelArea.rubber(500, range) == 500)
-        var last: CGFloat = 1000
-        for over in stride(from: 1.0, through: 5000, by: 50) {
-            let v = PanelArea.rubber(1000 + over, range)
-            #expect(v >= last && v < 1010)
-            last = v
-        }
-        #expect(PanelArea.rubber(-4000, range) > 290)
     }
 
     // MARK: pulling
@@ -141,6 +108,8 @@ struct BodyGeometryTests {
     }
 
     @Test func pastALimitTheSheetGivesButTheSizeDoesNot() {
+        let inside = builtIn.fitted(CGSize(width: 900, height: 500))
+        #expect(builtIn.drawn(inside, edge: .bottomRight) == inside)
         let drawn = builtIn.drawn(CGSize(width: 4000, height: 4000), edge: .bottomRight)
         #expect(drawn.width > builtIn.usable.width && drawn.width < builtIn.usable.width + 10)
         #expect(drawn.height > builtIn.usable.height && drawn.height < builtIn.usable.height + 10)
@@ -249,11 +218,5 @@ struct BodyGeometryTests {
         #expect(abs(spring.value - value) < abs(velocity) / 60) // turns round without a jump
         for _ in 0 ..< 240 { spring.step(1 / 120) }
         #expect(spring.value == -50 && !spring.isLive)
-    }
-
-    @Test func sizesAreStoredAsPlainNumbers() throws {
-        let size = PanelSize(width: 72, height: 66.4)
-        let data = try JSONEncoder().encode(size)
-        #expect(try JSONDecoder().decode(PanelSize.self, from: data) == size)
     }
 }

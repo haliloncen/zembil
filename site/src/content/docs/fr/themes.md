@@ -57,7 +57,7 @@ Sous **Titre de l’onglet**, vous choisissez comment s’appelle un onglet que 
 
 | Choix | L’onglet affiche |
 |---|---|
-| **Automatique** (par défaut) | Ce qui y tourne, par son propre titre ou sa commande, et le dossier quand rien ne tourne |
+| **Automatique** (par défaut) | Le sujet de la session d’un agent, ou ce qui y tourne d’autre, par son propre titre ou sa commande ; le dossier quand rien ne tourne |
 | **Dossier** | Le nom du dossier |
 | **Chemin** | Le chemin du dossier, raccourci par la gauche quand la place manque |
 | **Programme** | La commande et le dossier, comme `pnpm dev · web` ; le dossier seul quand rien ne tourne |

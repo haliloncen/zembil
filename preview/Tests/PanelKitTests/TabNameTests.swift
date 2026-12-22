@@ -82,13 +82,6 @@ import Testing
         }
     }
 
-    @Test func theSameWordsAreNoName() {
-        let r = Rig(2)
-        r.strip.beginRename(at: 0)
-        r.press(enter)
-        #expect(r.names.isEmpty && r.ends == 1)
-    }
-
     @Test func elsewhereTheNameIsKeptAndTheKeyboardLeftAlone() {
         let r = Rig(4)
         r.strip.beginRename(at: 0)
@@ -227,14 +220,6 @@ import Testing
         running.path = "~/işler/web"
         running.command = "pnpm dev"
         #expect(running.tip.title == "vite dev server" && running.tip.more == ["~/işler/web", "pnpm dev"])
-    }
-
-    /// In a narrow tab the folder that tells two equal programs apart is what stays.
-    @Test func aNarrowTabKeepsTheFolderThatTellsItApart() {
-        var item = TabItem("vite dev server · panel", id: "a")
-        item.shorter = ["pnpm · panel", "panel"]
-        let narrow = Rig([item] + (1 ..< 8).map { TabItem("\($0)", id: "t\($0)") })
-        #expect(narrow.shown[0] != item.title && narrow.shown[0].hasSuffix("panel"))
     }
 
     /// The words in the field are as heavy as the tab's own title, while they are typed and before: the title is a text

@@ -47,7 +47,7 @@ En agent är alltid i ett av de här lägena:
 
 Du ser läget på tre ställen:
 
-- **På fliken.** När fliktiteln är inställd på **Automatiskt** (Inställningar → **Utseende**) får fliken agentens namn, till exempel ”Claude Code · Fix login”.
+- **På fliken.** När fliktiteln är inställd på **Automatiskt** (Inställningar → **Utseende**) visar fliken vad sessionen handlar om, till exempel ”Fix the login form”, bredvid agentens märke. Claude Code hittar själv ämnet i din konversation; om du ger sessionen ett namn med `/rename` visas det i stället. Så länge det inte finns något ämne står det ”Claude Code” på fliken.
 - **I notchen**, medan panelen är gömd. Ön visar agentens märke och vad den gör. Peka på ön för att se alla flikar där något pågår. Mer i [Notchen och maskotarna](/sv/docs/notch/).
 - **I menyraden.** Zembils objekt i menyraden tar märket från den flik som behöver dig mest. Klicka på det för att se varje flik med dess läge bredvid, till exempel **körs**, **väntar på dig** eller **klar**.
 

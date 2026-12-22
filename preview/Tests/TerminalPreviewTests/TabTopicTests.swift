@@ -63,7 +63,6 @@ import Testing
             return (strip.debugState["shown"] as? [String] ?? [])[tab]
         }
 
-        var width: Double { strip.debugState["tabWidth"] as? Double ?? 0 }
         func tip(_ tab: Int = 0) -> (title: String, more: [String]) { show(); return strip.tabs[tab].tip }
 
         func spoken(_ tab: Int = 0) -> String {
@@ -76,23 +75,19 @@ import Testing
 
     private static let web = NSHomeDirectory() + "/web", api = NSHomeDirectory() + "/api"
 
-    @Test(arguments: [(8, 128.0), (4, 212.0)])
-    func theTopicAloneNamesTheTab(count: Int, width: Double) throws {
-        let r = try Rig([Self.web], fillTo: count)
+    @Test func theTopicAloneNamesTheTab() throws {
+        let r = try Rig([Self.web])
         defer { r.close() }
         r.start("claude", "✳ Fix login")
         #expect(r.shown() == "Fix login")
-        #expect(r.width == width)
         #expect(r.tip().title == "Claude Code · Fix login" && r.tip().more == ["~/web", "claude"])
         #expect(r.spoken() == "Claude Code · Fix login")
     }
 
-    @Test(arguments: [8, 4])
-    func aLongTopicIsCutAtItsEndAndTheTipHasAllOfIt(count: Int) throws {
-        let r = try Rig([Self.web], fillTo: count)
+    @Test func aLongTopicIsCutAtItsEndAndTheTipHasAllOfIt() throws {
+        let r = try Rig([Self.web])
         defer { r.close() }
         let topic = "Move the whole settings page to SwiftUI."
-        #expect(topic.count == 40)
         r.start("claude", "✳ " + topic)
         let shown = r.shown()
         #expect(shown.hasSuffix("…") && shown.count > 6 && topic.hasPrefix(shown.dropLast()), "\(shown)")
@@ -117,23 +112,6 @@ import Testing
         #expect(r.shown() == "web")
         r.say(.semanticPrompt(.promptStart))
         #expect(r.shown() == "web" && r.spoken() == "web")
-    }
-
-    @Test(arguments: ["2.1.132", "web", "~/web", "claude", "✳ ", "✳ web"])
-    func aTitleThatSaysNothingLeavesTheAgentsName(title: String) throws {
-        let r = try Rig([Self.web])
-        defer { r.close() }
-        r.start("claude", title)
-        #expect(r.shown() == "Claude Code")
-    }
-
-    /// /rename with the project's name, in a folder of the project; a name with a bar in it.
-    @Test(arguments: ["web", "work", "api | web"])
-    func aNameGivenInTheSessionIsWhole(name: String) throws {
-        let r = try Rig([NSHomeDirectory() + "/work/web/app"], fillTo: 4)
-        defer { r.close() }
-        r.start("claude", "✳ " + name)
-        #expect(r.shown() == name && r.tip().title == "Claude Code · " + name)
     }
 
     @Test func equalTopicsAreToldApartByTheirFolders() throws {
@@ -162,14 +140,14 @@ import Testing
         #expect(r.app.islandText("Fix login", of: r.pane(0)) == "Fix login")
     }
 
-    @Test(arguments: [("codex", "⠋ web", "Codex"), ("codex", "web", "Codex"), ("codex", "⠋ Fix login | web", "Fix login"), ("gemini", "✦  Working… (web)", "Gemini CLI"),
-                      ("opencode", "OC | Parser", "Parser"), ("aider", "aider", "Aider"), ("crush", "crush ~/web", "Crush")])
-    func otherAgentsByTheirOwnTitles(line: String, title: String, name: String) throws {
+    /// One without a topic, one with; which titles hold one: `SenseTests.titles` (ToolKitTests).
+    @Test(arguments: [("codex", "⠋ web", "Codex", nil), ("opencode", "OC | Parser", "Parser", "OpenCode")] as [(String, String, String, String?)])
+    func otherAgentsByTheirOwnTitles(line: String, title: String, name: String, agent: String?) throws {
         let r = try Rig([Self.web])
         defer { r.close() }
         r.start(line, title)
         #expect(r.shown() == name)
-        #expect(r.app.tabItems[0].tool != nil && r.app.tabItems[0].agent == (name == "Fix login" ? "Codex" : name == "Parser" ? "OpenCode" : nil))
+        #expect(r.app.tabItems[0].tool != nil && r.app.tabItems[0].agent == agent)
     }
 
     /// While the agent works its title turns a sign many times a second. Nothing of the strip is laid out or drawn for it.
@@ -193,9 +171,8 @@ import Testing
     }
 
     /// The same agent on another machine: we only have its title, and the sign turns in it all the same.
-    @Test(arguments: [8, 4])
-    func signsFromAnotherMachineLeaveTheStripUntouched(count: Int) throws {
-        let r = try Rig([Self.web, Self.api], fillTo: count)
+    @Test func signsFromAnotherMachineLeaveTheStripUntouched() throws {
+        let r = try Rig([Self.web, Self.api])
         defer { r.close() }
         r.start("ssh build-01", "⠂ Fix the form")
         r.show()

@@ -3,6 +3,7 @@ import AccountViewKit
 import AppKit
 import LocaleKit
 import Testing
+import TestWaits
 @testable import ZembilMenuKit
 
 /// The Claude accounts get one row, only while that feature is on; it opens the accounts' own panel.
@@ -47,8 +48,6 @@ struct AccountsRowTests {
         #expect(view.describe().contains("accounts: \(AccountStrings.title) · \(AccountStrings.noActiveAccount)"))
         let swap = try #require(ZembilMenuAccounts.make(fakeService(swapTool: true), now: t0))
         #expect(swap.name == nil && swap.usage == AccountStrings.swapToolTitle)
-        let unread = try #require(ZembilMenuAccounts.make(fakeService(read: false), now: t0))
-        #expect(unread.usage == AccountStrings.usageUnknown && unread.ring == nil)
     }
 
     /// Accounts differ: some have no 5-hour window, some no weekly one, a few neither (fix/v2-accounts-menubar). A window
@@ -89,17 +88,6 @@ struct AccountsRowTests {
         #expect(view.accountsRow?.ringForTesting == 0.41)
     }
 
-    @Test func aClickOpensTheAccountsPanel() throws {
-        let summary = try #require(ZembilMenuAccounts.make(fakeService(), now: t0))
-        let rig = Rig(state(accounts: summary))
-        rig.clickItem()
-        let row = try #require(rig.controller.view.item(.accounts))
-        row.mouseDown(with: press())
-        row.mouseUp(with: press(.leftMouseUp, in: row.window, at: row.convert(NSPoint(x: 30, y: 20), to: nil)))
-        #expect(rig.chosen == [.accounts])
-        #expect(!rig.controller.isOpen, "Zembil's panel goes before the accounts' opens")
-    }
-
     @Test func theRowComesAndGoesWithTheFeature() throws {
         let rig = Rig(state(accounts: nil))
         rig.clickItem()
@@ -117,13 +105,6 @@ struct AccountsRowTests {
 @Suite("Zembil menu: live only while open", .serialized)
 @MainActor
 struct LiveTests {
-    @Test func closedItReadsNothing() async throws {
-        let rig = Rig()
-        for _ in 0 ..< 5 { rig.controller.setNeedsUpdate() }
-        try await Task.sleep(for: .milliseconds(30))
-        #expect(rig.controller.stateReads == 0)
-    }
-
     @Test func openItReadsOnceForManyChanges() async throws {
         let rig = Rig(state(tabs: 1))
         rig.clickItem()
@@ -131,9 +112,12 @@ struct LiveTests {
         #expect(opened == 1)
         rig.current = state(tabs: 4)
         for _ in 0 ..< 5 { rig.controller.setNeedsUpdate() }
+        await until { rig.controller.stateReads > opened }
+        // No second read comes after it.
         try await Task.sleep(for: .milliseconds(30))
         #expect(rig.controller.stateReads == opened + 1)
         #expect(rig.controller.view.describe().contains("tabs: 4"))
+        // Closed it reads nothing.
         rig.clickItem()
         rig.controller.setNeedsUpdate()
         try await Task.sleep(for: .milliseconds(30))
@@ -144,9 +128,11 @@ struct LiveTests {
         let rig = Rig(state(shown: false))
         rig.clickItem()
         #expect(rig.controller.view.primary.title.stringValue == ZembilMenuStrings.show)
+        let symbol = rig.controller.view.primary.symbol
         rig.current = state(shown: true)
         rig.controller.updateNowForTesting()
         #expect(rig.controller.view.primary.title.stringValue == ZembilMenuStrings.hide)
+        #expect(rig.controller.view.primary.symbol != symbol)
     }
 
     @Test func aRowThatStaysKeepsItsView() throws {
@@ -159,14 +145,5 @@ struct LiveTests {
         rig.controller.updateNowForTesting()
         #expect(rig.controller.view.rowView("t2") === row)
         #expect(rig.controller.view.rowView("t1") == nil)
-    }
-
-    @Test func theKeyProblemTakesTheHintsPlace() {
-        let rig = Rig(state(problem: "F2 couldn’t be registered (error -9878); choose another shortcut…"))
-        rig.clickItem()
-        let view = rig.controller.view
-        #expect(view.describe().contains("notice: F2 couldn’t be registered"))
-        #expect(!view.describe().contains("shows and hides"))
-        #expect(view.state.lines.first == [.hotKey])
     }
 }

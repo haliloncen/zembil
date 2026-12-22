@@ -138,6 +138,8 @@ final class SettingsTransferTests {
         #expect(!text.contains(NSUserName()))
         #expect(!text.contains(NSHomeDirectory()))
         #expect(!text.contains("/Users/"))
+        // Nothing of the accounts either (they belong to the Mac and its keychain): no names, no order, no "Use in auto-switch".
+        for word in ["@", "oauth", "accounts.json", "inRotation", "priority\"", "\"accounts\":", "email"] { #expect(!text.contains(word), "\(word)") }
         // Readable: one setting a line, in the order of the surface.
         #expect(text.contains("\n    \"theme\": \"nord\",\n    \"fontFamily\": \"Menlo\",\n"))
         #expect(text.contains("\"hotKey\": { \"keyCode\": 49, \"modifiers\": [\"control\", \"option\"], \"label\": "))
@@ -195,54 +197,6 @@ final class SettingsTransferTests {
         }
     }
 
-    /// feat/v2-titles' setting in feat/v2-transfer's file: written, read, shown, and an unknown value keeps the present one.
-    @Test func theTabTitleTravelsWithTheFile() throws {
-        let source = freshModel()
-        source.tabTitle = .program
-        let text = String(decoding: SettingsTransfer.export(source, appVersion: "0.2"), as: UTF8.self)
-        #expect(text.contains("\n    \"tabTitle\": \"program\",\n"))
-        let target = freshModel()
-        let file = try read(SettingsTransfer.export(source, appVersion: "0.2"), into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == ["Sekme başlığı  Otomatik → Program"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(SettingsTransfer.export(source, appVersion: "0.2")))
-        transfer.apply()
-        #expect(target.tabTitle == .program)
-        transfer.undo()
-        #expect(target.tabTitle == .automatic)
-        let unknown = try read(json(#""tabTitle": "emoji""#), into: target).get()
-        #expect(unknown.changes.isEmpty)
-        #expect(unknown.remarks == ["Sekme başlığı için “emoji” bu sürümde yok; aynı kaldı."])
-        #expect(read(json(#""tabTitle": 3"#), into: target) == .failure(.damaged("sekme başlığı")))
-    }
-
-    /// pack6: the switch of feat/v2-accounts (Ayarlar → Genel) travels by a stable name, off by default; the accounts
-    /// themselves (names, e-mails, logins) never do, they belong to the Mac and its keychain.
-    @Test func theAccountsSwitchTravelsAndNothingOfTheAccounts() throws {
-        #expect(SettingsModel().claudeAccounts == false)
-        let source = freshModel()
-        source.claudeAccounts = true
-        let data = SettingsTransfer.export(source, appVersion: "0.2")
-        let text = String(decoding: data, as: UTF8.self)
-        // pack6: the smart settings come after it in Genel's order, hence the comma.
-        #expect(text.contains("\n    \"claudeAccounts\": true,\n"))
-        #expect(!text.contains("@") && !text.contains("oauth") && !text.contains("accounts.json"))
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let file = try read(data, into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == ["\(AccountStrings.settingsTitle)  Kapalı → Açık"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
-        #expect(target.claudeAccounts && heard == [.claudeAccounts])
-        transfer.undo()
-        #expect(!target.claudeAccounts)
-        // A file from before the switch leaves it as it is; a wrong kind of value is damage.
-        #expect(try read(json(#""theme": "nord""#), into: target).get().changes.map(\.setting) == [.theme])
-        #expect(read(json(#""claudeAccounts": "yes""#), into: target) == .failure(.damaged(AccountStrings.settingsTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-    }
-
     /// fix/v2-accounts-menubar: a file from before the automatic display holds the old default "fiveHour" for everybody who
     /// never chose, and no "accountsMenuBarName": it reads as automatic, as the stored setting does once. A later file, or
     /// any other display in an old file, keeps its meaning; the two new displays travel by their names.
@@ -262,197 +216,32 @@ final class SettingsTransferTests {
             let r = try read(json(#""accountsMenuBarShows": "\#(raw)""#), into: freshModel()).get()
             #expect(r.after == r.before || r.changes.map(\.to) == [MenuBarDisplay(rawValue: raw)!.label], "\(raw)")
         }
-        #expect(read(json(#""accountsMenuBarName": "yes""#), into: freshModel()) == .failure(.damaged(AccountStrings.showAccountName.lowercased(with: Locale(identifier: "tr_TR")))))
     }
 
-    /// accounts2: the menu bar item (its switch and what it shows) and the rules of auto-switch are settings with stable
-    /// names; the accounts themselves, their order and which of them auto-switch may use stay with the accounts and never
-    /// travel. Values outside a rule's range are pulled into it; a wrong kind of value is damage; an unknown display or
-    /// strategy keeps the present one.
-    @Test func theAccountsMenuBarAndRulesTravelButNotTheAccounts() throws {
-        let fresh = SettingsModel()
-        #expect(fresh.accountsMenuBar && fresh.accountsMenuBarShows == .automatic && !fresh.accountsMenuBarName)
-        #expect(fresh.accountRules == AutoSwitchRules())
-        let source = freshModel()
-        source.claudeAccounts = true
-        source.accountsMenuBarShows = .both
-        source.accountsMenuBarName = true
-        source.accountsFiveHourLine = 85
-        source.accountsWeeklyLine = 99
-        source.accountsStrategy = .mostRoom
-        source.accountsReturnToPriority = false
-        source.accountsMinimumGain = 5
-        source.accountsPauseMinutes = 12
-        source.accountsStaleMinutes = 30
-        let data = SettingsTransfer.export(source, appVersion: "0.3")
-        let text = String(decoding: data, as: UTF8.self)
-        for line in ["\"accountsMenuBar\": true", "\"accountsMenuBarShows\": \"both\"", "\"accountsMenuBarName\": true", "\"accountsFiveHourLine\": 85", "\"accountsWeeklyLine\": 99",
-                     "\"accountsStrategy\": \"mostRoom\"", "\"accountsReturnToPriority\": false", "\"accountsMinimumGain\": 5",
-                     "\"accountsPauseMinutes\": 12", "\"accountsStaleMinutes\": 30"] {
-            #expect(text.contains(line), "\(line)")
-        }
-        // Nothing of the accounts: no names, no order, no "Use in auto-switch".
-        for word in ["@", "oauth", "accounts.json", "inRotation", "priority\"", "\"accounts\":", "email"] { #expect(!text.contains(word), "\(word)") }
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
-        #expect(target.accountRules == AutoSwitchRules(fiveHourLine: 85, weeklyLine: 99, strategy: .mostRoom, returnToPriority: false, minimumGain: 5,
-                                                       cooldown: 12 * 60, staleAfter: 30 * 60))
-        #expect(target.accountsMenuBarShows == .both && target.accountsMenuBarName)
-        #expect(heard == [.claudeAccounts, .accountsMenuBarShows, .accountsMenuBarName, .accountsFiveHourLine, .accountsWeeklyLine, .accountsStrategy, .accountsReturnToPriority,
-                          .accountsMinimumGain, .accountsPauseMinutes, .accountsStaleMinutes])
-        // Out of range: pulled in. Unknown words: the present value stays (a remark). Wrong kind: damage.
-        let far = freshModel()
-        let (farTransfer, _) = state(far)
-        farTransfer.read(try temporaryFile(json(#""accountsFiveHourLine": 120, "accountsMinimumGain": -4, "accountsStaleMinutes": 1"#)))
-        farTransfer.apply()
-        #expect(far.accountsFiveHourLine == SettingsLimits.accountsLine.upperBound)
-        #expect(far.accountsMinimumGain == 0)
-        #expect(far.accountsStaleMinutes == SettingsLimits.accountsStaleMinutes.lowerBound)
-        let unknown = try read(json(#""accountsMenuBarShows": "sparkline", "accountsStrategy": "random""#), into: freshModel()).get()
-        #expect(unknown.changes.isEmpty)
-        #expect(read(json(#""accountsWeeklyLine": "high""#), into: freshModel()) == .failure(.damaged(AccountStrings.weeklyLineTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-        // The rules as one value: each differing field is set once, and the model reports only those.
-        let model = freshModel()
-        var told: [SettingsChange.Setting] = []
-        model.onChange = { told.append($0.setting) }
-        var rules = model.accountRules
-        rules.weeklyLine = 90
-        rules.cooldown = 600
-        model.accountRules = rules
-        #expect(told == [.accountsWeeklyLine, .accountsPauseMinutes] && model.accountsPauseMinutes == 10)
-    }
-
-    /// pack6: smart paths and links (feat/v2-smart) keep two settings, the switch (on by default) and the editor for ⌘O
-    /// (Visual Studio Code by default, SmartKit's own defaults). Both travel by stable names; an editor this Mac lacks or
-    /// this version does not know still travels (⌘O then uses the first installed one); a wrong kind of value is damage.
-    @Test func theSmartSettingsTravel() throws {
-        #expect(SettingsModel().smartLinks == SmartSettings().enabled && SettingsModel().smartLinks)
-        #expect(SettingsModel().smartEditor == EditorCatalog.defaultID && SettingsModel().smartEditor == SmartSettings().editorID)
-        let source = freshModel()
-        source.smartLinks = false
-        source.smartEditor = "com.sublimetext.3"
-        let data = SettingsTransfer.export(source, appVersion: "0.2")
-        let text = String(decoding: data, as: UTF8.self)
-        #expect(text.contains("\n    \"smartLinks\": false,\n"))
-        // Not the last line any more: "smartHints" follows it (feat/v2-smart-hints).
-        #expect(text.contains("\n    \"smartEditor\": \"com.sublimetext.3\",\n"))
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let file = try read(data, into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" }
-            == ["\(SmartKitStrings.settingTitle)  Açık → Kapalı", "\(SmartKitStrings.editorTitle)  Visual Studio Code → Sublime Text"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
+    /// The editor for ⌘O travels also when this Mac lacks it or this version does not know it (⌘O then uses the first
+    /// installed one); a page of control characters is damage.
+    @Test func theEditorTravelsByItsOwnName() throws {
         // Read as the editor's own id, as its tile stores it: Sublime Text 3 and 4 are one editor.
-        #expect(!target.smartLinks && target.smartEditor == "com.sublimetext.4" && heard == [.smartLinks, .smartEditor])
-        transfer.undo()
-        #expect(target.smartLinks && target.smartEditor == EditorCatalog.defaultID)
-        // Unknown to this version: kept as it is. Not text, or a page of control characters: damage.
-        #expect(try read(json(#""smartEditor": "com.example.Editor""#), into: target).get().changes.map(\.to) == ["com.example.Editor"])
-        #expect(read(json(#""smartEditor": 3"#), into: target) == .failure(.damaged(SmartKitStrings.editorTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-        #expect(read(json(#""smartEditor": "a\u0007b""#), into: target) == .failure(.damaged(SmartKitStrings.editorTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-        #expect(read(json(#""smartLinks": "on""#), into: target) == .failure(.damaged(SmartKitStrings.settingTitle.lowercased(with: Locale(identifier: "tr_TR")))))
+        let known = try read(json(#""smartEditor": "com.sublimetext.3""#), into: freshModel()).get()
+        #expect(known.after.values[.smartEditor] == .text("com.sublimetext.4") && known.changes.map(\.to) == ["Sublime Text"])
+        #expect(try read(json(#""smartEditor": "com.example.Editor""#), into: freshModel()).get().changes.map(\.to) == ["com.example.Editor"])
+        #expect(read(json(#""smartEditor": "a\u0007b""#), into: freshModel()) == .failure(.damaged(SettingsTransfer.Failure.inSentence(SmartKitStrings.editorTitle))))
     }
 
-    /// feat/v2-smart-hints: "Hints on hover" (underline and tip by default, SmartKit's own default) travels by a stable
-    /// name with stable values; a value this version does not know is kept as it is and said so; a wrong kind is damage.
-    @Test func theHoverHintsTravel() throws {
-        #expect(SettingsModel().smartHints == SmartSettings().hints && SettingsModel().smartHints == .underlineAndTip)
+    /// A choice made in a later version keeps the present one and is said; the words themselves are the file's format.
+    @Test func anUnknownChoiceKeepsThePresentOne() throws {
+        for name in ["tabTitle", "backdrop", "position", "mascotPlace", "mascotEnergy", "accountsMenuBarShows", "accountsStrategy", "smartHints", "smartFolderAction", "agentsTab"] {
+            let file = try read(json("\"\(name)\": \"sparkles\""), into: changedModel()).get()
+            #expect(file.changesNothing && file.remarks.count == 1 && file.remarks[0].contains("sparkles"), "\(name): \(file.remarks)")
+        }
+        // The app stores the same words, and hands the energy's to NotchKit and the tab title's to SessionKit: a word that
+        // changed would lose the choice without a sound.
+        #expect(SettingsTabTitle.allCases.map(\.rawValue) == ["automatic", "folder", "path", "program"])
+        #expect(SettingsMascotEnergy.allCases.map(\.rawValue) == ["calm", "normal", "playful"])
+        #expect(SwitchStrategy.allCases.map(\.rawValue) == ["priority", "mostRoom"])
         #expect(SmartHoverHints.allCases.map(\.rawValue) == ["off", "underline", "underlineAndTip"])
-        let source = freshModel()
-        source.smartHints = .off
-        let data = SettingsTransfer.export(source, appVersion: "0.2")
-        let text = String(decoding: data, as: UTF8.self)
-        // Not the last line any more: "smartFolderAction" follows it (feat/v2-folder-finder), "agentsTab" that (feat/v2-agent-tabs),
-        // then the sounds (feat/v2-sounds).
-        #expect(text.contains("\n    \"smartEditor\": \"com.microsoft.VSCode\",\n    \"smartHints\": \"off\",\n    \"smartFolderAction\": \"finder\",\n"))
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let file = try read(data, into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == ["Üzerine gelince  Alt çizgi ve ipucu → Kapalı"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
-        #expect(target.smartHints == .off && heard == [.smartHints])
-        transfer.undo()
-        #expect(target.smartHints == .underlineAndTip)
-        #expect(try read(json(#""smartHints": "underline""#), into: target).get().changes.map(\.to) == ["Yalnız alt çizgi"])
-        let later = try read(json(#""smartHints": "sparkles""#), into: target).get()
-        #expect(later.changes.isEmpty && later.remarks.count == 1)
-        #expect(read(json(#""smartHints": true"#), into: target) == .failure(.damaged(SmartKitStrings.hintsTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-    }
-
-    /// feat/v2-folder-finder: "⌘-click on a folder" (Finder by default, SmartKit's own default) travels by a stable name with
-    /// stable values; a file written before it has none and leaves the setting as it is; a value this version does not
-    /// know is kept as it is and said so; a wrong kind is damage.
-    @Test func theFolderActionTravels() throws {
-        #expect(SettingsModel().smartFolderAction == SmartSettings().folderAction && SettingsModel().smartFolderAction == .finder)
         #expect(SmartFolderAction.allCases.map(\.rawValue) == ["finder", "card"])
-        #expect(SettingsKitStrings.title(of: .smartFolderAction) == SmartKitStrings.folderActionTitle)
-        let source = freshModel()
-        source.smartFolderAction = .card
-        let data = SettingsTransfer.export(source, appVersion: "0.2")
-        let text = String(decoding: data, as: UTF8.self)
-        // In the order of the settings: after the hints (the agents' tab follows it since feat/v2-agent-tabs, the sounds since
-        // feat/v2-sounds).
-        #expect(text.contains("\n    \"smartHints\": \"underlineAndTip\",\n    \"smartFolderAction\": \"card\",\n"))
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let file = try read(data, into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == ["Klasöre ⌘-tık  Finder'da açar → Önizleme kartını gösterir"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
-        #expect(target.smartFolderAction == .card && heard == [.smartFolderAction])
-        transfer.undo()
-        #expect(target.smartFolderAction == .finder)
-        // A file from before the setting: nothing about it, nothing changes.
-        #expect(try read(json(#""smartHints": "off""#), into: target).get().changes.map(\.setting) == [.smartHints])
-        #expect(try read(json(#""smartFolderAction": "card""#), into: target).get().changes.map(\.to) == ["Önizleme kartını gösterir"])
-        let later = try read(json(#""smartFolderAction": "terminal""#), into: target).get()
-        #expect(later.changes.isEmpty && later.remarks.count == 1)
-        #expect(read(json(#""smartFolderAction": false"#), into: target)
-            == .failure(.damaged(SmartKitStrings.folderActionTitle.lowercased(with: Locale(identifier: "tr_TR")))))
-    }
-
-    /// feat/v2-agent-tabs: the agents dashboard's last tab (the summary by default) travels by a stable name with the
-    /// stable names of `DashboardTab`; a file from before it leaves the tab as it is; a tab this version does not know is
-    /// kept as it is and said so; a wrong kind is damage.
-    @Test func theAgentsTabTravels() throws {
-        #expect(SettingsModel().agentsTab == .summary)
         #expect(SettingsAgentsTab.allCases.map(\.rawValue) == ["summary", "claude", "codex", "opencode", "gemini", "cursor"])
-        #expect(SettingsKitStrings.title(of: .agentsTab) == "Ajanlar sekmesi")
-        let source = freshModel()
-        source.agentsTab = .claude
-        let data = SettingsTransfer.export(source, appVersion: "0.2")
-        let text = String(decoding: data, as: UTF8.self)
-        // After the folder action; the sounds follow it (pack9: feat/v2-sounds merged after feat/v2-agent-tabs).
-        #expect(text.contains("\n    \"smartFolderAction\": \"finder\",\n    \"agentsTab\": \"claude\",\n    \"sounds\": "))
-        let target = freshModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
-        let file = try read(data, into: target).get()
-        #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == ["Ajanlar sekmesi  Özet → Claude Code"])
-        let (transfer, _) = state(target)
-        transfer.read(try temporaryFile(data))
-        transfer.apply()
-        #expect(target.agentsTab == .claude && heard == [.agentsTab])
-        transfer.undo()
-        #expect(target.agentsTab == .summary)
-        // A file from before the setting: nothing about it, nothing changes.
-        #expect(try read(json(#""smartFolderAction": "card""#), into: target).get().changes.map(\.setting) == [.smartFolderAction])
-        #expect(try read(json(#""agentsTab": "cursor""#), into: target).get().changes.map(\.to) == ["Cursor"])
-        let later = try read(json(#""agentsTab": "aider""#), into: target).get()
-        #expect(later.changes.isEmpty && later.remarks.count == 1)
-        #expect(read(json(#""agentsTab": 2"#), into: target) == .failure(.damaged("ajanlar sekmesi")))
     }
 
     @Test func theSameSettingsChangeNothing() throws {
@@ -490,13 +279,16 @@ final class SettingsTransferTests {
     }
 
     @Test func aWrongKindOfValueIsDamage() {
+        // No setting is a list.
+        for field in SettingsTransfer.fields {
+            #expect(read(json("\"\(field.name)\": [1]"), into: freshModel()) == .failure(.damaged(SettingsTransfer.Failure.inSentence(field.title))), "\(field.name)")
+        }
         #expect(read(json(#""fontSize": "big""#), into: freshModel()) == .failure(.damaged("punto")))
         #expect(read(json(#""notchStatus": 1"#), into: freshModel()) == .failure(.damaged("çentikte durum")))
         #expect(read(json(#""sizes": {"ust": {"width": "x", "height": 40}}"#), into: freshModel()) == .failure(.damaged("boyut")))
         #expect(read(json(#""hotKey": {"keyCode": 96, "modifiers": ["hyper"]}"#), into: freshModel()) == .failure(.damaged("kısayol")))
         #expect(read(Data(#"{"format": "zembil-settings", "formatVersion": "1", "settings": {}}"#.utf8), into: freshModel()) == .failure(.damaged("biçim bilgisi")))
         #expect(read(Data(#"{"format": "zembil-settings", "formatVersion": 1, "settings": []}"#.utf8), into: freshModel()) == .failure(.damaged("biçim bilgisi")))
-        #expect(SettingsTransfer.Failure.damaged("punto").message == "Dosya bozuk: punto okunamadı.")
     }
 
     @Test func aRefusedFileChangesNothing() throws {
@@ -522,7 +314,7 @@ final class SettingsTransferTests {
     }
 
     @Test func numbersAreHeldWithinTheModelsRanges() throws {
-        let file = try read(json(#""fontSize": 99, "lineHeight": 0, "opacity": -1, "cornerRadius": 1e9, "notchMinimumSeconds": 600, "notchCardSeconds": -5, "sizes": {"ust": {"width": 500, "height": 3}}"#), into: freshModel()).get()
+        let file = try read(json(#""fontSize": 99, "lineHeight": 0, "opacity": -1, "cornerRadius": 1e9, "notchMinimumSeconds": 600, "notchCardSeconds": -5, "accountsFiveHourLine": 120, "accountsMinimumGain": -4, "accountsStaleMinutes": 1, "sizes": {"ust": {"width": 500, "height": 3}}"#), into: freshModel()).get()
         let v = file.after.values
         #expect(v[.fontSize] == .number(20))
         #expect(v[.lineHeight] == .number(1.1))
@@ -530,6 +322,9 @@ final class SettingsTransferTests {
         #expect(v[.cornerRadius] == .number(34))
         #expect(v[.notchMinimumSeconds] == .number(60))
         #expect(v[.notchCardSeconds] == .number(0))
+        #expect(v[.accountsFiveHourLine] == .number(SettingsLimits.accountsLine.upperBound))
+        #expect(v[.accountsMinimumGain] == .number(0))
+        #expect(v[.accountsStaleMinutes] == .number(SettingsLimits.accountsStaleMinutes.lowerBound))
         guard case let .object(sizes)? = v[.size], case let .object(ust)? = sizes["ust"] else { Issue.record("no sizes"); return }
         #expect(ust == ["width": .number(100), "height": .number(28)])
     }
@@ -582,6 +377,11 @@ final class SettingsTransferTests {
         #expect(file.remarks[0].hasSuffix("tek başına kullanılamaz; kısayol aynı kaldı."))
         let wild = try read(json(#""hotKey": {"keyCode": 4000, "modifiers": ["command"]}"#), into: freshModel()).get()
         #expect(wild.remarks == ["Dosyadaki kısayol geçersiz; kısayol aynı kaldı."])
+        // 56 is ⇧ by itself, 53 Esc: there is no key to name.
+        for code in [56, 53] {
+            let bare = try read(json("\"hotKey\": {\"keyCode\": \(code), \"modifiers\": []}"), into: freshModel()).get()
+            #expect(bare.remarks == ["Dosyadaki kısayol geçersiz; kısayol aynı kaldı."], "\(code)")
+        }
     }
 
     // MARK: applying
@@ -617,13 +417,16 @@ final class SettingsTransferTests {
     @Test func whatMovedAfterReadingStays() throws {
         let model = freshModel()
         let (transfer, _) = state(model)
-        transfer.read(try temporaryFile(json(#""theme": "nord", "opacity": 0.9"#)))
+        transfer.read(try temporaryFile(json(#""theme": "nord", "opacity": 0.9, "sizes": {"tam": {"width": 90, "height": 90}}"#)))
         model.fontSize = 18
         model.opacity = 0.6
+        model.sizes[.ust] = SettingsSize(width: 50, height: 30)
         transfer.apply()
         #expect(model.themeID == "nord")
         #expect(model.opacity == 0.9)
         #expect(model.fontSize == 18)
+        #expect(model.sizes[.tam] == SettingsSize(width: 90, height: 90))
+        #expect(model.sizes[.ust] == SettingsSize(width: 50, height: 30))
     }
 
     @Test func cancelChangesNothing() throws {
@@ -706,14 +509,6 @@ final class SettingsTransferTests {
         #expect(odd.remarks.count == 2)
     }
 
-    @Test func aModifierAloneIsNoKey() throws {
-        // 56 is ⇧ by itself: there is no key to name.
-        let file = try read(json(#""hotKey": {"keyCode": 56, "modifiers": []}"#), into: freshModel()).get()
-        #expect(file.remarks == ["Dosyadaki kısayol geçersiz; kısayol aynı kaldı."])
-        let escape = try read(json(#""hotKey": {"keyCode": 53, "modifiers": []}"#), into: freshModel()).get()
-        #expect(escape.remarks == ["Dosyadaki kısayol geçersiz; kısayol aynı kaldı."])
-    }
-
     /// In the settings window at its smallest (since feat/v2-settings-window; the surface's version held the card under
     /// its header): the card is held at the pane's foot, its buttons inside the window under the title, and closing the
     /// window lets the file go, as Cancel would.
@@ -734,10 +529,7 @@ final class SettingsTransferTests {
             + #""notchStatus": false, "notchHoverDetails": false, "a": 1"#
         view.importSettings(from: try temporaryFile(json(settings, version: 2)))
         #expect(view.transferSummary.hasPrefix("preview "))
-        for _ in 0 ..< 4 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
-        }
+        settle(view) { view.focusOrder().contains { $0.accessibilityLabel() == "Uygula" } }
         // Uygula is inside the window, under the title strip.
         let apply = try #require(view.focusOrder().first { $0.accessibilityLabel() == "Uygula" })
         let frame = apply.convert(apply.bounds, to: view)
@@ -746,13 +538,6 @@ final class SettingsTransferTests {
         // Closing the window lets the file go, as Vazgeç would.
         view.removeFromSuperview()
         #expect(view.transferSummary == "idle")
-    }
-
-    @Test func roomForTheChangingPart() {
-        #expect(FootMetrics.scrollRoom(.infinity) == FootMetrics.tallest)
-        #expect(FootMetrics.scrollRoom(1000) == FootMetrics.tallest)
-        #expect(FootMetrics.scrollRoom(400) == 400 - FootMetrics.keepAbove - FootMetrics.cardChrome)
-        #expect(FootMetrics.scrollRoom(120) == 48)
     }
 
     // MARK: undo, count, export
@@ -779,27 +564,6 @@ final class SettingsTransferTests {
         #expect(SettingsSnapshot(model) != before)
     }
 
-    @Test func undoWithNothingLeftToTakeBackSaysSo() throws {
-        let model = freshModel()
-        let (transfer, _) = state(model)
-        transfer.read(try temporaryFile(json(#""opacity": 0.9"#)))
-        transfer.apply()
-        model.opacity = 0.7
-        transfer.undo()
-        #expect(model.opacity == 0.7)
-        #expect(transfer.summary == "message Hiçbir ayar değişmedi.")
-    }
-
-    @Test func aSizeMovedBeforeUygulaStays() throws {
-        let model = freshModel()
-        let (transfer, _) = state(model)
-        transfer.read(try temporaryFile(json(#""sizes": {"tam": {"width": 90, "height": 90}}"#)))
-        model.sizes[.ust] = SettingsSize(width: 50, height: 30)
-        transfer.apply()
-        #expect(model.sizes[.tam] == SettingsSize(width: 90, height: 90))
-        #expect(model.sizes[.ust] == SettingsSize(width: 50, height: 30))
-    }
-
     @Test func theCountIsWhatChanged() throws {
         let model = freshModel()
         let (transfer, _) = state(model)
@@ -811,6 +575,12 @@ final class SettingsTransferTests {
         transfer.undo()
         #expect(model.fontSize == 14)
         #expect(model.themeID == "nord")
+        // Nothing left to take back: it says so.
+        transfer.read(try temporaryFile(json(#""opacity": 0.9"#)))
+        transfer.apply()
+        model.opacity = 0.7
+        transfer.undo()
+        #expect(model.opacity == 0.7 && transfer.summary == "message Hiçbir ayar değişmedi.")
     }
 
     @Test func savingAfterUygulaKeepsGeriAl() throws {

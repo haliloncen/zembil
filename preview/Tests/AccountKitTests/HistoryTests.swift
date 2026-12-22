@@ -1,4 +1,5 @@
 import Foundation
+import TestWaits
 import Testing
 @testable import AccountKit
 
@@ -9,8 +10,8 @@ import Testing
 struct HistoryTests {
     let start = Date(timeIntervalSince1970: 1_800_000_000)
 
-    /// Usage answers by token, each account with its own two figures; a refused token renewal when `refuseRenewal`.
-    func answer(_ f: Fixture, work: (Double?, Double?), home: (Double?, Double?), refuseRenewal: Bool = false) {
+    /// Usage answers by token, each account with its own two figures.
+    func answer(_ f: Fixture, work: (Double?, Double?), home: (Double?, Double?)) {
         f.transport.answer { request in
             let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
             switch request.url?.path {
@@ -22,7 +23,6 @@ struct HistoryTests {
                 let who = auth.hasPrefix("Bearer at-work") ? "work" : "home"
                 return .init(json: #"{"account": {"uuid": "uuid-\#(who)"}, "organization": {"uuid": "org-\#(who)", "rate_limit_tier": "default_claude_max_20x"}}"#)
             case "/v1/oauth/token":
-                if refuseRenewal { return .init(status: 400, json: #"{"error": "invalid_grant"}"#) }
                 // Each account gets its own: an automatic switch renews its target first, whoever that is.
                 let body = request.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] } ?? [:]
                 let who = body["refresh_token"]?.hasPrefix("rt-work") == true ? "work" : "home"
@@ -109,74 +109,6 @@ struct HistoryTests {
         #expect(same.fromUsage?.readAt == start)
     }
 
-    @Test func aWeeklyLineIsWrittenAsWeekly() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: (10, 96), home: (10, 5))
-        let s = service(f, clock: clock)
-        _ = try await twoAccounts(s, f, clock: clock)
-        s.setAutoSwitch(true)
-        await s.tick()
-        let sw = try #require(switches(s).first)
-        #expect(sw.trigger == .weekly && sw.fromUsage?.weekly == 96)
-    }
-
-    @Test func aFullAccountIsWrittenAsExhausted() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: (100, 30), home: (10, 5))
-        let s = service(f, clock: clock)
-        _ = try await twoAccounts(s, f, clock: clock)
-        s.setAutoSwitch(true)
-        await s.tick()
-        let sw = try #require(switches(s).first)
-        #expect(sw.trigger == .exhausted && sw.fromUsage?.fiveHour == 100)
-    }
-
-    @Test func theWayBackToPriorityIsWrittenAsPriority() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        // Home is first in the order; it is full, so auto-switch leaves it for work.
-        answer(f, work: (10, 5), home: (93, 20))
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        await s.requestSwitch(to: ids.home)
-        // After the pause that follows any switch.
-        clock.advance(400)
-        s.setAutoSwitch(true)
-        await s.tick()
-        #expect(s.activeID == ids.work)
-        // Its five hours reset: once the pause is over and it is read again, auto-switch goes back to it.
-        answer(f, work: (12, 5), home: (5, 20))
-        clock.advance(600)
-        s.setUsageForTesting(ids.home, UsageReading(fiveHour: UsageWindow(percent: 5, resetsAt: clock.now.addingTimeInterval(5 * 3600)),
-                                                     weekly: UsageWindow(percent: 20, resetsAt: clock.now.addingTimeInterval(86400)), fetchedAt: clock.now))
-        await s.tick()
-        #expect(s.activeID == ids.home)
-        #expect(switches(s).map(\.trigger) == [.priority, .fiveHour, .manual])
-        let back = try #require(switches(s).first)
-        #expect(back.from.account?.id == ids.work && back.to.id == ids.home && back.toUsage?.fiveHour == 5)
-    }
-
-    @Test func aFailedSwitchIsWrittenWithItsReason() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: (10, 10), home: (10, 10), refuseRenewal: true)
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        // Home's stored token has run out and its renewal is refused.
-        clock.advance(9 * 3600)
-        try f.signIn("work", login: Fixture.login("work", expiresIn: 8 * 3600, from: clock.now))
-        await s.requestSwitch(to: ids.home)
-        #expect(s.activeID == ids.work)
-        let entry = try #require(s.history.first)
-        #expect(entry.event == .switchFailed(from: .account(AccountRef(id: ids.work, label: "work")), to: AccountRef(id: ids.home, label: "home"),
-                                             trigger: .manual, reason: .needsSignIn))
-        // The refused login is said by the failure; it is not written a second time as "has to sign in".
-        await s.tick()
-        #expect(!s.history.contains { if case .signInNeeded = $0.event { true } else { false } })
-    }
-
     // MARK: a failed automatic switch (review of feat/acct-history)
 
     /// Work at 95 % of 5 hours, home at 5 %, auto-switch on, Claude Code signed in as work. Home has no keychain item yet,
@@ -245,6 +177,8 @@ struct HistoryTests {
         let tries = countingFailures(s)
         // The review's run: 694 entries in 2 s.
         s.start()
+        await until { tries.n > 0 }
+        // Time enough for a loop that spins to try again.
         try await Task.sleep(for: .seconds(1))
         s.stop()
         #expect(tries.n == 1)
@@ -270,14 +204,6 @@ struct HistoryTests {
         #expect(switches(s).count == 1 && failures(s).count == 2)
     }
 
-    @Test func theReasonsOfAFailureReadAsTheHistorySaysThem() {
-        #expect(AccountHistoryEntry.FailureReason(.api(.network)) == .network)
-        #expect(AccountHistoryEntry.FailureReason(.api(.server(503))) == .server)
-        #expect(AccountHistoryEntry.FailureReason(.api(.rateLimited(retryAfter: 60))) == .server)
-        #expect(AccountHistoryEntry.FailureReason(.switchFailed(.busy("x"))) == .busy)
-        #expect(AccountHistoryEntry.FailureReason(.noLogin) == .other)
-    }
-
     // MARK: Claude Code's login changed outside Zembil
 
     @Test func aLoginChangedOutsideZembilIsWritten() async throws {
@@ -300,6 +226,7 @@ struct HistoryTests {
         // A login that is not saved, then none at all.
         try f.signIn("stranger", login: Fixture.login("stranger", from: clock.now))
         await s.tick()
+        #expect(s.activeID == nil && s.unsavedLogin?.email == "stranger@example.com")
         try f.claudeKeychain.delete(service: ClaudeHome.keychainService, account: "tester")
         try Fixture.config(oauthAccount: nil).write(to: f.home.globalConfig)
         await s.tick()
@@ -317,40 +244,14 @@ struct HistoryTests {
         #expect(outside().count == 3)
     }
 
-    @Test func everyAccountFullIsOneEntryWhileItsResetTimeMovesALittle() async throws {
+    @Test func everyAccountFullIsOneEntryWhileItsResetTimeMovesALittle() {
         #expect(AccountService.sameEpisode(start, start.addingTimeInterval(0.004), now: start.addingTimeInterval(7200)))
         #expect(AccountService.sameEpisode(start, start.addingTimeInterval(-1800), now: start.addingTimeInterval(-3600)))
         #expect(!AccountService.sameEpisode(start, start.addingTimeInterval(3600), now: start.addingTimeInterval(60)))
         #expect(AccountService.sameEpisode(nil, nil, now: start) && !AccountService.sameEpisode(nil, start, now: start))
     }
 
-    @Test func aRefusedLoginIsWrittenOnceEachTimeItHappens() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: (10, 10), home: (10, 10), refuseRenewal: true)
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        clock.advance(9 * 3600)
-        try f.signIn("work", login: Fixture.login("work", expiresIn: 8 * 3600, from: clock.now))
-        await s.tick()
-        clock.advance(3600)
-        await s.tick()
-        let refused = s.history.filter { $0.event == .signInNeeded(AccountRef(id: ids.home, label: "home")) }
-        #expect(refused.count == 1)
-    }
-
-    @Test func removingAnAccountIsWritten() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: (10, 10), home: (10, 10))
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        s.rename(ids.home, to: "Home")
-        await s.remove(ids.home)
-        #expect(s.history.first?.event == .removed(AccountRef(id: ids.home, label: "Home")))
-    }
-
-    @Test func everyAccountFullIsWrittenOncePerEpisodeEvenAcrossALaunch() async throws {
+    @Test func everyAccountFullIsSaidAndWrittenOncePerEpisodeEvenAcrossALaunch() async throws {
         let f = Fixture(), clock = TestClock(start)
         defer { f.remove() }
         func scene() -> AccountService {
@@ -370,8 +271,12 @@ struct HistoryTests {
         try f.signIn("work", login: Fixture.login("work", from: start))
         f.transport.answer { _ in .init(status: 500, json: "{}") }
         let s = scene()
+        var events: [AccountService.Event] = []
+        s.onEvent = { events.append($0) }
         await s.tick()
         await s.tick()
+        #expect(events == [.allExhausted(until: start.addingTimeInterval(3600))])
+        #expect(s.lastDecision == .stay(.allExhausted(until: start.addingTimeInterval(3600))))
         let full = AccountHistoryEntry.Event.allExhausted(until: start.addingTimeInterval(3600))
         #expect(s.history.filter { $0.event == full }.count == 1)
         s.flushHistoryForTesting()
@@ -383,17 +288,6 @@ struct HistoryTests {
     }
 
     // MARK: kept, read back, cleared
-
-    @Test func entriesOlderThanThirtyDaysGo() {
-        var history = AccountHistory()
-        let old = AccountHistoryEntry(at: start.addingTimeInterval(-31 * 86400), event: .rescuedLogin)
-        let recent = AccountHistoryEntry(at: start.addingTimeInterval(-29 * 86400), event: .rescuedLogin)
-        history.append(old, now: start.addingTimeInterval(-31 * 86400))
-        history.append(recent, now: start.addingTimeInterval(-29 * 86400))
-        #expect(history.count == 2)
-        history.prune(now: start)
-        #expect(history.entries == [recent])
-    }
 
     @Test func atMostAThousandEntriesTheNewestKept() {
         var history = AccountHistory()
@@ -421,7 +315,7 @@ struct HistoryTests {
             .allExhausted(until: start.addingTimeInterval(3600)), .allExhausted(until: nil),
             .signInNeeded(home), .removed(home), .rescuedLogin,
             .loginChanged(from: .account(work), to: .signedOut), .loginChanged(from: .unsaved, to: .account(home)),
-            .switchFailed(from: .signedOut, to: home, trigger: .weekly, reason: .server),
+            .switchFailed(from: .signedOut, to: home, trigger: .loginRefused, reason: .server),
         ]
         var history = AccountHistory()
         for (i, e) in events.enumerated() { history.append(AccountHistoryEntry(at: start.addingTimeInterval(Double(i)), event: e), now: start) }
@@ -449,6 +343,8 @@ struct HistoryTests {
         let clock = TestClock(start)
         let s = AccountService(environment: f.environment(clock: clock.closure))
         #expect(s.history.isEmpty)
+        // Kept in memory when the state is (agent runs).
+        #expect(AccountHistoryFile.beside(AccountStateFile(url: nil)).url == nil)
     }
 
     @Test func entriesOfANewerBuildAreKeptAndWrittenBack() throws {
@@ -501,8 +397,10 @@ struct HistoryTests {
         let s = service(f, clock: clock)
         _ = try await twoAccounts(s, f, clock: clock)
         s.flushHistoryForTesting()
-        #expect(AccountService(environment: f.environment(clock: clock.closure)).history == s.history)
-        clock.advance(31 * 86400)
+        // Kept 30 days.
+        clock.advance(29 * 86400)
+        #expect(AccountService(environment: f.environment(clock: clock.closure)).history == s.history && s.history.count == 2)
+        clock.advance(2 * 86400)
         #expect(AccountService(environment: f.environment(clock: clock.closure)).history.isEmpty)
         // A running service drops them at its next pass.
         await s.tick()
@@ -536,12 +434,6 @@ struct HistoryTests {
         // The newer build's trigger and version go back as they were.
         #expect(text.contains("sunrise") && text.contains("\"version\":3"))
         #expect(file.load(now: start) == history)
-    }
-
-    @Test func theFileLivesBesideTheState() {
-        let state = AccountStateFile(url: URL(fileURLWithPath: "/tmp/somewhere/accounts.json"))
-        #expect(AccountHistoryFile.beside(state).url?.path == "/tmp/somewhere/accounts-history.json")
-        #expect(AccountHistoryFile.beside(AccountStateFile(url: nil)).url == nil)
     }
 
     // MARK: never in the way

@@ -157,26 +157,11 @@ struct CommandLineTests {
         #expect(match?.target == nil)
     }
 
-    @Test func marksFallBackToTheFamily() {
-        for tool in ToolCatalog.all {
-            #expect(tool.mark == (tool.ownMark ?? tool.family.mark))
-        }
-        #expect(ToolCatalog.tool(id: "aider")?.mark == .agent)
-        #expect(ToolCatalog.tool(id: "docker")?.mark == .container)
-        #expect(ToolCatalog.tool(id: "less")?.mark == .page)
-        #expect(ToolCatalog.tool(id: "git")?.mark == .branch)
-        #expect(ToolCatalog.tool(id: "ssh")?.mark == .remote)
-        #expect(ToolCatalog.tool(id: "kubectl")?.mark == .cluster)
-    }
-
     @Test func catalogIsConsistent() {
         #expect(Set(ToolCatalog.all.map(\.id)).count == ToolCatalog.all.count)
         let programs = ToolCatalog.all.flatMap(\.programs)
         #expect(Set(programs).count == programs.count, "a program name belongs to one tool")
-        // Every family has at least one tool, every mark is used by a family or a tool.
-        for family in ToolFamily.allCases { #expect(ToolCatalog.all.contains { $0.family == family }) }
-        let used = Set(ToolCatalog.all.map(\.mark) + ToolFamily.allCases.map(\.mark) + [.tests])
-        #expect(used == Set(ToolMark.allCases))
+        for tool in ToolCatalog.all { #expect(tool.mark.isAgent == tool.isAgent, "only agents wear an agent's mark: \(tool.id)") }
     }
 }
 

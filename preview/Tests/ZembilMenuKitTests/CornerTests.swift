@@ -1,6 +1,7 @@
 import AccountKit
 import AppKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 @testable import ZembilMenuKit
 
@@ -98,13 +99,14 @@ struct CornerTests {
         let window = try #require(rig.controller.windowForTesting as? HangingPanel)
         let view = rig.controller.view
         #expect(view.update.isHidden)
-        try await Task.sleep(for: .milliseconds(450))
+        // The opening asks for the shadow too, on the next turn: only what comes after it is the row's.
+        await until { window.shadowRefreshes > 0 }
         let before = window.shadowRefreshes, height = window.frame.height
         rig.current.update = updateWords(.ready)
         rig.controller.updateNowForTesting()
         // The row and its gap come; "Check for Updates…" goes (beside an update that waits for the quit it would be dim).
         #expect(window.frame.height > height + 10 && abs(window.frame.height - view.preferredHeight()) < 0.5, "\(height) → \(window.frame.height)")
-        for _ in 0 ..< 100 where window.shadowRefreshes == before { try await Task.sleep(for: .milliseconds(20)) }
+        await until { window.shadowRefreshes > before }
         #expect(window.shadowRefreshes > before, "the shadow follows the taller panel")
         view.layoutSubtreeIfNeeded()
         expectInsideTheClip(view.update, of: view, "the update's row that came")

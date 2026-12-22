@@ -47,7 +47,7 @@ Un agente está siempre en uno de estos estados:
 
 Ves el estado en tres sitios:
 
-- **En la pestaña.** Con el título de la pestaña en **Automático** (Ajustes → **Aspecto**), la pestaña lleva el nombre del agente, por ejemplo «Claude Code · Fix login».
+- **En la pestaña.** Con el título de la pestaña en **Automático** (Ajustes → **Aspecto**), la pestaña dice de qué trata la sesión, por ejemplo «Fix the login form», junto a la marca del agente. Claude Code encuentra ese tema por sí solo en tu conversación; si le pones un nombre a la sesión con `/rename`, se muestra ese nombre. Mientras no haya tema, la pestaña dice «Claude Code».
 - **En la muesca**, mientras el panel está oculto. La isla muestra la marca del agente y lo que está haciendo. Apunta a la isla para ver todas las pestañas en las que pasa algo. Más en [La muesca y las mascotas](/es/docs/notch/).
 - **En la barra de menús.** El icono de Zembil en la barra de menús adopta la marca de la pestaña que más te necesita. Haz clic en él para ver cada pestaña con su estado al lado, como **en ejecución**, **te está esperando** o **terminado**.
 

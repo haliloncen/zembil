@@ -57,10 +57,11 @@ Peralihan, manual maupun otomatis, terjadi seketika, bahkan saat Claude sedang m
 
 Yang dilakukan peralihan, langkah demi langkah:
 
-1. Zembil mengambil kunci yang sama yang dipakai Claude Code untuk login-nya, sehingga keduanya tidak pernah menulis pada saat yang sama.
-2. Zembil menyimpan login saat ini ke salinan akun itu di rantai kuncimu. Login yang bukan milik akun tersimpan mana pun juga disimpan, tidak pernah hilang.
-3. Zembil menaruh login akun yang dipilih di tempat Claude Code menyimpannya, dan hanya mengubah entri akun di `~/.claude.json`. Setiap byte lain di file itu tetap seperti semula.
-4. Zembil membaca keduanya kembali. Jika ada yang gagal, ia mengembalikan login yang lama.
+1. Zembil memeriksa dulu apakah akun yang dipilih masih bisa masuk, dengan memperbarui login-nya di Anthropic. Jika Anthropic menolaknya, tidak ada yang berubah dan akun itu menampilkan **Masuk lagi**.
+2. Zembil mengambil kunci yang sama yang dipakai Claude Code untuk login-nya, sehingga keduanya tidak pernah menulis pada saat yang sama.
+3. Zembil menyimpan login saat ini ke salinan akun itu di rantai kuncimu. Login yang bukan milik akun tersimpan mana pun juga disimpan, tidak pernah hilang.
+4. Zembil menaruh login akun yang dipilih di tempat Claude Code menyimpannya, dan hanya mengubah entri akun di `~/.claude.json`. Setiap byte lain di file itu tetap seperti semula.
+5. Zembil membaca keduanya kembali. Jika ada yang gagal, ia mengembalikan login yang lama.
 
 Zembil tidak pernah memperbarui login akun yang aktif; Claude Code melakukannya sendiri, dan dua program yang memperbarui login yang sama akan saling membatalkan.
 
@@ -103,6 +104,15 @@ Beberapa hal yang perlu diketahui:
 - **Batas hanya dihitung untuk jenis batas yang dimiliki akun.** Beberapa akun tidak punya batas 5 jam atau batas mingguan; akun itu menampilkan **Tanpa batas 5 jam** atau **Tanpa batas mingguan** sebagai ganti batang.
 - **Kembali ke prioritas hanya mengikuti peralihan otomatis, dan hanya dengan Menurut prioritas.** Setelah kamu beralih secara manual, atau masuk sendiri ke akun lain di Claude Code, Zembil membiarkanmu di sana.
 - **Saat semua akun sudah mencapai batasnya**, Zembil tetap di tempatnya dan menyebutkannya di notch, beserta berapa lama lagi sampai akun pertama punya ruang kembali.
+
+### Saat sebuah akun tidak bisa digunakan
+
+Sebelum beralih, Zembil memeriksa login akun itu di Anthropic. Jadi, peralihan otomatis tidak pernah memindahkan Claude Code ke login yang sudah tidak berfungsi.
+
+- **Login akun itu sudah kedaluwarsa:** Zembil langsung melanjutkan ke akun berikutnya yang memenuhi syarat dan memberitahumu: "Beralih ke Personal · Work harus masuk lagi".
+- **Pemeriksaan gagal karena alasan lain**, misalnya tidak ada koneksi atau server sedang sibuk: Zembil mencoba sekali lagi akun yang sama setelah dua detik, lalu melanjutkan ke akun berikutnya. Akun tadi dicoba lagi nanti, mula-mula setelah 30 detik dan paling lama setelah 10 menit.
+- **Login akun yang sedang dipakai berhenti berfungsi:** Zembil juga meninggalkan akun itu, tanpa menunggu batas tercapai. Jika kamu sendiri yang keluar dengan `/logout`, Zembil tidak mengubah apa pun.
+- **Tidak ada akun lain yang bisa dipakai:** Zembil tetap di tempatnya dan menampilkan **Tidak ada akun lain yang dapat digunakan**.
 
 ## Riwayat
 

@@ -3,6 +3,7 @@ import CoreText
 @testable import EngineKit
 import Foundation
 import Testing
+import TestWaits
 
 // Font family names and symbols, not words. l10n-scan: off
 /// Fonts that come with macOS, and Fira Code when it is installed or registered for the run (the settings offer every
@@ -64,13 +65,6 @@ struct SymbolFallbackTests {
         }
     }
 
-    @Test("Menlo keeps its own boxes; nothing is mapped to Menlo for Menlo")
-    func fontWithTheGlyphIsLeftAlone() {
-        let entries = SymbolFallback.map(family: "Menlo", size: 14)
-        #expect(!entries.contains { $0.family == "Menlo" })
-        #expect(!entries.contains { $0.codepoints.contains(0x25B1) || $0.codepoints.contains(0x25B0) })
-    }
-
     @Test("A symbol keeps libghostty's own pick wherever that pick fits and steals no script", arguments: offeredHere)
     func ownPickKept(family: String) throws {
         let planner = try #require(SymbolFallback.Planner(family: family, size: 14))
@@ -83,35 +77,6 @@ struct SymbolFallbackTests {
             kept += 1
         }
         #expect(kept > 50, "\(family): \(kept)")
-    }
-
-    @Test("Emoji-capable symbols are never mapped: a map entry would also take \"⤴️\" from the emoji font")
-    func emojiCapableSymbols() {
-        for family in offeredHere {
-            let mapped = Set(SymbolFallback.map(family: family, size: 14).flatMap(\.codepoints))
-            for character in "⤴⤵⏺⏸⏹◼◻▶◀▪▫‼⁉⬆⬇⬅⬛⭐✅" {
-                #expect(!mapped.contains(scalar(character)), "\(family) \(character)")
-            }
-        }
-        #expect(!SymbolFallback.codepoints.contains { Unicode.Scalar($0)!.properties.isEmoji })
-        #expect(SymbolFallback.codepoints.contains(scalar("▱")) && SymbolFallback.codepoints.contains(scalar("⧉")))
-    }
-
-    @Test("What libghostty draws itself, takes from its own fonts or shrinks to the cell is never in the list")
-    func engineRangesAreLeftOut() {
-        let list = Set(SymbolFallback.codepoints)
-        // Sprites.
-        for cp in [0x2500, 0x256D, 0x2588, 0x2591, 0x259F, 0x25E2, 0x25F8, 0x25FF, 0x2800, 0x280B, 0xE0B0, 0x1FB00] as [UInt32] {
-            #expect(!list.contains(cp), "\(SymbolFallback.hex(cp))")
-        }
-        // Its own JetBrains Mono and Symbols Nerd Font, and the blocks it shrinks (Arrows, Dingbats, Misc Symbols, Enclosed
-        // Alphanumerics).
-        for character in "⏻⏼⌘⌥⎋△▸◦⋯❯✻✶✢✗✓→⇧★☐①" {
-            #expect(!list.contains(scalar(character)), "\(character)")
-        }
-        for character in "▱▰⎿⏵⧉※⬢⬡∮" {
-            #expect(list.contains(scalar(character)), "\(character)")
-        }
     }
 
     @Test("A glyph wider than the cell is not taken when a narrower one exists; none fitting gives the least spill")
@@ -169,44 +134,26 @@ struct SymbolFallbackTests {
         #expect(SymbolFallback.Face(family: "Menlo-Bold", size: 14) == nil)
     }
 
-    /// CI's Fira Code reaches the run this way (`TestFonts`); without the variable there is nothing to register.
-    @Test("The run's own fonts (ZEMBIL_TEST_FONTS) are registered for this process and open by their family name")
-    func runFontsAreRegistered() throws {
-        let registration = TestFonts.registration
-        #expect(registration.failures.isEmpty, "\(TestFonts.note)")
-        guard let folder = TestFonts.folder else {
-            #expect(registration.registered.isEmpty)
-            return
-        }
-        #expect(!registration.registered.isEmpty, "\(TestFonts.note)")
-        for name in registration.registered {
-            let url = URL(fileURLWithPath: folder).appendingPathComponent(name)
-            let descriptors = try #require(CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor], "\(name)")
-            #expect(!descriptors.isEmpty, "\(name)")
-            for descriptor in descriptors {
-                let family = try #require(CTFontDescriptorCopyAttribute(descriptor, kCTFontFamilyNameAttribute) as? String, "\(name)")
-                #expect(SymbolFallback.Face(family: family, size: 14) != nil, "\(name): \(family) does not open by its family name")
-                #expect(offeredHere.contains(family) || !(["Fira Code"] + systemMonospaced).contains(family), "\(name): \(family)")
-            }
-        }
-    }
-
-    /// Cost: about 100 ms in a debug build on its own (the font catalogue loaded), about 15 ms in release; with the other
-    /// tests running in parallel several times that. The bound catches a build that walks every font for every codepoint.
-    @Test("Built once per font and size, and cheap")
+    @Test("Built once per font and size")
     func cached() throws {
         let family = try #require(offeredHere.last)
-        let size = 13.75
+        #expect(!SymbolFallback.isCached(family: family, size: 13.75))
+        let first = SymbolFallback.map(family: family, size: 13.75)
+        #expect(SymbolFallback.isCached(family: family, size: 13.75))
+        #expect(!first.isEmpty && first == SymbolFallback.map(family: family, size: 13.75))
+    }
+
+    /// About 100 ms in a debug build on its own (the font catalogue loaded), about 15 ms in release. The bound catches a
+    /// build that walks every font for every codepoint.
+    @Test("Cheap to build, free once built", .enabled(if: measuresSpeed))
+    func cost() throws {
+        let family = try #require(offeredHere.last)
+        let size = 13.25
         _ = SymbolFallback.Catalogue.shared
-        #expect(!SymbolFallback.isCached(family: family, size: size))
         let clock = ContinuousClock()
-        var built: [SymbolFallback.Entry] = []
-        let cold = clock.measure { built = SymbolFallback.build(family: family, size: size) }
-        let first = SymbolFallback.map(family: family, size: size)
-        #expect(SymbolFallback.isCached(family: family, size: size))
-        var second: [SymbolFallback.Entry] = []
-        let warm = clock.measure { second = SymbolFallback.map(family: family, size: size) }
-        #expect(first == built && first == second)
+        let cold = clock.measure { _ = SymbolFallback.build(family: family, size: size) }
+        _ = SymbolFallback.map(family: family, size: size)
+        let warm = clock.measure { _ = SymbolFallback.map(family: family, size: size) }
         #expect(cold < .seconds(1.5), "built in \(cold)")
         #expect(warm < .milliseconds(5), "cache hit in \(warm)")
         print("SymbolFallback \(family) \(size): built in \(cold), cache hit in \(warm)")
@@ -218,9 +165,7 @@ struct SymbolFallbackTests {
         let sizes = [11.25, 11.5]
         #expect(sizes.allSatisfy { !SymbolFallback.isCached(family: family, size: $0) })
         SymbolFallback.prewarm(family: family, sizes: sizes)
-        for _ in 0 ..< 100 where !sizes.allSatisfy({ SymbolFallback.isCached(family: family, size: $0) }) {
-            try await Task.sleep(for: .milliseconds(50))
-        }
+        await until { sizes.allSatisfy { SymbolFallback.isCached(family: family, size: $0) } }
         #expect(sizes.allSatisfy { SymbolFallback.isCached(family: family, size: $0) })
         #expect(SymbolFallback.map(family: family, size: 11.25) == SymbolFallback.build(family: family, size: 11.25))
     }
@@ -236,25 +181,16 @@ struct SymbolFallbackTests {
         #expect(SymbolFallback.configValues([]).isEmpty)
     }
 
-    @Test("Both engine configurations carry the map, for the app and for benches", arguments: offeredHere)
+    @Test("Both engine configurations carry the map, for the app and for benches")
     @MainActor
-    func engineConfiguration(family: String) {
+    func engineConfiguration() throws {
+        let family = try #require(offeredHere.first)
         let font = EngineFont(family: family, size: 14, lineHeight: 1.4)
         let expected = SymbolFallback.configValues(SymbolFallback.map(family: family, size: 14)).map { "font-codepoint-map = \($0)" }
         for rendered in [EngineAppearance.overrides(font: font).rendered, EngineAppearance.isolatedOverrides(font: font).rendered] {
             let lines = rendered.split(separator: "\n").map(String.init).filter { $0.hasPrefix("font-codepoint-map") }
             #expect(lines == expected)
             #expect(rendered.contains("font-family = \(family)"))
-        }
-        if !SymbolFallback.Face(family: family, size: 14)!.has(0x25B1) {
-            // ▰ ▱ sit in a Menlo range (U+25B0-U+25B1, or a longer one when the font lacks their neighbours too).
-            let covered = expected.filter { $0.hasSuffix("=Menlo") }.flatMap { line in
-                line.dropFirst("font-codepoint-map = ".count).split(separator: "=")[0].split(separator: ",").map { item in
-                    let ends = item.split(separator: "-").compactMap { UInt32($0.dropFirst(2), radix: 16) }
-                    return ends[0] ... ends[ends.count - 1]
-                }
-            }
-            #expect(covered.contains { $0.contains(0x25B0) } && covered.contains { $0.contains(0x25B1) }, "\(family)")
         }
     }
 

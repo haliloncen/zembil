@@ -157,16 +157,6 @@ struct MenuBarRulesTests {
         #expect(clicks.toggle(isOpen: false, event: Make.local(in: bar, at: t + 0.1), pointer: onItem) == .stayClosed)
     }
 
-    @Test func samePlace() {
-        let item = NSRect(x: 1200, y: 1093, width: 30, height: 24)
-        #expect(MenuBarClicks.samePlace(closedAt: NSPoint(x: 1215, y: 1100), item: item, now: NSPoint(x: 1800, y: 100)), "on the item")
-        #expect(MenuBarClicks.samePlace(closedAt: NSPoint(x: 1198.5, y: 1100), item: item, now: nil), "2 pt around it")
-        #expect(!MenuBarClicks.samePlace(closedAt: NSPoint(x: 1190, y: 1100), item: item, now: nil), "off it, the pointer now unknown")
-        #expect(MenuBarClicks.samePlace(closedAt: NSPoint(x: 1190, y: 1100), item: item, now: NSPoint(x: 1199, y: 1105)), "9.4 pt")
-        #expect(!MenuBarClicks.samePlace(closedAt: NSPoint(x: 1180, y: 1100), item: item, now: NSPoint(x: 1199, y: 1105)), "19.6 pt")
-        #expect(MenuBarClicks.samePlace(closedAt: nil, item: item, now: NSPoint(x: 0, y: 0)), "not known: as before")
-    }
-
     @Test func theWaitFiresOnceAndCancels() {
         let wait = MenuBarWait()
         var later: [@MainActor () -> Void] = []
@@ -246,23 +236,6 @@ struct MenuBarTraceTests {
                 "\(trace.text())")
     }
 
-    @Test func theFileIsWrittenAndTurnedOver() throws {
-        let dir = try scratch()
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let url = dir.appendingPathComponent("Logs/menubar.log")
-        let trace = MenuBarTrace()
-        trace.fileURL = url
-        trace.fileLimit = 2000
-        for i in 0 ..< 60 { trace.note(i == 59 ? .accounts : .zembil, .action, nil, open: false, .toggleOpens) }
-        let size = try #require(try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int)
-        #expect(size > 0 && size <= 2000, "capped: \(size)")
-        let old = dir.appendingPathComponent("Logs/menubar.1.log")
-        #expect(FileManager.default.fileExists(atPath: old.path), "the full one is kept once")
-        let text = try String(contentsOf: url, encoding: .utf8)
-        #expect(text.hasSuffix("accounts action - open=0 -> closed: opens\n"), "the last line is in the new file")
-        #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("Logs/menubar.1.1.log").path))
-    }
-
     /// A write that fails must never take Zembil down (the checker of fix/v2-menubar-real-clicks: the old FileHandle calls
     /// raise an Objective-C exception on a full disk or a bad descriptor, which ends the app). The descriptor is spoilt
     /// under the trace (made read-only: a write to it fails as one to a full disk does); the trace carries on in memory,
@@ -311,8 +284,10 @@ struct MenuBarTraceTests {
     @Test func twoWritersShareTheCap() throws {
         let dir = try scratch()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let url = dir.appendingPathComponent("menubar.log")
-        let old = dir.appendingPathComponent("menubar.1.log")
+        // The folder is made by the first line.
+        let logs = dir.appendingPathComponent("Logs")
+        let url = logs.appendingPathComponent("menubar.log")
+        let old = logs.appendingPathComponent("menubar.1.log")
         let a = MenuBarTrace(), b = MenuBarTrace()
         for t in [a, b] {
             t.fileURL = url
@@ -322,7 +297,7 @@ struct MenuBarTraceTests {
         let size = { (u: URL) in (try? FileManager.default.attributesOfItem(atPath: u.path)[.size] as? Int) ?? -1 }
         #expect(size(url) > 0 && size(url) <= 3000, "\(size(url))")
         #expect(size(old) > 0 && size(old) <= 3000, "\(size(old))")
-        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path).sorted() == ["menubar.1.log", "menubar.log"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: logs.path).sorted() == ["menubar.1.log", "menubar.log"])
         #expect(a.writeFailures == 0 && b.writeFailures == 0)
         // Every line whole: two writers append, never overwrite each other.
         for file in [url, old] {

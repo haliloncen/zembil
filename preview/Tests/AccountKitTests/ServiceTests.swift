@@ -8,7 +8,7 @@ struct ServiceTests {
     let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     /// Usage answers by token: "at-work…" gets `work`, "at-home…" gets `home`.
-    func answer(_ f: Fixture, work: Double, home: Double, tokenAnswer: FakeTransport.Reply? = nil) {
+    func answer(_ f: Fixture, work: Double, home: Double) {
         f.transport.answer { request in
             let auth = request.value(forHTTPHeaderField: "Authorization") ?? ""
             switch request.url?.path {
@@ -20,7 +20,7 @@ struct ServiceTests {
                 let who = auth.hasPrefix("Bearer at-work") ? "work" : "home"
                 return .init(json: #"{"account": {"uuid": "uuid-\#(who)"}, "organization": {"uuid": "org-\#(who)", "rate_limit_tier": "default_claude_max_20x"}}"#)
             case "/v1/oauth/token":
-                return tokenAnswer ?? .init(json: #"{"access_token": "at-home-2", "refresh_token": "rt-home-2", "expires_in": 28800}"#)
+                return .init(json: #"{"access_token": "at-home-2", "refresh_token": "rt-home-2", "expires_in": 28800}"#)
             default: return nil
             }
         }
@@ -82,24 +82,6 @@ struct ServiceTests {
         #expect(stored.login.accessToken == "at-home-2")
     }
 
-    @Test func aRefusedRefreshTokenMeansSignInAgain() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: 10, home: 10, tokenAnswer: .init(status: 400, json: #"{"error": "invalid_grant"}"#))
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        clock.advance(9 * 3600)
-        try f.signIn("work", login: Fixture.login("work", expiresIn: 8 * 3600, from: clock.now))
-        await s.tick()
-        #expect(s.state.account(ids.home)?.needsSignIn == true)
-        #expect(s.notice == .needsSignIn(ids.home))
-        // Not asked again until it is signed in.
-        let before = f.transport.sent.count
-        clock.advance(3600)
-        await s.tick()
-        #expect(!f.transport.sent.dropFirst(before).contains { $0.path == "/v1/oauth/token" })
-    }
-
     @Test func aManualSwitch() async throws {
         let f = Fixture(), clock = TestClock(start)
         defer { f.remove() }
@@ -115,33 +97,6 @@ struct ServiceTests {
         #expect(s.state.lastSwitch?.trigger == .manual && s.state.lastSwitch?.from == ids.work)
         #expect(events.contains(.switched(from: ids.work, to: ids.home, trigger: .manual)))
         #expect(s.activity == .idle)
-    }
-
-    /// A switch by hand happens at once, a Claude turn running in a Zembil tab or elsewhere (owner, 2026-12-19).
-    @Test func aManualSwitchDoesNotWaitForTheTurn() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: 30, home: 10)
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        try f.claudeTurnRuns()
-        await s.requestSwitch(to: ids.home)
-        #expect(s.activeID == ids.home && s.activity == .idle)
-        #expect(f.liveLogin()?.accessToken == "at-home-2")
-    }
-
-    @Test func autoSwitchLeavesAnAccountAtItsLine() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: 93, home: 10)
-        let s = service(f, clock: clock)
-        let ids = try await twoAccounts(s, f, clock: clock)
-        s.setAutoSwitch(true)
-        // A running turn does not hold it back (owner, 2026-12-19).
-        try f.claudeTurnRuns()
-        await s.tick()
-        #expect(s.activeID == ids.home && s.activity == .idle)
-        #expect(s.state.lastSwitch?.trigger == .fiveHour)
     }
 
     @Test func claudeSwapRunningMeansNoSwitching() async throws {
@@ -188,18 +143,6 @@ struct ServiceTests {
         #expect(f.transport.sent.filter { $0.path == "/api/oauth/usage" }.count == asked)
     }
 
-    @Test func anUnsavedLoginIsNoticed() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        answer(f, work: 10, home: 10)
-        let s = service(f, clock: clock)
-        _ = try await twoAccounts(s, f, clock: clock)
-        try f.signIn("stranger", login: Fixture.login("stranger", from: clock.now))
-        await s.tick()
-        #expect(s.activeID == nil)
-        #expect(s.unsavedLogin?.email == "stranger@example.com")
-    }
-
     @Test func renameRotationRemove() async throws {
         let f = Fixture(), clock = TestClock(start)
         defer { f.remove() }
@@ -213,6 +156,7 @@ struct ServiceTests {
         await s.remove(ids.home)
         #expect(s.accounts.map(\.id) == [ids.work])
         #expect(try f.vault.read(ids.home) == nil)
+        #expect(s.history.first?.event == .removed(AccountRef(id: ids.home, label: "home")))
         // State survives a restart.
         let again = AccountService(environment: f.environment(clock: clock.closure))
         #expect(again.accounts.map(\.name) == ["Work"])

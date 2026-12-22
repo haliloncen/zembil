@@ -61,6 +61,7 @@ If you have selected text, **Copy** comes first. Use the arrows and <kbd>Return<
 
 - <kbd>↑</kbd> and <kbd>↓</kbd> move through the list.
 - <kbd>Space</kbd> shows or hides a preview of the chosen file beside the list.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> shows the chosen file in Finder.
 - <kbd>Return</kbd> does the main thing for it: code and text files open in your editor, pictures and PDFs in Preview, links in your browser, and folders and other files are shown in Finder.
 - <kbd>Esc</kbd> or <kbd>⌘</kbd><kbd>Y</kbd> again closes the list. Typing a letter closes it too, and the letter goes to the program.
 

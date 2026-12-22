@@ -89,12 +89,14 @@ In der Vorschaukarte, sobald du hineingeklickt hast:
 
 | Tasten | Was sie tun |
 |---|---|
-| <kbd>Space</kbd> oder <kbd>Esc</kbd> | Karte schließen |
+| <kbd>Space</kbd> oder <kbd>Esc</kbd> | Karte schließen (bei Video und Audio startet und pausiert <kbd>Space</kbd> die Wiedergabe) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Bei Video und Audio: abspielen und pausieren, 5 Sekunden springen, stummschalten |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Scrollen |
 | <kbd>⌘</kbd><kbd>F</kbd> | Suchen |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lange Zeilen umbrechen oder nicht |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopieren, alles auswählen |
 | <kbd>⌘</kbd><kbd>O</kbd> | Die Datei in deinem Editor öffnen |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Die Datei im Finder anzeigen |
 | <kbd>⌘</kbd><kbd>W</kbd> | Karte schließen (vor allem anderen) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Sichern, während du bearbeitest |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Widerrufen, wiederholen, während du bearbeitest |

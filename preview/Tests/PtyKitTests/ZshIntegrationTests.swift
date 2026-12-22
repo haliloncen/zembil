@@ -3,6 +3,7 @@ import os
 @testable import PtyKit
 import SideChannel
 import Testing
+import TestWaits
 
 /// Runs a real interactive zsh on our PTY with the integration and an empty home folder.
 @Suite("zsh integration", .serialized)
@@ -19,6 +20,9 @@ struct ZshIntegrationTests {
         var output: String { lock.withLock { String(decoding: $0.2, as: UTF8.self) } }
     }
 
+    /// The output, split where a prompt starts; the first part is what came before any.
+    private static func prompts(_ recorder: Recorder) -> [String] { recorder.output.components(separatedBy: "\u{1B}]133;A\u{1B}\\") }
+
     private func run(_ input: String, home: URL, resizingTo columns: UInt16? = nil, until done: ([SideChannelEvent]) -> Bool) async throws -> Recorder {
         let integration = home.appendingPathComponent("integration", isDirectory: true)
         let directory = try ZshIntegration.install(in: integration)
@@ -32,10 +36,15 @@ struct ZshIntegrationTests {
         pty.onOutput = { recorder.add($0) }
         pty.start()
         pty.write(Array(input.utf8))
-        for _ in 0 ..< 200 where !done(recorder.events) { try await Task.sleep(for: .milliseconds(50)) }
+        await until { done(recorder.events) }
         if let columns {
+            // The prompt that waits is drawn again, whole.
+            let prompts = Self.prompts(recorder).count
             pty.resize(PTYSize(columns: columns, rows: 30))
-            try await Task.sleep(for: .milliseconds(400))
+            await until {
+                let drawn = Self.prompts(recorder)
+                return drawn.count > prompts && drawn.last?.contains("> ") == true
+            }
         }
         pty.hangUp()
         return recorder
@@ -113,7 +122,7 @@ struct ZshIntegrationTests {
             events.count(where: { $0 == .semanticPrompt(.inputStart) }) >= 2
         }
         // Every drawn prompt carries the line, and nothing prints it outside.
-        let prompts = recorder.output.components(separatedBy: "\u{1B}]133;A\u{1B}\\")
+        let prompts = Self.prompts(recorder)
         #expect(prompts.count >= 4)
         #expect(prompts[0].contains("left") == false)
         let lines = prompts.dropFirst().compactMap { part -> String? in

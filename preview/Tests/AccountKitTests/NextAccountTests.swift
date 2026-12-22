@@ -6,7 +6,7 @@ import Testing
 /// whose login had run out and stayed there): the next account is tried in the same pass, nothing is written before the
 /// server took the target's tokens, and an active login that died is left.
 @MainActor
-@Suite("Accounts: on to the next account", .serialized)
+@Suite("Accounts: on to the next account")
 struct NextAccountTests {
     // MARK: the owner's night
 
@@ -40,6 +40,7 @@ struct NextAccountTests {
         n.clock.advance(1000)
         await n.service.tick()
         #expect(n.account("home").needsSignIn && n.signInNeeded == ["home"])
+        let asked = n.server.asked("home")
         // An access token refused before its date whose refresh token works: renewed, read, and good again.
         n.server.refuseAccess("side")
         n.clock.advance(1000)
@@ -47,6 +48,8 @@ struct NextAccountTests {
         let side = n.account("side")
         #expect(!side.needsSignIn && side.fetch.lastError == nil && side.usage?.fetchedAt == n.clock.now)
         #expect(n.server["side"].renewals == 1)
+        // Home is not asked, nor written, again until the person signs in.
+        #expect(n.server.asked("home") == asked && n.signInNeeded == ["home"])
         #expect(try n.f.vault.read(AccountID("side"))?.login.refreshToken == "rt-side-2")
     }
 
@@ -349,6 +352,12 @@ struct NextAccountTests {
         #expect(n.active == "work" && n.account("home").needsSignIn)
         #expect(n.f.claudeKeychain.writeCount == writes && n.live?.accessToken == "at-work")
         #expect(try Data(contentsOf: n.f.home.globalConfig) == config)
-        #expect(n.failures == [.init(to: "home", reason: "needsSignIn")])
+        // The whole entry: who was left, who was wanted, by hand, why.
+        #expect(n.service.history.first?.event == .switchFailed(from: .account(AccountRef(id: AccountID("work"), label: "work")),
+                                                                to: AccountRef(id: AccountID("home"), label: "home"), trigger: .manual, reason: .needsSignIn))
+        // The failure says it; it is not written a second time as "has to sign in".
+        n.clock.advance(1000)
+        await n.service.tick()
+        #expect(n.signInNeeded.isEmpty && n.failures.count == 1)
     }
 }

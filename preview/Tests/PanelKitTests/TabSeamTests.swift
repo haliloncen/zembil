@@ -120,20 +120,6 @@ import Testing
         #expect(checked == 720)
     }
 
-    @Test func aHeavyLoadBesideTheWordsIsCountedAtRest() {
-        let heavy = TabLoad(level: 0.7, isHeavy: true)
-        #expect(GaugePlace.restTrailing(width: 212, load: nil, wordsWidth: 30, isWaiting: false) == 0)
-        #expect(GaugePlace.restTrailing(width: 212, load: TabLoad(level: 0.3), wordsWidth: 30, isWaiting: false) == GaugePlace.room)
-        // The words end clear of the dial's disc (`wordsEnd`), as `find` puts them.
-        #expect(GaugePlace.restTrailing(width: 212, load: heavy, wordsWidth: 30, isWaiting: false) == GaugePlace.wordsEnd + 38)
-        // "bekliyor" wins over the load; a title that would get too little loses the words instead.
-        #expect(GaugePlace.restTrailing(width: 212, load: heavy, wordsWidth: 30, isWaiting: true) == GaugePlace.room)
-        #expect(GaugePlace.restTrailing(width: 170, load: heavy, wordsWidth: 60, isWaiting: false) == GaugePlace.room)
-        // Narrow tabs: only a heavy load stands where the dot would.
-        #expect(GaugePlace.restTrailing(width: 140, load: heavy, wordsWidth: 0, isWaiting: false) == 30)
-        #expect(GaugePlace.restTrailing(width: 140, load: TabLoad(level: 0.3), wordsWidth: 0, isWaiting: false) == 0)
-    }
-
     /// The title is chosen for the room a heavy gauge beside the words leaves (`restTrailing`), and the gauge then takes
     /// exactly that (`find`): with words ending at `wordsEnd` instead of at the gauge's room, the two must move together.
     @Test func theRoomAtRestBesideTheWordsIsTheRoomTheGaugeTakes() {

@@ -64,7 +64,7 @@ At the left of each tab is a small mark:
 
 A dot at the right means a program rang the bell or sent a notice while you were not looking at the tab. A tab that holds a split shows a small pane mark beside its title, and its marks speak for its most urgent pane: one that waits for you comes first, then one that failed, then one at work.
 
-Rest the pointer on a tab to see its whole title, its folder and the command that runs in it.
+Rest the pointer on a tab to see its whole title, its folder and the command that runs in it. When an agent runs in the tab, the first line names the agent too.
 
 ## Resources
 

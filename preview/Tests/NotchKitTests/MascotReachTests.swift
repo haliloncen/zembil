@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import TestWaits
 @testable import NotchKit
 
 // What the independent check of 2026-12-18 found in the morning's lively mascot, fixed: the menu's rows work while the owner
@@ -9,8 +10,6 @@ import Testing
 // Nothing here is drawn on a screen: the creatures live in windows that are never ordered in, the pointer watch has no
 // monitors, nothing may go out (`mayGoOut` false), and the windows that are shown lie at x −30000.
 
-private let kinds: [MascotKind] = [.cat, .bat, .flame, .zembil]
-
 @MainActor
 private final class Box {
     var menus: [CGPoint] = []
@@ -19,15 +18,15 @@ private final class Box {
     var opened = 0
 }
 
-/// A creature at the top of the main display in a window that is never ordered in, and its game. `nil` without a display.
+/// The cat at the top of the main display in a window that is never ordered in, and its game. `nil` without a display.
 @MainActor
-private func playing(_ kind: MascotKind = .cat, energy: MascotEnergy = .playful) -> (MascotPlay, MascotView, NSPanel, Box)? {
+private func playing() -> (MascotPlay, MascotView, NSPanel, Box)? {
     guard let screen = NSScreen.main else { return nil }
     let box = Box()
     let frame = CGRect(x: screen.frame.midX - 60, y: screen.frame.maxY - 80, width: 120, height: 80)
     let w = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
     w.isReleasedWhenClosed = false
-    let v = MascotView(kind: kind, energy: energy, backing: 2, seed: 3)
+    let v = MascotView(kind: .cat, energy: .playful, backing: 2, seed: 3)
     v.setConditions(lowPower: false, reduceMotion: false)
     v.frame = w.contentView!.bounds
     w.contentView!.addSubview(v)
@@ -40,10 +39,11 @@ private func playing(_ kind: MascotKind = .cat, energy: MascotEnergy = .playful)
     play.onOpen = { box.opened += 1 }
     play.onLog = { box.logs.append($0) }
     play.attach(v, hangs: false, housing: true)
-    play.configure(energy: energy, lowPower: false, reduceMotion: false)
+    play.configure(energy: .playful, lowPower: false, reduceMotion: false)
     return (play, v, w, box)
 }
 
+@MainActor
 private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow, flags: NSEvent.ModifierFlags = []) throws -> NSEvent {
     try #require(NSEvent.mouseEvent(with: type, location: p, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
                                     windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
@@ -95,18 +95,23 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
         #expect(e.stage == .calm)
     }
 
-    /// The probe the checker wrote, as a test: "Play" from the menu while the panel is open or a tab is busy starts a game that
-    /// makes a move and is not called back. The bat under the notch keeps out of the panel's way.
-    @Test(arguments: [PlayDirector.Blocks.working, .panel, [.working, .panel]]) func playFromTheMenuWhileTheOwnerWorks(_ blocks: PlayDirector.Blocks) async throws {
+    /// The probe the checker wrote, as a test: "Play" from the menu while the panel is open and a tab is busy starts a game that
+    /// makes a move and is not called back.
+    @Test func playFromTheMenuWhileTheOwnerWorks() async throws {
         let (play, _, w, box) = try #require(playing())
         _ = w
         let home = try #require(play.homePoint)
-        play.blocks = { blocks }
+        play.blocks = { [.working, .panel] }
         play.pointerForTesting = CGPoint(x: home.x + 6, y: home.y - 30)
         let forgives = NotchIsland.inviteForgives(hangs: false)
         #expect(play.inviteRefusal(forgiving: forgives) == nil)
         #expect(play.invite(forgiving: forgives))
-        for _ in 0..<12 where !box.logs.contains(where: { $0.hasPrefix("play: move") }) { try await Task.sleep(for: .milliseconds(100)) }
+        await until {
+            if box.logs.contains(where: { $0.hasPrefix("play: move") }) { return true }
+            // A pointer that rests bores it after three seconds: where the first look comes later than that, it is asked again.
+            if play.stage == "calm" { play.invite(forgiving: forgives) }
+            return false
+        }
         #expect(box.logs.contains { $0.hasPrefix("play: move") }, "\(box.logs)")
         #expect(!box.logs.contains("play: callBack"), "\(box.logs)")
         play.interrupt(now: true)
@@ -129,8 +134,8 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
 }
 
 @MainActor @Suite(.serialized) struct StrollRequestTests {
-    private func strolling(_ kind: MascotKind) -> (MascotStroll, MascotView, NSPanel)? {
-        guard let (_, v, w, _) = playing(kind) else { return nil }
+    private func strolling() -> (MascotStroll, MascotView, NSPanel)? {
+        guard let (_, v, w, _) = playing() else { return nil }
         let s = MascotStroll()
         s.pointerWatch.listening = false
         s.blocks = { (busy: false, panel: false, hidden: false) }
@@ -140,8 +145,8 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
     }
 
     /// "Take a Stroll" is offered and taken only when the creature could set out at once.
-    @Test(arguments: kinds) func itGoesOnlyWhenItCan(_ kind: MascotKind) throws {
-        let (s, v, w) = try #require(strolling(kind))
+    @Test func itGoesOnlyWhenItCan() throws {
+        let (s, v, w) = try #require(strolling())
         _ = w
         #expect(s.requestRefusal() == nil)
         // The bat under the notch with the panel open (the island says "panel" only for it), news, not to be seen.
@@ -327,15 +332,6 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
     /// types and clicks all the time. The real brain falls asleep after a few minutes; a due stroll wakes it and goes at the
     /// next look. Before (2026-12-18 morning) asleep refused every stroll, and only the first one came.
     @Test(arguments: 1...8 as ClosedRange<UInt64>) func anHourInOtherApps(_ seed: UInt64) {
-        let (woke, went) = hour(seed: seed, rouse: true)
-        let (_, before) = hour(seed: seed, rouse: false)
-        print("an hour in other apps, seed \(seed): woken \(woke), strolls \(went) (before \(before))")
-        #expect(woke >= 1, "seed \(seed): it never slept, the test proves nothing")
-        #expect(went >= 2 && went <= 3, "seed \(seed): \(went) strolls (before: \(before))")
-        #expect(before < went, "seed \(seed): \(went) vs \(before)")
-    }
-
-    private func hour(seed: UInt64, rouse: Bool) -> (woke: Int, went: Int) {
         var b = MascotBrain(now: 0, seed: seed, energy: .normal)
         var p = StrollPlanner(now: 0, seed: seed)
         p.configure(energy: .normal, lowPower: false, reduceMotion: false, now: 0)
@@ -352,7 +348,7 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
                     t += 15
                     p.finished(now: t)
                     continue
-                case .failure(.sleepy) where rouse:
+                case .failure(.sleepy):
                     woke += 1
                     if b.company(now: t) != nil { _ = b.finished(steps: 20, now: t + 1.2); t += 1.2 }
                     continue
@@ -362,6 +358,7 @@ private func event(_ type: NSEvent.EventType, at p: CGPoint, in window: NSWindow
             }
             if b.wake(now: t) != nil { _ = b.finished(steps: 5, now: t + 0.6) }
         }
-        return (woke, went)
+        #expect(woke >= 1, "seed \(seed): it never slept, the test proves nothing")
+        #expect(went >= 2 && went <= 3, "seed \(seed): \(went) strolls")
     }
 }

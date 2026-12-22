@@ -164,16 +164,17 @@ struct RoutingTests {
         let view = rig.controller.view
         view.layoutSubtreeIfNeeded()
         #expect(view.list.frame.height == CGFloat(ZembilMenuView.visibleRows) * TabRowView.height)
+        // The list's edge fades where it goes on.
+        #expect(!view.fades.above && view.fades.below)
         // The keys reach the last tab and the list follows.
         for _ in 0 ..< 14 { view.keyDown(with: key(125)) }
         #expect(view.focusedForTesting == .open(row: "t12", pane: nil))
         #expect(view.list.contentView.bounds.minY > 0)
-        #expect(view.preferredHeight() < 700)
-    }
-
-    @Test func noTabsSaysSo() {
-        let view = ZembilMenuView(state: state(tabs: 0), look: PanelLook(theme: .dark, motion: true))
-        #expect(view.describe().contains("tabs: 0"))
-        #expect(!view.state.lines.contains { $0.contains { if case .open = $0 { true } else { false } } })
+        #expect(view.fades.above && !view.fades.below, "scrolled to the end: \(view.fades)")
+        // A list that shows whole fades nowhere.
+        let few = Rig(state(tabs: 3))
+        few.clickItem()
+        few.controller.view.layoutSubtreeIfNeeded()
+        #expect(!few.controller.view.fades.above && !few.controller.view.fades.below)
     }
 }

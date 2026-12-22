@@ -45,7 +45,7 @@ V části **Název panelu** vybíráte, jak se panel jmenuje, když jste ho sami
 
 | Volba | Panel ukazuje |
 |---|---|
-| **Automaticky** (výchozí) | Co v něm běží, podle vlastního názvu nebo příkazu, a složku, když nic neběží |
+| **Automaticky** (výchozí) | Téma relace agenta, nebo jiný program, který v něm běží, podle vlastního názvu nebo příkazu; složku, když nic neběží |
 | **Složka** | Název složky |
 | **Cesta** | Cestu ke složce, zleva zkrácenou, když je málo místa |
 | **Program** | Příkaz a složku, například `pnpm dev · web`; jen složku, když nic neběží |

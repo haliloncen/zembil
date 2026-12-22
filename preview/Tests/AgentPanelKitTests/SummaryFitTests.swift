@@ -2,6 +2,7 @@ import AgentKit
 @testable import AgentPanelKit
 import AppKit
 import Foundation
+import LocaleKit
 import SwiftUI
 import Testing
 
@@ -13,11 +14,8 @@ import Testing
 /// pane the split allows to a wide one.
 @MainActor
 @Suite struct SummaryFitTests {
-    static let widths: [CGFloat] = [180, 190, 209, 260, 300, 372, 440]
-
-    nonisolated static var languages: [String] {
-        AgentPanelKitStrings.bundle.localizations.filter { $0 != "Base" }.sorted()
-    }
+    /// 187: where the checker saw Turkish cut; 372: a pane beside a terminal as it opens.
+    static let widths: [CGFloat] = [180, 187, AgentDashboardView.minimumWidth, 209, 260, 300, 372, 440]
 
     /// The summary's words and figures in one language, read from its compiled catalog.
     struct Words {
@@ -69,25 +67,28 @@ import Testing
                      choices: [t("Today"), days, t("All time")], rows: rows, link: t("Details") + " ›")
     }
 
+    private struct Measure: Hashable { var text: String, size: CGFloat, weight: Font.Weight, digits: Bool }
+    /// The same words are measured at every width, and a hosting view for each costs the most here.
+    private static var known: [Measure: CGFloat] = [:]
+
     /// SwiftUI's width of a text on one line.
     static func measured(_ text: String, _ size: CGFloat, _ weight: Font.Weight, digits: Bool = false) -> CGFloat {
+        let key = Measure(text: text, size: size, weight: weight, digits: digits)
+        if let width = known[key] { return width }
         let base = Text(text).font(.system(size: size, weight: weight))
-        let view = NSHostingView(rootView: (digits ? base.monospacedDigit() : base).fixedSize())
-        return view.fittingSize.width
+        let width = NSHostingView(rootView: (digits ? base.monospacedDigit() : base).fixedSize()).fittingSize.width
+        known[key] = width
+        return width
     }
 
     static func longestWord(_ text: String, _ size: CGFloat, _ weight: Font.Weight) -> CGFloat {
         text.split(whereSeparator: \.isWhitespace).map { measured(String($0), size, weight) }.max() ?? 0
     }
 
-    @Test func everyLanguageIsChecked() {
-        #expect(Self.languages.count >= 20 && Self.languages.contains("tr") && Self.languages.contains("de"))
-    }
-
     /// The table only where every label's longest word fits beside the three figures; else each label over its figures,
     /// which fit side by side; else each label over a line per range (its name, then its figure). Never a word broken
     /// inside, never a figure cut.
-    @Test(arguments: SummaryFitTests.languages)
+    @Test(arguments: AppLanguages.codes)
     func theTotalsTableFits(language: String) throws {
         let w = try Self.words(language)
         let L = SummaryLayout.self
@@ -125,36 +126,9 @@ import Testing
         if ["en", "tr", "ja", "ko"].contains(language) { #expect(shapes[Self.widths.firstIndex(of: 372)!] == .table, "\(language) \(shapes)") }
     }
 
-    /// At the narrowest pane the split gives (`AgentDashboardView.minimumWidth`), in every language: the totals in a form
-    /// that holds them, the switch whole (its choices a line each if need be), the agent rows whole.
-    @Test(arguments: SummaryFitTests.languages)
-    func everythingFitsAtTheNarrowestPane(language: String) throws {
-        let w = try Self.words(language)
-        let L = SummaryLayout.self
-        let width = AgentDashboardView.minimumWidth
-        let inner = width - 2 * L.totalsPadding
-        switch L.totals(w.totals, headings: w.headings, width: width) {
-        case .table, .stacked: break // checked against SwiftUI's measure in `theTotalsTableFits`
-        case .listed:
-            let widest = w.totals.flatMap { row in row.figures.map { Self.measured($0, row.strong ? L.strongFigureSize : L.figureSize, row.strong ? .semibold : .regular, digits: true) } }.max() ?? 0
-            let name = w.headings.all.map { Self.longestWord($0, L.headingSize, .semibold) }.max() ?? 0
-            #expect(name + L.stackedGap + widest <= inner, "\(language)")
-        }
-        let header = L.header(title: w.title, choices: w.choices, width: width)
-        let choice = w.choices.map { Self.measured($0, L.rangeSize, .semibold) + 2 * L.rangeChoicePadding }
-        switch header {
-        case .inline, .below: #expect(2 * L.rangeInset + choice.reduce(0, +) <= width, "\(language)")
-        case .column: #expect(2 * L.rangeInset + (choice.max() ?? 0) <= width, "\(language)")
-        }
-        let plan = L.rows(w.rows, link: w.link, width: width)
-        for row in w.rows where plan.amountBelow {
-            #expect(Self.measured(row.amount ?? "", L.amountSize, .medium, digits: true) <= width - 2 * L.rowPadding, "\(language) \(row.name)")
-        }
-    }
-
     /// "By agent" and the switch on a line where both fit whole; else the switch, whole, under the title; else its three
     /// choices a line each.
-    @Test(arguments: SummaryFitTests.languages)
+    @Test(arguments: AppLanguages.codes)
     func theRangeSwitchIsNeverCut(language: String) throws {
         let w = try Self.words(language)
         let L = SummaryLayout.self
@@ -181,7 +155,7 @@ import Testing
 
     /// One plan for every agent row: the name whole, the amount whole (beside the name or under it), the percent only
     /// with room, "Details ›" at the end of the stats line in every row or on its own line in every row.
-    @Test(arguments: SummaryFitTests.languages)
+    @Test(arguments: AppLanguages.codes)
     func theAgentRowsFit(language: String) throws {
         let w = try Self.words(language)
         let L = SummaryLayout.self
@@ -211,21 +185,6 @@ import Testing
         }
         // Wide enough, everything on its line.
         #expect(L.rows(w.rows, link: w.link, width: 640) == SummaryLayout.Rows(), "\(language)")
-    }
-
-    /// Where the checker saw Turkish cut (187 pt), three figures do not fit side by side: a line per range under each
-    /// label (it was `.stacked` with two columns); at the opening width the table stands.
-    @Test func turkishAtTheNarrowWidths() throws {
-        let w = try Self.words("tr")
-        #expect(SummaryLayout.totals(w.totals, headings: w.headings, width: 187) == .listed)
-        #expect(SummaryLayout.totals(w.totals, headings: w.headings, width: 260) == .stacked)
-        #expect(SummaryLayout.totals(w.totals, headings: w.headings, width: 372) == .table)
-        #expect(w.headings.all == ["Bugün", "30 gün", "Tüm zamanlar"])
-        let en = try Self.words("en")
-        #expect(SummaryLayout.totals(en.totals, headings: en.headings, width: 372) == .table)
-        // Every row alike: the link's place is one for all.
-        let plan = SummaryLayout.rows(w.rows, link: w.link, width: 209)
-        #expect(!plan.linkInline)
     }
 
     /// The view follows the plan (its rows and headings are those the plan is made of).

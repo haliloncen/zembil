@@ -88,8 +88,7 @@ You need Xcode 27 (the macOS 27 SDK, Swift 6.4) on an Apple silicon Mac. The app
 git clone https://github.com/haliloncen/zembil.git
 cd zembil/preview
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # your Xcode 27
-swift build --build-tests
-swift test --skip-build --skip '^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'
+scripts/test.sh                                                    # builds and runs the tests
 CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh                     # build/Zembil.app, signed ad hoc, no updater
 ```
 

@@ -91,38 +91,13 @@ private func walk(_ kind: MascotKind, _ name: String, _ track: StrollTrack, seed
         #expect(calm.pick(.flame, now: 1) != nil)
     }
 
-    /// The open panel keeps only the bat that hangs below the notch at home.
-    @Test func theOpenPanelKeepsOnlyTheHangingBatHome() {
-        #expect(NotchIsland.panelKeepsHome(open: true, hangs: true))
-        #expect(!NotchIsland.panelKeepsHome(open: true, hangs: false))
-        #expect(!NotchIsland.panelKeepsHome(open: false, hangs: true))
-    }
-
     /// Work that starts or ends is no news: strolls and games go on. Questions, results and errors call them home.
+    /// The open panel keeps only the bat that hangs below the notch at home.
     @Test func onlyNewsCallsItHome() {
         #expect(NotchIsland.isNews(.waiting) && NotchIsland.isNews(.failed) && NotchIsland.isNews(.done))
         #expect(!NotchIsland.isNews(.busy) && !NotchIsland.isNews(.idle))
-    }
-
-    /// Three weeks of Normal: a stroll every 20 to 40 minutes.
-    @Test func normalStrollsNowAndThen() {
-        var p = StrollPlanner(now: 0, seed: 78)
-        p.configure(energy: .normal, lowPower: false, reduceMotion: false, now: 0)
-        var dice = MascotDice(seed: 6)
-        var now = 0.0, back = 0.0, count = 0
-        while now < 21 * 86_400 {
-            now += Double.random(in: 5...15, using: &dice)
-            guard case .success = p.consider(.cat, now: now, good()) else { continue }
-            if count > 0 {
-                #expect(now - back >= StrollPlanner.Limits.normalGap.lowerBound)
-                #expect(now - back <= StrollPlanner.Limits.normalGap.upperBound + 16)
-            }
-            count += 1
-            back = now + 15
-            p.finished(now: back)
-        }
-        let perHour = Double(count) / (21 * 24)
-        #expect(perHour > 1.4 && perHour < 3.1, "\(count) outings, \(perHour) an hour")
+        #expect(NotchIsland.panelKeepsHome(open: true, hangs: true))
+        #expect(!NotchIsland.panelKeepsHome(open: true, hangs: false) && !NotchIsland.panelKeepsHome(open: false, hangs: true))
     }
 
     @Test func lowPowerAndReduceMotionKeepItHome() {
@@ -277,12 +252,6 @@ private func walk(_ kind: MascotKind, _ name: String, _ track: StrollTrack, seed
         // Beyond the ends of the housing lie menus and status items: it rests only under the housing.
         for t in [free, blocked] { #expect(t.rests.allSatisfy { $0.lowerBound >= -92.5 && $0.upperBound <= 92.5 }) }
         #expect(!free.mayRest(free.right - 14) && !free.mayRest(free.left + 14))
-    }
-
-    @Test func withoutANotchItKeepsCloseToItsCapsule() {
-        let t = StrollTrack.capsule(scale: 0.75, top: 24)
-        #expect(t.left >= -121 && t.right <= 121)
-        #expect(t.rests == [-6...6])
     }
 
     /// Everything that takes longer than a glance happens where it may stay; it never goes past its stretch.

@@ -6,15 +6,20 @@ import GhosttyTerminalFixed
 import SmartBench
 import SmartKit
 import Testing
+import TestWaits
 
 @Suite("Harm-free bench: after the menu", .serialized)
 @MainActor
 struct PopupBenchTests {
+    /// The pointer's moves, as Claude Code hears them.
+    static var moves: Regex<Substring> { /ESC\[<35;\d+;\d+M/ }
+
     struct Key {
         var code: UInt16, characters: String
         static let down = Key(code: 125, characters: "\u{F701}")
         static let enter = Key(code: 36, characters: "\r")
         static let escape = Key(code: 53, characters: "\u{1B}")
+        static let j = Key(code: 38, characters: "j")
     }
 
     func press(_ key: Key, _ flags: NSEvent.ModifierFlags = [], on host: BenchHost) -> Bool {
@@ -54,6 +59,18 @@ struct PopupBenchTests {
         host.settle(quiet: 0.012, limit: 1)
     }
 
+    /// Everything the program got, to the last byte: the engine writes on a thread of its own, so a plain key goes after it
+    /// and is waited for. Only while no menu is open, which would take the key.
+    func written(_ host: BenchHost) -> String {
+        _ = press(.j, on: host)
+        var bytes: [UInt8] = []
+        runLoopUntil {
+            bytes += host.toProgram.take()
+            return bytes.last == UInt8(ascii: "j")
+        }
+        return BenchDriver.escaped(Array(bytes.dropLast()))
+    }
+
     func host(_ fixture: String, smart: Bool) throws -> BenchHost {
         let host = try BenchHost(columns: 122, rows: 40, makeView: smart ? { SmartTerminalView(frame: $0) } : { AppTerminalView(frame: $0) })
         host.feed(try #require(BenchWorkspace.fixture(fixture)))
@@ -67,12 +84,12 @@ struct PopupBenchTests {
         let today = try host(fixture, smart: false)
         defer { today.close() }
         _ = press(.enter, on: today)
-        let enter = BenchDriver.escaped(today.toProgram.take())
+        let enter = written(today)
         let blank = today.center(TerminalCell(column: 120, row: 38))
         today.move(to: blank)
-        _ = today.toProgram.take()
+        _ = written(today)
         click(blank, on: today)
-        return (enter, BenchDriver.escaped(today.toProgram.take()))
+        return (enter, written(today))
     }
 
     @Test func theNextKeyAndClickAreTheProgramsAgain() throws {
@@ -87,30 +104,24 @@ struct PopupBenchTests {
         let target = host.center(try #require(host.find("src/a.swift", offset: 4)))
         let blank = host.center(TerminalCell(column: 120, row: 38))
 
-        // ⌘-right-click, Down, Return: the item runs once, the program gets nothing.
+        // ⌘-right-click, Down, Return: the item runs once, the program gets nothing (the pointer's moves are not part of it).
         host.rightClick(at: target, flags: .command)
         #expect(rig.take().contains { $0.hasPrefix("menu ") })
-        // The pointer's moves before the gesture are not part of it.
-        _ = host.toProgram.take()
         _ = press(.down, on: host)
         _ = press(.enter, on: host)
         let picked = rig.take()
         #expect(picked.filter { $0.hasPrefix("menu-pick") } == ["menu-pick preview"])
-        #expect(host.toProgram.take().isEmpty)
-        // At once, while the menu still fades: the second Return is the program's, as today.
+        // At once, while the menu still fades: the second Return is the program's, as today, and all that it got.
         _ = press(.enter, on: host)
         #expect(!rig.take().contains { $0.hasPrefix("menu-pick") || $0.hasPrefix("switched") || $0.hasPrefix("shown") })
-        #expect(BenchDriver.escaped(host.toProgram.take()) == expected.enter)
+        #expect(written(host).replacing(Self.moves, with: "") == expected.enter)
 
-        // ⌘-right-click, Escape, then at once a plain click: the click reaches Claude whole.
+        // ⌘-right-click, Escape, then at once a plain click: the click reaches Claude whole, the Escape does not.
         host.rightClick(at: target, flags: .command)
-        _ = host.toProgram.take()
         _ = press(.escape, on: host)
-        #expect(host.toProgram.take().isEmpty)
         host.move(to: blank)
-        _ = host.toProgram.take()
         click(blank, on: host)
-        #expect(BenchDriver.escaped(host.toProgram.take()) == expected.click)
+        #expect(written(host).replacing(Self.moves, with: "") == expected.click)
     }
 
     /// A held Esc that closed the menu (the checker, 2026-12-18): the press closes it, and none of its repeats reach the
@@ -120,7 +131,7 @@ struct PopupBenchTests {
         let workspace = try BenchWorkspace.make()
         let today = try host("claude-fullscreen", smart: false)
         hold(.escape, repeats: 12, on: today)
-        let expected = BenchDriver.escaped(today.toProgram.take())
+        let expected = written(today)
         today.close()
         #expect(!expected.isEmpty, "today's view sends the held Esc on")
 
@@ -130,13 +141,12 @@ struct PopupBenchTests {
         let target = host.center(try #require(host.find("src/a.swift", offset: 4)))
         host.rightClick(at: target, flags: .command)
         #expect(rig.take().contains { $0.hasPrefix("menu ") })
-        _ = host.toProgram.take()
         hold(.escape, repeats: 12, on: host)
-        #expect(host.toProgram.take().isEmpty, "not one byte of the held Esc")
+        #expect(written(host).replacing(Self.moves, with: "") == "", "not one byte of the held Esc")
         #expect(!rig.take().contains { $0.hasPrefix("menu-pick") })
         // Released; the next held Esc finds nothing open and is the program's, as today.
         hold(.escape, repeats: 12, on: host)
-        #expect(BenchDriver.escaped(host.toProgram.take()) == expected)
+        #expect(written(host) == expected)
     }
 
     @Test func commandOWithoutAnEditorGoesOn() throws {

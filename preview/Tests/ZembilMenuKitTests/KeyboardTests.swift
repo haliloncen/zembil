@@ -3,6 +3,13 @@ import AppKit
 import Testing
 @testable import ZembilMenuKit
 
+/// A responder at the end of the chain that counts the keys that reach it (a beep, in the app).
+@MainActor
+private final class KeyCounter: NSResponder {
+    var keys: [UInt16] = []
+    override func keyDown(with event: NSEvent) { keys.append(event.keyCode) }
+}
+
 /// The keys work as in a menu: ↑ ↓ go from line to line, ← → along a line, Tab and ⇧Tab through every item, Return or
 /// Space chooses, ⌘Q quits; nothing is chosen until a key or the pointer chooses.
 @Suite("Zembil menu: keyboard", .serialized)
@@ -71,16 +78,11 @@ struct KeyboardTests {
         view.keyDown(with: key(ret, "\r"))
         #expect(rig.chosen == [.settings])
         #expect(!rig.controller.isOpen, "a choice closes the panel")
-    }
-
-    @Test func theArrowsReachTheTabsAndSpaceChooses() {
-        let rig = Rig(state(tabs: 3))
+        // Further down are the tabs, and Space chooses too.
         rig.clickItem()
-        let view = rig.controller.view
         for _ in 0 ..< 4 { view.keyDown(with: key(down)) }
-        #expect(view.focusedForTesting == .open(row: "t2", pane: "4"))
         view.keyDown(with: key(space, " "))
-        #expect(rig.chosen == [.open(row: "t2", pane: "4")])
+        #expect(rig.chosen == [.settings, .open(row: "t2", pane: "4")])
     }
 
     @Test func aHeldReturnChoosesOnce() {
@@ -106,10 +108,17 @@ struct KeyboardTests {
         #expect(rig.chosen == [.quit, .newTab, .settings])
     }
 
-    @Test func escIsLeftToTheWindow() {
-        let rig = Rig()
-        rig.clickItem()
-        #expect(!rig.controller.view.handleKey(key(53, "\u{1b}")))
+    /// Letters typed in the panel are swallowed quietly, as in a menu; Esc and ⌘ keys the panel does not use go on.
+    @Test func unusedKeysAreSwallowedQuietly() {
+        let view = ZembilMenuView(state: state(), look: PanelLook(theme: .dark, motion: true))
+        let counter = KeyCounter()
+        view.nextResponder = counter
+        view.keyDown(with: key(0, "a"))
+        view.keyDown(with: key(122, "\u{F704}"))
+        #expect(counter.keys.isEmpty)
+        view.keyDown(with: key(53, "\u{1b}"))
+        view.keyDown(with: key(7, "x", flags: .command))
+        #expect(counter.keys == [53, 7])
     }
 
     @Test func thePointerChoosesWithoutARing() {
@@ -134,7 +143,7 @@ struct KeyboardTests {
         #expect(rig.controller.windowForTesting?.firstResponder === rig.controller.view)
     }
 
-    /// VoiceOver: a group named Zembil with labelled buttons.
+    /// VoiceOver: a group named Zembil with labelled buttons; the tiles say their shortcuts too (they were tooltips only).
     @Test func voiceOverReadsLabelledButtons() {
         let rig = Rig(state(tabs: 2, accounts: ZembilMenuAccounts(name: "Work", fiveHour: 10, weekly: 20, usage: "u", spoken: "Claude accounts: Work")))
         rig.clickItem()
@@ -146,6 +155,7 @@ struct KeyboardTests {
         }
         #expect(view.item(.accounts)?.accessibilityLabel() == "Claude accounts: Work")
         #expect(view.item(.open(row: "t1", pane: "2"))?.accessibilityValue() as? String == "waiting for you, current tab")
+        #expect(view.tiles.allSatisfy { $0.accessibilityHelp()?.isEmpty == false })
         #expect(view.item(.quit)?.accessibilityPerformPress() == true)
         #expect(rig.chosen == [.quit])
     }

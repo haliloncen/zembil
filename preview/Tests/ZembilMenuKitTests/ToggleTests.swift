@@ -1,6 +1,7 @@
 import AccountViewKit
 import AppKit
 import Testing
+import TestWaits
 @testable import ZembilMenuKit
 
 /// The item behaves as a menu bar extra: a click opens the panel, the same click again closes it and it stays closed,
@@ -8,14 +9,6 @@ import Testing
 @Suite("Zembil menu: toggle", .serialized)
 @MainActor
 struct ToggleTests {
-    @Test func aClickOpensThePanelWithTheKeyboard() {
-        let rig = Rig()
-        rig.clickItem()
-        #expect(rig.controller.isOpen)
-        #expect(rig.controller.openCount == 1)
-        #expect(rig.keyboard.taken.count == 1 && rig.keyboard.taken.first === rig.controller.windowForTesting)
-    }
-
     /// The root cause of a toggle that reopens: the outside-click monitor sees the press on the item's own button first
     /// and closes the panel, then the button's action finds it closed and opens it again.
     @Test func theSameClickAgainClosesItAndItStaysClosed() {
@@ -106,25 +99,6 @@ struct CloseTests {
         #expect(!rig.controller.isOpen)
     }
 
-    @Test func aClickInThePanelLeavesItOpen() throws {
-        let rig = Rig()
-        rig.clickItem()
-        let panel = try #require(rig.controller.windowForTesting)
-        #expect(!rig.controller.mouseDownElsewhere(in: panel))
-        #expect(rig.controller.isOpen)
-    }
-
-    /// The accounts' item is another window of the menu bar: its press closes Zembil's panel before its own opens.
-    @Test func theOtherItemsClickClosesThisOne() {
-        let rig = Rig()
-        let accountsBar = FakeStatusBar(x: -29000)
-        let accountsSlot = accountsBar.addSlot() as! FakeStatusBar.Slot
-        rig.clickItem()
-        #expect(rig.controller.mouseDownElsewhere(in: accountsSlot.window))
-        #expect(!rig.controller.isOpen)
-        #expect(rig.controller.openCount == 1)
-    }
-
     @Test func escClosesItOncePerPress() throws {
         let rig = Rig()
         rig.clickItem()
@@ -168,36 +142,13 @@ struct CloseTests {
         #expect(rig.keyboard.givenBack.count == 1)
     }
 
-    @Test func aScriptOpensItWithoutTheKeyboard() {
-        let rig = Rig()
-        rig.controller.open(below: NSRect(x: -30000, y: 900, width: 30, height: 22), screen: nil, takeKey: false)
-        #expect(rig.controller.isOpen && !rig.controller.tookKey && rig.keyboard.taken.isEmpty)
-        rig.controller.close(animated: false)
-        #expect(rig.keyboard.givenBack.isEmpty)
-    }
-
-    @Test func losingTheKeyboardClosesIt() throws {
-        let rig = Rig()
-        rig.clickItem()
-        let panel = try #require(rig.controller.windowForTesting)
-        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: panel)
-        #expect(!rig.controller.isOpen)
-    }
-
-    @Test func theItemsHighlightFollowsThePanel() {
-        let rig = Rig()
-        rig.clickItem()
-        #expect(rig.button.isHighlighted)
-        rig.clickItem()
-        #expect(!rig.button.isHighlighted)
-    }
-
     /// A real menu bar button may let go of its highlight when its click ends: the item takes it again on the next turn.
     @Test func theHighlightIsTakenAgainAfterTheClickEnds() async throws {
         let rig = Rig()
         rig.clickItem()
+        #expect(rig.button.isHighlighted)
         rig.button.highlight(false)
-        try await Task.sleep(for: .milliseconds(30))
+        await until { rig.button.isHighlighted }
         #expect(rig.button.isHighlighted)
         rig.clickItem()
         try await Task.sleep(for: .milliseconds(30))

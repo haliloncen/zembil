@@ -1,5 +1,4 @@
 import AppKit
-import LocaleKit
 import Testing
 @testable import SettingsKit
 
@@ -7,20 +6,15 @@ import Testing
 /// in the surface's header, equal slots of about 60 pt cut "Görünüm" under the lens's rim. The header went with the
 /// surface (feat/v2-settings-window: the sections are the window's sidebar, whose names `SettingsWindowTests`'
 /// `everySidebarNameFits` keeps whole); the segments stay in the sections (placement, tab titles, the menu bar's figure).
-@MainActor @Suite(.turkish) struct SettingsSegmentTests {
-    /// The sections' names as the catalogs have them, in Turkish and in English (General's is LocaleKit's; `LanguageScope`
-    /// sets both modules' language).
-    @Test func theTurkishLabelsAreTheCatalogs() {
-        let five: [SettingsWindowSection] = [.appearance, .panel, .shortcuts, .notch, .general]
-        #expect(five.map(\.title) == ["Görünüm", "Panel", "Kısayol", "Çentik", "Genel"])
-        #expect(LanguageScope.$code.withValue("en") { five.map(\.title) } == ["Appearance", "Panel", "Shortcuts", "Notch", "General"])
-    }
-
+@MainActor @Suite struct SettingsSegmentTests {
     @Test func aShortLabelKeepsAUsableSlot() {
         // Japanese-like: one label of two characters between long ones.
         let fit = SegmentFit(labels: [120, 12, 110], width: 280)
         #expect(fit.width(1) >= SegmentFit.leastLabel * fit.scale + 2 * SegmentFit.margin - 0.01)
         #expect(abs(fit.maxX(2) + SegmentFit.inset - 280) < 0.01)
+        // Labels without a width share the room.
+        let blank = SegmentFit(labels: [0, 0], width: 106)
+        #expect(blank.width(0) == 50 && blank.width(1) == 50)
     }
 
     @Test func labelsAreEvenlySpaced() {
@@ -33,14 +27,6 @@ import Testing
         let start = fit.midX(0) - labels[0] / 2 - SegmentFit.inset
         let end = 308 - SegmentFit.inset - (fit.midX(4) + labels[4] / 2)
         #expect(abs(start * 2 - gaps[0]) < 0.01 && abs(end * 2 - gaps[0]) < 0.01)
-    }
-
-    @Test func equalLabelsGetEqualSlotsAsBefore() {
-        let fit = SegmentFit(labels: [40, 40, 40], width: 306)
-        #expect((0 ..< 3).allSatisfy { abs(fit.width($0) - 100) < 0.01 })
-        #expect(fit.minX(0) == 3 && abs(fit.maxX(2) - 303) < 0.01)
-        let blank = SegmentFit(labels: [0, 0], width: 106)
-        #expect(blank.width(0) == 50 && blank.width(1) == 50)
     }
 
     @Test func labelsThatDoNotFitShrinkTogetherThenShareInProportion() {

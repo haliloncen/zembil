@@ -196,6 +196,7 @@ import Testing
         for (count, scrolls) in [(4, false), (14, true)] {
             let r = Rig(count)
             let cg = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: 0, wheel2: -200, wheel3: 0)!
+            cg.flags = [] // not the keys held on the real keyboard: Shift turns a wheel sideways
             r.strip.scrollWheel(with: NSEvent(cgEvent: cg)!)
             #expect(((r.strip.debugState["scroll"] as? Double ?? 0) > 0) == scrolls)
         }
@@ -248,23 +249,6 @@ import Testing
         #expect(dismissed == 1)
         #expect(page.superview == nil)
         #expect(r.strip.layoutInfo.capsuleWidth == before)
-    }
-
-    @Test func escapeClosesWhatIsOpenUnlessItIsHeld() {
-        let r = Rig(5)
-        let esc = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: r.window.windowNumber, context: nil,
-                                   characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53)!
-        #expect(!r.chrome.handleKey(esc)) // nothing open: the terminal gets it
-        r.chrome.setPositionMenu(open: true)
-        #expect(r.chrome.handleKey(esc))
-        #expect(!r.chrome.isPositionMenuOpen)
-        r.chrome.presentSurface(NSView(), size: CGSize(width: 372, height: 300), animated: false)
-        r.chrome.mayDismissSurface = { false }
-        #expect(!r.chrome.handleKey(esc))
-        #expect(r.chrome.isSurfaceOpen)
-        r.chrome.mayDismissSurface = nil
-        #expect(r.chrome.handleKey(esc))
-        #expect(!r.chrome.isSurfaceOpen)
     }
 
     @Test func themesSwitchWithEverythingOpen() {

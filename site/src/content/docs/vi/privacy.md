@@ -28,7 +28,7 @@ Các lệnh bạn chạy trong Zembil chạy như một phần của Zembil. Vì
 
 ## Những gì đi qua mạng
 
-Chỉ có hai thứ, và thứ hai chỉ khi bạn bật nó.
+Chỉ có ba thứ, và hai thứ sau chỉ khi bạn yêu cầu.
 
 **Cập nhật.** Mỗi ngày một lần, Zembil hỏi `zembil.halil.works` xem có phiên bản mới hơn không. Yêu cầu này cho máy chủ biết bạn đang dùng phiên bản Zembil nào; hồ sơ hệ thống tùy chọn mà trình cập nhật (Sparkle) có thể gửi thì đang tắt. Phiên bản mới được tải về từ trang phát hành của Zembil trên GitHub, và Zembil kiểm tra chữ ký của nó trước khi giải nén. Bạn có thể chọn tự cài bản cập nhật: xem [Cập nhật](/docs/updates/).
 
@@ -39,7 +39,9 @@ Chỉ có hai thứ, và thứ hai chỉ khi bạn bật nó.
 
 Zembil không bao giờ làm mới thông tin đăng nhập mà Claude Code đang dùng; Claude Code tự làm việc đó. Khi Tài khoản Claude tắt, Zembil không đọc thông tin đăng nhập nào và không gửi gì đến Anthropic. Xem [Tài khoản Claude](/docs/claude-accounts/).
 
-Mọi thứ khác bạn thấy trong Zembil, như tai thỏ, bảng tác nhân và thẻ xem trước, đều được tạo ra trên máy Mac của bạn.
+**Trang web trong thẻ xem trước**, chỉ sau khi bạn bấm **Tải**. Tệp HTML bạn mở trong [thẻ xem trước](/docs/preview-card/) không thể tự truy cập internet. Khi tệp có tham chiếu đến internet, thẻ sẽ cho bạn biết, và **Tải** cho phép riêng trang này lấy những gì nó yêu cầu cho đến khi bạn đóng thẻ.
+
+Mọi thứ khác bạn thấy trong Zembil, như tai thỏ, bảng tác nhân và phần còn lại của thẻ xem trước, đều được tạo ra trên máy Mac của bạn.
 
 ## Zembil đọc gì trên máy Mac của bạn
 

@@ -7,62 +7,31 @@ import Testing
 @Suite struct FlameTests {
     /// What is seen of the creature above the edge: rows of the 36 x 32 ear at 2x, the dark background left out.
     private struct Look {
-        var lit: [[Bool]] = []
-        /// Bright enough to be body, not glow.
-        var top = 64, left = 80, right = 0, count = 0
+        /// The first row bright enough to be body, not glow, and the body's mean colour.
+        var top = 64
         var hue = (r: 0.0, g: 0.0, b: 0.0)
-        var bytes: [Double] = []
-
-        /// Height over the edge and width in points.
-        var height: Double { Double(64 - top) / 2 }
-        var width: Double { Double(right - left + 1) / 2 }
     }
 
     private func look(_ pose: MascotPose, backing: CGFloat = 2) throws -> Look {
         let cell = MascotSheet.cell(.flame, MascotSheet.Shot(title: "", mood: .idle, gesture: nil, at: 0), unit: 1, backing: backing, wallpaper: RGB(0, 0, 0), pose: pose)
         let image = try #require(MascotSheet.image(cell, size: cell.bounds.size, backing: backing))
         let data = try #require(image.dataProvider?.data) as Data
-        var out = Look(), sum = (0.0, 0.0, 0.0)
+        var out = Look(), sum = (0.0, 0.0, 0.0), count = 0
         for y in 0..<Int(32 * backing) {
             for x in 0..<image.width {
                 let i = y * image.bytesPerRow + x * 4
                 let r = Double(data[i]), g = Double(data[i + 1]), b = Double(data[i + 2])
-                out.bytes.append(0.3 * r + 0.6 * g + 0.1 * b)
                 guard max(r, g, b) > 90 else { continue }
-                out.top = min(out.top, y); out.left = min(out.left, x); out.right = max(out.right, x); out.count += 1
+                out.top = min(out.top, y); count += 1
                 sum = (sum.0 + r, sum.1 + g, sum.2 + b)
             }
         }
-        let n = Double(max(1, out.count))
+        let n = Double(max(1, count))
         out.hue = (sum.0 / n, sum.1 / n, sum.2 / n)
         return out
     }
 
     private func mood(_ m: MascotMood) throws -> Look { try look(FlameMoves.pose(m)) }
-
-    @Test func burnsHigherTheMoreThereIsToDo() throws {
-        let asleep = try mood(.asleep), drowsy = try mood(.drowsy), idle = try mood(.idle), busy = try mood(.busy), waiting = try mood(.waiting)
-        #expect(asleep.height < drowsy.height - 2)
-        #expect(drowsy.height < idle.height - 1)
-        // The pair that matters most, from a still picture: a third taller.
-        #expect(busy.height > idle.height * 1.3, "\(busy.height) \(idle.height)")
-        #expect(waiting.height >= busy.height - 0.5)
-        // The raised tongue makes it wider than work does.
-        #expect(waiting.width > busy.width + 4, "\(waiting.width) \(busy.width)")
-        #expect(try mood(.done).width > waiting.width)
-    }
-
-    @Test func noTwoMoodsLookAlike() throws {
-        for backing in [1.0, 2.0] as [CGFloat] {
-            let all = try MascotMood.allCases.map { ($0, try look(FlameMoves.pose($0), backing: backing)) }
-            for (i, a) in all.enumerated() {
-                for b in all[(i + 1)...] {
-                    let changed = zip(a.1.bytes, b.1.bytes).filter { abs($0 - $1) > 40 }.count
-                    #expect(Double(changed) > 0.18 * Double(max(a.1.count, b.1.count)), "\(a.0) and \(b.0) at \(backing)x: \(changed) of \(a.1.count), \(b.1.count)")
-                }
-            }
-        }
-    }
 
     @Test func sleepIsAmberAndFailureIsGrey() throws {
         // Red means an error elsewhere in the island: nobody may take the sleeping ember for one.

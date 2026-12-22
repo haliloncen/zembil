@@ -57,7 +57,7 @@ Bir sürgüyü sürükleyin ya da sayısına tıklayıp bir değer yazın. Varsa
 
 | Seçenek | Sekme şunu gösterir |
 |---|---|
-| **Otomatik** (varsayılan) | İçinde çalışanı, kendi başlığıyla ya da komutuyla; hiçbir şey çalışmıyorsa klasörü |
+| **Otomatik** (varsayılan) | Ajan çalışıyorsa oturumunun konusunu, başka bir şey çalışıyorsa onu, kendi başlığıyla ya da komutuyla; hiçbir şey çalışmıyorsa klasörü |
 | **Klasör** | Klasörün adını |
 | **Yol** | Klasörün yolunu; yer azsa soldan kısaltılmış olarak |
 | **Program** | Komutu ve klasörü, örneğin `pnpm dev · web`; hiçbir şey çalışmıyorsa yalnız klasörü |

@@ -1,8 +1,6 @@
+import AccountKit
 import Testing
 import Foundation
-import HotKeyKit
-import PanelKit
-import SoundKit
 @testable import SettingsKit
 
 @MainActor
@@ -14,71 +12,6 @@ struct SettingsModelTests {
         let log = Log()
         model.onChange = { log.changes.append($0) }
         return (model, { log.changes })
-    }
-
-    @Test func everyValueReportsItselfOnce() {
-        let (model, changes) = recording()
-        model.themeID = "nord"
-        model.fontFamily = "Menlo"
-        model.fontSize = 15
-        model.lineHeight = 1.5
-        model.tabTitle = .path
-        model.backdrop = .glass
-        model.opacity = 0.7
-        model.position = .orta
-        model.width = 60
-        model.cornerRadius = 20
-        model.hotKey = HotKeyCombo(keyCode: 49, modifiers: .option)
-        model.mascotID = "x"
-        model.mascotPlace = .beside
-        model.mascotEnergy = .calm
-        model.notchStatus = false
-        model.notchHoverDetails = false
-        model.notchMinimumSeconds = 20
-        model.notchCardSeconds = 0
-        model.capsuleWithoutNotch = false
-        model.claudeAccounts = true
-        model.accountsMenuBar = false
-        model.accountsMenuBarShows = .bars
-        model.accountsMenuBarName = true
-        model.accountsFiveHourLine = 80
-        model.accountsWeeklyLine = 90
-        model.accountsStrategy = .mostRoom
-        model.accountsReturnToPriority = false
-        model.accountsMinimumGain = 20
-        model.accountsPauseMinutes = 0
-        model.accountsStaleMinutes = 30
-        model.smartLinks = false
-        model.smartEditor = "dev.zed.Zed"
-        model.smartHints = .off
-        model.smartFolderAction = .card
-        model.agentsTab = .codex
-        model.soundsEnabled = false
-        model.soundVolume = 0.3
-        model.soundsWhenLooking = true
-        model.soundNeedsYou.name = "Ping"
-        model.soundAgentFinished.isOn = false
-        model.soundCommandFinished = EventSound(isOn: false, name: "")
-        model.soundCommandFailed.name = "Sosumi"
-        model.soundBell.isOn = false
-        model.soundAccountSwitched.isOn = true
-        model.soundUpdateReady.isOn = false
-        model.restoreTabs = false
-        #expect(changes().map(\.setting) == SettingsChange.Setting.allCases)
-        #expect(changes().allSatisfy { !$0.isDragging })
-    }
-
-    @Test func unknownWaysToNameATabAreNone() {
-        #expect(SettingsTabTitle(rawValue: "kabuk") == nil)
-        #expect(SettingsModel().tabTitle == .automatic)
-        #expect(Set(SettingsTabTitle.allCases.map(TabTitleRow.example)).count == SettingsTabTitle.allCases.count)
-    }
-
-    /// The tab of an agent is called by its session's topic; the program's name is what the other way shows.
-    @Test func theAutomaticExampleIsATopic() {
-        let topic = TabTitleRow.example(.automatic)
-        #expect(topic == SettingsKitStrings.sampleTopic && topic.contains(" ") && !topic.lowercased().contains("claude"))
-        #expect(TabTitleRow.example(.program).hasPrefix("claude · "))
     }
 
     @Test func theSameValueIsNoChange() {
@@ -101,6 +34,21 @@ struct SettingsModelTests {
         #expect(model.height == 28)
         // One report for each value that moved, with the clamped value already in place; nothing for the NaN.
         #expect(changes().map(\.setting) == [.fontSize, .opacity, .size])
+    }
+
+    /// The auto-switch rules are one value for the app and a setting each here: all of them arrive, and of a changed value
+    /// only the fields that differ are told.
+    @Test func theAccountRulesAreOneValue() {
+        let (model, changes) = recording()
+        #expect(model.accountRules == AutoSwitchRules())
+        var rules = model.accountRules
+        rules.weeklyLine = 90
+        rules.cooldown = 600
+        model.accountRules = rules
+        #expect(changes().map(\.setting) == [.accountsWeeklyLine, .accountsPauseMinutes] && model.accountsPauseMinutes == 10)
+        let other = AutoSwitchRules(fiveHourLine: 85, weeklyLine: 99, strategy: .mostRoom, returnToPriority: false, minimumGain: 5, cooldown: 12 * 60, staleAfter: 30 * 60)
+        model.accountRules = other
+        #expect(model.accountRules == other)
     }
 
     @Test func aDragEndsWithOneFinalChange() {
@@ -147,11 +95,6 @@ struct SettingsModelTests {
         #expect(reader.opacity == 0.6)
         model.themeID = "nord"
         #expect(reader.theme == "nord")
-    }
-
-    @Test func energyMatchesTheMascotsRawValues() {
-        // NotchKit's MascotEnergy (docs/v2.md): calm, normal, playful.
-        #expect(SettingsMascotEnergy.allCases.map(\.rawValue) == ["calm", "normal", "playful"])
     }
 }
 

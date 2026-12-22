@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import TestWaits
 @testable import SmartKit
 
 @Suite("Where paths live")
@@ -44,17 +45,24 @@ struct ScopeTests {
         #expect(FileProbe.kind("relative/path") == nil)
     }
 
-    @Test func deadlineGivesUp() {
+    @Test func deadlineGivesUp() async {
         let deadline = Deadline()
-        let started = Date()
-        let none: Int? = deadline.run(within: 0.05) { Thread.sleep(forTimeInterval: 0.3); return 1 }
+        // A look that stands still until it is let go: a dead mount. Bounded, so that a deadline that does not work fails
+        // here instead of hanging the run.
+        let slow = DispatchSemaphore(value: 0)
+        let none: Int? = deadline.run(within: 0.05) { _ = slow.wait(timeout: .now() + patience); return 1 }
         #expect(none == nil)
-        #expect(Date().timeIntervalSince(started) < 0.25)
-        // While the slow look still runs, the next one gives up at once instead of piling up.
-        let busy: Int? = deadline.run(within: 1) { 2 }
+        // While it still runs, the next one gives up at once instead of piling up.
+        let busy: Int? = deadline.run(within: patience) { 2 }
         #expect(busy == nil)
-        Thread.sleep(forTimeInterval: 0.35)
-        #expect(deadline.run(within: 1) { 3 } == 3)
+        slow.signal()
+        // Once it is over, looks answer again.
+        var answer: Int?
+        await until {
+            answer = deadline.run(within: patience) { 3 }
+            return answer != nil
+        }
+        #expect(answer == 3)
     }
 }
 

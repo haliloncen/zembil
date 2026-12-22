@@ -4,6 +4,7 @@ import Metal
 import PtyKit
 @testable import ResourceKit
 import Testing
+import TestWaits
 
 /// Against this Mac: shells of our own on our own terminals, and the numbers of other tools.
 @Suite(.serialized) struct ResourceRealTests {
@@ -25,66 +26,101 @@ import Testing
         #expect(table.contains { $0.pid == 1 })
     }
 
+    /// Mach ticks turned into ns: against the process's own clock, read before and after, so that nothing else on the Mac
+    /// and no other test beside this one matters.
     @Test func ourOwnTimeInNanoseconds() throws {
+        func used() -> Double { Double(clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)) / 1e6 }
         let source = SystemSource()
-        let before = try #require(source.cost(of: getpid())), start = source.uptime()
+        let c0 = used(), before = try #require(source.cost(of: getpid())), c1 = used()
         var x = 0.0
-        while source.uptime() - start < 200_000_000 { x += sin(x) + 1 }
-        let after = try #require(source.cost(of: getpid())), spent = Double(after.cpu - before.cpu) / 1e6
-        #expect(spent > 150 && spent < 2000, "\(spent) ms, \(x)") // other tests run beside this one
+        while used() - c1 < 200 { x += sin(x) + 1 }
+        let c2 = used(), after = try #require(source.cost(of: getpid())), c3 = used()
+        let spent = Double(after.cpu - before.cpu) / 1e6
+        #expect(spent >= c2 - c1 - 10 && spent <= c3 - c0 + 10, "\(spent) ms, \(c2 - c1) to \(c3 - c0), \(x)")
+    }
+
+    /// The share the tracker shows for `pty`'s tab over about `seconds`, and the least and the most the kernel's own numbers
+    /// allow: they are read right before and after each look, so a slow machine only widens the bounds.
+    private func share(of pty: PTYProcess, over seconds: Double) async throws -> (use: ResourceUse, cpu: Double, least: Double, most: Double, own: Double, children: Double) {
+        let tracker = ResourceTracker(), source = SystemSource()
+        func read() throws -> (cost: ProcessCost, spent: Double, time: Double) {
+            let time = Double(source.uptime()) / 1e9, cost = try #require(source.cost(of: pty.pid))
+            return (cost, Double(cost.cpu + cost.children) / 1e9, time)
+        }
+        let a = try read()
+        _ = tracker.sample(tabs(pty))
+        let b = try read(), started = Double(source.uptime()) / 1e9
+        try await Task.sleep(for: .seconds(seconds))
+        let c = try read()
+        let use = try #require(tracker.sample(tabs(pty))["t"]).total, ended = Double(source.uptime()) / 1e9
+        let d = try read()
+        // Twelve seconds or more between two looks (`ResourceTracker.freshSeconds`) are a time nobody looked, without a share.
+        if use.cpu == nil, ended - a.time > ResourceTracker.freshSeconds { return try await share(of: pty, over: seconds) }
+        return (use, try #require(use.cpu), (c.spent - b.spent) / (ended - a.time), (d.spent - a.spent) / (c.time - started),
+                Double(d.cost.cpu - a.cost.cpu), Double(d.cost.children - a.cost.children))
     }
 
     @Test func aBusyShellWithAJobThatLeftItsSession() async throws {
-        // One full core, plus a child in a session and group of its own.
-        let pty = try shell("perl -e 'use POSIX; POSIX::setsid(); sleep 20' & while :; do :; done")
+        // A loop, plus a child in a session and group of its own.
+        let pty = try shell("perl -e 'use POSIX; POSIX::setsid(); sleep 60' & while :; do :; done")
         defer { pty.hangUp() }
-        let tracker = ResourceTracker()
-        try await Task.sleep(for: .milliseconds(400))
-        _ = tracker.sample(tabs(pty))
-        try await Task.sleep(for: .seconds(1))
-        let use = try #require(tracker.sample(tabs(pty))["t"])
-        let cpu = try #require(use.total.cpu)
-        #expect(cpu > 0.5 && cpu < 1.1, "\(cpu)")
-        #expect(use.total.processes == 2, "\(use.total.top)")
-        #expect(use.total.top.first?.name == "zsh")
-        #expect(use.total.top.contains { $0.name.hasPrefix("perl") })
-        for process in use.total.top { kill(process.pid, SIGKILL) }
+        let source = SystemSource()
+        var child: pid_t?
+        await until {
+            child = source.table().first { $0.parent == pty.pid && getsid($0.pid) == $0.pid }?.pid
+            return child != nil
+        }
+        let perl = try #require(child, "perl never left the session")
+        defer { kill(perl, SIGKILL) }
+        let seen = try await share(of: pty, over: 1)
+        #expect(seen.cpu >= seen.least - 0.02 && seen.cpu <= seen.most + 0.02, "\(seen)")
+        #expect(seen.use.processes == 2, "\(seen.use.top)")
+        #expect(seen.use.top.first?.name == "zsh")
+        #expect(seen.use.top.contains { $0.pid == perl && $0.name.hasPrefix("perl") })
     }
 
-    /// A shell that starts one short program after the other keeps one core busy, most of it in programs that live a few
+    /// A shell that starts one short program after the other: most of its time goes into programs that live a few
     /// milliseconds and are never seen by a look. Their time arrives with the shell, which waited for them.
     @Test func shortLivedChildrenAreCounted() async throws {
         let pty = try shell("while :; do /bin/echo x > /dev/null; done")
         defer { pty.hangUp() }
-        let tracker = ResourceTracker(), source = SystemSource()
-        try await Task.sleep(for: .milliseconds(300))
-        func spent() throws -> Double { let c = try #require(source.cost(of: pty.pid)); return Double(c.cpu + c.children) / 1e9 }
-        let before = try spent(), start = source.uptime()
-        _ = tracker.sample(tabs(pty))
-        try await Task.sleep(for: .seconds(1.5))
-        let use = try #require(tracker.sample(tabs(pty))["t"]), cpu = try #require(use.total.cpu)
-        let reference = (try spent() - before) / (Double(source.uptime() - start) / 1e9)
-        print("a shell of short programs: \(cpu) cores; the shell and what it waited for: \(reference)")
-        #expect(cpu > 0.4 && abs(cpu - reference) < reference * 0.15, "\(cpu) \(reference)")
+        let source = SystemSource()
+        await until { (source.cost(of: pty.pid)?.children ?? 0) > 0 }
+        let seen = try await share(of: pty, over: 1.5)
+        #expect(seen.children > seen.own, "\(seen)") // else the next line would hold without them
+        // The program that runs during a look is counted a moment before or after the shell has its time.
+        #expect(seen.cpu >= seen.least - 0.05 && seen.cpu <= seen.most + 0.05, "\(seen)")
     }
 
     @Test func memoryIsTheFootprintOtherToolsShow() async throws {
-        let pty = try shell("perl -e '$x = \"a\" x 200_000_000; sleep 20'")
-        defer { pty.hangUp() }
-        try await Task.sleep(for: .milliseconds(900))
-        let use = try #require(ResourceTracker().sample(tabs(pty))["t"]), perl = try #require(use.total.top.first)
-        let tool = Process(), pipe = Pipe()
-        tool.executableURL = URL(fileURLWithPath: "/usr/bin/footprint")
-        tool.arguments = ["-f", "bytes", String(perl.pid)]
-        tool.standardOutput = pipe
-        tool.standardError = FileHandle.nullDevice
-        try tool.run()
-        let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        tool.waitUntilExit()
-        kill(perl.pid, SIGKILL)
-        let shown = try #require(text.firstMatch(of: /Footprint: (\d+)/).flatMap { Double($0.1) })
-        print("footprint(1): \(Int(shown)) bytes, ours: \(perl.memory) bytes")
-        #expect(abs(shown - Double(perl.memory)) < shown * 0.01)
+        let pty = try shell("exec perl -e '$x = \"a\" x 200_000_000; sleep 60'")
+        defer {
+            kill(pty.pid, SIGKILL)
+            pty.hangUp()
+        }
+        func ours() -> UInt64 { ResourceTracker().sample(tabs(pty))["t"]?.total.memory ?? 0 }
+        func theirs() -> Double {
+            let tool = Process(), pipe = Pipe()
+            tool.executableURL = URL(fileURLWithPath: "/usr/bin/footprint")
+            tool.arguments = ["-f", "bytes", String(pty.pid)]
+            tool.standardOutput = pipe
+            tool.standardError = FileHandle.nullDevice
+            guard (try? tool.run()) != nil else { return 0 }
+            let text = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            tool.waitUntilExit()
+            return text.firstMatch(of: /Footprint: (\d+)/).flatMap { Double($0.1) } ?? 0
+        }
+        // The same before and after the other tool looked: perl has filled its memory and both saw the same.
+        var before: UInt64 = 0, after: UInt64 = 0, shown = 0.0
+        await until {
+            before = ours()
+            guard before > 200_000_000 else { return false }
+            shown = theirs()
+            after = ours()
+            return before == after
+        }
+        #expect(before > 200_000_000 && before == after, "\(before) \(after)")
+        #expect(abs(shown - Double(after)) < shown * 0.01, "footprint(1): \(shown), ours: \(after)")
     }
 
     /// Needs the GPU for two seconds, so only on request: ZEMBIL_GPU_CHECK=1 swift test --filter gpuTime

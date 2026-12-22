@@ -89,12 +89,14 @@ In de voorvertoningskaart, zodra je erin hebt geklikt:
 
 | Toetsen | Wat ze doen |
 |---|---|
-| <kbd>Space</kbd> of <kbd>Esc</kbd> | De kaart sluiten |
+| <kbd>Space</kbd> of <kbd>Esc</kbd> | De kaart sluiten (bij video en audio is <kbd>Space</kbd> afspelen en pauzeren) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Bij video en audio: afspelen en pauzeren, 5 seconden springen, geluid uit |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Scrollen |
 | <kbd>⌘</kbd><kbd>F</kbd> | Zoeken |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lange regels wel of niet laten teruglopen |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiëren, alles selecteren |
 | <kbd>⌘</kbd><kbd>O</kbd> | Het bestand openen in je editor |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Het bestand tonen in Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | De kaart sluiten (vóór al het andere) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Bewaren, tijdens het wijzigen |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Herstellen, opnieuw, tijdens het wijzigen |

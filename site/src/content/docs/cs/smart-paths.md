@@ -54,6 +54,7 @@ Pokud máte vybraný text, je první položkou **Kopírovat**. Volbu vyberete š
 
 - <kbd>↑</kbd> a <kbd>↓</kbd> procházejí seznamem.
 - <kbd>Space</kbd> zobrazí nebo skryje náhled vybraného souboru vedle seznamu.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> zobrazí vybraný soubor ve Finderu.
 - <kbd>Return</kbd> provede hlavní akci: kód a textové soubory se otevřou v editoru, obrázky a PDF v Náhledu, odkazy v prohlížeči a složky a ostatní soubory se zobrazí ve Finderu.
 - <kbd>Esc</kbd> nebo další <kbd>⌘</kbd><kbd>Y</kbd> seznam zavře. Zavře ho i napsání písmene a písmeno dostane program.
 

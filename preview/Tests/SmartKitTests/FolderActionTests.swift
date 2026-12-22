@@ -70,15 +70,6 @@ struct FolderActionTests {
         #expect(opener.take() == ["open com.apple.Preview \(things.path("resim.png"))", "reveal \(things.path("Uygulama.app"))", "reveal \(things.path("ikili"))"])
     }
 
-    @Test func theCardSettingIsTodaysBehaviour() {
-        router.folderAction = .card
-        #expect(click(found("Klasör", folder: true)) == .folder)
-        #expect(presenter.calls == ["show Klasör line=- keys=false pane=pane-1"])
-        #expect(opener.take().isEmpty)
-        // ⌥⌘ is not ours in this setting: nothing to take.
-        #expect(!router.opensCard(found("Klasör", folder: true), in: view))
-    }
-
     /// ⌥⌘-click on a folder that ⌘-click opens in Finder: its card. Only there; a file, an app or the card setting are not
     /// taken (the gesture goes on to the program as before, `SmartTerminalView.wantsCard`).
     @Test func optionCommandClickStillShowsTheCard() {
@@ -95,6 +86,9 @@ struct FolderActionTests {
         // `card` means nothing for anything else.
         #expect(click(found("ikili"), card: true) == .app)
         #expect(opener.take() == ["reveal \(things.path("ikili"))"])
+        // With the card setting ⌥⌘ is not ours: nothing to take.
+        router.folderAction = .card
+        #expect(!router.opensCard(folder, in: view))
     }
 
     /// A pane that shows another host (ssh, a container, an OSC 7 from elsewhere) never sends a folder to Finder, whatever
@@ -208,17 +202,6 @@ struct FolderActionTests {
             presenter.isShowingCard = false
             #expect(click(folder) == kind, "\(action): the click answers the tip it showed")
         }
-        #expect(HintKind.folderInFinder.icon == .folder)
-        LanguageScope.$code.withValue("en") {
-            #expect(SmartKitStrings.folderInFinderHint == "opens the folder in Finder")
-            #expect(SmartKitStrings.folderActionTitle == "⌘-click on a folder")
-            #expect(SmartFolderAction.allCases.map(\.label) == ["Opens in Finder", "Shows the preview card"])
-        }
-        LanguageScope.$code.withValue("tr") {
-            #expect(SmartKitStrings.folderInFinderHint == "klasörü Finder'da açar")
-            #expect(SmartKitStrings.folderActionTitle == "Klasöre ⌘-tık")
-            #expect(SmartFolderAction.allCases.map(\.label) == ["Finder'da açar", "Önizleme kartını gösterir"])
-        }
     }
 
     /// Each way is its own tip: opening Finder with ⌘-click retires the Finder tip, not the card's, and the other way round.
@@ -231,14 +214,5 @@ struct FolderActionTests {
         let other = HintTipBook()
         click(folder, card: true).map(other.open)
         #expect(other.allows(.folderInFinder) && !other.allows(.folder))
-    }
-
-    @Test func theSettingReadsOldFiles() throws {
-        let old = try JSONDecoder().decode(SmartSettings.self, from: Data(#"{"enabled": true, "editorID": "dev.zed.Zed", "hints": "underline"}"#.utf8))
-        #expect(old.folderAction == .finder)
-        let unknown = try JSONDecoder().decode(SmartSettings.self, from: Data(#"{"folderAction": "sparkles"}"#.utf8))
-        #expect(unknown.folderAction == .finder)
-        let card = SmartSettings(folderAction: .card)
-        #expect(try JSONDecoder().decode(SmartSettings.self, from: JSONEncoder().encode(card)) == card)
     }
 }

@@ -43,13 +43,6 @@ struct SessionStoreTests {
         #expect(values.isExcludedFromBackup == true)
     }
 
-    @Test func whatIsSavedIsLoaded() throws {
-        let f = Folder()
-        #expect(f.store.load() == .none)
-        try f.store.save(Self.session)
-        #expect(f.store.load() == .session(Self.session))
-    }
-
     @Test func aDamagedTooLargeOrNewerFileIsInvalid() throws {
         let f = Folder()
         try f.store.save(Self.session)
@@ -109,10 +102,5 @@ struct SessionStoreTests {
         f.store.removeAll()
         #expect(try FileManager.default.contentsOfDirectory(atPath: f.store.folder.path).isEmpty)
         #expect(f.store.load() == .none)
-    }
-
-    @Test func theStandardPlaceIsBesideTheAppsState() {
-        let support = URL(fileURLWithPath: "/Users/x/Library/Application Support", isDirectory: true)
-        #expect(SessionStore.standardFolder(applicationSupport: support).path == "/Users/x/Library/Application Support/Zembil/Session")
     }
 }

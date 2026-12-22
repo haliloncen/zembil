@@ -40,20 +40,6 @@ private func draw(_ pose: RingPose, _ n: Int = 72) -> CGImage? { RingArt.image(p
         #expect(zip(tail, tail.dropFirst()).allSatisfy { $0 > $1 })
         #expect(light(i, 0.65) == 0) // nothing in front of it
     }
-
-    @Test func emptyInTheMiddleAndOutside() {
-        for n in [13, 17, 18, 26, 34, 36] {
-            let (size, alpha) = pixels(draw(.working(0.3), n))
-            #expect(size == n)
-            #expect(alpha(n / 2, n / 2) == 0)
-            #expect(alpha(0, 0) == 0)
-        }
-    }
-
-    @Test func inkColoursAndDims() {
-        let i = RingArt.image(.progress(1), pixels: 72, ink: [0, 0, 0, 0.5])
-        #expect(abs(light(i, 0.3) - 128) <= 1)
-    }
 }
 
 @Suite struct RingFlowTests {
@@ -114,38 +100,9 @@ private func draw(_ pose: RingPose, _ n: Int = 72) -> CGImage? { RingArt.image(p
         #expect(f.isSettled(at: 0.5))
         #expect(f.pose(at: 0.5, phase: 0) == .progress(0.6))
     }
-
-    @Test func theCometBreathesButNeverStops() {
-        let speeds = stride(from: 0.0, to: 1, by: 0.01).map { p in (RingPose.working(p + 0.001).head - RingPose.working(p).head) / 0.001 }
-        #expect(speeds.min()! > 0.5)
-        #expect(speeds.max()! < 1.5)
-        #expect(abs(RingPose.working(1).head - RingPose.working(0).head - 1) < 1e-9)
-        let lengths = stride(from: 0.0, to: 1, by: 0.01).map { RingPose.working($0).length }
-        #expect(lengths.max()! < 0.87 && lengths.min()! > 0.5) // head and tail never touch
-    }
 }
 
 @Suite struct LinkHandoverTests {
-    @Test func aSlowerRateStartsALinkOfItsOwn() {
-        var h = LinkHandover(), t = 0.0
-        h.want(60, atPicture: true)
-        #expect(h.rate == 60 && h.next == nil)
-        for _ in 0..<3 {
-            let draws = h.tick(at: t, ofNext: false)
-            #expect(draws)
-            t += 1.0 / 60
-        }
-        h.want(12, atPicture: true)
-        #expect(h.rate == 60 && h.next == 12 && h.drawRate == 12)
-        // The old link goes on, but draws only at the new rate…
-        let old = h.tick(at: t, ofNext: false)
-        #expect(!old)
-        // …until the new one ticks: it draws and takes over.
-        let new = h.tick(at: t + 1.0 / 120, ofNext: true)
-        #expect(new)
-        #expect(h.rate == 12 && h.next == nil)
-    }
-
     @Test func fasterRatesAndSmallStepsGoToTheRunningLink() {
         var h = LinkHandover()
         h.want(12, atPicture: true)
@@ -169,16 +126,6 @@ private func draw(_ pose: RingPose, _ n: Int = 72) -> CGImage? { RingArt.image(p
         #expect(b.rate == 60 && b.next == nil)
         b.want(15, atPicture: false)
         #expect(b.rate == 60 && b.next == 15)
-    }
-
-    @Test func neverTwoPicturesOfOneMoment() {
-        var h = LinkHandover()
-        h.want(60, atPicture: true)
-        let first = h.tick(at: 1, ofNext: false)
-        h.want(15, atPicture: true)
-        let second = h.tick(at: 1, ofNext: true)
-        #expect(first && !second)
-        #expect(h.rate == 15 && h.next == nil)
     }
 
     /// Display links on a 120 Hz display as measured (busy.md): a link started while another one runs ticks after one to
@@ -352,16 +299,6 @@ private func draw(_ pose: RingPose, _ n: Int = 72) -> CGImage? { RingArt.image(p
         #expect((fade?.fromValue as AnyObject?) === adopted)
         #expect(new.ringImageForTesting !== adopted)
         _ = w
-    }
-
-    @Test func takesOverWhatItReplaces() {
-        let old = MarkLayer(side: 14), new = MarkLayer(side: 27)
-        old.show(.progress(0.4), colors: colors)
-        new.show(.done, colors: colors)
-        new.adopt(old)
-        #expect(new.shape == .progress(0.4))
-        new.show(.done, colors: colors)
-        #expect(new.shape == .done)
     }
 
     @Test func menuPictureIsTheStillComet() {

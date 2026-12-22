@@ -15,12 +15,16 @@ import Testing
     }
 
     @Test func aResultWithActionsOpensAsTheQuestionCard() {
-        let m = notice(actions: pills)
-        #expect(m.focus?.actions == pills)
+        var m = notice(actions: pills)
+        m.apply(state: .busy, tab: "1", name: "web", text: "pnpm test", progress: nil, now: 1)
+        #expect(m.focus?.tab == "update" && m.focus?.actions == pills)
         #expect(m.view(hover: false, peek: true, suppressed: false) == .ask)
         #expect(m.view(hover: false, peek: false, suppressed: false) == .dot)
         // Without actions a result stays the plain toast.
         #expect(notice(actions: []).view(hover: false, peek: true, suppressed: false) == .toast)
+        // Once the app clears it, the busy tab it stood in front of has the island again.
+        m.clear(tab: "update")
+        #expect(m.focus?.tab == "1" && m.view(hover: true, peek: false, suppressed: false) == .list)
     }
 
     @Test func onlyResultsCarryActionsAndAtMostTwo() {
@@ -40,27 +44,12 @@ import Testing
         #expect(m.focus?.actions == pills)
     }
 
-    private static func presenter(plain: Bool) -> IslandPresenter {
-        let screen = plain ? CGRect(x: -40000, y: 0, width: 1920, height: 1080) : CGRect(x: -40000, y: 0, width: 1512, height: 982)
-        let bar: CGFloat = plain ? 30 : 37
-        let visible = CGRect(x: screen.minX, y: 0, width: screen.width, height: screen.height - bar)
-        let geometry = plain
-            ? ScreenGeometry.make(frame: screen, visibleFrame: visible, safeTop: 0, left: nil, right: nil)
-            : ScreenGeometry.make(frame: screen, visibleFrame: visible, safeTop: 32,
-                                  left: CGRect(x: screen.minX, y: screen.maxY - 32, width: 664, height: 32),
-                                  right: CGRect(x: screen.minX + 664 + 185, y: screen.maxY - 32, width: 663, height: 32))
-        let p: IslandPresenter = plain ? CapsulePresenter(displayID: 0, screenIndex: 0, geometry: geometry, level: .normal)
-            : IslandPresenter(displayID: 0, screenIndex: 0, geometry: geometry, level: .normal)
-        p.offscreen = true
-        return p
-    }
-
     /// In the notch's card and the capsule's alike: the two pills side by side, the first one the primary, inside the card;
     /// a click says which notice and which action, and nothing else (no tab opens, no answer is sent).
     @Test func thePillsAreTheNoticesOwn() throws {
         for plain in [false, true] {
             let note: Comment = plain ? "capsule" : "notch"
-            let p = Self.presenter(plain: plain)
+            let p = offscreenIsland(plain: plain)
             defer { p.tearDown() }
             var actions: [String] = []
             var other: [String] = []
@@ -73,6 +62,8 @@ import Testing
             p.update(scene, animated: false)
             #expect(p.view == .ask, note)
             #expect(Set(p.buttons.keys) == ["restart", "notes"], note)
+            let texts = allTexts(p.root)
+            #expect(texts.contains("Zembil 0.3 is ready") && texts.contains("Restart Now") && !texts.contains(NotchKitStrings.openTab), "\(note) \(texts)")
             let restart = try #require(p.buttons["restart"], note)
             let notes = try #require(p.buttons["notes"], note)
             #expect(restart.frame.maxX < notes.frame.minX, note)

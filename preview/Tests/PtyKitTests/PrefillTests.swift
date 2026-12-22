@@ -2,6 +2,7 @@ import Foundation
 @testable import PtyKit
 import SideChannel
 import Testing
+import TestWaits
 
 /// A restored pane where Claude Code ran (docs/v2/tabs.md, "Restoring tabs"): our zsh integration puts the text of
 /// MACTERM_PREFILL on the first command line and never runs it; the variable is read once and gone from the shell and
@@ -46,10 +47,6 @@ struct PrefillTests {
             if let typed { pty.write(Array(typed.utf8)) }
         }
 
-        func wait(_ done: () -> Bool) async throws {
-            for _ in 0 ..< 200 where !done() { try await Task.sleep(for: .milliseconds(50)) }
-        }
-
         func prompts(atLeast count: Int) -> Bool {
             recorder.events.count { if case .semanticPrompt(.commandEnd) = $0 { true } else { false } } >= count
         }
@@ -66,10 +63,11 @@ struct PrefillTests {
         for typed in ["print -r -- TYPED-$((1+1))\r", "\r"] {
             let shell = try Shell(zshrc: "PROMPT='> '\nsleep 1\n", typed: typed)
             defer { shell.close() }
-            try await shell.wait { shell.recorder.output.contains("> ") }
-            try await Task.sleep(for: .milliseconds(600))
+            // The second prompt: the first one's line is read and done with. Keys sent before that would themselves be typed
+            // ahead, and drop the text in the place of the ones under test.
+            await until { shell.recorder.events.count { $0 == .semanticPrompt(.inputStart) } >= 2 }
             shell.pty.write(Array("print -r -- after-$((2+3))\r".utf8))
-            try await shell.wait { shell.recorder.output.contains("after-5") }
+            await until { shell.recorder.output.contains("after-5") }
             let output = shell.recorder.output
             #expect(output.contains("after-5"))
             if typed.count > 1 { #expect(output.contains("TYPED-2"), "\(output)") }
@@ -83,12 +81,12 @@ struct PrefillTests {
         let zshrc = "PROMPT='> '\ntypeset -gi inits=0\nzle-line-init() { (( inits++ )) }\nzle -N zle-line-init\n"
         let shell = try Shell(zshrc: zshrc)
         defer { shell.close() }
-        try await shell.wait { shell.recorder.output.contains("print PREFILL-$((40+2))") }
+        await until { shell.recorder.output.contains("print PREFILL-$((40+2))") }
         #expect(shell.recorder.output.contains("print PREFILL-$((40+2))"))
         shell.pty.write(Array("\u{15}print -r -- first=$inits\r".utf8))
-        try await shell.wait { shell.recorder.output.contains("first=1") && shell.prompts(atLeast: 1) }
+        await until { shell.recorder.output.contains("first=1") && shell.prompts(atLeast: 1) }
         shell.pty.write(Array("print -r -- second=$inits widget=${widgets[zle-line-init]}\r".utf8))
-        try await shell.wait { shell.recorder.output.contains("widget=") }
+        await until { shell.recorder.output.contains("widget=user:zle-line-init") }
         let output = shell.recorder.output
         #expect(output.contains("first=1") && output.contains("second=2 widget=user:zle-line-init"), "\(output)")
         #expect(!output.contains("PREFILL-42"))
@@ -98,18 +96,17 @@ struct PrefillTests {
         let shell = try Shell(zshrc: "PROMPT='> '\n")
         defer { shell.close() }
         let pty = shell.pty, recorder = shell.recorder
-        func wait(_ done: () -> Bool) async throws { try await shell.wait(done) }
         // The first prompt, and the text after it.
-        try await wait { recorder.output.contains("print PREFILL-$((40+2))") }
+        await until { recorder.output.contains("print PREFILL-$((40+2))") }
         #expect(recorder.output.contains("print PREFILL-$((40+2))"))
         try await Task.sleep(for: .milliseconds(300))
         #expect(!recorder.output.contains("PREFILL-42"))
         #expect(!recorder.events.contains { if case .semanticPrompt(.commandStart) = $0 { true } else { false } })
         // ⌃U clears the line; the variable is gone from the shell and from what it starts, and nothing comes back later.
         pty.write(Array("\u{15}print -r -- \"env=${MACTERM_PREFILL-gone} var=[$_mt_prefill]\"; /usr/bin/env | /usr/bin/grep -c MACTERM_PREFILL\n".utf8))
-        try await wait { recorder.output.contains("env=gone") && recorder.events.contains { if case .semanticPrompt(.commandEnd) = $0 { true } else { false } } }
+        await until { recorder.output.contains("env=gone") && shell.prompts(atLeast: 1) }
         pty.write(Array("true\n".utf8))
-        try await wait { recorder.events.count { if case .semanticPrompt(.commandEnd) = $0 { true } else { false } } >= 2 }
+        await until { shell.prompts(atLeast: 2) }
         let output = recorder.output
         #expect(output.contains("env=gone var=[]"))
         #expect(output.contains("\r\n0\r\n"))

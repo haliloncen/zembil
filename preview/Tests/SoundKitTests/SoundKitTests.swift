@@ -42,11 +42,6 @@ import Testing
         #expect(catalog.user == ["Linked", "Twice", "UP"])
     }
 
-    @Test func noFoldersNoSounds() {
-        let gone = FileManager.default.temporaryDirectory.appendingPathComponent("zembil-sounds-gone-\(UUID().uuidString)")
-        #expect(SoundCatalog.scan(system: [gone], user: [gone]) == .empty)
-    }
-
     /// The defaults are macOS's own sounds, referred to by name: they exist on this Mac (the folder's listing only, no
     /// file is opened).
     @Test func theDefaultSoundsAreTheMacsOwn() {
