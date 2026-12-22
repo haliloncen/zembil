@@ -70,7 +70,11 @@ everything except that short skip list, so a test target added later runs in CI 
   a sound output has not been measured. The rest of the film card runs in CI with a fake player.
 - `SmartCardKitTests/PageTests.outOfSightAFilmInThePageStops` (1 test) skips itself where the environment has `CI`, for the
   same reason: a film in a web page has to play before it can be stopped. The other page tests start WebKit's processes and
-  run in CI, with 15 s for each answer; a hosted run has not proven them yet.
+  run in CI, with 15 s for each answer. A page is clicked only once the card shows it: "loaded", as the page's own scripts
+  see it, comes a moment earlier, and on the runner that moment was long enough for a click to miss.
+- `SmartCardKitTests/PDFTests.onlyWebLinksOpen` clicks each link in a document opened for it. On the runner PDFKit (1537,
+  macOS 27) reports the first link clicked in a document and no later one, five ways of clicking tried (2026-12-22); on the
+  owner's Mac (1537.2.4) it reports all of them, in 7 to 31 ms, and the test clicks them one after another there too.
 - Everything else is logic, AppKit off screen, or the real engine off screen: windows at x −30000 or never ordered in,
   events sent to the test's own windows (never posted with CGEvent), sounds to a fake player, private named pasteboards,
   temporary folders, the Sparkle probe in its own defaults domain, a loopback HTTP server for the development feed. No

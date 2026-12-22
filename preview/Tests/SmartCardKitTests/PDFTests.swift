@@ -121,22 +121,30 @@ struct PDFTests {
         #expect(responder.isDescendant(of: v) && responder.responds(to: #selector(NSText.copy(_:))))
     }
 
+    /// Each link in a document opened for it: on GitHub's Macs PDFKit reports the first link clicked in one and no later one
+    /// (docs/ci.md).
     @Test func onlyWebLinksOpen() async throws {
         let p = PageRig()
         let other = p.r.scratch.put("baska.txt", "x")
-        _ = await open(p, TestPDF.make(2, links: [other.absoluteString, "zembil-test://x", "mailto:a@example.com", "https://example.com/a?b=1", "http://example.com/"]))
-        let v = try #require(view(p))
-        for i in 0 ..< 3 { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
-        #expect(p.acted.isEmpty && p.shown == "belge.pdf")
-        for i in 3 ..< 5 {
-            try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50))
-            _ = await p.asked(i - 2)
+        let links = [other.absoluteString, "zembil-test://x", "mailto:a@example.com", "https://example.com/a?b=1", "http://example.com/"]
+        func link(_ i: Int, _ v: PDFView) async throws { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
+        for i in links.indices {
+            _ = await open(p, TestPDF.make(2, links: links))
+            try await link(i, #require(view(p)))
+            if i < 3 { await p.r.settle(500) } else { _ = await p.asked(i - 2) }
+            #expect(p.acted == links[3...].prefix(max(0, i - 2)).map { "openInBrowser \($0)" }, "\(links[i])")
+            #expect(p.shown == "belge.pdf")
         }
-        #expect(p.acted == ["openInBrowser https://example.com/a?b=1", "openInBrowser http://example.com/"])
+        let v = try #require(view(p))
+        if ProcessInfo.processInfo.environment["CI"] == nil {
+            for i in links.indices { try await link(i, v) }
+            #expect(await p.asked(4) == [3, 4, 3, 4].map { "openInBrowser \(links[$0])" })
+        }
+        let asked = p.acted.count
         #expect(p.r.presenter.isCardOpen)
         // What a document may ask for without an address.
         for action in [PDFActionNamed(name: .print), PDFActionNamed(name: .find), PDFActionRemoteGoTo(pageIndex: 0, at: .zero, fileURL: other)] as [PDFAction] { v.perform(action) }
-        #expect(p.acted.count == 2 && p.shown == "belge.pdf")
+        #expect(p.acted.count == asked && p.shown == "belge.pdf")
         v.perform(PDFActionNamed(name: .lastPage))
         #expect(v.currentPage.flatMap { v.document?.index(for: $0) } == 1)
     }
