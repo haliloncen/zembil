@@ -186,7 +186,7 @@ public final class BodyPanelController: NSObject {
             self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(lookAtDock), name: NSWindow.didBecomeKeyNotification, object: panel)
         NSWorkspace.shared.notificationCenter.addObserver(
-            self, selector: #selector(lookAtDock), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+            self, selector: #selector(spaceChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(accessibilityChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
@@ -323,6 +323,13 @@ public final class BodyPanelController: NSObject {
         log("the Dock's room changed: \(old.dock) → \(now.dock)")
         geometry = now
         settleRest(animated: true)
+    }
+
+    /// On the way into a full-screen app the Dock's window is back for a tenth of a second just when the word comes
+    /// (macOS 26), so there is a second look when that is over.
+    @objc private func spaceChanged() {
+        lookAtDock()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.lookAtDock() }
     }
 
     @objc private func accessibilityChanged() {

@@ -170,6 +170,18 @@ struct BodyGeometryTests {
         #expect(pull(.right, PanelSize(width: 50, height: 60, place: 0), in: builtIn, by: CGVector(dx: 2000, dy: 0)).pull.stored(in: builtIn) == PanelSize(width: 100, height: 60, place: 0))
     }
 
+    /// Over a full-screen app the Dock's window is away, though macOS still counts its room.
+    @Test func theDockIsOutOnlyWhereItsWindowIs() {
+        func window(_ pid: Int32, _ level: CGWindowLevelKey, _ frame: CGRect) -> [String: Any] {
+            [kCGWindowOwnerPID as String: pid, kCGWindowLayer as String: Int(CGWindowLevelForKey(level)), kCGWindowBounds as String: frame.dictionaryRepresentation]
+        }
+        let main = CGRect(x: 0, y: 0, width: 1728, height: 1117), beside = CGRect(x: 1728, y: 0, width: 1920, height: 1080)
+        let desktop = [window(9, .normalWindow, main), window(5, .dockWindow, main)]
+        #expect(DockRoom.isOut(on: main, dock: 5, desktop) && !DockRoom.isOut(on: beside, dock: 5, desktop))
+        // Another app's window at that level, and the Dock's own at another one, are no Dock.
+        #expect(!DockRoom.isOut(on: main, dock: 5, [window(9, .dockWindow, main), window(5, .desktopWindow, main)]))
+    }
+
     /// The middle of the display catches the pulled edge. A centred panel leaves it without a jerk.
     @Test func theMiddleCatches() {
         let size = PanelSize(width: 40, height: 60, place: 20), start = builtIn.frame(size, preset: .ust)

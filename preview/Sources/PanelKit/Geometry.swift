@@ -75,7 +75,7 @@ public struct ScreenGeometry: Sendable, Equatable {
         scale = screen.backingScaleFactor
         let mb = screen.frame.maxY - screen.visibleFrame.maxY
         menuBarHeight = max(mb, screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top + 1 : 0)
-        dock = DockRoom(screen: screen.frame, visible: screen.visibleFrame)
+        dock = DockRoom(on: screen)
         if let l = screen.auxiliaryTopLeftArea, let r = screen.auxiliaryTopRightArea, r.minX > l.maxX {
             let h = screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top : l.height
             notchRect = CGRect(x: l.maxX, y: screen.frame.maxY - h, width: r.minX - l.maxX, height: h)
@@ -110,6 +110,27 @@ public struct ScreenGeometry: Sendable, Equatable {
     /// Sheet frame for a preset at its default size (global coordinates).
     public func sheetFrame(preset: PanelPreset, cellHeight: CGFloat = PanelMetrics.cellHeight) -> CGRect {
         area(cell: CGSize(width: PanelMetrics.cellWidth, height: cellHeight)).frame(preset.defaultSize, preset: preset)
+    }
+}
+
+extension DockRoom {
+    /// macOS keeps the Dock's room over a full-screen app too, where the Dock itself is away: there it takes nothing.
+    @MainActor
+    init(on screen: NSScreen) {
+        self.init(screen: screen.frame, visible: screen.visibleFrame)
+        guard self != .none, let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return }
+        if !Self.isOut(on: GlobalCoords.topLeft(screen.frame), dock: dock.processIdentifier, windows) { self = .none }
+    }
+
+    /// While the Dock is out, it has a window at its own level on that display. `display`: y down, as in the window list.
+    static func isOut(on display: CGRect, dock: pid_t, _ windows: [[String: Any]]) -> Bool {
+        windows.contains { w in
+            guard (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == dock,
+                  (w[kCGWindowLayer as String] as? NSNumber)?.intValue == Int(CGWindowLevelForKey(.dockWindow)),
+                  let bounds = (w[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }) else { return false }
+            return bounds.intersects(display.insetBy(dx: 1, dy: 1))
+        }
     }
 }
 
