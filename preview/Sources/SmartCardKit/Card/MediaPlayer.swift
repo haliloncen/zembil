@@ -129,13 +129,16 @@ struct MediaFile: Sendable {
     let title: String?
     let artwork: CGImage?
 
+    /// Ten years. A header can name a length that no clock can write.
+    private static let longest: Double = 315_360_000
+
     /// Nil for what AVFoundation cannot play (mkv, webm, avi, a broken file): Quick Look shows it then.
     @concurrent
     static func load(_ url: URL) async -> MediaFile? {
         // A file that names others (a reference movie, a playlist) opens none of them, here or on the net.
         let asset = AVURLAsset(url: url, options: [AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue])
         guard let (playable, length, tracks) = try? await asset.load(.isPlayable, .duration, .tracks), playable,
-              length.seconds.isFinite, length.seconds > 0 else { return nil }
+              length.seconds > 0, length.seconds < longest else { return nil }
         var size: CGSize?
         for track in tracks where track.mediaType == .video {
             guard let (natural, transform, decodes) = try? await track.load(.naturalSize, .preferredTransform, .isDecodable), decodes else { continue }

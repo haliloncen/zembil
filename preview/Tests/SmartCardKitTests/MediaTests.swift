@@ -468,7 +468,8 @@ final class MediaCardTests {
 
     @Test func whatAVFoundationCannotPlayIsQuickLooks() async {
         let broken = r.scratch.put("bozuk.mp4", Self.cutOff)
-        for url in [Rig.fixture("silent.webm"), broken] {
+        // The last one names a length of 2^63 seconds, which no clock can write.
+        for url in [Rig.fixture("silent.webm"), broken, Rig.fixture("endless.mp4")] {
             await r.open(url)
             #expect(r.presenter.facts?.kind == .media)
             #expect(r.presenter.card?.body is QuickLookBody, "\(url.lastPathComponent)")
