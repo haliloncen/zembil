@@ -1,25 +1,20 @@
 import AppKit
 
-/// Position presets of design B (Konum menüsü).
+/// How the panel stands: in one of the three arrangements of design B (Konum menüsü), or free, where the user left it.
 public enum PanelPreset: String, CaseIterable, Sendable {
     case ust, orta, tam
+    /// Pulled at an edge or carried by hand. Nothing to choose: a hand on the panel leads here, an arrangement leads out.
+    case free
+
+    /// What there is to choose.
+    public static let arrangements: [PanelPreset] = [.ust, .orta, .tam]
 
     public var label: String {
         switch self {
         case .ust: PanelKitStrings.top
         case .orta: PanelKitStrings.center
         case .tam: PanelKitStrings.full
-        }
-    }
-
-    /// Width and height in percent of the usable area (design B `S.size`).
-    public var sizePercent: (w: CGFloat, h: CGFloat) { (defaultSize.width, defaultSize.height) }
-
-    public var symbolName: String {
-        switch self {
-        case .ust: "rectangle.topthird.inset.filled"
-        case .orta: "rectangle.center.inset.filled"
-        case .tam: "rectangle.inset.filled"
+        case .free: PanelKitStrings.free
         }
     }
 }
@@ -45,8 +40,8 @@ public enum PanelMetrics {
     public static let cellWidth: CGFloat = 8.5       // the same on a 2x display; the engine reports the real one
     public static let positionMenuSize = CGSize(width: 272, height: 104)
     public static let resizeBand: CGFloat = 11       // where an edge can be grabbed, inside the empty margins
-    public static let resizeCorner: CGFloat = 34     // reach of a bottom corner along both edges
-    public static let resizeTopClear: CGFloat = 60   // the sides start below the tab capsule and the tools
+    public static let resizeTop: CGFloat = 8         // the same at the top, above the tab capsule and the tools
+    public static let resizeCorner: CGFloat = 34     // reach of a corner along both edges
     public static let cornerRadii: ClosedRange<CGFloat> = 14 ... 34
 
     /// The radius of a shape `inset` points inside a rounded shape, so both curves share their centre. Never past a capsule.
@@ -61,6 +56,7 @@ public struct ScreenGeometry: Sendable, Equatable {
     public let name: String
     public let frame: CGRect
     public let menuBarHeight: CGFloat
+    public let dock: DockRoom
     public let notchRect: CGRect?
     public let maxFPS: Int
     public let scale: CGFloat
@@ -74,6 +70,7 @@ public struct ScreenGeometry: Sendable, Equatable {
         scale = screen.backingScaleFactor
         let mb = screen.frame.maxY - screen.visibleFrame.maxY
         menuBarHeight = max(mb, screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top + 1 : 0)
+        dock = DockRoom(on: screen)
         if let l = screen.auxiliaryTopLeftArea, let r = screen.auxiliaryTopRightArea, r.minX > l.maxX {
             let h = screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top : l.height
             notchRect = CGRect(x: l.maxX, y: screen.frame.maxY - h, width: r.minX - l.maxX, height: h)
@@ -83,11 +80,12 @@ public struct ScreenGeometry: Sendable, Equatable {
     }
 
     /// For tests.
-    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
+    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, dock: DockRoom = .none, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
         self.index = index
         self.name = name
         self.frame = frame
         self.menuBarHeight = menuBarHeight
+        self.dock = dock
         self.notchRect = notchRect
         self.maxFPS = maxFPS
         self.scale = scale
@@ -95,7 +93,7 @@ public struct ScreenGeometry: Sendable, Equatable {
 
     public var hasNotch: Bool { notchRect != nil }
 
-    public func area(cell: CGSize) -> PanelArea { PanelArea(screen: frame, menuBarHeight: menuBarHeight, cell: cell) }
+    public func area(cell: CGSize) -> PanelArea { PanelArea(screen: frame, menuBarHeight: menuBarHeight, dock: dock, cell: cell) }
 
     /// Where the sheet is born and where it returns: the notch, or a small capsule at the top centre
     /// (design B on a display without a notch: 120 x 20 at y 2).
@@ -107,6 +105,27 @@ public struct ScreenGeometry: Sendable, Equatable {
     /// Sheet frame for a preset at its default size (global coordinates).
     public func sheetFrame(preset: PanelPreset, cellHeight: CGFloat = PanelMetrics.cellHeight) -> CGRect {
         area(cell: CGSize(width: PanelMetrics.cellWidth, height: cellHeight)).frame(preset.defaultSize, preset: preset)
+    }
+}
+
+extension DockRoom {
+    /// macOS keeps the Dock's room over a full-screen app too, where the Dock itself is away: there it takes nothing.
+    @MainActor
+    init(on screen: NSScreen) {
+        self.init(screen: screen.frame, visible: screen.visibleFrame)
+        guard self != .none, let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else { return }
+        if !Self.isOut(on: GlobalCoords.topLeft(screen.frame), dock: dock.processIdentifier, windows) { self = .none }
+    }
+
+    /// While the Dock is out, it has a window at its own level on that display. `display`: y down, as in the window list.
+    static func isOut(on display: CGRect, dock: pid_t, _ windows: [[String: Any]]) -> Bool {
+        windows.contains { w in
+            guard (w[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == dock,
+                  (w[kCGWindowLayer as String] as? NSNumber)?.intValue == Int(CGWindowLevelForKey(.dockWindow)),
+                  let bounds = (w[kCGWindowBounds as String] as? NSDictionary).flatMap({ CGRect(dictionaryRepresentation: $0) }) else { return false }
+            return bounds.intersects(display.insetBy(dx: 1, dy: 1))
+        }
     }
 }
 

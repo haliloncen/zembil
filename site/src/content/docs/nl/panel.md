@@ -1,6 +1,6 @@
 ---
 title: Het paneel
-description: Waar het paneel naar beneden komt, hoe groot het is en hoe je het groter of kleiner maakt.
+description: Waar het paneel naar beneden komt, hoe groot het is en hoe je het verplaatst en groter of kleiner maakt.
 section: terminal
 order: 1
 ---
@@ -38,16 +38,15 @@ Om te wisselen klik je op de positieknop in de bovenbalk van het paneel (de tip 
 
 Je kunt de positie ook kiezen in Instellingen → **Paneel**.
 
-## Met de hand het formaat wijzigen
+## Met de hand verplaatsen en het formaat wijzigen
 
-Wijs de linker- of rechterrand, de onderrand of een onderhoek aan. Een kleine glazen druppel laat zien waar je kunt pakken. Sleep hem.
+Het paneel kan overal op het scherm staan, in elk formaat. Verplaats het of sleep aan een rand, en het blijft zoals je het achterlaat, ook nadat je het verbergt of Zembil afsluit. Wil je terug, kies dan **Boven**, **Midden** of **Volledig**: die brengen het paneel altijd naar hun eigen plek en formaat, wat je ook met de hand hebt gedaan.
 
-- Beide kanten bewegen samen, dus het paneel blijft in het midden. Bij **Midden** bewegen de boven- en onderkant ook samen.
-- De hoogte verandert in hele tekstregels, dus geen regel wordt doormidden gesneden.
-- Tijdens het slepen zie je hoeveel kolommen en regels er passen.
-- Het kleinste paneel is in elke richting 28% van het scherm, en nooit minder dan 40 kolommen × 6 regels. Het grootste is het hele scherm onder de menubalk.
-- Sleep je de onderrand van **Volledig**, dan wordt het **Boven**, met dezelfde breedte.
-- Dubbelklik op de onderrand om naar **Volledig** te gaan. Dubbelklik nog een keer om terug te gaan naar **Boven**.
+- **Verplaatsen**: sleep aan het lege deel van de bovenbalk, naast de tabbladen of vlak eronder. In het midden van het scherm klikt het paneel vast, zodat je het makkelijk centreert. Een paneel dat zo breed is als het scherm, beweegt alleen omhoog en omlaag, en bij **Volledig** is er geen ruimte om het paneel te verplaatsen: maak het eerst kleiner.
+- **Formaat wijzigen**: sleep aan een willekeurige rand of hoek. Een kleine glazen druppel laat zien waar je kunt pakken. De kant waaraan je sleept, beweegt; de kant ertegenover blijft staan. Houd <kbd>⌥</kbd> ingedrukt om beide tegelijk te bewegen.
+- De hoogte verandert in hele tekstregels, dus geen regel wordt doormidden gesneden. Terwijl je het formaat wijzigt, zie je hoeveel kolommen en regels er passen.
+- Het kleinste paneel is in elke richting 28% van het scherm, en nooit minder dan 40 kolommen × 6 regels. Het grootste is het hele scherm onder de menubalk, zonder het Dock als dat altijd zichtbaar is.
+- Dubbelklik op de boven- of onderrand om naar **Volledig** te gaan. Dubbelklik nog een keer en het paneel wordt weer zoals het was.
 
 ## Instellingen → Paneel
 
@@ -55,9 +54,9 @@ Druk op <kbd>⌘</kbd><kbd>,</kbd> en kies **Paneel**. Alles verandert meteen, t
 
 ![Het onderdeel Paneel van de instellingen: een miniatuurscherm met het paneel erop, de keuze Boven, Midden en Volledig, de schuifregelaars Breedte, Hoogte en Hoeken, de drie achtergronden en de schuifregelaar Dekking](/img/docs/nl/settings-panel.webp "Instellingen → Paneel")
 
-- **Positie en grootte** is een miniatuur van je scherm met het paneel erop. Naast het bijschrift zie je hoeveel kolommen en regels er passen. Sleep aan de randen van het miniatuurpaneel om het formaat te wijzigen, of sleep het paneel omhoog of omlaag om tussen **Boven**, **Midden** en **Volledig** te wisselen.
-- **Positie** wisselt tussen **Boven**, **Midden** en **Volledig**.
-- **Breedte** en **Hoogte** tonen het formaat in punten op dit scherm. Ze trekken zachtjes naar half formaat, volledig formaat en het beginformaat van de positie.
+- **Positie en grootte** is een miniatuur van je scherm met het paneel erop. Naast het bijschrift zie je hoeveel kolommen en regels er passen. Sleep het miniatuurpaneel om het echte te verplaatsen, of sleep aan de randen en hoeken ervan om het formaat te wijzigen.
+- **Positie** brengt het paneel naar **Boven**, **Midden** of **Volledig**. Geen van de drie is geselecteerd zolang het paneel staat waar je het met de hand hebt neergezet.
+- **Breedte** en **Hoogte** tonen het formaat in punten op dit scherm. Ze wijzigen ook het formaat van de geselecteerde positie. Ze trekken zachtjes naar half formaat, volledig formaat en het beginformaat van de positie.
 - **Hoeken** bepaalt hoe rond de hoeken van het paneel zijn, van 14 tot 34 pt (in het begin 26).
 
 > [!TIP]

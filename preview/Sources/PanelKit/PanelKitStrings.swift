@@ -64,6 +64,10 @@ enum PanelKitStrings {
         String(localized: "Full", bundle: bundle, comment: "Panel position: the sheet fills the screen. Caption under a small screen picture (about 80 pt) and a choice in settings; one short word.")
     }
 
+    static var free: String {
+        String(localized: "Free", bundle: bundle, comment: "Panel position: neither at the top, nor centered, nor full, but where the user dragged it (free as in freely placed, not free of charge). One short word.")
+    }
+
     // MARK: tab list
 
     static var waitingForYou: String {

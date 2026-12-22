@@ -187,6 +187,7 @@ final class PositionButton: ChromeButton {
         case .ust: CGRect(x: 4, y: 5.5, width: 10, height: 3.8)
         case .orta: CGRect(x: 5, y: 6.3, width: 8, height: 5.4)
         case .tam: CGRect(x: 4, y: 5.5, width: 10, height: 7)
+        case .free: CGRect(x: 7.6, y: 7.8, width: 5.8, height: 4) // somewhere of its own
         }
         let size = CGRect(origin: .zero, size: r.size), middle = CGPoint(x: r.midX, y: r.midY)
         if animated {
@@ -613,16 +614,17 @@ final class MiniScreen: NSView {
     }
 }
 
-/// Üst, Orta, Tam as three live miniature screens with one lens that glides to the chosen one.
+/// Üst, Orta, Tam as three live miniature screens with one lens that glides to the chosen one. A free panel is none of them:
+/// the lens is away.
 final class PositionPicker: NSView {
     var onPick: ((PanelPreset) -> Void)?
     private var tiles: [MiniScreen] = []
     private let lens = NSGlassEffectView(), lensFill = ColorView(cornerRadius: 12)
-    private var x = Spring(0, response: 0.32, damping: 0.78)
+    private var x = Spring(0, response: 0.32, damping: 0.78), presence = Spring(1, response: 0.22, damping: 1)
     private static let pad: CGFloat = 8
     private lazy var motion = Motion("konum", view: self) { [weak self] dt in
         guard let self else { return false }
-        let live = self.x.step(dt)
+        let live = [self.x.step(dt), self.presence.step(dt)].contains(true)
         self.paintLens()
         return live
     }
@@ -636,7 +638,7 @@ final class PositionPicker: NSView {
         lens.cornerRadius = 12
         lens.contentView = lensFill
         addSubview(lens)
-        for p in PanelPreset.allCases {
+        for p in PanelPreset.arrangements {
             guard let preview = previews[p] else { continue }
             let t = MiniScreen(preset: p, preview: preview, style: style)
             t.isSelected = p == selected
@@ -645,7 +647,8 @@ final class PositionPicker: NSView {
             addSubview(t)
         }
         apply(style)
-        x.jump(to: Double(tileX(index(of: selected))))
+        x.jump(to: Double(tileX(index(of: selected) ?? 0)))
+        presence.jump(to: index(of: selected) == nil ? 0 : 1)
         setAccessibilityRole(.radioGroup)
         setAccessibilityLabel(PanelKitStrings.position)
     }
@@ -657,7 +660,7 @@ final class PositionPicker: NSView {
         return CGSize(width: 3 * tileWidth + 2 * pad, height: 2 * pad + 9 + h + 6 + 15 + 7)
     }
     private static let tileWidth: CGFloat = MiniScreen.screenWidth + 18
-    private func index(of p: PanelPreset) -> Int { tiles.firstIndex { $0.preset == p } ?? 0 }
+    private func index(of p: PanelPreset) -> Int? { tiles.firstIndex { $0.preset == p } }
     private func tileX(_ i: Int) -> CGFloat { Self.pad + CGFloat(i) * Self.tileWidth }
 
     func apply(_ style: ChromeStyle) {
@@ -672,15 +675,19 @@ final class PositionPicker: NSView {
         }
         guard p != selected else { return }
         selected = p
-        x.animate(to: Double(tileX(index(of: p))))
+        if let i = index(of: p) {
+            if presence.value < 0.02 { x.jump(to: Double(tileX(i))) } // it comes back where it is wanted
+            x.animate(to: Double(tileX(i)))
+        }
+        presence.animate(to: index(of: p) == nil ? 0 : 1)
         motion.start()
     }
 
     func hover(at p: CGPoint?) { for t in tiles { t.setHovered(p.map { t.frame.contains($0) } ?? false) } }
 
-    /// ← and → move the choice.
+    /// ← and → move the choice; from a free panel to the first or the last.
     func step(_ by: Int) {
-        let i = index(of: selected) + by
+        let i = index(of: selected).map { $0 + by } ?? (by > 0 ? 0 : tiles.count - 1)
         if tiles.indices.contains(i) { onPick?(tiles[i].preset) }
     }
 
@@ -695,6 +702,7 @@ final class PositionPicker: NSView {
     private func paintLens() {
         lens.frame = CGRect(x: x.value, y: Double(Self.pad), width: Double(Self.tileWidth), height: Double(max(0, bounds.height - 2 * Self.pad)))
         lensFill.frame = lens.bounds
+        lens.alphaValue = clamp01(presence.value)
     }
 }
 
@@ -1428,7 +1436,7 @@ public final class ChromeView: NSView {
         var out: [PanelPreset: PositionPreview] = [:]
         let screen = window?.screen ?? NSScreen.screens.first
         let g = screen.map { ScreenGeometry(screen: $0) }
-        for p in PanelPreset.allCases {
+        for p in PanelPreset.arrangements {
             out[p] = positionPreview?(p) ?? g.map {
                 PositionPreview(screen: $0.frame, menuBarHeight: $0.menuBarHeight, notch: $0.notchRect, sheet: $0.sheetFrame(preset: p))
             }

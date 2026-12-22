@@ -38,7 +38,7 @@ final class SettingsTransferTests {
         m.backdrop = .glass
         m.opacity = 0.65
         m.position = .orta
-        m.sizes = [.ust: SettingsSize(width: 63.472811234, height: 41.5), .orta: SettingsSize(width: 55, height: 60), .tam: SettingsSize(width: 99, height: 98)]
+        m.sizes = [.ust: SettingsSize(width: 63.472811234, height: 41.5), .orta: SettingsSize(width: 55, height: 60, drop: 50), .free: SettingsSize(width: 44, height: 33, place: 12.3456789, drop: 87.6), .tam: SettingsSize(width: 99, height: 98)]
         m.cornerRadius = 20
         m.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.option, .control])
         m.mascotID = "cat"
@@ -412,6 +412,30 @@ final class SettingsTransferTests {
         // Only once.
         transfer.undo()
         #expect(SettingsSnapshot(model) == before)
+    }
+
+    /// A free panel travels with its place. A file that knows none, as every file before 1.0.2, says nothing about it; one that
+    /// brings a free panel without its place, or with a word for it, is damaged.
+    @Test func aFreePanelTravelsWithItsPlace() throws {
+        let model = freshModel()
+        model.sizes[.free] = SettingsSize(width: 60, height: 50, place: 0, drop: 100)
+        model.position = .free
+        let (transfer, _) = state(model)
+        transfer.read(try temporaryFile(json(#""sizes": {"ust": {"width": 70, "height": 50}}"#)))
+        transfer.apply()
+        #expect(model.position == .free && model.size == SettingsSize(width: 60, height: 50, place: 0, drop: 100))
+        #expect(model.sizes[.ust] == SettingsSize(width: 70, height: 50))
+        let file = try LanguageScope.$code.withValue("en") {
+            try read(json(#""sizes": {"free": {"width": 60, "height": 50, "place": 900, "drop": 25}}"#), into: model).get()
+        }
+        #expect(file.changes.first.map { "\($0.from) → \($0.to)" } == "Free 60×50 ↔ 0% ↕ 100% → Free 60×50 ↔ 100% ↕ 25%")
+        let first = try LanguageScope.$code.withValue("en") {
+            try read(json(#""sizes": {"free": {"width": 60, "height": 50, "place": 0, "drop": 25}}"#), into: freshModel()).get()
+        }
+        #expect(first.changes.first.map { "\($0.from) → \($0.to)" } == "– → Free 60×50 ↔ 0% ↕ 25%")
+        for broken in [#"{"width": 60, "height": 50}"#, #"{"width": 60, "height": 50, "place": "left", "drop": 0}"#] {
+            guard case .failure(.damaged) = read(json("\"sizes\": {\"free\": \(broken)}"), into: model) else { Issue.record("\(broken)"); continue }
+        }
     }
 
     @Test func whatMovedAfterReadingStays() throws {

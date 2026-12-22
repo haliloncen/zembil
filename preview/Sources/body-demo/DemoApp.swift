@@ -38,7 +38,7 @@ final class DemoApp: NSObject, NSApplicationDelegate {
         panel.log = { Self.log($0) }
         panel.gridSize = { [weak self] in self?.current?.grid }
         panel.onSizeChange = { preset, size, finished in
-            if finished { Self.log(String(format: "size %@ %.1f %.1f", preset.rawValue, size.width, size.height)) }
+            if finished, let size { Self.log(String(format: "size %@ %.1f %.1f at %.1f %.1f", preset.rawValue, size.width, size.height, size.place, size.drop)) }
         }
         watch.log = { Self.log($0) }
         panel.focusView = { [weak self] in self?.current?.view }
@@ -132,28 +132,28 @@ final class DemoApp: NSObject, NSApplicationDelegate {
 
     // MARK: edges, through the real mouse handlers
 
-    func point(on edge: ResizeEdge) -> CGPoint {
+    func point(on grip: PanelGrip) -> CGPoint {
         let r = panel.restingRect
-        return switch edge {
-        case .left: CGPoint(x: r.minX + 5, y: r.midY)
-        case .right: CGPoint(x: r.maxX - 5, y: r.midY)
-        case .bottom: CGPoint(x: r.midX + 120, y: r.minY + 5)
-        case .bottomLeft: CGPoint(x: r.minX + 9, y: r.minY + 9)
-        case .bottomRight: CGPoint(x: r.maxX - 9, y: r.minY + 9)
-        }
+        // The empty part of the top bar lies left of the tools.
+        guard case let .edge(edge) = grip else { return CGPoint(x: r.maxX - 190, y: r.maxY - 26) }
+        let x = !edge.movesWidth ? r.midX + 120 : edge.isLeft ? r.minX + 5 : r.maxX - 5
+        let y = !edge.movesHeight ? r.midY : edge.isTop ? r.maxY - 5 : r.minY + 5
+        // A corner is held a little inside, where the sheet is not yet round.
+        let round: CGFloat = edge.movesWidth && edge.movesHeight ? 22 : 0
+        return CGPoint(x: x, y: y + (edge.isTop ? -round : round))
     }
 
     func hover(_ name: String?, edge: ResizeEdge?) {
         let r = panel.restingRect
-        let p = name == nil ? CGPoint(x: r.midX, y: r.minY - 60) : edge.map(point(on:)) ?? CGPoint(x: r.midX, y: r.midY)
+        let p = name == nil ? CGPoint(x: r.midX, y: r.minY - 60) : edge.map { point(on: .edge($0)) } ?? CGPoint(x: r.midX, y: r.midY)
         panel.sendPull(.mouseMoved, at: p)
     }
 
     private var pullTimer: Timer?
 
-    /// Presses on an edge, moves in an ease-in-out, lets go. Events come at 120 Hz like from a real pointer.
-    func pull(_ edge: ResizeEdge, by d: CGVector, seconds: Double) {
-        let from = point(on: edge), begun = CACurrentMediaTime()
+    /// Takes an edge or the panel, moves in an ease-in-out, lets go. Events come at 120 Hz like from a real pointer.
+    func pull(_ grip: PanelGrip, by d: CGVector, seconds: Double, option: Bool = false) {
+        let from = point(on: grip), begun = CACurrentMediaTime()
         panel.sendPull(.mouseMoved, at: from)
         watched("pull") {}
         panel.sendPull(.leftMouseDown, at: from)
@@ -162,7 +162,7 @@ final class DemoApp: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let t = min(1, (CACurrentMediaTime() - begun) / max(0.01, seconds)), s = t * t * (3 - 2 * t)
-                self.panel.sendPull(.leftMouseDragged, at: CGPoint(x: from.x + d.dx * s, y: from.y + d.dy * s))
+                self.panel.sendPull(.leftMouseDragged, at: CGPoint(x: from.x + d.dx * s, y: from.y + d.dy * s), modifiers: option ? .option : [])
                 if t >= 1 {
                     self.pullTimer?.invalidate()
                     self.panel.sendPull(.leftMouseUp, at: CGPoint(x: from.x + d.dx, y: from.y + d.dy))

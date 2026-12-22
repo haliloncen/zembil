@@ -143,44 +143,63 @@ struct PanelPlacementTests {
         #expect(GridEstimate(panel: CGSize(width: 1704, height: 704), cellWidth: 8.62, fontSize: 14, lineHeight: 1.4) == GridEstimate(columns: 193, rows: 32))
     }
 
-    @Test func theEdgeStaysUnderThePointer() {
-        let size = SettingsSize(width: 72, height: 70)
-        let hung = mac.resized(.ust, from: size, edge: .bottom, to: CGPoint(x: 0, y: 640))
-        #expect(abs(mac.frame(.ust, hung).maxY - 640) < 2)
-        let centred = mac.resized(.orta, from: size, edge: .bottomRight, to: CGPoint(x: 1350, y: 900))
-        #expect(abs(mac.frame(.orta, centred).maxY - 900) < 2 && abs(mac.frame(.orta, centred).maxX - 1350) < 2)
-        let top = mac.resized(.orta, from: size, edge: .top, to: CGPoint(x: 0, y: 200))
-        #expect(abs(mac.frame(.orta, top).minY - 200) < 2)
-        // The width is mirrored: either side gives the same panel.
-        let full = SettingsSize(width: 100, height: 60)
-        let left = mac.resized(.ust, from: full, edge: .left, to: CGPoint(x: 300, y: 0))
-        #expect(left == mac.resized(.ust, from: full, edge: .right, to: CGPoint(x: 1428, y: 0)) && left.height == 60)
-        #expect(abs(mac.frame(.ust, left).minX - 300) < 2)
+    /// The same place as the panel's own geometry gives, beside every Dock and at every place; only whole rows are its own.
+    @Test func theDockAndThePlaceAsInThePanel() {
+        for dock in [DockRoom.none, DockRoom(left: 70), DockRoom(right: 71), DockRoom(bottom: 82)] {
+            let mini = PanelPlacement(screen: CGSize(width: 1728, height: 1117), menuBar: 33, dock: dock)
+            let real = PanelArea(screen: CGRect(x: 0, y: 0, width: 1728, height: 1117), menuBarHeight: 33, dock: dock, cell: CGSize(width: 8.5, height: 1))
+            for position in PanelPreset.allCases {
+                for place in [0.0, 35, 50, 100] {
+                    let size = SettingsSize(width: 60, height: 70, place: place, drop: 100 - place)
+                    let a = mini.frame(position, size), b = real.frame(size, preset: position)
+                    #expect(a.minX == b.minX && a.size == b.size && a.minY == 1117 - b.maxY, "\(dock) \(position) \(place)")
+                }
+            }
+        }
     }
 
-    @Test func sizesSnapAndStayInRange() {
-        #expect(PanelPlacement.magnet(99, at: [50, 100]) == 100)
-        #expect(PanelPlacement.magnet(51.2, at: [50, 100]) == 50)
-        #expect(PanelPlacement.magnet(66.44, at: [50, 100]) == 66.4)
-        #expect(mac.resized(.ust, from: SettingsSize(width: 50, height: 50), edge: .right, to: CGPoint(x: 870, y: 0)).width == 28)
-        #expect(mac.resized(.ust, from: SettingsSize(width: 50, height: 50), edge: .bottom, to: CGPoint(x: 0, y: 9000)).height == 100)
+    /// From `from` to `to` on the screen, step by step as the pointer comes.
+    private func drag(_ grip: PanelGrip, _ position: PanelPreset, _ size: SettingsSize, by d: CGVector, bothSides: Bool = false) -> (preset: PanelPreset, frame: CGRect, size: SettingsSize) {
+        let r = mac.frame(position, size), from = CGPoint(x: r.midX, y: r.midY)
+        var pull = mac.pull(grip, at: from, position, size), last = (preset: position, size: size)
+        for step in 1 ... 40 {
+            let t = CGFloat(step) / 40
+            last = mac.follow(&pull, to: CGPoint(x: from.x + d.dx * t, y: from.y + d.dy * t), bothSides: bothSides) ?? last
+        }
+        return (last.preset, mac.frame(last.preset, last.size), last.size)
+    }
+
+    /// The small panel is the real one: its edges resize it, the rest of it goes anywhere, and then it is free.
+    @Test func theSmallPanelIsPulledAndCarried() {
+        let size = SettingsSize(width: 60, height: 60), start = mac.frame(.orta, size)
+        let bottom = drag(.edge(.bottom), .orta, size, by: CGVector(dx: 0, dy: 60))
+        #expect(bottom.preset == .free && bottom.frame.minY == start.minY && abs(bottom.frame.maxY - (start.maxY + 60)) <= 1)
+        let top = drag(.edge(.topLeft), .orta, size, by: CGVector(dx: 90, dy: 70))
+        #expect(top.frame.maxY == start.maxY && top.frame.maxX == start.maxX && abs(top.frame.minY - (start.minY + 70)) <= 1 && abs(top.frame.minX - (start.minX + 90)) <= 2)
+        let carried = drag(.body, .orta, size, by: CGVector(dx: -150, dy: 120))
+        #expect(carried.preset == .free && carried.frame == start.offsetBy(dx: -150, dy: 120))
+        let both = drag(.edge(.left), .orta, size, by: CGVector(dx: 100, dy: 0), bothSides: true)
+        #expect(both.frame.midX == start.midX && abs(both.frame.width - (start.width - 200)) <= 2)
+        // A click that slips by a point or two of the pointer, some ten of the screen: nothing has changed.
+        for grip in [PanelGrip.body, .edge(.right), .edge(.bottom), .edge(.topLeft)] {
+            #expect(drag(grip, .orta, size, by: CGVector(dx: 10, dy: 10)).preset == .orta, "\(grip)")
+        }
+    }
+
+    /// Half the screen and the whole of it are easy to hit.
+    @Test func theSmallPanelCatchesHalfAndFull() {
+        let size = SettingsSize(width: 70, height: 60, place: 0), width = mac.usable.width
+        #expect(drag(.edge(.right), .free, size, by: CGVector(dx: -width * 0.19, dy: 0)).size.width == 50)
+        #expect(drag(.edge(.right), .free, size, by: CGVector(dx: 9000, dy: 0)).size == SettingsSize(width: 100, height: 60, place: 0))
+        #expect(drag(.edge(.right), .free, size, by: CGVector(dx: -9000, dy: 0)).size.width >= 28)
     }
 
     @Test func edgesAreFoundCornersFirst() {
         let frame = CGRect(x: 50, y: 20, width: 100, height: 60)
-        func edge(_ x: CGFloat, _ y: CGFloat, _ position: PanelPreset = .ust) -> PanelPlacement.Edge? { PanelPlacement.edge(at: CGPoint(x: x, y: y), of: frame, position: position) }
-        #expect(edge(100, 81) == .bottom)
-        #expect(edge(48, 82) == .bottomLeft)
-        #expect(edge(152, 78) == .bottomRight)
-        #expect(edge(50, 50) == .left)
-        #expect(edge(100, 50) == nil)
-        #expect(edge(100, 20) == nil) // a panel at the top hangs there
-        #expect(edge(100, 20, .orta) == .top)
-        #expect(edge(100, 95) == nil)
-    }
-
-    @Test func theScreenHasThreeBands() {
-        #expect([100, 500, 1000].map { mac.position(at: CGPoint(x: 800, y: CGFloat($0))) } == [.ust, .orta, .tam])
+        func grip(_ x: CGFloat, _ y: CGFloat) -> PanelGrip? { PanelPlacement.grip(at: CGPoint(x: x, y: y), of: frame) }
+        #expect(grip(100, 81) == .edge(.bottom) && grip(48, 82) == .edge(.bottomLeft) && grip(152, 78) == .edge(.bottomRight))
+        #expect(grip(100, 20) == .edge(.top) && grip(48, 18) == .edge(.topLeft) && grip(152, 22) == .edge(.topRight))
+        #expect(grip(50, 50) == .edge(.left) && grip(100, 50) == .body && grip(100, 95) == nil)
     }
 }
 

@@ -113,7 +113,7 @@ import Testing
                 let needs = Self.measure(title, 13)
                 #expect(needs * (code == "pseudo" ? 0.8 : 1) <= room, "\(code): \(title) \(needs) in \(room)")
             }
-            let positions = PanelPreset.allCases.map(\.label)
+            let positions = PanelPreset.arrangements.map(\.label)
             let fit = SegmentFit(labels: SegmentFit.measure(positions, size: 12.5), width: columns.left)
             #expect(fit.scale >= (code == "pseudo" ? SegmentFit.smallest : 0.95), "\(code): Top/Center/Full at \(fit.scale)")
             let line = Self.measure(SettingsKitStrings.background, 12, .semibold) + 8 + Self.measure(SettingsKitStrings.textContrast, 12) + 5 + 10 + 5

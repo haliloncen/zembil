@@ -9,12 +9,16 @@ public struct Spring: Sendable {
     public private(set) var velocity: Double = 0
     public var response: Double
     public var damping: Double
+    /// How near counts as arrived is a share of the target. For a place on a display, which says nothing about how far the
+    /// way is, this stands in for the target.
+    public var scale: Double?
 
-    public init(_ value: Double, response: Double = 0.3, damping: Double = 0.86) {
+    public init(_ value: Double, response: Double = 0.3, damping: Double = 0.86, scale: Double? = nil) {
         self.value = value
         self.target = value
         self.response = response
         self.damping = damping
+        self.scale = scale
     }
 
     public mutating func animate(to t: Double, response r: Double? = nil, damping d: Double? = nil) {
@@ -51,7 +55,7 @@ public struct Spring: Sendable {
             value += velocity * h
             n -= 1
         }
-        let s = max(1, abs(target))
+        let s = scale ?? max(1, abs(target))
         if abs(target - value) < 0.0006 * s && abs(velocity) < 0.02 * s {
             value = target
             velocity = 0

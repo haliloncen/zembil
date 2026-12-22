@@ -161,7 +161,7 @@ extension AppController {
         case .backdrop: panel.sheet.requestedMode = model.backdrop.mode
         case .opacity: panel.sheet.opacity = model.opacity
         case .position: panel.preset = model.position
-        case .size: panel.sizes = settings.panelSizes
+        case .size: panel.sizes = model.sizes
         case .cornerRadius:
             panel.cornerRadius = model.cornerRadius
             chrome.sheetCornerRadius = model.cornerRadius

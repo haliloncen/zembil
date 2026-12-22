@@ -1,75 +1,46 @@
 import CoreGraphics
 import PanelKit
 
-/// Where the panel sits on a screen, and what a drag on its miniature means. Top-left origin, in points of the
-/// screen; the same rules as `PanelKit.ScreenGeometry.sheetFrame`, without snapping to rows.
+/// The panel on a small picture of a screen: PanelKit's own rules (`PanelArea`, `PanelPull`), without whole rows and with the
+/// origin at the top left, in points of the screen.
 public struct PanelPlacement: Equatable, Sendable {
-    public var screen: CGSize
-    public var menuBar: CGFloat
-    public var gap: CGFloat
+    let area: PanelArea
 
-    public init(screen: CGSize, menuBar: CGFloat, gap: CGFloat = PanelMetrics.gap) {
-        self.screen = screen
-        self.menuBar = menuBar
-        self.gap = gap
+    public init(screen: CGSize, menuBar: CGFloat, dock: DockRoom = .none) {
+        area = PanelArea(screen: CGRect(origin: .zero, size: screen), menuBarHeight: menuBar, dock: dock, cell: CGSize(width: 1, height: 1))
     }
 
-    public enum Edge: Equatable, Sendable {
-        case left, right, top, bottom, bottomLeft, bottomRight
+    public init(_ screen: SettingsScreen) { self.init(screen: screen.size, menuBar: screen.menuBarHeight, dock: screen.dock) }
 
-        var movesWidth: Bool { self != .top && self != .bottom }
-        var movesHeight: Bool { self != .left && self != .right }
-    }
+    /// What 100 % × 100 % covers.
+    var usable: CGSize { area.usable.size }
 
-    var usable: CGSize { CGSize(width: max(1, screen.width - 2 * gap), height: max(1, screen.height - menuBar - 2 * gap)) }
+    private func flipped(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x, y: area.screen.maxY - point.y) }
 
     public func frame(_ position: PanelPreset, _ size: SettingsSize) -> CGRect {
-        let w = (usable.width * size.width / 200).rounded() * 2, h = (usable.height * size.height / 100).rounded()
-        let y = position == .orta ? menuBar + gap + (usable.height - h) / 2 : menuBar + gap
-        return CGRect(x: ((screen.width - w) / 2).rounded(), y: y.rounded(), width: w, height: h)
+        let r = area.frame(size, preset: position)
+        return CGRect(x: r.minX, y: area.screen.maxY - r.maxY, width: r.width, height: r.height)
     }
 
-    /// The size after an edge has been pulled to `point`. Width is mirrored around the centre, and so is the height of a
-    /// centred panel; the others hang from the top.
-    public func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint) -> SettingsSize {
-        var out = size
-        if edge.movesWidth {
-            let half = edge == .left || edge == .bottomLeft ? screen.width / 2 - point.x : point.x - screen.width / 2
-            out.width = Self.magnet(Double(half * 2 / usable.width * 100), at: [50, 100])
-        }
-        if edge.movesHeight {
-            let height: CGFloat
-            if position == .orta {
-                let middle = menuBar + gap + usable.height / 2
-                height = (edge == .top ? middle - point.y : point.y - middle) * 2
-            } else {
-                height = point.y - menuBar - gap
-            }
-            out.height = Self.magnet(Double(height / usable.height * 100), at: [50, 100])
-        }
-        return out.clamped
+    /// A hand on the small panel, as on the real one. Here a point of the pointer is several of the screen: the middle catches
+    /// from further away, and so do half the width and half the height.
+    func pull(_ grip: PanelGrip, at point: CGPoint, _ position: PanelPreset, _ size: SettingsSize) -> PanelPull {
+        PanelPull(grip, at: flipped(point), sheet: area.frame(size, preset: position), before: size, preset: position,
+                  reach: area.usable.width * 0.016, stops: [0.5])
     }
 
-    /// Half and full are easy to hit; everything else moves in tenths of a percent.
-    static func magnet(_ value: Double, at stops: [Double], reach: Double = 1.6) -> Double {
-        stops.first { abs($0 - value) <= reach } ?? (value * 10).rounded() / 10
+    /// What the panel is once `pull` has followed the pointer to `point`; nil while it has not really moved.
+    func follow(_ pull: inout PanelPull, to point: CGPoint, bothSides: Bool) -> (preset: PanelPreset, size: SettingsSize)? {
+        pull.follow(flipped(point), bothSides: bothSides, in: area) ? pull.result(in: area) : nil
     }
 
-    /// Which edge is under the pointer. Corners first; the outside counts too, the inside only a little.
-    public static func edge(at point: CGPoint, of frame: CGRect, position: PanelPreset, grab: CGFloat = 7) -> Edge? {
+    /// What is under the pointer. Corners first; the outside counts too, the inside only a little.
+    static func grip(at point: CGPoint, of frame: CGRect, grab: CGFloat = 7) -> PanelGrip? {
         guard frame.insetBy(dx: -grab, dy: -grab).contains(point) else { return nil }
         let left = abs(point.x - frame.minX) <= grab, right = abs(point.x - frame.maxX) <= grab
-        if abs(point.y - frame.maxY) <= grab { return left ? .bottomLeft : right ? .bottomRight : .bottom }
-        if left { return .left }
-        if right { return .right }
-        if position == .orta, abs(point.y - frame.minY) <= grab { return .top }
-        return nil
-    }
-
-    /// The position a carried panel would take: the screen has three bands, Üst, Orta and Tam.
-    public func position(at point: CGPoint) -> PanelPreset {
-        let t = (point.y - menuBar) / max(1, screen.height - menuBar)
-        return t < 0.36 ? .ust : t < 0.68 ? .orta : .tam
+        if abs(point.y - frame.maxY) <= grab { return .edge(left ? .bottomLeft : right ? .bottomRight : .bottom) }
+        if abs(point.y - frame.minY) <= grab { return .edge(left ? .topLeft : right ? .topRight : .top) }
+        return left ? .edge(.left) : right ? .edge(.right) : .body
     }
 }
 

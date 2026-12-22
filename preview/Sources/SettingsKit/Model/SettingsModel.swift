@@ -79,20 +79,8 @@ public enum SettingsAgentsTab: String, CaseIterable, Sendable {
     }
 }
 
-/// Panel size in percent of the usable area.
-public struct SettingsSize: Equatable, Codable, Sendable {
-    public var width: Double
-    public var height: Double
-
-    public init(width: Double, height: Double) {
-        self.width = width
-        self.height = height
-    }
-
-    var clamped: SettingsSize {
-        SettingsSize(width: SettingsLimits.size.clamp(width), height: SettingsLimits.size.clamp(height))
-    }
-}
+/// The panel's size and place, as PanelKit takes them.
+public typealias SettingsSize = PanelSize
 
 /// Everything a slider can reach.
 public enum SettingsLimits {
@@ -164,7 +152,8 @@ public final class SettingsModel {
     /// 0.5 … 1, the theme background over the blur. Not used while `backdrop` is opaque.
     public var opacity = 0.8 { didSet { keep(\.opacity, in: SettingsLimits.opacity, old: oldValue, .opacity) } }
     public var position = PanelPreset.ust { didSet { changed(\.position, .position, position != oldValue) } }
-    /// One size for each position. `width` and `height` are the current position's.
+    /// One size for each arrangement, and the free panel's with its place once there was one. `width` and `height` are the
+    /// current one's.
     public var sizes: [PanelPreset: SettingsSize] = SettingsModel.defaultSizes { didSet { changed(\.sizes, .size, sizes != oldValue) } }
     /// Points, the sheet's outer radius.
     public var cornerRadius = 26.0 { didSet { keep(\.cornerRadius, in: SettingsLimits.cornerRadius, old: oldValue, .cornerRadius) } }
@@ -270,10 +259,7 @@ public final class SettingsModel {
 
     public init() {}
 
-    nonisolated public static let defaultSizes: [PanelPreset: SettingsSize] = Dictionary(
-        uniqueKeysWithValues: PanelPreset.allCases.map {
-            ($0, SettingsSize(width: Double($0.sizePercent.w), height: Double($0.sizePercent.h)))
-        })
+    nonisolated public static let defaultSizes: [PanelPreset: SettingsSize] = Dictionary(uniqueKeysWithValues: PanelPreset.arrangements.map { ($0, $0.defaultSize) })
 
     public var theme: TerminalPalette { ThemeCatalog.palette(themeID) }
 
@@ -346,7 +332,7 @@ public final class SettingsModel {
     }
 
     public var size: SettingsSize {
-        get { sizes[position] ?? Self.defaultSizes[position]! }
+        get { sizes[position] ?? position.defaultSize }
         set { sizes[position] = newValue.clamped }
     }
 

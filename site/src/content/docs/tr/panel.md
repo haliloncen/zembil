@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: Panel nereye iner, ne kadar büyüktür ve nasıl yeniden boyutlandırılır.
+description: Panel nereye iner, ne kadar büyüktür, nasıl taşınır ve boyutlandırılır.
 section: terminal
 order: 1
 ---
@@ -44,16 +44,15 @@ Konumu değiştirmek için panelin üst çubuğundaki konum düğmesine tıklay�
 
 Konumu Ayarlar → **Panel** bölümünden de seçebilirsiniz.
 
-## Elle yeniden boyutlandırın
+## Elle taşıyın ve boyutlandırın
 
-İmleci sol ya da sağ kenara, alt kenara ya da bir alt köşeye götürün. Küçük bir cam damlası nereden tutabileceğinizi gösterir. Sürükleyin.
+Panel ekranın her yerinde, her boyutta durabilir. Paneli taşıyın ya da bir kenarını çekin: gizleseniz de Zembil'den çıksanız da bıraktığınız gibi kalır. Geri dönmek için **Üst**, **Orta** ya da **Tam**'ı seçin; elle ne yapmış olursanız olun, paneli her zaman kendi yerine ve boyutuna getirirler.
 
-- İki yan birlikte hareket eder, böylece panel ortada kalır. **Orta**'da üst ve alt da birlikte hareket eder.
-- Yükseklik tam metin satırları kadar değişir, böylece hiçbir satır yarıdan kesilmez.
-- Siz sürüklerken bir gösterge kaç sütun ve satırın sığdığını gösterir.
-- En küçük panel her yönde ekranın %28'idir ve hiçbir zaman 40 sütun × 6 satırdan küçük olmaz. En büyüğü, menü çubuğunun altındaki ekranın tamamıdır.
-- **Tam**'ın alt kenarını sürüklerseniz aynı genişlikte **Üst** olur.
-- **Tam**'a geçmek için alt kenara çift tıklayın. **Üst**'e dönmek için yeniden çift tıklayın.
+- **Taşıma**: üst çubuğun boş yerinden, sekmelerin yanından ya da hemen altından tutup sürükleyin. Panel ekranın ortasına gelince hafifçe yapışır, bu da ortalamayı kolaylaştırır. Ekran kadar geniş bir panel yalnız yukarı ve aşağı gider, **Tam**'ın ise gidecek yeri yoktur: önce paneli küçültün.
+- **Boyutlandırma**: herhangi bir kenarı ya da köşeyi sürükleyin. Küçük bir cam damlası nereden tutabileceğinizi gösterir. Sürüklediğiniz kenar hareket eder, karşısındaki yerinde kalır. İkisini birden hareket ettirmek için <kbd>⌥</kbd> tuşunu basılı tutun.
+- Yükseklik tam metin satırları kadar değişir, böylece hiçbir satır yarıdan kesilmez. Siz boyutlandırırken bir gösterge kaç sütun ve satırın sığdığını gösterir.
+- En küçük panel her yönde ekranın %28'idir ve hiçbir zaman 40 sütun × 6 satırdan küçük olmaz. En büyüğü, menü çubuğunun altındaki ekranın tamamıdır; Dock hep görünüyorsa onun yeri hariçtir.
+- **Tam**'a geçmek için üst ya da alt kenara çift tıklayın. Panelin önceki haline dönmek için yeniden çift tıklayın.
 
 ## Ayarlar → Panel
 
@@ -61,9 +60,9 @@ Konumu Ayarlar → **Panel** bölümünden de seçebilirsiniz.
 
 ![Ayarların Panel bölümü: üzerinde panel olan küçük bir ekran, Üst, Orta ve Tam seçimi, Genişlik, Yükseklik ve Köşe sürgüleri, üç arka plan ve Opaklık sürgüsü](/img/docs/tr/settings-panel.webp "Ayarlar → Panel")
 
-- **Konum ve boyut**, üzerinde panel olan küçük bir ekran kopyasıdır. Başlığın yanında kaç sütun ve satırın sığdığını görürsünüz. Küçük panelin kenarlarını sürükleyerek boyutunu değiştirin ya da paneli yukarı veya aşağı sürükleyerek **Üst**, **Orta** ve **Tam** arasında taşıyın.
-- **Konum**, **Üst**, **Orta** ve **Tam** arasında geçiş yapar.
-- **Genişlik** ve **Yükseklik** boyutu bu ekrandaki punto (pt) cinsinden gösterir. Hafifçe yarım boyuta, tam boyuta ve konumun ilk boyutuna doğru çekerler.
+- **Konum ve boyut**, üzerinde panel olan küçük bir ekran kopyasıdır. Başlığın yanında kaç sütun ve satırın sığdığını görürsünüz. Gerçek paneli taşımak için küçük paneli, boyutunu değiştirmek için onun kenarlarını ve köşelerini sürükleyin.
+- **Konum**, paneli **Üst**, **Orta** ya da **Tam** düzenine getirir. Panel elle bıraktığınız yerde dururken hiçbiri seçili değildir.
+- **Genişlik** ve **Yükseklik** boyutu bu ekrandaki punto (pt) cinsinden gösterir. Seçili konumun boyutunu da buradan değiştirirsiniz. Hafifçe yarım boyuta, tam boyuta ve konumun ilk boyutuna doğru çekerler.
 - **Köşe**, panelin köşelerinin ne kadar yuvarlak olduğunu 14 ile 34 pt arasında ayarlar (başta 26).
 
 > [!TIP]

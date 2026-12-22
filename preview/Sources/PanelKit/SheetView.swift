@@ -147,6 +147,7 @@ public final class SheetView: NSView {
         addSubview(ink)
         ink.isHidden = true
         grips.chrome = chrome
+        grips.terminal = terminal
         rebuildBackdrop()
         applyTheme()
         applyRadius()

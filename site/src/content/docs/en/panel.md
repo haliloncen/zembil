@@ -1,6 +1,6 @@
 ---
 title: The panel
-description: Where the panel comes down, how big it is, and how to resize it.
+description: Where the panel comes down, how big it is, and how to move and resize it.
 section: terminal
 order: 1
 ---
@@ -44,16 +44,15 @@ To switch, click the position button in the panel's top bar (its tip says **Posi
 
 You can also choose the position in Settings → **Panel**.
 
-## Resize by hand
+## Move and resize by hand
 
-Point at the left or right edge, the bottom edge, or a bottom corner. A small drop of glass shows where you can grab. Drag it.
+The panel can stand anywhere on the screen, in any size. Move it or pull an edge, and it stays the way you leave it, also after you hide it or quit Zembil. To go back, choose **Top**, **Center** or **Full**: they always bring the panel to their own place and size, whatever you did by hand.
 
-- Both sides move together, so the panel stays in the middle. In **Center**, the top and the bottom move together too.
-- The height moves in whole rows of text, so no row is cut in half.
-- While you drag, a readout shows how many columns and rows fit.
-- The smallest panel is 28% of the screen in each direction, and never fewer than 40 columns × 6 rows. The largest is the whole screen below the menu bar.
-- Drag the bottom edge of **Full** and it becomes **Top**, at the same width.
-- Double-click the bottom edge to switch to **Full**. Double-click it again to go back to **Top**.
+- **Move**: drag the empty part of the top bar, beside the tabs or just below them. In the middle of the screen the panel catches, which makes it easy to center. A panel as wide as the screen only moves up and down, and **Full** has no room to move: make the panel smaller first.
+- **Resize**: drag any edge or corner. A small drop of glass shows where you can grab. The side you drag moves and the opposite side stays where it is. Hold <kbd>⌥</kbd> to move both at once.
+- The height changes in whole rows of text, so no row is cut in half. While you resize, a readout shows how many columns and rows fit.
+- The smallest panel is 28% of the screen in each direction, and never fewer than 40 columns × 6 rows. The largest is the whole screen below the menu bar, without the Dock if it is always visible.
+- Double-click the top or bottom edge to switch to **Full**. Double-click it again to go back to how the panel was.
 
 ## Settings → Panel
 
@@ -61,9 +60,9 @@ Press <kbd>⌘</kbd><kbd>,</kbd> and choose **Panel**. Everything changes at onc
 
 ![The Panel section of the settings: a miniature screen with the panel on it, the Top, Center and Full choice, the Width, Height and Corners sliders, the three backgrounds and the Opacity slider](/img/docs/en/settings-panel.webp "Settings → Panel")
 
-- **Position and size** is a miniature of your screen with the panel on it. Beside the caption you see how many columns and rows fit. Drag the miniature panel's edges to resize it, or drag the panel up or down to move it between **Top**, **Center** and **Full**.
-- **Position** switches between **Top**, **Center** and **Full**.
-- **Width** and **Height** show the size in points on this screen. They pull gently toward half size, full size and the position's starting size.
+- **Position and size** is a miniature of your screen with the panel on it. Beside the caption you see how many columns and rows fit. Drag the miniature panel to move the real one, or drag its edges and corners to resize it.
+- **Position** brings the panel to **Top**, **Center** or **Full**. None of them is selected while the panel stands where you put it by hand.
+- **Width** and **Height** show the size in points on this screen. They also change the size of the selected position. They pull gently toward half size, full size and the position's starting size.
 - **Corners** sets how round the panel's corners are, from 14 to 34 pt (26 at first).
 
 > [!TIP]

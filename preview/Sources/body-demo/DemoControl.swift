@@ -4,9 +4,9 @@ import PanelKit
 
 /// `ctl body <cmd> [arg]`.
 ///
-/// Panel:   show [key] | hide | toggle | preset ust|orta|tam | size W H [preset] (percent) | radius R | shadow on|off
-/// Edges:   pull left|right|bottom|bottomleft|bottomright DX DY [seconds] (right and down count positive; through the real
-///          mouse handlers) | hover EDGE|inside|off | dblclick
+/// Panel:   show [key] | hide | toggle | preset ust|orta|tam|free | size W H [preset [place [drop]]] (percent) | radius R | shadow on|off
+/// A hand:  pull left|right|top|bottom|topleft|topright|bottomleft|bottomright|body DX DY [seconds [option]] (right and down count positive; through
+///          the real mouse handlers) | hover EDGE|inside|off | dblclick
 /// Look:    theme NAME (see DemoThemes) | backdrop glass|vev|opaque | opacity V | font SIZE [LINEHEIGHT] [FAMILY] | a11y rt|ic|rm 1|0|auto
 /// Tabs:    tab N | newtab | closetab [N] | type TEXT
 /// Tests:   screen auto|N | prime N | animscale V | freeze Q | fps default|LOW,HIGH,PREF | roomy on|off | maindraw on|off | pacer on|off |
@@ -53,26 +53,26 @@ final class DemoControl: NSObject {
             panel.frameRateRange = n.count == 3 ? CAFrameRateRange(minimum: n[0], maximum: n[1], preferred: n[2]) : nil
         case "size":
             guard words.count >= 2, let w = Double(words[0]), let h = Double(words[1]) else { return false }
-            panel.sizes[words.count > 2 ? PanelPreset(rawValue: words[2]) ?? panel.preset : panel.preset] = PanelSize(width: w, height: h)
+            panel.sizes[words.count > 2 ? PanelPreset(rawValue: words[2]) ?? panel.preset : panel.preset] = PanelSize(width: w, height: h, place: words.count > 3 ? Double(words[3]) ?? PanelSize.centred : PanelSize.centred, drop: words.count > 4 ? Double(words[4]) ?? 0 : 0)
         case "radius": Double(arg).map { panel.cornerRadius = $0 }
         case "shadow": panel.wantsShadow = arg != "off"
         case "theme": return app.setTheme(arg)
         case "font": app.setFont(size: Float(words.first ?? "") ?? 14, lineHeight: words.count > 1 ? Double(words[1]) ?? 1.4 : 1.4,
                                  family: words.count > 2 ? words.dropFirst(2).joined(separator: " ") : "Fira Code")
         case "pull":
-            guard words.count >= 3, let edge = Self.edges[words[0]], let dx = Double(words[1]), let dy = Double(words[2]) else { return false }
-            app.pull(edge, by: CGVector(dx: dx, dy: -dy), seconds: words.count > 3 ? Double(words[3]) ?? 0.5 : 0.5)
+            guard words.count >= 3, let grip = words[0] == "body" ? .body : Self.edges[words[0]].map(PanelGrip.edge), let dx = Double(words[1]), let dy = Double(words[2]) else { return false }
+            app.pull(grip, by: CGVector(dx: dx, dy: -dy), seconds: words.count > 3 ? Double(words[3]) ?? 0.5 : 0.5, option: words.last == "option")
         case "hover": app.hover(arg == "off" ? nil : arg, edge: Self.edges[arg])
         case "dblclick":
-            let p = app.point(on: .bottom)
+            let p = app.point(on: .edge(.bottom))
             panel.sendPull(.leftMouseDown, at: p, clicks: 2)
             panel.sendPull(.leftMouseUp, at: p, clicks: 2)
         case "roomy": panel.resizesWindowEveryFrame = arg == "off"
         case "maindraw": app.setMainThreadDraws(arg == "on")
         case "pacer": panel.pacesDisplay = arg != "off"
         case "cycle":
-            let all = PanelPreset.allCases
-            app.watched("glide") { panel.preset = all[(all.firstIndex(of: panel.preset)! + 1) % all.count] }
+            let all = PanelPreset.arrangements
+            app.watched("glide") { panel.preset = all[((all.firstIndex(of: panel.preset) ?? -1) + 1) % all.count] }
         case "glide": PanelPreset(rawValue: arg).map { p in app.watched("glide") { panel.preset = p } }
         case "grid": DemoApp.log("grid " + app.tabs.map { t in t.grid.map { "\($0.columns)x\($0.rows)" } ?? "-" }.joined(separator: " ") + " cell \(app.current?.cellSize ?? .zero)")
         case "a11y":
@@ -123,7 +123,7 @@ final class DemoControl: NSObject {
         if app.panel.isVisible { plate.order(.below, relativeTo: (app.panel.panel.childWindows?.first ?? app.panel.panel).windowNumber) }
     }
 
-    static let edges: [String: ResizeEdge] = ["left": .left, "right": .right, "bottom": .bottom, "bottomleft": .bottomLeft, "bottomright": .bottomRight]
+    static let edges: [String: ResizeEdge] = ["left": .left, "right": .right, "top": .top, "bottom": .bottom, "topleft": .topLeft, "topright": .topRight, "bottomleft": .bottomLeft, "bottomright": .bottomRight]
 
     private func unescape(_ text: String) -> [UInt8] {
         Array(text.replacingOccurrences(of: "\\r", with: "\r").replacingOccurrences(of: "\\n", with: "\n")

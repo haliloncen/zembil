@@ -15,7 +15,7 @@ enum PanelSection {
     /// Columns and rows of the panel: the app's real ones, else worked out from the font.
     @MainActor static func grid(_ model: SettingsModel, _ context: SettingsContext, screen: SettingsScreen) -> GridEstimate {
         if let real = context.grid?() { return GridEstimate(columns: real.columns, rows: real.rows) }
-        let placement = PanelPlacement(screen: screen.size, menuBar: screen.menuBarHeight)
+        let placement = PanelPlacement(screen)
         let font = NSFont(name: model.fontFamily, size: model.fontSize) ?? .monospacedSystemFont(ofSize: model.fontSize, weight: .regular)
         let cell = ("0" as NSString).size(withAttributes: [.font: font]).width
         return GridEstimate(panel: placement.frame(model.position, model.size).size, cellWidth: cell, fontSize: model.fontSize, lineHeight: model.lineHeight)

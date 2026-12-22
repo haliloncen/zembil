@@ -107,7 +107,7 @@ public enum SettingsTransfer {
     }
 
     /// Keys of small objects in a fixed order; the rest alphabetically.
-    private static let keyOrder = PanelPreset.allCases.map(\.rawValue) + ["width", "height", "keyCode", "modifiers", "label"]
+    private static let keyOrder = PanelPreset.allCases.map(\.rawValue) + ["width", "height", "place", "drop", "keyCode", "modifiers", "label"]
 
     private static func text(_ value: TransferValue, indent: Int) -> String {
         switch value {
@@ -283,8 +283,8 @@ public struct SettingsImport: Equatable, Sendable {
 
     public var changesNothing: Bool { changes.isEmpty }
 
-    /// A value in the preview: "Top 100×40, Middle 70×60, Full 100×100" fits.
-    static let describedLimit = 48
+    /// A value in the preview: "Top 100×40, Center 70×60, Full 100×100, Free 40×50 ↔ 100% ↕ 100%" fits.
+    static let describedLimit = 80
 
     /// The file's value for one setting, over the values there are now. Of the three sizes, only those the file changes:
     /// a size moved since the file was read stays.
@@ -527,39 +527,56 @@ extension SettingsTransfer {
     }
 
     @MainActor private static func sizes(_ setting: SettingsChange.Setting) -> TransferField {
+        func value(_ preset: PanelPreset, _ size: SettingsSize) -> TransferValue {
+            let own: [String: TransferValue] = preset == .free ? ["place": .number(size.place), "drop": .number(size.drop)] : [:]
+            return .object(own.merging(["width": .number(size.width), "height": .number(size.height)]) { $1 })
+        }
         func read(_ m: SettingsModel) -> TransferValue {
-            .object(Dictionary(uniqueKeysWithValues: PanelPreset.allCases.map { preset in
-                let size = m.sizes[preset] ?? SettingsModel.defaultSizes[preset]!
-                return (preset.rawValue, TransferValue.object(["width": .number(size.width), "height": .number(size.height)]))
+            // A free panel only once there was one; it alone has a place.
+            .object(Dictionary(uniqueKeysWithValues: PanelPreset.allCases.compactMap { preset in
+                guard let size = m.sizes[preset] ?? SettingsModel.defaultSizes[preset] else { return nil }
+                return (preset.rawValue, value(preset, size))
             }))
         }
         return TransferField(setting, "sizes", read: read,
                              write: { m, v in
                                  guard case let .object(map) = v else { return }
                                  var sizes = m.sizes
+                                 // What is written is whole: without a free panel there was none ("Geri al").
+                                 if map[PanelPreset.free.rawValue] == nil { sizes[.free] = nil }
                                  for preset in PanelPreset.allCases {
                                      guard case let .object(size)? = map[preset.rawValue], let w = size["width"]?.number, let h = size["height"]?.number else { continue }
-                                     sizes[preset] = SettingsSize(width: w, height: h).clamped
+                                     let place = size["place"]?.number ?? PanelSize.centred, drop = size["drop"]?.number ?? 0
+                                     sizes[preset] = preset.placed(SettingsSize(width: w, height: h, place: place, drop: drop)).clamped
                                  }
                                  m.sizes = sizes
                              },
                              decode: { v, _ in
-                                 // Whatever the file leaves out stays; `write` only touches what is here.
+                                 // Whatever the file leaves out stays (`take`).
                                  guard case let .object(map) = v else { return .damaged }
                                  var out: [String: TransferValue] = [:]
                                  for preset in PanelPreset.allCases {
                                      guard let entry = map[preset.rawValue] else { continue }
                                      guard case let .object(size) = entry, let w = size["width"]?.number, let h = size["height"]?.number else { return .damaged }
-                                     let clamped = SettingsSize(width: w, height: h).clamped
-                                     out[preset.rawValue] = .object(["width": .number(clamped.width), "height": .number(clamped.height)])
+                                     var clamped = SettingsSize(width: w, height: h)
+                                     if preset == .free {
+                                         guard let place = size["place"]?.number, let drop = size["drop"]?.number else { return .damaged }
+                                         (clamped.place, clamped.drop) = (place, drop)
+                                     }
+                                     out[preset.rawValue] = value(preset, clamped.clamped)
                                  }
                                  return .value(.object(out))
                              },
                              describe: { v, _ in
                                  guard case let .object(map) = v else { return "" }
+                                 // A file's first free panel comes from nothing.
+                                 if map.isEmpty { return "–" }
                                  return PanelPreset.allCases.compactMap { preset in
                                      guard case let .object(size)? = map[preset.rawValue], let w = size["width"]?.number, let h = size["height"]?.number else { return nil }
-                                     return "\(preset.label) \(Readout.plain(w.rounded()))×\(Readout.plain(h.rounded()))"
+                                     let words = "\(preset.label) \(Readout.plain(w.rounded()))×\(Readout.plain(h.rounded()))"
+                                     // Where it stands: 0 % is the left and the top.
+                                     guard let place = size["place"]?.number, let drop = size["drop"]?.number else { return words }
+                                     return "\(words) ↔ \(Readout.percent(place)) ↕ \(Readout.percent(drop))"
                                  }.joined(separator: ", ")
                              })
     }
