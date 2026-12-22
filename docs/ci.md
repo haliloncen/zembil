@@ -48,7 +48,7 @@ older run (`concurrency`), runs on `main` always finish.
 
 | Job (check name) | Runner | What |
 |---|---|---|
-| `swift-parts` (Swift (settings sections), Swift (settings), Swift (everything else)) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), SwiftPM dependency cache, `swift build --build-tests --force-resolved-versions`, a share of the tests below; `everything else` also Fira Code 6.2 (a checksum-pinned download, below) |
+| `swift-parts` (Swift (settings sections and card), Swift (settings), Swift (everything else)) | `xcode-27`, fixed in the file (it runs pull-request code: never a self-hosted label; "Runner" below) | Toolchain check (fails unless the macOS SDK is 27 or later), SwiftPM dependency cache, `swift build --build-tests --force-resolved-versions`, a share of the tests below; `everything else` also Fira Code 6.2 (a checksum-pinned download, below) |
 | `swift-parts` (Swift (app)) | the same | Toolchain check, cache, `python3 -m unittest discover -s scripts/tests`, `CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh` + `codesign --verify --strict --deep`, dry runs of the release scripts |
 | `swift` (Swift package) | ubuntu | Fails unless all four parts passed. The branch rules ask for this name, so the parts can change without them |
 | `l10n` (Language scan) | ubuntu | `l10n-scan.py --summary`; fails unless the `total` row says 0 (the script itself always exits 0) |
@@ -65,10 +65,11 @@ fades first. Before cutting a wait, measure where the time goes; on the runner m
 
 **Which Swift tests run.** `swift test --skip-build --skip "$SWIFT_TEST_SKIP"` with
 `SWIFT_TEST_SKIP='^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'`:
-everything except that short skip list. Two parts take the settings window's tests by name (`--filter`), `everything
-else` takes what they do not name (`--skip`), so a test target added later runs in CI without anyone listing it. On
-2026-12-22 that is 2219 of the 2234 tests `swift test list` names, in all 31 test targets: 30, 200 and 1989, each test in
-one part. A part that matches no test fails.
+everything except that short skip list. Two parts take the settings window's tests and the preview card's by name
+(`--filter`), `everything else` takes what they do not name (`--skip`), so a test target added later runs in CI without
+anyone listing it. On 2026-12-22 that is 2219 of the 2234 tests `swift test list` names, in all 31 test targets: 229, 200
+and 1790, each test in one part. A part that matches no test fails. The shares follow the measured time of each bundle,
+not the number of tests.
 
 - The four baseline suites of `SmartBenchTests` (11 tests: `TodayTests`, `FolderBenchTests`, `HoverBenchTests`,
   `SmartViewTests`) run the real terminal engine against live `htop` (Homebrew), `vim` and `less` and compare the

@@ -41,8 +41,14 @@ struct HoverHintTests {
                                                      isARepeat: false, keyCode: 0x37)!)
         }
 
-        /// Rests longer than the view's wait.
-        func rest() { host.pump(SmartTerminalView.restSeconds + 0.15) }
+        /// Rests longer than the view's wait, and until the view has stopped waiting.
+        func rest() {
+            host.pump(SmartTerminalView.restSeconds + 0.15)
+            host.pump(until: { !view.isWaitingToRest })
+        }
+
+        /// The mark comes a moment after ⌘ went down over a hint.
+        func untilMarked() { host.pump(until: { view.found != nil }) }
 
         var hinted: String? { view.hinted.map { found in if case let .path(p) = found.kind { (p.path as NSString).lastPathComponent } else { "web" } } }
 
@@ -53,18 +59,26 @@ struct HoverHintTests {
         let s = try Setup()
         defer { s.close() }
         let target = try s.point("src/a.swift", offset: 4), beside = try s.point("src/a.swift", offset: 6)
-        // Two seconds of moving, a move every 20 ms, over the target and beside it.
-        let end = Date(timeIntervalSinceNow: 2)
-        var moves = 0
-        while Date() < end {
+        // A move every 20 ms, over the target and beside it: a hundred at least, for two seconds at least. Where the machine
+        // stands still for a rest between two of them, the pointer has rested, and a look is right.
+        let rest = SmartTerminalView.restSeconds, start = ProcessInfo.processInfo.systemUptime
+        var moves = 0, stalls = 0, longest = 0.0, last = start
+        while moves < 100 || last - start < 2 {
             s.move(moves.isMultiple(of: 2) ? target : beside)
             moves += 1
             s.host.pump(0.02)
+            let now = ProcessInfo.processInfo.systemUptime
+            if now - last < rest * 0.9 { longest = max(longest, now - last) } else { stalls += 1 }
+            last = now
         }
-        #expect(moves > 50)
-        #expect(s.view.hoverLooks == 0 && s.view.hinted == nil)
-        // One timer at a time: a move only pushes the moment back.
-        #expect(s.view.restTimersArmed <= 8, "timers \(s.view.restTimersArmed)")
+        #expect(s.view.hoverLooks <= stalls && (stalls > 0 || s.view.hinted == nil), "\(s.view.hoverLooks) looks, \(stalls) stalls")
+        // One timer at a time: each waits what is left of a rest since the last move.
+        let most = (last - start) / (rest - longest) + 2 + Double(stalls)
+        #expect(Double(s.view.restTimersArmed) <= most, "\(s.view.restTimersArmed) timers, at most \(most)")
+        // A move only pushes the moment back. The run loop does not turn between these, so that no timer fires.
+        let armed = s.view.restTimersArmed
+        for move in 0 ..< 50 { s.move(move.isMultiple(of: 2) ? target : beside) }
+        #expect(s.view.restTimersArmed <= armed + 1)
         s.rest()
         #expect(s.view.hoverLooks == 1)
         #expect(s.hinted == "a.swift")
@@ -106,7 +120,7 @@ struct HoverHintTests {
         #expect(s.view.hinted == nil && s.view.tip.isHidden)
     }
 
-    /// These tests wait with `pump`: a machine that stands still in the middle of a wait must not lose what was due in it.
+    /// A machine that stands still while the mark waits: it comes all the same.
     @Test func aStallInTheWaitLosesNothing() throws {
         let s = try Setup()
         defer { s.close() }
@@ -115,7 +129,7 @@ struct HoverHintTests {
         #expect(s.hinted == "a.swift")
         s.flags(.command)
         RunLoop.main.add(Timer(timeInterval: 0.02, repeats: false) { _ in usleep(300_000) }, forMode: .common)
-        s.host.pump(0.2)
+        s.untilMarked()
         #expect(s.view.found != nil && s.view.hinted == nil)
     }
 
@@ -129,7 +143,7 @@ struct HoverHintTests {
         s.flags(.command)
         // The tip goes at once; the underline waits as a mark does elsewhere (so that ⌘C flashes nothing), then it is the mark.
         #expect(s.view.found == nil && s.view.hinted != nil && s.view.tip.isHidden)
-        s.host.pump(0.2)
+        s.untilMarked()
         #expect(s.view.found != nil && s.view.hinted == nil)
         s.flags([])
         #expect(s.view.found == nil)
@@ -406,17 +420,17 @@ struct HoverHintTests {
         defer { s.close() }
         let target = try s.point("src/a.swift", offset: 4)
         s.move(target)
-        s.rest()
+        s.view.restHoverNow()
         #expect(s.view.tipShown == "file")
         s.move(s.blank)
-        // On screen about 0.15 s: not read.
+        // Gone again in the same turn: not read, however slow the machine.
         #expect(s.rig.tips.ledger.seen.isEmpty)
         s.move(target)
         s.rest()
         s.host.pump(HintTipLedger.readSeconds)
         s.flags(.command)
         #expect(s.rig.tips.ledger.seen == ["file": 1])
-        s.host.pump(0.2)
+        s.untilMarked()
         #expect(s.view.found != nil)
         s.flags([])
         s.rest()

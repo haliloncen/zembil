@@ -137,19 +137,20 @@ public final class BenchHost {
 
     public var grid: (columns: Int, rows: Int) { view.gridMetrics.map { (Int($0.columns), Int($0.rows)) } ?? (0, 0) }
 
-    /// Runs the run loop: engine ticks and delegate callbacks arrive here. What is due within `seconds` has run at the end,
-    /// however slow the machine is: the wait ends with a timer of its own, and the run loop fires timers in the order they are
-    /// due. By the clock the wait could be over with a timer due and never fired (a turn of the loop may serve something
-    /// else first). Twice more for what those timers have just started.
+    /// Runs the main queue and the run loop: engine ticks and delegate callbacks arrive here. A busy machine may stand still
+    /// meanwhile, or serve something else first: what was due in the wait nearly always has run at the end (the turns after
+    /// it), not always. A test that expects a thing waits for the thing (`pump(until:)`).
     public func pump(_ seconds: Double) {
-        for wait in [seconds, 0, 0] {
-            let end = PumpEnd()
-            RunLoop.main.add(Timer(timeInterval: wait, repeats: false) { _ in MainActor.assumeIsolated { end.isDue = true } }, forMode: .common)
-            while !end.isDue { RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.002)) }
-        }
+        let end = Date(timeIntervalSinceNow: seconds)
+        while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date(timeIntervalSinceNow: 0.002))) }
+        for _ in 0 ..< 8 { RunLoop.main.run(mode: .default, before: .distantPast) }
     }
 
-    @MainActor private final class PumpEnd { var isDue = false }
+    /// Runs them until `isSo`, at most `limit` seconds: for what a timer or the engine brings.
+    public func pump(until isSo: () -> Bool, limit: Double = 5) {
+        let end = Date(timeIntervalSinceNow: limit)
+        while !isSo(), Date() < end { pump(0.02) }
+    }
 
     public func feed(_ data: Data) {
         session.receive(data)

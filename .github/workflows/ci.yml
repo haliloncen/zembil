@@ -27,7 +27,7 @@ jobs:
       # The other parts' answers are worth having when one fails.
       fail-fast: false
       matrix:
-        part: [settings sections, settings, everything else, app]
+        part: [settings sections and card, settings, everything else, app]
     # GitHub's hosted Xcode 27 image, fixed here on purpose (docs/ci.md, "Runner"): this job runs pull-request code, so
     # it must never land on a self-hosted machine. A larger hosted image (xcode-27-xlarge) is a reviewed change of this
     # line. XCODE_DEVELOPER_DIR picks the Xcode on the image.
@@ -116,8 +116,9 @@ jobs:
 
       - name: Tests
         if: matrix.part != 'app'
-        # Everything but a short skip list. The settings window's tests are most of the time and have two machines; what no
-        # share names runs in "everything else", so that a test target added later runs here without anyone listing it.
+        # Everything but a short skip list, shared out by the time each bundle takes (the settings window's tests are most
+        # of it). What no share names runs in "everything else", so that a test target added later runs here without anyone
+        # listing it.
         # Skipped, because they need the owner's Mac, not just macOS:
         # - The four baseline suites of SmartBenchTests (TodayTests, FolderBenchTests, HoverBenchTests, SmartViewTests):
         #   the real terminal engine against live htop (Homebrew), vim and less, compared byte for byte with baselines
@@ -142,10 +143,11 @@ jobs:
           # Without it `tee` would hide a failed test.
           set -o pipefail
           settings='^SettingsKitTests\.' sections='^SettingsKitTests\.SettingsWindowSectionsB?Tests/'
+          card='^(SmartCardKitTests|SmartBenchTests)\.'
           case "$PART" in
-            'settings sections') share=(--filter "$sections") ;;
+            'settings sections and card') share=(--filter "$sections" --filter "$card") ;;
             settings) share=(--filter "$settings" --skip "$sections") ;;
-            'everything else') share=(--skip "$settings") ;;
+            'everything else') share=(--skip "$settings" --skip "$card") ;;
           esac
           swift test --skip-build --skip "$SWIFT_TEST_SKIP" "${share[@]}" 2>&1 | tee "$RUNNER_TEMP/tests.log"
           # A share that matches no test would pass.
