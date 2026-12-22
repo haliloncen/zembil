@@ -4,7 +4,9 @@ A native macOS terminal that drops down over every window. Press <kbd>F1</kbd> f
 comes down from the top of the screen, with tabs, splits and 40 themes. A small creature in your notch tells you when the
 coding agents in your tabs (Claude Code, Codex and others) are working, done, or waiting for you. Free and open source.
 
-[![Watch the trailer on YouTube](site/public/img/trailer-poster.jpg)](https://youtu.be/zrhinnRofz4)
+[![Zembil at work: F1 drops the terminal from the top of the screen, a tab is dragged into a split, F1 puts it away, the notch says Claude Code needs approval, one click opens the waiting tab, Return answers, and the notch reports that Claude Code finished](docs/images/demo.gif)](https://youtu.be/zrhinnRofz4)
+
+*Drawn by the app's own code, with a made-up project.*
 
 ▶ [Watch the trailer](https://youtu.be/zrhinnRofz4) (1:07) · Website and docs: [zembil.halil.works](https://zembil.halil.works)
 
