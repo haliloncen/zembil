@@ -6,8 +6,9 @@ import Testing
 
 /// PDFs drawn here with CoreGraphics: numbered pages of 400 × 500 points.
 enum TestPDF {
-    /// `links`: addresses of the first page, each a band of 50 points over the whole width, from the top.
-    static func make(_ pages: Int, title: String = "Sayfa", links: [String] = [], password: String? = nil) -> Data {
+    /// `links`: addresses of the first page, each a band of 50 points over the whole width, from the top. `jumps`: the same,
+    /// to the top of a page of the document.
+    static func make(_ pages: Int, title: String = "Sayfa", links: [String] = [], jumps: [Int] = [], password: String? = nil) -> Data {
         let data = NSMutableData()
         var box = CGRect(x: 0, y: 0, width: 400, height: 500)
         var info: [CFString: Any] = [:]
@@ -17,9 +18,12 @@ enum TestPDF {
             context.beginPDFPage(nil)
             context.textPosition = CGPoint(x: 40, y: 440)
             CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: "\(title) \(page)", attributes: [.font: NSFont.systemFont(ofSize: 36)])), context)
+            func band(_ i: Int) -> CGRect { CGRect(x: 0, y: 500 - CGFloat(i + 1) * 50, width: 400, height: 50) }
             if page == 1 {
-                for (i, link) in links.enumerated() { context.setURL(URL(string: link)! as CFURL, for: CGRect(x: 0, y: 500 - CGFloat(i + 1) * 50, width: 400, height: 50)) }
+                for (i, link) in links.enumerated() { context.setURL(URL(string: link)! as CFURL, for: band(i)) }
+                for (i, target) in jumps.enumerated() { context.setDestination("sayfa\(target)" as CFString, for: band(i)) }
             }
+            if jumps.contains(page) { context.addDestination("sayfa\(page)" as CFString, at: CGPoint(x: 0, y: 500)) }
             context.endPDFPage()
         }
         context.closePDF()
@@ -121,32 +125,60 @@ struct PDFTests {
         #expect(responder.isDescendant(of: v) && responder.responds(to: #selector(NSText.copy(_:))))
     }
 
-    /// Each link in a document opened for it: on GitHub's Macs PDFKit reports the first link clicked in one and no later one
-    /// (docs/ci.md).
+    /// One after another in the same document, and all of them again. The card takes these clicks itself: PDFKit does not
+    /// tell of every one (macOS 27.0.1, docs/ci.md).
     @Test func onlyWebLinksOpen() async throws {
         let p = PageRig()
         let other = p.r.scratch.put("baska.txt", "x")
         let links = [other.absoluteString, "zembil-test://x", "mailto:a@example.com", "https://example.com/a?b=1", "http://example.com/"]
-        func link(_ i: Int, _ v: PDFView) async throws { try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50)) }
-        for i in links.indices {
-            _ = await open(p, TestPDF.make(2, links: links))
-            try await link(i, #require(view(p)))
-            if i < 3 { await p.r.settle(500) } else { _ = await p.asked(i - 2) }
-            #expect(p.acted == links[3...].prefix(max(0, i - 2)).map { "openInBrowser \($0)" }, "\(links[i])")
+        _ = await open(p, TestPDF.make(2, links: links))
+        let v = try #require(view(p))
+        var wanted: [String] = []
+        for i in Array(links.indices) + Array(links.indices) {
+            try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50))
+            if i >= 3 { wanted.append("openInBrowser \(links[i])") }
+            #expect(p.acted == wanted, "\(links[i])")
             #expect(p.shown == "belge.pdf")
         }
-        let v = try #require(view(p))
-        if ProcessInfo.processInfo.environment["CI"] == nil {
-            for i in links.indices { try await link(i, v) }
-            #expect(await p.asked(4) == [3, 4, 3, 4].map { "openInBrowser \(links[$0])" })
-        }
-        let asked = p.acted.count
         #expect(p.r.presenter.isCardOpen)
         // What a document may ask for without an address.
         for action in [PDFActionNamed(name: .print), PDFActionNamed(name: .find), PDFActionRemoteGoTo(pageIndex: 0, at: .zero, fileURL: other)] as [PDFAction] { v.perform(action) }
-        #expect(p.acted.count == asked && p.shown == "belge.pdf")
+        #expect(p.acted == wanted && p.shown == "belge.pdf")
         v.perform(PDFActionNamed(name: .lastPage))
         #expect(v.currentPage.flatMap { v.document?.index(for: $0) } == 1)
+    }
+
+    /// Only over a link does the card stand in for PDFKit, whose gestures stay whole. A press that is let go somewhere else
+    /// opens nothing; a hand that shakes a little still clicks.
+    @Test func aLinkIsFollowedWhereItWasPressed() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(2, links: ["https://example.com/0", "https://example.com/1"]))
+        let v = try #require(view(p)), page = try #require(v.document?.page(at: 0)), body = try #require(p.r.presenter.card?.body as? PDFBody)
+        func at(_ y: CGFloat) -> CGPoint { p.r.host.convert(v.convert(CGPoint(x: 200, y: y), from: page), from: v) }
+        func hit(_ y: CGFloat) -> NSView? { p.r.host.hitTest(p.r.host.superview?.convert(at(y), from: p.r.host) ?? at(y)) }
+        #expect(hit(475) === body && hit(425) === body && hit(200) === v)
+        #expect(!v.gestureRecognizers.isEmpty)
+        func send(_ steps: [(NSEvent.EventType, CGFloat)]) { for (type, y) in steps { p.r.window.sendEvent(p.r.mouse(type, at: at(y))) } }
+        send([(.leftMouseDown, 475), (.leftMouseUp, 425)])
+        send([(.leftMouseDown, 475), (.leftMouseDragged, 300), (.leftMouseUp, 200)])
+        #expect(p.acted.isEmpty)
+        send([(.leftMouseDown, 475), (.leftMouseDragged, 474), (.leftMouseUp, 474)])
+        send([(.leftMouseDown, 425), (.leftMouseUp, 425)])
+        #expect(p.acted == ["openInBrowser https://example.com/0", "openInBrowser https://example.com/1"])
+    }
+
+    @Test func aLinkInsideTheDocumentMovesInIt() async throws {
+        let p = PageRig()
+        _ = await open(p, TestPDF.make(12, jumps: [9, 5]))
+        let v = try #require(view(p))
+        for (i, target) in [9, 5].enumerated() {
+            v.go(to: try #require(v.document?.page(at: 0)))
+            await p.r.until { page(v) == 1 }
+            try await click(p, v, page: 0, CGPoint(x: 200, y: 475 - CGFloat(i) * 50))
+            await p.r.until { page(v) == target }
+            #expect(page(v) == target)
+        }
+        #expect(p.acted.isEmpty && p.shown == "belge.pdf")
     }
 
     @Test func aNewVersionKeepsThePage() async throws {

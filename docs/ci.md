@@ -72,9 +72,9 @@ everything except that short skip list, so a test target added later runs in CI 
   same reason: a film in a web page has to play before it can be stopped. The other page tests start WebKit's processes and
   run in CI, with 15 s for each answer. A page is clicked only once the card shows it: "loaded", as the page's own scripts
   see it, comes a moment earlier, and on the runner that moment was long enough for a click to miss.
-- `SmartCardKitTests/PDFTests.onlyWebLinksOpen` clicks each link in a document opened for it. On the runner PDFKit (1537,
-  macOS 27) reports the first link clicked in a document and no later one, five ways of clicking tried (2026-12-22); on the
-  owner's Mac (1537.2.4) it reports all of them, in 7 to 31 ms, and the test clicks them one after another there too.
+- `SmartCardKitTests/PDFTests` runs whole. PDFKit itself does not tell its delegate of every link clicked on the runner
+  (1537, macOS 27.0.1; two rounds of 2026-12-22 fell on it), which people on that macOS would meet too, so the card takes
+  these clicks itself (docs/v2/smartcard.md, "PDF and web pages").
 - Everything else is logic, AppKit off screen, or the real engine off screen: windows at x −30000 or never ordered in,
   events sent to the test's own windows (never posted with CGEvent), sounds to a fake player, private named pasteboards,
   temporary folders, the Sparkle probe in its own defaults domain, a loopback HTTP server for the development feed. No

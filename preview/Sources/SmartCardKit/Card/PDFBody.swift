@@ -101,6 +101,39 @@ final class PDFBody: NSView, CardBody, @MainActor PDFViewDelegate {
         onBrowser?(url)
     }
 
+    // A click on a link is this view's: PDFKit does not tell of every one (macOS 27.0.1). It cannot be the PDF view's own,
+    // which gives up all its gestures, the selection too, when a subclass takes `mouseDown`. So what a document asks for
+    // goes through `CardPDFView.perform` and nowhere else. No selection starts on a link, as in a browser.
+    private var pressed: PDFAnnotation?
+
+    private func link(at point: CGPoint) -> PDFAnnotation? {
+        // l10n-scan: off (the PDF's own word, not UI)
+        guard let page = pdf.page(for: point, nearest: false), let note = page.annotation(at: pdf.convert(point, to: page)), note.type == "Link" else { return nil }
+        // l10n-scan: on
+        return note
+    }
+
+    /// The wheel, the pinch, the menu and the pointer's shape are the PDF view's over a link too.
+    private static let passed: Set<NSEvent.EventType> = [.scrollWheel, .magnify, .smartMagnify, .rotate, .swipe, .gesture, .beginGesture, .endGesture, .pressure,
+                                                         .rightMouseDown, .otherMouseDown, .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate]
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        let hit = super.hitTest(point)
+        if let now = NSApp.currentEvent, Self.passed.contains(now.type) || now.modifierFlags.contains(.control) { return hit }
+        guard let hit, hit.isDescendant(of: pdf), !(hit is NSControl), !(hit is NSText), link(at: pdf.convert(point, from: superview)) != nil else { return hit }
+        return self
+    }
+
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
+    override func mouseDown(with event: NSEvent) { pressed = link(at: pdf.convert(event.locationInWindow, from: nil)) }
+    override func mouseDragged(with _: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {
+        guard let link = pressed else { return }
+        pressed = nil
+        // The second click of a double-click asks for nothing new.
+        if event.clickCount == 1, self.link(at: pdf.convert(event.locationInWindow, from: nil)) === link { pdf.follow(link) }
+    }
+
+    // What PDFKit still tells by itself (VoiceOver).
     func pdfViewWillClick(onLink _: PDFView, with url: URL) { follow(url) }
     func pdfViewOpenPDF(_: PDFView, forRemoteGoToAction _: PDFActionRemoteGoTo) {}
     func pdfViewPerformPrint(_: PDFView) {}
@@ -189,6 +222,11 @@ final class CardPDFView: PDFView {
             if [.nextPage, .previousPage, .firstPage, .lastPage, .goBack, .goForward].contains(named.name) { super.perform(named) }
         default: break
         }
+    }
+
+    /// A link that was clicked (`PDFBody`).
+    func follow(_ link: PDFAnnotation) {
+        if let action = link.action { perform(action) } else if let url = link.url { onLink?(url) } else if let place = link.destination { go(to: place) }
     }
 
     // PDFKit's page views do not take the first click of a window that is not key. This view does, in their place.
