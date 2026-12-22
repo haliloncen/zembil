@@ -54,6 +54,7 @@ Se você selecionou texto, **Copiar** vem primeiro. Use as setas e <kbd>Return</
 
 - <kbd>↑</kbd> e <kbd>↓</kbd> percorrem a lista.
 - <kbd>Space</kbd> mostra ou oculta a pré-visualização do arquivo escolhido ao lado da lista.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> mostra o arquivo escolhido no Finder.
 - <kbd>Return</kbd> faz a ação principal: arquivos de código e de texto abrem no seu editor, imagens e PDFs no Pré-Visualização, links no seu navegador, e pastas e outros arquivos são mostrados no Finder.
 - <kbd>Esc</kbd> ou <kbd>⌘</kbd><kbd>Y</kbd> de novo fecha a lista. Digitar uma letra também fecha, e a letra vai para o programa.
 

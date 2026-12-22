@@ -41,7 +41,7 @@ Een agent is altijd in een van deze toestanden:
 
 Je ziet de toestand op drie plekken:
 
-- **Op het tabblad.** Staat de tabbladtitel op **Automatisch** (Instellingen → **Weergave**), dan heet het tabblad naar de agent, bijvoorbeeld "Claude Code · Fix login".
+- **Op het tabblad.** Staat de tabbladtitel op **Automatisch** (Instellingen → **Weergave**), dan zegt het tabblad waar de sessie over gaat, bijvoorbeeld "Fix the login form", naast het teken van de agent. Claude Code haalt dit onderwerp zelf uit je gesprek; geef je de sessie een naam met `/rename`, dan komt die ervoor in de plaats. Zolang er geen onderwerp is, staat er "Claude Code" op het tabblad.
 - **In de notch**, zolang het paneel verborgen is. Het eiland toont het teken van de agent en wat hij doet. Wijs het eiland aan om alle tabbladen te zien waar iets gebeurt. Meer in [De notch en de mascottes](/docs/notch/).
 - **In de menubalk.** Het menubalkonderdeel van Zembil neemt het teken over van het tabblad dat je het hardst nodig heeft. Klik erop om elk tabblad met zijn toestand ernaast te zien, zoals **bezig**, **wacht op jou** of **klaar**.
 

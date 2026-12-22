@@ -57,7 +57,7 @@ Sotto **Titolo della scheda** scegli come si chiama una scheda quando non le hai
 
 | Scelta | La scheda mostra |
 |---|---|
-| **Automatico** (predefinito) | Cosa ci gira, con il suo titolo o il suo comando, e la cartella quando non gira niente |
+| **Automatico** (predefinito) | L’argomento della sessione di un agente, o cos’altro ci gira, con il suo titolo o il suo comando; la cartella quando non gira niente |
 | **Cartella** | Il nome della cartella |
 | **Percorso** | Il percorso della cartella, accorciato da sinistra quando c’è poco spazio |
 | **Programma** | Il comando e la cartella, come `pnpm dev · web`; solo la cartella quando non gira niente |

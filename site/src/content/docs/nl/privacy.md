@@ -19,7 +19,7 @@ Opdrachten die je in Zembil uitvoert, draaien als deel van Zembil. Wil een opdra
 
 ## Wat er over het netwerk gaat
 
-Maar twee dingen, en het tweede alleen als je het aanzet.
+Maar drie dingen, en de laatste twee alleen als je erom vraagt.
 
 **Updates.** Eén keer per dag vraagt Zembil aan `zembil.halil.works` of er een nieuwere versie is. Het verzoek vertelt de server welke versie van Zembil je hebt; het optionele systeemprofiel dat de updater (Sparkle) kan meesturen, staat uit. Een nieuwe versie wordt gedownload van de releases van Zembil op GitHub, en Zembil controleert de handtekening voordat het hem uitpakt. Je kunt ervoor kiezen updates zelf te installeren: zie [Updates](/docs/updates/).
 
@@ -30,7 +30,9 @@ Maar twee dingen, en het tweede alleen als je het aanzet.
 
 Zembil vernieuwt nooit de login die Claude Code gebruikt; dat doet Claude Code zelf. Met Claude-accounts uit leest Zembil geen login en stuurt het niets naar Anthropic. Zie [Claude-accounts](/docs/claude-accounts/).
 
-Al het andere dat je in Zembil ziet, zoals de notch, het dashboard en de voorvertoningskaart, wordt op je Mac gemaakt.
+**Webpagina's in de voorvertoningskaart**, pas nadat je op **Laad** hebt geklikt. Een HTML-bestand dat je in de [voorvertoningskaart](/docs/preview-card/) opent, heeft uit zichzelf geen toegang tot internet. Verwijst het naar internet, dan zegt de kaart dat, en met **Laad** mag alleen deze pagina ophalen wat ze nodig heeft, tot je de kaart sluit.
+
+Al het andere dat je in Zembil ziet, zoals de notch, het dashboard en de rest van de voorvertoningskaart, wordt op je Mac gemaakt.
 
 ## Wat Zembil op je Mac leest
 

@@ -28,7 +28,7 @@ Los comandos que ejecutas en Zembil se ejecutan como parte de Zembil. Así que c
 
 ## Qué pasa por la red
 
-Solo dos cosas, y la segunda solo si la activas.
+Solo tres cosas, y las dos últimas solo si tú lo pides.
 
 **Actualizaciones.** Una vez al día, Zembil pregunta a `zembil.halil.works` si hay una versión más reciente. La petición indica al servidor qué versión de Zembil tienes; el perfil del sistema opcional que puede enviar el actualizador (Sparkle) está desactivado. Una versión nueva se descarga de las versiones de Zembil en GitHub, y Zembil comprueba su firma antes de descomprimirla. Puedes elegir instalar las actualizaciones tú: consulta [Actualizaciones](/es/docs/updates/).
 
@@ -39,7 +39,9 @@ Solo dos cosas, y la segunda solo si la activas.
 
 Zembil nunca renueva el inicio de sesión que está usando Claude Code; eso lo hace Claude Code. Con las cuentas de Claude desactivadas, Zembil no lee ningún inicio de sesión ni envía nada a Anthropic. Consulta [Cuentas de Claude](/es/docs/claude-accounts/).
 
-Todo lo demás que ves en Zembil, como la muesca, el panel de agentes y la tarjeta de vista previa, se genera en tu Mac.
+**Páginas web en la tarjeta de vista previa**, solo después de que hagas clic en **Cargar**. Un archivo HTML que abres en la [tarjeta de vista previa](/es/docs/preview-card/) no puede acceder a internet por su cuenta. Cuando remite a internet, la tarjeta lo dice, y **Cargar** permite que esa página, y solo esa, descargue lo que pida hasta que cierres la tarjeta.
+
+Todo lo demás que ves en Zembil, como la muesca, el panel de agentes y el resto de la tarjeta de vista previa, se genera en tu Mac.
 
 ## Qué lee Zembil en tu Mac
 

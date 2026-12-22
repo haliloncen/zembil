@@ -47,7 +47,7 @@ Một tác nhân luôn ở một trong các trạng thái sau:
 
 Bạn thấy trạng thái ở ba nơi:
 
-- **Trên tab.** Khi tiêu đề tab được đặt là **Tự động** (Cài đặt → **Giao diện**), tab được đặt tên theo tác nhân, ví dụ "Claude Code · Fix login".
+- **Trên tab.** Khi tiêu đề tab được đặt là **Tự động** (Cài đặt → **Giao diện**), tab cho biết phiên làm việc nói về điều gì, ví dụ "Fix the login form", bên cạnh ký hiệu của tác nhân. Claude Code tự rút ra chủ đề này từ cuộc trò chuyện của bạn; nếu bạn đặt tên cho phiên bằng `/rename`, tab sẽ hiện tên đó. Khi chưa có chủ đề, tab ghi "Claude Code".
 - **Ở tai thỏ**, khi bảng đang ẩn. Đảo hiện ký hiệu của tác nhân và việc nó đang làm. Trỏ vào đảo để xem mọi tab đang có việc. Xem thêm ở [Tai thỏ và các linh vật](/docs/notch/).
 - **Trên thanh menu.** Mục của Zembil trên thanh menu mang ký hiệu của tab cần bạn nhất. Bấm vào để xem từng tab với trạng thái bên cạnh, như **đang chạy**, **đang chờ bạn** hoặc **xong**.
 

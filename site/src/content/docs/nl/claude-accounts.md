@@ -40,10 +40,11 @@ Een wissel, met de hand of automatisch, gebeurt meteen, ook terwijl Claude antwo
 
 Wat een wissel doet, stap voor stap:
 
-1. Zembil neemt dezelfde vergrendelingen die Claude Code voor zijn login gebruikt, zodat de twee nooit tegelijk schrijven.
-2. Het bewaart de huidige login in de kopie van dat account in je sleutelhanger. Een login die bij geen bewaard account hoort, wordt ook bewaard, nooit weggegooid.
-3. Het zet de login van het gekozen account waar Claude Code hem bewaart, en verandert alleen de accountgegevens in `~/.claude.json`. Elke andere byte van dat bestand blijft zoals hij was.
-4. Het leest beide terug. Mislukt er iets, dan zet het de oude login terug.
+1. Zembil controleert eerst of het gekozen account nog kan inloggen, door de login bij Anthropic te vernieuwen. Weigert Anthropic die, dan verandert er niets en staat er **Log opnieuw in** bij het account.
+2. Het neemt dezelfde vergrendelingen die Claude Code voor zijn login gebruikt, zodat de twee nooit tegelijk schrijven.
+3. Het bewaart de huidige login in de kopie van dat account in je sleutelhanger. Een login die bij geen bewaard account hoort, wordt ook bewaard, nooit weggegooid.
+4. Het zet de login van het gekozen account waar Claude Code hem bewaart, en verandert alleen de accountgegevens in `~/.claude.json`. Elke andere byte van dat bestand blijft zoals hij was.
+5. Het leest beide terug. Mislukt er iets, dan zet het de oude login terug.
 
 Zembil vernieuwt nooit de login van het actieve account; dat doet Claude Code zelf, en twee programma's die dezelfde login vernieuwen, zouden elkaar in de weg zitten.
 
@@ -86,6 +87,15 @@ Goed om te weten:
 - **Een grens telt alleen voor de limieten die een account heeft.** Sommige accounts hebben geen 5-uurslimiet of geen weeklimiet; die tonen **Geen limiet van 5 uur** of **Geen weeklimiet** in plaats van een balk.
 - **Teruggaan volgt alleen op een automatische wissel, en alleen met Op prioriteit.** Wissel je met de hand, of log je zelf in Claude Code in op een ander account, dan laat Zembil je daar.
 - **Zit elk account aan zijn limiet**, dan blijft Zembil waar het is en meldt het dat in de notch, met hoe lang het duurt tot het eerste account weer ruimte heeft.
+
+### Als een account niet bruikbaar is
+
+Voor elke wissel controleert Zembil de login van het account bij Anthropic. Zo komt Claude Code bij automatisch wisselen nooit terecht op een login die niet meer werkt.
+
+- **De login van het account is verlopen:** Zembil gaat meteen door naar het volgende geschikte account en laat je dat weten: "Gewisseld naar Personal · Work moet opnieuw inloggen".
+- **De controle mislukt om een andere reden**, bijvoorbeeld omdat er geen verbinding is of de server het te druk heeft: Zembil probeert hetzelfde account na twee seconden nog een keer en gaat dan door naar het volgende. Later komt het op dat account terug, eerst na 30 seconden en uiteindelijk hooguit na 10 minuten.
+- **De login van het actieve account werkt niet meer:** Zembil verlaat ook dat account, zonder te wachten tot het een grens bereikt. Log je zelf uit met `/logout`, dan verandert Zembil niets.
+- **Geen enkel ander account is bruikbaar:** Zembil blijft waar het is en zegt **Geen ander account kon worden gebruikt**.
 
 ## Geschiedenis
 

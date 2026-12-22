@@ -52,7 +52,7 @@ Po lewej stronie każdej karty jest mały znak:
 
 Kropka po prawej oznacza, że program zadzwonił dzwonkiem albo wysłał powiadomienie, gdy nie patrzyłeś na kartę. Karta z podziałem ma obok tytułu mały znak okienek, a jej znaki mówią w imieniu najpilniejszego okienka: najpierw tego, które czeka na ciebie, potem tego, które zakończyło się błędem, a potem tego, które pracuje.
 
-Zatrzymaj wskaźnik nad kartą, aby zobaczyć cały tytuł, folder i działające w niej polecenie.
+Zatrzymaj wskaźnik nad kartą, aby zobaczyć cały tytuł, folder i działające w niej polecenie. Gdy w karcie działa agent, pierwszy wiersz podaje też jego nazwę.
 
 ## Zasoby
 

@@ -89,12 +89,14 @@ Zembil のキーは、パネルが降りていてキーボードを受け取っ�
 
 | キー | 動作 |
 |---|---|
-| <kbd>Space</kbd> または <kbd>Esc</kbd> | カードを閉じる |
+| <kbd>Space</kbd> または <kbd>Esc</kbd> | カードを閉じる（ビデオやオーディオでは、<kbd>Space</kbd> は再生と一時停止） |
+| <kbd>Space</kbd>、<kbd>←</kbd> <kbd>→</kbd>、<kbd>M</kbd> | ビデオやオーディオ：再生と一時停止、5 秒戻る／進む、消音 |
 | <kbd>↑</kbd> <kbd>↓</kbd>、<kbd>Page Up</kbd> <kbd>Page Down</kbd>、<kbd>Home</kbd> <kbd>End</kbd> | スクロール |
 | <kbd>⌘</kbd><kbd>F</kbd> | 検索 |
 | <kbd>⌥</kbd><kbd>Z</kbd> | 長い行を折り返す／折り返さない |
 | <kbd>⌘</kbd><kbd>C</kbd>、<kbd>⌘</kbd><kbd>A</kbd> | コピー、すべてを選択 |
 | <kbd>⌘</kbd><kbd>O</kbd> | ファイルをエディタで開く |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | ファイルを Finder に表示 |
 | <kbd>⌘</kbd><kbd>W</kbd> | カードを閉じる（ほかのものより先に） |
 | <kbd>⌘</kbd><kbd>S</kbd> | 編集中：保存 |
 | <kbd>⌘</kbd><kbd>Z</kbd>、<kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | 編集中：取り消す、やり直す |

@@ -45,7 +45,7 @@ Onder **Tabbladtitel** kies je hoe een tabblad heet als je het zelf geen naam he
 
 | Keuze | Het tabblad toont |
 |---|---|
-| **Automatisch** (standaard) | Wat erin draait, met de eigen titel of de opdracht, en de map als er niets draait |
+| **Automatisch** (standaard) | Waar de sessie van een agent over gaat, of wat er anders in draait, met de eigen titel of de opdracht; de map als er niets draait |
 | **Map** | De naam van de map |
 | **Pad** | Het pad van de map, van links ingekort als er weinig ruimte is |
 | **Programma** | De opdracht en de map, zoals `pnpm dev · web`; alleen de map als er niets draait |

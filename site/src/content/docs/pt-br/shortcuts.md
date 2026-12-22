@@ -89,12 +89,14 @@ Na prévia, depois que você clicou dentro dela:
 
 | Teclas | O que fazem |
 |---|---|
-| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fecha a prévia |
+| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fecha a prévia (num vídeo ou som, <kbd>Space</kbd> reproduz e pausa) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Num vídeo ou som: reproduzir e pausar, voltar ou avançar 5 segundos, tirar o som |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Rolam |
 | <kbd>⌘</kbd><kbd>F</kbd> | Buscar |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Quebrar as linhas longas ou não |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copiar, selecionar tudo |
 | <kbd>⌘</kbd><kbd>O</kbd> | Abre o arquivo no seu editor |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostra o arquivo no Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Fecha a prévia (antes de qualquer outra coisa) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Salvar, durante a edição |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Desfazer, refazer, durante a edição |

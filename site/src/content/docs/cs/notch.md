@@ -33,7 +33,7 @@ Když jsou zapnuté [účty Claude](/docs/claude-accounts/), řádek dole v sezn
 
 ## Bez výřezu
 
-Na displeji bez výřezu dá Zembil místo toho doprostřed řádku nabídek malou skleněnou **kapsli**. Ukazuje maskota, co běží (například „Claude Code“ nebo příkaz), složku, když je místo, a jak dlouho to běží nebo kolik procent je hotovo. Karty a seznam z ní vyrůstají stejně jako z výřezu.
+Na displeji bez výřezu dá Zembil místo toho doprostřed řádku nabídek malou skleněnou **kapsli**. Ukazuje maskota, co běží (například „Claude Code“ nebo příkaz), téma agenta nebo složku, když je místo, a jak dlouho to běží nebo kolik procent je hotovo. Karty a seznam z ní vyrůstají stejně jako z výřezu.
 
 ![Kapsle v řádku nabídek: netopýr, pnpm test běžící 42 minut ve složce web a točící se kroužek](/img/docs/capsules.webp "Kapsle na displeji bez výřezu")
 

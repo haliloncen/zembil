@@ -33,7 +33,7 @@ Quando as [contas do Claude](/docs/claude-accounts/) estão ativadas, uma linha 
 
 ## Sem entalhe
 
-Numa tela sem entalhe, o Zembil coloca uma pequena **cápsula** de vidro no meio da barra de menus. Ela mostra o mascote, o que está rodando (por exemplo "Claude Code" ou o comando), a pasta quando há espaço e há quanto tempo está rodando ou a porcentagem. Os cartões e a lista saem dela do mesmo jeito que saem do entalhe.
+Numa tela sem entalhe, o Zembil coloca uma pequena **cápsula** de vidro no meio da barra de menus. Ela mostra o mascote, o que está rodando (por exemplo "Claude Code" ou o comando), o assunto do agente ou a pasta, quando há espaço, e há quanto tempo está rodando ou a porcentagem. Os cartões e a lista saem dela do mesmo jeito que saem do entalhe.
 
 ![Uma cápsula na barra de menus: o morcego, pnpm test rodando na pasta web há 42 minutos e o anel girando](/img/docs/capsules.webp "A cápsula numa tela sem entalhe")
 

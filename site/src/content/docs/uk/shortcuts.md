@@ -100,12 +100,14 @@ smart.md (⌘ gestures), smartcard.md (card and ⌘Y list keys), zembilpanel.md 
 
 | Клавіші | Що вони роблять |
 |---|---|
-| <kbd>Space</kbd> або <kbd>Esc</kbd> | Закрити картку |
+| <kbd>Space</kbd> або <kbd>Esc</kbd> | Закрити картку (для відео й аудіо <kbd>Space</kbd> вмикає відтворення й паузу) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Для відео й аудіо: відтворення й пауза, перемотування на 5 секунд, вимкнення звуку |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Прокручування |
 | <kbd>⌘</kbd><kbd>F</kbd> | Пошук |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Переносити довгі рядки чи ні |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Копіювати, виділити все |
 | <kbd>⌘</kbd><kbd>O</kbd> | Відкрити файл у редакторі |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Показати файл у Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Закрити картку (насамперед) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Зберегти під час редагування |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Відмінити, повторити під час редагування |

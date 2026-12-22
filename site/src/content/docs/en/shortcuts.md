@@ -100,12 +100,14 @@ In the preview card, once you have clicked into it:
 
 | Keys | What they do |
 |---|---|
-| <kbd>Space</kbd> or <kbd>Esc</kbd> | Close the card |
+| <kbd>Space</kbd> or <kbd>Esc</kbd> | Close the card (with a video or a sound, <kbd>Space</kbd> plays and pauses) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | With a video or a sound: play and pause, move 5 seconds, mute |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Scroll |
 | <kbd>⌘</kbd><kbd>F</kbd> | Find |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Wrap long lines, or not |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copy, select all |
 | <kbd>⌘</kbd><kbd>O</kbd> | Open the file in your editor |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Show the file in Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Close the card (before anything else) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Save, while you edit |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Undo, redo, while you edit |

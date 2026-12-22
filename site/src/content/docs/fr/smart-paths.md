@@ -61,6 +61,7 @@ Si vous avez sélectionné du texte, **Copier** vient en premier. Utilisez les f
 
 - <kbd>↑</kbd> et <kbd>↓</kbd> parcourent la liste.
 - <kbd>Space</kbd> affiche ou masque un aperçu du fichier choisi à côté de la liste.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> affiche le fichier choisi dans le Finder.
 - <kbd>Return</kbd> fait l’action principale : les fichiers de code et de texte s’ouvrent dans votre éditeur, les images et les PDF dans Aperçu, les liens dans votre navigateur, et les dossiers et autres fichiers sont affichés dans le Finder.
 - <kbd>Esc</kbd> ou de nouveau <kbd>⌘</kbd><kbd>Y</kbd> ferme la liste. Taper une lettre la ferme aussi, et la lettre va au programme.
 

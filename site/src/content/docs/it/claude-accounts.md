@@ -57,10 +57,11 @@ Un cambio, manuale o automatico, avviene subito, anche mentre Claude sta rispond
 
 Cosa fa un cambio, passo per passo:
 
-1. Zembil prende gli stessi lock che Claude Code usa per il suo accesso, così i due non scrivono mai nello stesso momento.
-2. Salva l’accesso attuale nella copia di quell’account nel tuo portachiavi. Anche un accesso che non appartiene a nessun account salvato viene conservato, mai perso.
-3. Mette l’accesso dell’account scelto dove Claude Code lo tiene e cambia solo la voce dell’account in `~/.claude.json`. Ogni altro byte di quel file resta com’era.
-4. Rilegge entrambi. Se qualcosa non va, rimette l’accesso precedente.
+1. Zembil controlla prima che l’account scelto possa ancora accedere, rinnovando il suo accesso presso Anthropic. Se Anthropic lo rifiuta, non cambia nulla e l’account mostra **Accedi di nuovo**.
+2. Prende gli stessi lock che Claude Code usa per il suo accesso, così i due non scrivono mai nello stesso momento.
+3. Salva l’accesso attuale nella copia di quell’account nel tuo portachiavi. Anche un accesso che non appartiene a nessun account salvato viene conservato, mai perso.
+4. Mette l’accesso dell’account scelto dove Claude Code lo tiene e cambia solo la voce dell’account in `~/.claude.json`. Ogni altro byte di quel file resta com’era.
+5. Rilegge entrambi. Se qualcosa non va, rimette l’accesso precedente.
 
 Zembil non rinnova mai l’accesso dell’account attivo; lo fa Claude Code da solo, e due programmi che rinnovano lo stesso accesso si annullerebbero a vicenda.
 
@@ -103,6 +104,15 @@ Alcune cose utili da sapere:
 - **Una soglia conta solo per i limiti che un account ha.** Alcuni account non hanno il limite di 5 ore o quello settimanale; al posto di una barra mostrano **Nessun limite di 5 ore** o **Nessun limite settimanale**.
 - **Il ritorno segue solo un cambio automatico, e solo con Per priorità.** Dopo che hai cambiato a mano, o hai fatto tu l’accesso a un altro account in Claude Code, Zembil ti lascia lì.
 - **Quando tutti gli account sono al limite**, Zembil resta dov’è e lo dice nel notch, con il tempo che manca prima che il primo account abbia di nuovo margine.
+
+### Quando un account non si può usare
+
+Prima di cambiare, Zembil controlla l’accesso dell’account presso Anthropic, così il cambio automatico non porta mai Claude Code su un accesso che non funziona più.
+
+- **L’accesso dell’account è scaduto:** Zembil passa subito all’account successivo adatto e te lo dice: "Ora in uso: Personal · Work richiede di accedere di nuovo".
+- **Il controllo non riesce per un altro motivo**, come la mancanza di connessione o un server sovraccarico: Zembil riprova una volta con lo stesso account dopo due secondi, poi passa al successivo. A quell’account torna più tardi, all’inizio dopo 30 secondi e al massimo dopo 10 minuti.
+- **L’accesso dell’account in uso smette di funzionare:** Zembil lascia anche quell’account, senza aspettare che raggiunga una soglia. Se esci tu con `/logout`, Zembil non cambia nulla.
+- **Nessun altro account è utilizzabile:** Zembil resta dov’è e dice **Nessun altro account può essere usato**.
 
 ## Cronologia
 

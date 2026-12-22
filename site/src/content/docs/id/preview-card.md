@@ -32,10 +32,29 @@ Cara jalur ditemukan dan diperiksa, serta petunjuk yang kamu lihat saat mengarah
 | Markdown, CSV, dan TSV | **Tampilan** menampilkannya dalam bentuk jadi (CSV dan TSV sebagai tabel hingga 1.000 baris). **Sumber** menampilkan teksnya. |
 | File di atas 12 MB | 5.000 baris terakhir, atau 5.000 baris di sekitar baris yang disebut. Hanya baca. |
 | Gambar | Gambarnya, selebar kartu. |
-| PDF, audio, video, dan file lain | Pratinjau dari Lihat Cepat macOS. |
+| Video dan audio | Pemutar dengan tombol putar, waktu, bilah yang bisa diklik atau diseret, dan tombol bisukan. Tidak ada yang diputar sampai kamu menekan tombol putar. |
+| PDF | Halaman-halamannya, yang bisa kamu gulir, perbesar, dan pilih teksnya. Tautan web terbuka di browser. PDF yang terkunci meminta kata sandinya. |
+| Halaman web (HTML) | **Tampilan** menampilkan halamannya, lengkap dengan tombol, formulir, dan skrip yang berfungsi. **Sumber** menampilkan teksnya. |
+| Dokumen Office dan file lain | Pratinjau dari Lihat Cepat macOS. |
 | Folder | 12 entri terbaru dengan ukuran dan umurnya, lalu berapa banyak sisanya. File tersembunyi tidak ditampilkan. Klik dua kali sebuah entri untuk membukanya di kartu yang sama. |
 
 Kartu memakai tema dan font terminalmu.
+
+## Video dan audio
+
+Klik tombol putar atau gambarnya untuk memutar, dan klik lagi untuk menjeda. Setelah kartu memegang tombol, <kbd>Space</kbd> memutar dan menjeda, <kbd>←</kbd> dan <kbd>→</kbd> mundur dan maju 5 detik, dan <kbd>M</kbd> membisukan.
+
+Video tidak pernah diputar saat tidak terlihat. Saat kamu menyembunyikan panel, video dijeda, dan posisinya masih sama saat panel kembali. Menutup kartu menghentikannya, begitu juga pindah ke tab lain.
+
+Format yang tidak bisa diputar macOS, seperti WebM dan MKV, menampilkan pratinjau Lihat Cepat sebagai gantinya.
+
+## Halaman web
+
+File HTML dari disk-mu berfungsi di kartu seperti di browser: kamu bisa menekan tombolnya, mengisi formulirnya, dan memutar videonya. Jika perintah menyebut sebuah baris (`index.html:42`), kartu terbuka pada baris itu di **Sumber**.
+
+- **Tidak ada yang diambil dari internet dengan sendirinya.** Jika sebuah halaman merujuk ke internet, kartu bertuliskan **Halaman ini memuat konten dari internet** dan tidak memuat apa pun sampai kamu mengklik **Muat**. Halaman hanya bisa membaca file di foldernya sendiri.
+- **Tautan** ke alamat web terbuka di browser. Tautan ke file lain di disk-mu terbuka di kartu.
+- **Tombol keyboard**: klik di dalam halaman dan halaman itu menerima ketikanmu, jadi kamu bisa mengisi kolom-kolomnya. <kbd>Esc</kbd> menutup kartu.
 
 ## Ukuran, pelipatan baris, dan posisi
 
@@ -48,7 +67,7 @@ Kartu memakai tema dan font terminalmu.
 
 Kartu tidak mengambil tombol apa pun sampai kamu mengkliknya. Sampai saat itu, semua yang kamu ketik diteruskan ke program di terminal seperti sebelumnya, dan kepala kartu bertuliskan **Tombol ke terminal**. Jadi kartu tidak pernah mengambil tombol yang sedang ditunggu Claude Code atau shell-mu.
 
-Klik kartunya, dan kepalanya bertuliskan **Spasi · Esc menutup**. (Kartu yang sempit tidak punya ruang untuk tulisan ini.) Sekarang tombol-tombol menjadi milik kartu. Selama kamu tidak sedang mengedit, fungsinya begini:
+Klik kartunya, dan kepalanya bertuliskan **Spasi · Esc menutup**, atau **Spasi memutar · Esc menutup** untuk video atau audio. (Kartu yang sempit tidak punya ruang untuk tulisan ini.) Sekarang tombol-tombol menjadi milik kartu. Selama kamu tidak sedang mengedit, fungsinya begini:
 
 | Tombol | Fungsinya |
 |---|---|
@@ -57,7 +76,8 @@ Klik kartunya, dan kepalanya bertuliskan **Spasi · Esc menutup**. (Kartu yang s
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Menyalin, memilih semua |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lipat baris panjang atau tidak |
 | <kbd>⌘</kbd><kbd>O</kbd> | Membuka file di editormu |
-| <kbd>Space</kbd> atau <kbd>Esc</kbd> | Menutup kartu |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Menampilkan file di Finder |
+| <kbd>Space</kbd> atau <kbd>Esc</kbd> | Menutup kartu (untuk video atau audio, <kbd>Space</kbd> memutar dan menjeda) |
 | <kbd>Return</kbd> atau huruf | Menutup kartu dan meneruskan tombolnya ke program |
 | <kbd>⌘</kbd><kbd>W</kbd> | Menutup kartu (bukan tabnya) |
 
@@ -67,8 +87,11 @@ Tombol di kepala kartu tergantung pada filenya:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) membuka file di editormu, pada barisnya. Tombol ini tetap bernama begitu, tetapi yang dibuka adalah editor yang dipilih di **Editor untuk ⌘O** di Pengaturan → **Tautan pintar**.
 - **Buka di Pratinjau** untuk gambar dan PDF.
-- **Tampilkan di Finder** untuk folder, audio, video, dan file lain yang bukan teks.
+- **Buka di Browser** untuk halaman web.
+- **Tampilkan di Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) untuk setiap file dan folder: tombol dengan tulisan ini, atau tombol folder bulat di samping **✕**.
 - **✕** menutup kartu.
+
+Di kartu yang sempit, tombol-tombol menampilkan simbol, bukan tulisan. Arahkan penunjuk ke salah satunya untuk membaca fungsinya.
 
 ## Mengedit dan menyimpan
 
@@ -91,14 +114,16 @@ Agen sering menulis ke file yang sedang kamu lihat. Kartu ikut menyesuaikan:
 - **Kamu tetap menekan Simpan:** Zembil tidak menimpa file yang lebih baru. Kartu bertuliskan **Tidak disimpan: ada versi lebih baru di disk**. Muat ulang, lalu lakukan perubahanmu lagi.
 - **File dihapus atau dipindahkan:** kartu bertuliskan **File sudah tidak ada**.
 
+Halaman web, PDF, atau video yang berubah dimuat ulang dan tetap di posisi yang sama.
+
 File di atas 12 MB tidak diikuti. Buka kartunya lagi untuk melihat baris baru.
 
 ## Menutup kartu
 
-- Setelah kartu memegang tombol, tekan <kbd>Space</kbd>, <kbd>Esc</kbd>, atau <kbd>⌘</kbd><kbd>W</kbd>. (Sebelum kamu mengklik kartu, <kbd>⌘</kbd><kbd>W</kbd> menutup bagian seperti biasa.)
+- Setelah kartu memegang tombol, tekan <kbd>Esc</kbd> atau <kbd>⌘</kbd><kbd>W</kbd>. (Sebelum kamu mengklik kartu, <kbd>⌘</kbd><kbd>W</kbd> menutup bagian seperti biasa.)
 - Klik **✕**.
 - Klik di mana saja di terminal di luar kartu. Klik itu hanya menutup kartu; programnya tidak menerimanya.
 
 Jika ada perubahan yang belum disimpan, kartu bertanya dulu: **Perubahan belum disimpan**, dengan **Simpan**, **Buang**, dan **Batalkan**. <kbd>Return</kbd> menyimpan, <kbd>Esc</kbd> membatalkan. Zembil menanyakan hal yang sama sebelum kamu menutup bagian atau tab asal file itu, dan sebelum kamu keluar.
 
-Menyembunyikan panel mempertahankan kartu dan suntinganmu. Keduanya kembali saat panel turun.
+Menyembunyikan panel mempertahankan kartu dan suntinganmu. Keduanya kembali saat panel turun, dan video yang tadi diputar dalam keadaan dijeda.

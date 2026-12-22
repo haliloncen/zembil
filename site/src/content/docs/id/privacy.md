@@ -28,7 +28,7 @@ Perintah yang kamu jalankan di Zembil berjalan sebagai bagian dari Zembil. Jadi 
 
 ## Yang dikirim lewat jaringan
 
-Hanya dua hal, dan yang kedua hanya jika kamu menyalakannya.
+Hanya tiga hal, dan dua yang terakhir hanya jika kamu memintanya.
 
 **Pembaruan.** Sekali sehari Zembil bertanya kepada `zembil.halil.works` apakah ada versi yang lebih baru. Permintaan itu memberi tahu server versi Zembil yang kamu pakai; profil sistem opsional yang bisa dikirim pembaru (Sparkle) dimatikan. Versi baru diunduh dari rilis Zembil di GitHub, dan Zembil memeriksa tanda tangannya sebelum membongkarnya. Kamu bisa memilih untuk memasang pembaruan sendiri: lihat [Pembaruan](/id/docs/updates/).
 
@@ -39,7 +39,9 @@ Hanya dua hal, dan yang kedua hanya jika kamu menyalakannya.
 
 Zembil tidak pernah memperbarui login yang sedang dipakai Claude Code; Claude Code melakukannya sendiri. Dengan Akun Claude mati, Zembil tidak membaca login apa pun dan tidak mengirim apa pun ke Anthropic. Lihat [Akun Claude](/id/docs/claude-accounts/).
 
-Semua hal lain yang kamu lihat di Zembil, seperti notch, dasbor, dan kartu pratinjau, dibuat di Mac-mu.
+**Halaman web di kartu pratinjau**, hanya setelah kamu mengklik **Muat**. File HTML yang kamu buka di [kartu pratinjau](/id/docs/preview-card/) tidak bisa mengakses internet dengan sendirinya. Jika file itu merujuk ke internet, kartu memberitahumu, dan **Muat** mengizinkan halaman yang satu ini mengambil apa yang dimintanya sampai kamu menutup kartu.
+
+Semua hal lain yang kamu lihat di Zembil, seperti notch, dasbor, dan bagian lain dari kartu pratinjau, dibuat di Mac-mu.
 
 ## Yang dibaca Zembil di Mac-mu
 

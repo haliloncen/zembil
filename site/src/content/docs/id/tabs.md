@@ -64,7 +64,7 @@ Di sisi kiri setiap tab ada tanda kecil:
 
 Titik di sisi kanan berarti sebuah program membunyikan bel atau mengirim pemberitahuan saat kamu tidak sedang melihat tab itu. Tab yang berisi split menampilkan tanda bagian kecil di samping judulnya, dan tanda-tandanya mewakili bagian yang paling mendesak: yang menunggumu didahulukan, lalu yang gagal, lalu yang sedang bekerja.
 
-Arahkan penunjuk ke sebuah tab untuk melihat judul lengkapnya, foldernya, dan perintah yang berjalan di dalamnya.
+Arahkan penunjuk ke sebuah tab untuk melihat judul lengkapnya, foldernya, dan perintah yang berjalan di dalamnya. Jika ada agen yang berjalan di tab itu, baris pertamanya juga menyebut nama agennya.
 
 ## Sumber daya
 

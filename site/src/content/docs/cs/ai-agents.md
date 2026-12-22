@@ -41,7 +41,7 @@ Agent je vždy v jednom z těchto stavů:
 
 Stav vidíte na třech místech:
 
-- **Na panelu.** Když je název panelu nastavený na **Automaticky** (Nastavení → **Vzhled**), panel se jmenuje po agentovi, například „Claude Code · Fix login“.
+- **Na panelu.** Když je název panelu nastavený na **Automaticky** (Nastavení → **Vzhled**), panel vedle značky agenta ukazuje, čeho se relace týká, například „Fix the login form“. Toto téma najde Claude Code sám ve vaší konverzaci; když relaci pojmenujete příkazem `/rename`, bude tam místo něj váš název. Dokud žádné téma není, stojí na panelu „Claude Code“.
 - **Ve výřezu**, když je okno skryté. Ostrůvek ukazuje značku agenta a to, co dělá. Ukažte na ostrůvek a uvidíte všechny panely, ve kterých se něco děje. Více v části [Výřez a maskoti](/docs/notch/).
 - **V řádku nabídek.** Položka Zembilu v řádku nabídek převezme značku panelu, který vás potřebuje nejvíc. Klikněte na ni a uvidíte každý panel se stavem vedle něj, například **běží**, **čeká na vás** nebo **hotovo**.
 

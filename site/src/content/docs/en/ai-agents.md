@@ -47,7 +47,7 @@ An agent is always in one of these states:
 
 You see the state in three places:
 
-- **On the tab.** With the tab title set to **Automatic** (Settings → **Appearance**), the tab is named after the agent, for example "Claude Code · Fix login".
+- **On the tab.** With the tab title set to **Automatic** (Settings → **Appearance**), the tab says what the session is about, for example "Fix the login form", next to the agent's mark. Claude Code finds this topic itself in your conversation; a name you give the session with `/rename` takes its place. Until there is a topic, the tab says "Claude Code".
 - **In the notch**, while the panel is hidden. The island shows the agent's mark and what it is doing. Point at the island to see every tab that has something going on. More in [The notch and the mascots](/docs/notch/).
 - **In the menu bar.** Zembil's menu bar item takes the mark of the tab that needs you most. Click it to see each tab with its state beside it, such as **running**, **waiting for you** or **finished**.
 

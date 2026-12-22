@@ -52,7 +52,7 @@ Links in jedem Tab steht ein kleines Zeichen:
 
 Ein Punkt rechts bedeutet, dass ein Programm die Glocke geläutet oder eine Mitteilung geschickt hat, während du nicht auf den Tab geschaut hast. Ein geteilter Tab zeigt neben seinem Titel ein kleines Bereichszeichen, und seine Zeichen stehen für seinen dringendsten Bereich: Zuerst kommt einer, der auf dich wartet, dann einer, der fehlgeschlagen ist, dann einer, der arbeitet.
 
-Halte den Zeiger auf einen Tab, um seinen ganzen Titel, seinen Ordner und den darin laufenden Befehl zu sehen.
+Halte den Zeiger auf einen Tab, um seinen ganzen Titel, seinen Ordner und den darin laufenden Befehl zu sehen. Läuft im Tab ein Agent, nennt die erste Zeile auch den Agenten.
 
 ## Ressourcen
 

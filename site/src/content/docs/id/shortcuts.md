@@ -100,12 +100,14 @@ Di kartu pratinjau, setelah kamu mengkliknya:
 
 | Tombol | Fungsinya |
 |---|---|
-| <kbd>Space</kbd> atau <kbd>Esc</kbd> | Menutup kartu |
+| <kbd>Space</kbd> atau <kbd>Esc</kbd> | Menutup kartu (untuk video atau audio, <kbd>Space</kbd> memutar dan menjeda) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Untuk video atau audio: memutar dan menjeda, mundur atau maju 5 detik, membisukan |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Menggulir |
 | <kbd>⌘</kbd><kbd>F</kbd> | Mencari |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Lipat baris panjang atau tidak |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Menyalin, memilih semua |
 | <kbd>⌘</kbd><kbd>O</kbd> | Membuka file di editormu |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Menampilkan file di Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Menutup kartu (sebelum yang lain) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Menyimpan, saat mengedit |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Mengurungkan, mengulangi, saat mengedit |

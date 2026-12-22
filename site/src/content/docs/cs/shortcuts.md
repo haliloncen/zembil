@@ -89,12 +89,14 @@ Na kartě náhledu, jakmile do ní kliknete:
 
 | Klávesy | Co dělají |
 |---|---|
-| <kbd>Space</kbd> nebo <kbd>Esc</kbd> | Zavře kartu |
+| <kbd>Space</kbd> nebo <kbd>Esc</kbd> | Zavře kartu (u videa nebo zvuku <kbd>Space</kbd> přehrává a pozastavuje) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | U videa nebo zvuku: přehraje a pozastaví, posune o 5 sekund, ztlumí |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Posouvání |
 | <kbd>⌘</kbd><kbd>F</kbd> | Hledání |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Zalamovat dlouhé řádky, nebo ne |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopírovat, vybrat vše |
 | <kbd>⌘</kbd><kbd>O</kbd> | Otevře soubor v editoru |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Zobrazí soubor ve Finderu |
 | <kbd>⌘</kbd><kbd>W</kbd> | Zavře kartu (dřív než cokoli jiného) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Uložit, při úpravách |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Odvolat, zopakovat, při úpravách |

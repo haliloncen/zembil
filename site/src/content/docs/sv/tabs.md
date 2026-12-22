@@ -64,7 +64,7 @@ Till vänster på varje flik finns ett litet märke:
 
 En punkt till höger betyder att ett program ringde eller skickade en notis medan du inte tittade på fliken. En flik som innehåller en delning visar ett litet rutmärke bredvid titeln, och dess märken talar för den mest brådskande rutan: en som väntar på dig kommer först, sedan en som misslyckades, sedan en som arbetar.
 
-Vila pekaren på en flik för att se hela titeln, mappen och kommandot som körs i den.
+Vila pekaren på en flik för att se hela titeln, mappen och kommandot som körs i den. När en agent körs i fliken nämner den första raden även agenten.
 
 ## Resurser
 

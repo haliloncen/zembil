@@ -40,10 +40,11 @@ Ein Wechsel, ob von Hand oder automatisch, geschieht sofort, auch während Claud
 
 Was ein Wechsel Schritt für Schritt tut:
 
-1. Zembil nimmt dieselben Sperren, die Claude Code für seine Anmeldung nutzt, damit die beiden nie gleichzeitig schreiben.
-2. Es sichert die aktuelle Anmeldung in die Kopie dieses Accounts in deinem Schlüsselbund. Auch eine Anmeldung, die zu keinem gesicherten Account gehört, bleibt erhalten, sie geht nie verloren.
-3. Es legt die Anmeldung des gewählten Accounts dorthin, wo Claude Code sie aufbewahrt, und ändert in `~/.claude.json` nur den Account-Eintrag. Jedes andere Byte dieser Datei bleibt, wie es war.
-4. Es liest beides zurück. Schlägt etwas fehl, stellt es die alte Anmeldung wieder her.
+1. Zembil prüft zuerst, ob der gewählte Account sich noch anmelden kann, und erneuert dafür seine Anmeldung bei Anthropic. Lehnt Anthropic sie ab, ändert sich nichts, und beim Account steht **Erneut anmelden**.
+2. Es nimmt dieselben Sperren, die Claude Code für seine Anmeldung nutzt, damit die beiden nie gleichzeitig schreiben.
+3. Es sichert die aktuelle Anmeldung in die Kopie dieses Accounts in deinem Schlüsselbund. Auch eine Anmeldung, die zu keinem gesicherten Account gehört, bleibt erhalten, sie geht nie verloren.
+4. Es legt die Anmeldung des gewählten Accounts dorthin, wo Claude Code sie aufbewahrt, und ändert in `~/.claude.json` nur den Account-Eintrag. Jedes andere Byte dieser Datei bleibt, wie es war.
+5. Es liest beides zurück. Schlägt etwas fehl, stellt es die alte Anmeldung wieder her.
 
 Zembil erneuert nie die Anmeldung des aktiven Accounts; das macht Claude Code selbst, und zwei Programme, die dieselbe Anmeldung erneuern, würden sich gegenseitig aushebeln.
 
@@ -86,6 +87,15 @@ Ein paar Dinge, die du wissen solltest:
 - **Eine Grenze gilt nur für Limits, die ein Account hat.** Manche Accounts haben kein 5-Stunden- oder kein Wochenlimit; sie zeigen statt eines Balkens **Kein 5-Stunden-Limit** oder **Kein Wochenlimit**.
 - **Zurück geht es nur nach einem automatischen Wechsel und nur mit Nach Priorität.** Wechselst du von Hand oder meldest du dich in Claude Code selbst bei einem anderen Account an, lässt Zembil dich dort.
 - **Sind alle Accounts am Limit**, bleibt Zembil, wo es ist, und sagt das in der Notch, mit der Zeit, bis der erste Account wieder Reserve hat.
+
+### Wenn ein Account nicht nutzbar ist
+
+Vor jedem Wechsel prüft Zembil die Anmeldung des Accounts bei Anthropic. So landet Claude Code beim automatischen Wechseln nie bei einer Anmeldung, die nicht mehr funktioniert.
+
+- **Die Anmeldung des Accounts ist abgelaufen:** Zembil geht direkt zum nächsten passenden Account weiter und sagt dir das: „Zu Personal gewechselt · Work muss sich erneut anmelden“.
+- **Die Prüfung scheitert aus einem anderen Grund**, etwa weil die Verbindung fehlt oder der Server überlastet ist: Zembil versucht es nach zwei Sekunden noch einmal mit demselben Account und geht dann zum nächsten weiter. Später kommt es auf diesen Account zurück, zuerst nach 30 Sekunden, dann in längeren Abständen von höchstens 10 Minuten.
+- **Die Anmeldung des aktiven Accounts funktioniert nicht mehr:** Zembil verlässt auch diesen Account, ohne zu warten, bis er eine Grenze erreicht. Meldest du dich selbst mit `/logout` ab, ändert Zembil nichts.
+- **Kein anderer Account ist nutzbar:** Zembil bleibt, wo es ist, und sagt **Kein anderer Account konnte verwendet werden**.
 
 ## Verlauf
 

@@ -46,7 +46,7 @@ Panel aşağıdayken ada hiçbir şey göstermez: paneldeki sekmeler aynı haber
 
 ## Çentik yoksa
 
-Çentiği olmayan bir ekranda Zembil bunun yerine menü çubuğunun ortasına küçük bir cam **kapsül** koyar. Kapsül maskotu, çalışanı (örneğin "Claude Code" ya da komut), yer varsa klasörü ve ne zamandan beri çalıştığını ya da yüzdesini gösterir. Kartlar ve liste, çentikte olduğu gibi kapsülden büyüyerek açılır.
+Çentiği olmayan bir ekranda Zembil bunun yerine menü çubuğunun ortasına küçük bir cam **kapsül** koyar. Kapsül maskotu, çalışanı (örneğin "Claude Code" ya da komut), yer varsa ajanın konusunu veya klasörü ve ne zamandan beri çalıştığını ya da yüzdesini gösterir. Kartlar ve liste, çentikte olduğu gibi kapsülden büyüyerek açılır.
 
 ![Menü çubuğunda bir kapsül: yarasa, web klasöründe 42 dakikadır çalışan pnpm test ve dönen halka](/img/docs/capsules.webp "Çentiksiz bir ekranda kapsül")
 

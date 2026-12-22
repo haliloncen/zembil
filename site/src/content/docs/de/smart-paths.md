@@ -54,6 +54,7 @@ Hast du Text ausgewählt, steht **Kopieren** ganz oben. Wähle mit den Pfeilen u
 
 - <kbd>↑</kbd> und <kbd>↓</kbd> bewegen dich durch die Liste.
 - <kbd>Space</kbd> blendet neben der Liste eine Vorschau der gewählten Datei ein oder aus.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> zeigt die gewählte Datei im Finder.
 - <kbd>Return</kbd> tut das Naheliegende: Code- und Textdateien öffnen sich in deinem Editor, Bilder und PDFs in Vorschau, Links in deinem Browser, Ordner und andere Dateien werden im Finder gezeigt.
 - <kbd>Esc</kbd> oder noch einmal <kbd>⌘</kbd><kbd>Y</kbd> schließt die Liste. Auch ein getippter Buchstabe schließt sie, und der Buchstabe geht an das Programm.
 

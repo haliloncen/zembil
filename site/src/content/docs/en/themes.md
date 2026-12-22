@@ -57,7 +57,7 @@ Under **Tab title** you choose what a tab is called when you have not named it y
 
 | Choice | The tab shows |
 |---|---|
-| **Automatic** (default) | What runs in it, by its own title or its command, and the folder when nothing runs |
+| **Automatic** (default) | What an agent's session is about, or what else runs in it, by its own title or its command; the folder when nothing runs |
 | **Folder** | The folder's name |
 | **Path** | The folder's path, shortened from the left when there is little room |
 | **Program** | The command and the folder, such as `pnpm dev · web`; the folder alone when nothing runs |

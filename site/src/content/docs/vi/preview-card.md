@@ -32,10 +32,29 @@ Cách đường dẫn được tìm và kiểm tra, và các gợi ý bạn th�
 | Markdown, CSV và TSV | **Xem** hiển thị bản đã dựng (CSV và TSV dưới dạng bảng tối đa 1.000 dòng). **Nguồn** hiển thị văn bản gốc. |
 | Tệp trên 12 MB | 5.000 dòng cuối, hoặc 5.000 dòng quanh dòng được nêu. Chỉ đọc. |
 | Ảnh | Bức ảnh, theo chiều rộng của thẻ. |
-| PDF, âm thanh, video và các tệp khác | Bản xem trước từ Xem nhanh của macOS. |
+| Video và âm thanh | Trình phát có nút phát, thời gian, thanh tiến trình để bấm hoặc kéo, và nút tắt tiếng. Không có gì được phát cho đến khi bạn nhấn nút phát. |
+| PDF | Các trang, để bạn cuộn, thu phóng và chọn chữ. Liên kết web mở trong trình duyệt. PDF bị khóa sẽ hỏi mật khẩu. |
+| Trang web (HTML) | **Xem** hiển thị trang, với các nút, biểu mẫu và script đều hoạt động. **Nguồn** hiển thị văn bản gốc. |
+| Tài liệu Office và các tệp khác | Bản xem trước từ Xem nhanh của macOS. |
 | Thư mục | 12 mục mới nhất kèm kích thước và tuổi của chúng, rồi đến số mục còn lại. Tệp ẩn được bỏ qua. Bấm hai lần vào một mục để mở nó trong cùng thẻ. |
 
 Thẻ dùng chủ đề và phông chữ của terminal.
+
+## Video và âm thanh
+
+Bấm nút phát hoặc bấm vào hình để phát, bấm lần nữa để tạm dừng. Khi thẻ đã nhận phím, <kbd>Space</kbd> phát và tạm dừng, <kbd>←</kbd> và <kbd>→</kbd> lùi và tiến 5 giây, còn <kbd>M</kbd> tắt tiếng.
+
+Video không bao giờ phát khi bạn không nhìn thấy nó. Khi bạn ẩn bảng, video tạm dừng, và vẫn ở đúng chỗ đó khi bảng trở lại. Đóng thẻ thì video dừng hẳn, chuyển sang tab khác cũng vậy.
+
+Các định dạng macOS không phát được, như WebM và MKV, sẽ hiện bản xem trước của Xem nhanh.
+
+## Trang web
+
+Một tệp HTML trên ổ đĩa của bạn hoạt động trong thẻ như trong trình duyệt: bạn có thể bấm các nút, điền biểu mẫu và phát video trong trang. Khi lệnh có nêu dòng (`index.html:42`), thẻ mở tại dòng đó trong **Nguồn**.
+
+- **Không tự tải gì từ internet.** Khi một trang có tham chiếu đến internet, thẻ ghi **Trang này tải nội dung từ internet** và không tải gì cho đến khi bạn bấm **Tải**. Trang chỉ đọc được các tệp trong thư mục của chính nó.
+- **Liên kết** đến địa chỉ web mở trong trình duyệt. Liên kết đến một tệp khác trên ổ đĩa của bạn mở trong thẻ.
+- **Phím**: bấm vào trang thì trang nhận phím, nên bạn gõ được vào các ô của nó. <kbd>Esc</kbd> đóng thẻ.
 
 ## Kích thước, ngắt dòng và vị trí
 
@@ -48,7 +67,7 @@ Thẻ dùng chủ đề và phông chữ của terminal.
 
 Thẻ không nhận phím nào cho đến khi bạn bấm vào nó. Trước đó, mọi thứ bạn gõ đi đến chương trình trong terminal như trước, và phần đầu thẻ ghi **Phím vào terminal**. Vì vậy thẻ không bao giờ lấy mất phím mà Claude Code hay shell của bạn đang chờ.
 
-Bấm vào thẻ và phần đầu của nó ghi **Phím cách · Esc để đóng**. (Thẻ hẹp không đủ chỗ cho những chữ này.) Giờ phím thuộc về thẻ. Khi bạn không sửa, chúng làm như sau:
+Bấm vào thẻ và phần đầu của nó ghi **Phím cách · Esc để đóng**, hoặc **Phím cách để phát · Esc để đóng** với video hay âm thanh. (Thẻ hẹp không đủ chỗ cho những chữ này.) Giờ phím thuộc về thẻ. Khi bạn không sửa, chúng làm như sau:
 
 | Phím | Tác dụng |
 |---|---|
@@ -57,7 +76,8 @@ Bấm vào thẻ và phần đầu của nó ghi **Phím cách · Esc để đó
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Sao chép, chọn tất cả |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Ngắt dòng dài hoặc không |
 | <kbd>⌘</kbd><kbd>O</kbd> | Mở tệp trong trình sửa của bạn |
-| <kbd>Space</kbd> hoặc <kbd>Esc</kbd> | Đóng thẻ |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Hiển thị tệp trong Finder |
+| <kbd>Space</kbd> hoặc <kbd>Esc</kbd> | Đóng thẻ (với video hay âm thanh, <kbd>Space</kbd> phát và tạm dừng) |
 | <kbd>Return</kbd> hoặc một chữ cái | Đóng thẻ và gửi phím đó tiếp đến chương trình |
 | <kbd>⌘</kbd><kbd>W</kbd> | Đóng thẻ (không đóng tab) |
 
@@ -67,8 +87,11 @@ Các nút ở phần đầu thẻ tùy thuộc vào tệp:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) mở tệp trong trình sửa của bạn, tại đúng dòng. Nút giữ tên này, nhưng nó mở trình sửa được chọn ở **Trình sửa cho ⌘O** trong Cài đặt → **Liên kết thông minh**.
 - **Mở trong Xem trước** cho ảnh và PDF.
-- **Hiển thị trong Finder** cho thư mục, âm thanh, video và các tệp khác không phải văn bản.
+- **Mở trong trình duyệt** cho trang web.
+- **Hiển thị trong Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) cho mọi tệp và thư mục: một nút ghi những chữ này, hoặc nút tròn hình thư mục cạnh **✕**.
 - **✕** đóng thẻ.
+
+Trên thẻ hẹp, các nút hiện biểu tượng thay cho chữ. Đặt con trỏ lên một nút để xem nó làm gì.
 
 ## Sửa và lưu
 
@@ -91,14 +114,16 @@ Tác nhân thường ghi vào chính tệp bạn đang xem. Thẻ theo kịp:
 - **Bạn vẫn nhấn Lưu:** Zembil không ghi đè lên tệp mới hơn. Thẻ ghi **Chưa lưu: trên ổ đĩa có phiên bản mới hơn**. Hãy tải lại, rồi sửa lại.
 - **Tệp đã bị xóa hoặc di chuyển:** thẻ ghi **Tệp không còn nữa**.
 
+Trang web, PDF hoặc video đã thay đổi sẽ được tải lại và giữ nguyên vị trí đang xem.
+
 Tệp trên 12 MB không được theo dõi. Mở lại thẻ để xem các dòng mới.
 
 ## Đóng thẻ
 
-- Khi thẻ đã nhận phím, nhấn <kbd>Space</kbd>, <kbd>Esc</kbd> hoặc <kbd>⌘</kbd><kbd>W</kbd>. (Trước khi bạn bấm vào thẻ, <kbd>⌘</kbd><kbd>W</kbd> đóng khung như thường.)
+- Khi thẻ đã nhận phím, nhấn <kbd>Esc</kbd> hoặc <kbd>⌘</kbd><kbd>W</kbd>. (Trước khi bạn bấm vào thẻ, <kbd>⌘</kbd><kbd>W</kbd> đóng khung như thường.)
 - Bấm **✕**.
 - Bấm vào bất cứ đâu trong terminal bên ngoài thẻ. Cú bấm đó chỉ đóng thẻ; chương trình không nhận được nó.
 
 Nếu bạn có thay đổi chưa lưu, thẻ hỏi trước: **Thay đổi chưa lưu**, với **Lưu**, **Bỏ thay đổi** và **Hủy**. <kbd>Return</kbd> lưu, <kbd>Esc</kbd> hủy. Zembil cũng hỏi như vậy trước khi bạn đóng khung hoặc tab chứa tệp đó, và trước khi bạn thoát.
 
-Ẩn bảng vẫn giữ thẻ và các chỉnh sửa của bạn. Chúng trở lại khi bảng thả xuống.
+Ẩn bảng vẫn giữ thẻ và các chỉnh sửa của bạn. Chúng trở lại khi bảng thả xuống, còn video đang phát trước đó thì ở trạng thái tạm dừng.

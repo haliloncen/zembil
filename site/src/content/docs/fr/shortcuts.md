@@ -100,12 +100,14 @@ Dans l’aperçu, une fois que vous avez cliqué dedans :
 
 | Touches | Effet |
 |---|---|
-| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fermer l’aperçu |
+| <kbd>Space</kbd> ou <kbd>Esc</kbd> | Fermer l’aperçu (pour une vidéo ou un son, <kbd>Space</kbd> lance la lecture ou la met en pause) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Pour une vidéo ou un son : lecture et pause, reculer ou avancer de 5 secondes, couper le son |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Faire défiler |
 | <kbd>⌘</kbd><kbd>F</kbd> | Rechercher |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Activer ou désactiver le retour à la ligne |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copier, tout sélectionner |
 | <kbd>⌘</kbd><kbd>O</kbd> | Ouvrir le fichier dans votre éditeur |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Afficher le fichier dans le Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Fermer l’aperçu (avant toute autre chose) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Enregistrer, pendant la modification |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Annuler, rétablir, pendant la modification |

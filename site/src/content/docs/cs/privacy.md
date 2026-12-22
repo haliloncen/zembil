@@ -19,7 +19,7 @@ Příkazy, které v Zembilu spustíte, běží jako součást Zembilu. Když ted
 
 ## Co jde přes síť
 
-Jen dvě věci, a ta druhá jen tehdy, když ji zapnete.
+Jen tři věci, a ty poslední dvě jen tehdy, když si je sami vyžádáte.
 
 **Aktualizace.** Jednou denně se Zembil zeptá `zembil.halil.works`, jestli je k dispozici novější verze. Požadavek sdělí serveru, jakou verzi Zembilu máte; volitelný profil systému, který může aktualizační systém (Sparkle) posílat, je vypnutý. Nová verze se stahuje z vydání Zembilu na GitHubu a Zembil před rozbalením ověří její podpis. Můžete si zvolit, že aktualizace budete instalovat sami: viz [Aktualizace](/docs/updates/).
 
@@ -30,7 +30,9 @@ Jen dvě věci, a ta druhá jen tehdy, když ji zapnete.
 
 Zembil nikdy neobnovuje přihlášení, které používá Claude Code; to dělá Claude Code sám. Když jsou účty Claude vypnuté, Zembil nečte žádné přihlášení a Anthropicu nic neposílá. Viz [Účty Claude](/docs/claude-accounts/).
 
-Vše ostatní, co v Zembilu vidíte, například výřez, přehled agentů nebo kartu náhledu, vzniká na vašem Macu.
+**Webové stránky na kartě náhledu**, až když kliknete na **Načíst**. Soubor HTML, který otevřete na [kartě náhledu](/docs/preview-card/), se sám k internetu nedostane. Když na internet odkazuje, karta to řekne a **Načíst** dovolí této jedné stránce stahovat, co potřebuje, dokud kartu nezavřete.
+
+Vše ostatní, co v Zembilu vidíte, například výřez, přehled agentů nebo zbytek karty náhledu, vzniká na vašem Macu.
 
 ## Co Zembil na vašem Macu čte
 

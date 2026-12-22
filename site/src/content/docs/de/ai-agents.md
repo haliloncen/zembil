@@ -41,7 +41,7 @@ Ein Agent ist immer in einem dieser Zustände:
 
 Den Zustand siehst du an drei Stellen:
 
-- **Auf dem Tab.** Ist der Tabtitel auf **Automatisch** gestellt (Einstellungen → **Darstellung**), heißt der Tab nach dem Agenten, etwa „Claude Code · Fix login“.
+- **Auf dem Tab.** Ist der Tabtitel auf **Automatisch** gestellt (Einstellungen → **Darstellung**), sagt der Tab, worum es in der Sitzung geht, etwa „Fix the login form“, neben dem Zeichen des Agenten. Claude Code findet dieses Thema selbst in deiner Unterhaltung; gibst du der Sitzung mit `/rename` einen Namen, steht der stattdessen da. Solange es noch kein Thema gibt, steht auf dem Tab „Claude Code“.
 - **In der Notch**, solange das Panel ausgeblendet ist. Die Insel zeigt das Zeichen des Agenten und was er tut. Zeig auf die Insel, um jeden Tab zu sehen, in dem etwas los ist. Mehr unter [Die Notch und die Maskottchen](/docs/notch/).
 - **In der Menüleiste.** Das Menüleistensymbol von Zembil übernimmt das Zeichen des Tabs, der dich am dringendsten braucht. Klick darauf, um jeden Tab mit seinem Zustand daneben zu sehen, etwa **läuft**, **wartet auf dich** oder **fertig**.
 

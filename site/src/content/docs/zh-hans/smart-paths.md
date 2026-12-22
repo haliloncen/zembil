@@ -54,6 +54,7 @@ Zembil 认识 Visual Studio Code、Cursor、Zed、Sublime Text、Nova、BBEdit�
 
 - <kbd>↑</kbd> 和 <kbd>↓</kbd> 在列表中移动。
 - <kbd>Space</kbd> 在列表旁边显示或隐藏所选文件的预览。
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> 在访达中显示所选文件。
 - <kbd>Return</kbd> 执行它的主要操作：代码和文本文件在编辑器中打开，图片和 PDF 在“预览”中打开，链接在浏览器中打开，文件夹和其他文件则在访达中显示。
 - <kbd>Esc</kbd> 或再按一次 <kbd>⌘</kbd><kbd>Y</kbd> 关闭列表。输入一个字母也会关闭它，这个字母会传给程序。
 

@@ -57,10 +57,11 @@ Việc chuyển, thủ công hay tự động, diễn ra ngay, kể cả khi Cla
 
 Việc chuyển làm gì, từng bước:
 
-1. Zembil lấy cùng các khóa mà Claude Code dùng cho thông tin đăng nhập, để hai bên không bao giờ ghi cùng lúc.
-2. Nó lưu thông tin đăng nhập hiện tại vào bản sao của tài khoản đó trong chuỗi khóa. Thông tin đăng nhập không thuộc tài khoản đã lưu nào cũng được giữ lại, không bao giờ bị mất.
-3. Nó đặt thông tin đăng nhập của tài khoản đã chọn vào chỗ Claude Code lưu, và chỉ đổi mục tài khoản trong `~/.claude.json`. Mọi byte khác của tệp đó giữ nguyên.
-4. Nó đọc lại cả hai. Nếu có gì thất bại, nó đặt lại thông tin đăng nhập cũ.
+1. Trước tiên, Zembil kiểm tra xem tài khoản đã chọn còn đăng nhập được không, bằng cách làm mới thông tin đăng nhập của nó với Anthropic. Nếu Anthropic từ chối, không có gì thay đổi và tài khoản hiện **Đăng nhập lại**.
+2. Nó lấy cùng các khóa mà Claude Code dùng cho thông tin đăng nhập, để hai bên không bao giờ ghi cùng lúc.
+3. Nó lưu thông tin đăng nhập hiện tại vào bản sao của tài khoản đó trong chuỗi khóa. Thông tin đăng nhập không thuộc tài khoản đã lưu nào cũng được giữ lại, không bao giờ bị mất.
+4. Nó đặt thông tin đăng nhập của tài khoản đã chọn vào chỗ Claude Code lưu, và chỉ đổi mục tài khoản trong `~/.claude.json`. Mọi byte khác của tệp đó giữ nguyên.
+5. Nó đọc lại cả hai. Nếu có gì thất bại, nó đặt lại thông tin đăng nhập cũ.
 
 Zembil không bao giờ làm mới thông tin đăng nhập của tài khoản đang dùng; Claude Code tự làm việc đó, và hai chương trình cùng làm mới một thông tin đăng nhập sẽ triệt tiêu lẫn nhau.
 
@@ -103,6 +104,15 @@ Vài điều đáng biết:
 - **Ngưỡng chỉ áp dụng cho các giới hạn mà tài khoản có.** Một số tài khoản không có giới hạn 5 giờ hoặc giới hạn tuần; chúng hiện **Không có giới hạn 5 giờ** hoặc **Không có giới hạn tuần** thay cho thanh mức dùng.
 - **Việc quay về chỉ theo sau một lần tự chuyển, và chỉ khi chọn Theo ưu tiên.** Sau khi bạn chuyển thủ công, hoặc tự đăng nhập tài khoản khác trong Claude Code, Zembil để bạn ở đó.
 - **Khi mọi tài khoản đều chạm giới hạn**, Zembil giữ nguyên và báo ở tai thỏ, kèm thời gian còn lại đến khi tài khoản đầu tiên dùng lại được.
+
+### Khi một tài khoản không dùng được
+
+Trước khi chuyển, Zembil kiểm tra thông tin đăng nhập của tài khoản với Anthropic, nên tính năng tự động chuyển không bao giờ đưa Claude Code sang một thông tin đăng nhập không còn hiệu lực.
+
+- **Thông tin đăng nhập của tài khoản đã hết hạn:** Zembil chuyển luôn sang tài khoản phù hợp kế tiếp và báo cho bạn: "Đã chuyển sang Personal · Work cần đăng nhập lại".
+- **Việc kiểm tra thất bại vì lý do khác**, như mất kết nối hoặc máy chủ đang bận: Zembil thử lại chính tài khoản đó một lần nữa sau hai giây, rồi sang tài khoản kế tiếp. Nó sẽ quay lại thử tài khoản đó sau, lúc đầu là sau 30 giây và lâu nhất là 10 phút.
+- **Thông tin đăng nhập của tài khoản đang dùng không còn hiệu lực:** Zembil cũng rời tài khoản đó, không đợi đến khi chạm ngưỡng. Nếu bạn tự đăng xuất bằng `/logout`, Zembil không thay đổi gì.
+- **Không còn tài khoản nào khác dùng được:** Zembil giữ nguyên và báo **Không dùng được tài khoản nào khác**.
 
 ## Lịch sử
 

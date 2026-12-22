@@ -61,6 +61,7 @@ Nếu bạn đã chọn một đoạn chữ, **Sao chép** đứng đầu. Dùng
 
 - <kbd>↑</kbd> và <kbd>↓</kbd> di chuyển trong danh sách.
 - <kbd>Space</kbd> hiện hoặc ẩn bản xem trước của tệp đang chọn cạnh danh sách.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> hiển thị tệp đang chọn trong Finder.
 - <kbd>Return</kbd> làm việc chính cho mục đó: tệp mã và tệp văn bản mở trong trình sửa, ảnh và PDF trong Xem trước, liên kết trong trình duyệt, còn thư mục và các tệp khác được hiển thị trong Finder.
 - <kbd>Esc</kbd> hoặc nhấn lại <kbd>⌘</kbd><kbd>Y</kbd> sẽ đóng danh sách. Gõ một chữ cái cũng đóng nó, và chữ cái đó đi đến chương trình.
 
