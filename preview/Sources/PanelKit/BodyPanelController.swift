@@ -314,7 +314,7 @@ public final class BodyPanelController: NSObject {
         relayout(on: panel.isVisible ? currentScreenOrPointer() : targetScreen())
     }
 
-    /// macOS tells of a Dock that moves, grows or hides as of a changed display (`screensChanged`; tried on macOS 26), but
+    /// macOS tells of a Dock that moves, grows or hides as of a changed display (`screensChanged`; tried on macOS 27.3), but
     /// does not promise it: a look also when the user comes back to the panel and when the space changes.
     @objc private func lookAtDock() {
         guard panel.isVisible, wantShown, pull == nil, let old = geometry, let screen = currentScreenOrPointer() else { return }
@@ -326,7 +326,7 @@ public final class BodyPanelController: NSObject {
     }
 
     /// On the way into a full-screen app the Dock's window is back for a tenth of a second just when the word comes
-    /// (macOS 26), so there is a second look when that is over.
+    /// (macOS 27.3), so there is a second look when that is over.
     @objc private func spaceChanged() {
         lookAtDock()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.lookAtDock() }
