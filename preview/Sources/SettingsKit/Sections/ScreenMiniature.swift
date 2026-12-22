@@ -36,7 +36,7 @@ struct ScreenMiniature: View {
 
     private var size: CGSize { Self.size(for: screen, limit: limit) }
     private var scale: CGFloat { size.width / screen.size.width }
-    private var placement: PanelPlacement { PanelPlacement(screen: screen.size, menuBar: screen.menuBarHeight) }
+    private var placement: PanelPlacement { PanelPlacement(screen) }
     private static let margin: CGFloat = 8
 
     var body: some View {
@@ -49,6 +49,7 @@ struct ScreenMiniature: View {
                 .offset(x: -5, y: -5)
                 .shadow(color: .black.opacity(0.35), radius: 10, y: 5)
             desktop.frame(width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
+            MiniDock(room: screen.dock, scale: scale, dark: look.dark).frame(width: size.width, height: size.height)
             if let landing {
                 let target = placement.frame(landing, model.sizes[landing] ?? SettingsModel.defaultSizes[landing]!)
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -205,7 +206,7 @@ struct ScreenMiniature: View {
         let shown = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
         start = toScreen(press.point)
         if press.clicks == 2 {
-            // Back to the position's own size.
+            // Back to the position's own size, in the middle.
             withAnimation(look.settle) { model.size = SettingsModel.defaultSizes[model.position]! }
             return
         }
@@ -217,8 +218,9 @@ struct ScreenMiniature: View {
         let point = toScreen(press.point)
         switch grip {
         case let .edge(edge):
-            let next = placement.resized(model.position, from: model.size, edge: edge, to: point)
+            let next = placement.resized(model.position, from: model.size, edge: edge, to: point, bothSides: press.modifiers.contains(.option))
             guard next != model.size else { return }
+            if next.place == PanelSize.centred, model.size.place != PanelSize.centred { Haptics.level() }
             for (old, new) in [(model.width, next.width), (model.height, next.height)] where old != new && (new == 100 || new == 50) { Haptics.snap() }
             withAnimation(look.follow) { model.drag { $0.size = next } }
         case .body:

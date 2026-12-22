@@ -79,18 +79,20 @@ public enum SettingsAgentsTab: String, CaseIterable, Sendable {
     }
 }
 
-/// Panel size in percent of the usable area.
+/// Panel size in percent of the usable area, and where the panel stands from side to side (`PanelSize.place`).
 public struct SettingsSize: Equatable, Codable, Sendable {
     public var width: Double
     public var height: Double
+    public var place: Double
 
-    public init(width: Double, height: Double) {
+    public init(width: Double, height: Double, place: Double = PanelSize.centred) {
         self.width = width
         self.height = height
+        self.place = place
     }
 
     var clamped: SettingsSize {
-        SettingsSize(width: SettingsLimits.size.clamp(width), height: SettingsLimits.size.clamp(height))
+        SettingsSize(width: SettingsLimits.size.clamp(width), height: SettingsLimits.size.clamp(height), place: SettingsLimits.place.clamp(place))
     }
 }
 
@@ -100,6 +102,7 @@ public enum SettingsLimits {
     public static let lineHeight: ClosedRange<Double> = 1.1 ... 1.8
     public static let opacity: ClosedRange<Double> = 0.5 ... 1
     public static let size: ClosedRange<Double> = 28 ... 100
+    public static let place: ClosedRange<Double> = 0 ... 100
     public static let cornerRadius: ClosedRange<Double> = 14 ... 34
     public static let minimumSeconds: ClosedRange<Double> = 0 ... 60
     public static let cardSeconds: ClosedRange<Double> = 0 ... 15

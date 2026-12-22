@@ -42,15 +42,18 @@ public struct SettingsScreen: Equatable, Sendable {
     public var menuBarHeight: CGFloat
     /// nil: a display without a notch.
     public var notchSize: CGSize?
+    /// What a visible Dock takes.
+    public var dock: DockRoom
 
-    public init(size: CGSize, menuBarHeight: CGFloat, notchSize: CGSize?) {
+    public init(size: CGSize, menuBarHeight: CGFloat, notchSize: CGSize?, dock: DockRoom = .none) {
         self.size = size
         self.menuBarHeight = menuBarHeight
         self.notchSize = notchSize
+        self.dock = dock
     }
 
     @MainActor public init(_ geometry: ScreenGeometry) {
-        self.init(size: geometry.frame.size, menuBarHeight: geometry.menuBarHeight, notchSize: geometry.notchRect?.size)
+        self.init(size: geometry.frame.size, menuBarHeight: geometry.menuBarHeight, notchSize: geometry.notchRect?.size, dock: geometry.dock)
     }
 }
 

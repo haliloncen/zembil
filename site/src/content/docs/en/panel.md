@@ -32,7 +32,7 @@ Sizes are kept as a share of the screen, so the same setting fits a laptop scree
 
 ## Top, Center or Full
 
-The panel has three positions. Each one remembers its own size.
+The panel has three positions. Each one remembers its own size and place.
 
 | Position | Where it sits | Size at first |
 |---|---|---|
@@ -48,10 +48,10 @@ You can also choose the position in Settings → **Panel**.
 
 Point at the left or right edge, the bottom edge, or a bottom corner. A small drop of glass shows where you can grab. Drag it.
 
-- Both sides move together, so the panel stays in the middle. In **Center**, the top and the bottom move together too.
+- The side you drag moves and the other stays where it is, so the panel can stand at the left or the right of the screen. In the middle of the screen it catches, which makes it easy to center. Hold <kbd>⌥</kbd> to move both sides at once. In **Center**, the top and the bottom always move together.
 - The height moves in whole rows of text, so no row is cut in half.
 - While you drag, a readout shows how many columns and rows fit.
-- The smallest panel is 28% of the screen in each direction, and never fewer than 40 columns × 6 rows. The largest is the whole screen below the menu bar.
+- The smallest panel is 28% of the screen in each direction, and never fewer than 40 columns × 6 rows. The largest is the whole screen below the menu bar, without the Dock if it is always visible.
 - Drag the bottom edge of **Full** and it becomes **Top**, at the same width.
 - Double-click the bottom edge to switch to **Full**. Double-click it again to go back to **Top**.
 

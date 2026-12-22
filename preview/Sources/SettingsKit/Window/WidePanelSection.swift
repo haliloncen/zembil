@@ -101,7 +101,7 @@ struct WidePanelSection: View {
     /// The panel's size and its look: each slider with its label and value above its track, so that the track has the
     /// column's whole width. An opaque panel has no opacity to set.
     private func sliders(screen: SettingsScreen) -> some View {
-        let usable = PanelPlacement(screen: screen.size, menuBar: screen.menuBarHeight).usable
+        let usable = PanelPlacement(screen).usable
         let own = SettingsModel.defaultSizes[model.position]!
         let field = Self.fieldWidth
         return VStack(alignment: .leading, spacing: Self.sliderGap) {

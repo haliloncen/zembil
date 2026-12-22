@@ -26,7 +26,7 @@ Rozmiary są zapamiętywane jako część ekranu, więc to samo ustawienie pasuj
 
 ## Góra, Środek albo Pełny
 
-Panel ma trzy położenia. Każde z nich pamięta swój rozmiar.
+Panel ma trzy położenia. Każde z nich pamięta swój rozmiar i miejsce.
 
 | Położenie | Gdzie jest | Rozmiar na początku |
 |---|---|---|
@@ -42,10 +42,10 @@ Położenie możesz też wybrać w Ustawieniach → **Panel**.
 
 Wskaż lewą lub prawą krawędź, dolną krawędź albo dolny róg. Mała kropla szkła pokazuje, gdzie można chwycić. Przeciągnij ją.
 
-- Obie strony przesuwają się razem, więc panel zostaje na środku. W położeniu **Środek** górna i dolna krawędź też przesuwają się razem.
+- Przesuwa się strona, którą przeciągasz, a druga zostaje na miejscu, więc panel może stać po lewej albo po prawej stronie ekranu. Na środku ekranu lekko się zatrzymuje, dzięki czemu łatwo go wyśrodkować. Przytrzymaj <kbd>⌥</kbd>, aby przesuwać obie strony naraz. W położeniu **Środek** górna i dolna krawędź zawsze przesuwają się razem.
 - Wysokość zmienia się o całe wiersze tekstu, więc żaden wiersz nie jest ucięty w połowie.
 - Podczas przeciągania widać, ile kolumn i wierszy się mieści.
-- Najmniejszy panel ma 28% ekranu w każdym kierunku i nigdy mniej niż 40 kolumn × 6 wierszy. Największy zajmuje cały ekran pod paskiem menu.
+- Najmniejszy panel ma 28% ekranu w każdym kierunku i nigdy mniej niż 40 kolumn × 6 wierszy. Największy zajmuje cały ekran pod paskiem menu, bez Docka, jeśli jest zawsze widoczny.
 - Przeciągnij dolną krawędź w położeniu **Pełny**, a panel przejdzie w położenie **Góra** przy tej samej szerokości.
 - Kliknij dwukrotnie dolną krawędź, aby przełączyć na **Pełny**. Kliknij dwukrotnie ponownie, aby wrócić do położenia **Góra**.
 

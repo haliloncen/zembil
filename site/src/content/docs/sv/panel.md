@@ -32,7 +32,7 @@ Storlekarna sparas som en andel av skärmen, så samma inställning passar både
 
 ## Överst, Mitten eller Helskärm
 
-Panelen har tre positioner. Var och en minns sin egen storlek.
+Panelen har tre positioner. Var och en minns sin egen storlek och plats.
 
 | Position | Var den sitter | Storlek från början |
 |---|---|---|
@@ -48,10 +48,10 @@ Du kan också välja position i Inställningar → **Panel**.
 
 Peka på vänster- eller högerkanten, nederkanten eller ett nedre hörn. En liten glasdroppe visar var du kan ta tag. Dra i den.
 
-- Båda sidorna rör sig tillsammans, så panelen stannar i mitten. I **Mitten** rör sig även över- och nederkanten tillsammans.
+- Sidan du drar i rör sig och den andra står kvar, så panelen kan stå till vänster eller höger på skärmen. Mitt på skärmen fastnar den lätt, så att den är enkel att centrera. Håll ned <kbd>⌥</kbd> för att flytta båda sidorna samtidigt. I **Mitten** rör sig över- och nederkanten alltid tillsammans.
 - Höjden ändras i hela textrader, så ingen rad skärs mitt itu.
 - Medan du drar visar en mätare hur många kolumner och rader som får plats.
-- Den minsta panelen är 28 % av skärmen i varje riktning och aldrig mindre än 40 kolumner × 6 rader. Den största är hela skärmen under menyraden.
+- Den minsta panelen är 28 % av skärmen i varje riktning och aldrig mindre än 40 kolumner × 6 rader. Den största är hela skärmen under menyraden, utom Dock om den alltid syns.
 - Drar du i nederkanten på **Helskärm** blir den **Överst**, med samma bredd.
 - Dubbelklicka på nederkanten för att byta till **Helskärm**. Dubbelklicka igen för att gå tillbaka till **Överst**.
 

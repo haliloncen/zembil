@@ -1,4 +1,5 @@
 import AppKit
+import PanelKit
 import SwiftUI
 
 /// The desktop behind the miniatures: a dusk over water, or the user's own picture.
@@ -90,4 +91,34 @@ struct MiniOutput: View {
             }
         }
     }
+}
+
+/// A Dock that is always visible: it says why the panel ends beside it. Nothing while the Dock hides.
+struct MiniDock: View {
+    var room: DockRoom
+    var scale: CGFloat
+    var dark: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let isUpright = room.bottom == 0
+            let depth = max(room.left, room.right, room.bottom) * scale
+            guard depth > 0 else { return }
+            let tile = depth * 0.56, step = tile * 1.3, count = 9
+            let length = step * CGFloat(count) + tile * 0.4, thick = depth * 0.84
+            let along = ((isUpright ? size.height : size.width) - length) / 2
+            let across = room.left > 0 ? depth * 0.06 : (isUpright ? size.width : size.height) - depth * 0.06 - thick
+            func rect(_ a: CGFloat, _ c: CGFloat, _ l: CGFloat, _ t: CGFloat) -> CGRect {
+                isUpright ? CGRect(x: c, y: a, width: t, height: l) : CGRect(x: a, y: c, width: l, height: t)
+            }
+            context.fill(Path(roundedRect: rect(along, across, length, thick), cornerRadius: thick * 0.3), with: .color(.white.opacity(dark ? 0.24 : 0.5)))
+            for i in 0 ..< count {
+                let icon = rect(along + tile * 0.35 + CGFloat(i) * step, across + (thick - tile) / 2, tile, tile)
+                context.fill(Path(roundedRect: icon, cornerRadius: tile * 0.26), with: .color(Color(hex: Self.colors[i % Self.colors.count])))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private static let colors: [UInt32] = [0x4A90D9, 0x7AC16F, 0xE0AF68, 0xD9674A, 0x9A86D6, 0x5FB7B0]
 }

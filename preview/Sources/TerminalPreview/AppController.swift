@@ -216,7 +216,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         }
         panel.onSizeChange = { [weak self] preset, size, finished in
             guard let self else { return }
-            settings.model.setSilently { $0.sizes[preset] = SettingsSize(width: size.width, height: size.height) }
+            settings.model.setSilently { $0.sizes[preset] = SettingsSize(width: size.width, height: size.height, place: size.place) }
             if finished { settings.store(.size) }
         }
         panel.onWillShow = { [weak self] in

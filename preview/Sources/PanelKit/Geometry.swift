@@ -61,6 +61,7 @@ public struct ScreenGeometry: Sendable, Equatable {
     public let name: String
     public let frame: CGRect
     public let menuBarHeight: CGFloat
+    public let dock: DockRoom
     public let notchRect: CGRect?
     public let maxFPS: Int
     public let scale: CGFloat
@@ -74,6 +75,7 @@ public struct ScreenGeometry: Sendable, Equatable {
         scale = screen.backingScaleFactor
         let mb = screen.frame.maxY - screen.visibleFrame.maxY
         menuBarHeight = max(mb, screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top + 1 : 0)
+        dock = DockRoom(screen: screen.frame, visible: screen.visibleFrame)
         if let l = screen.auxiliaryTopLeftArea, let r = screen.auxiliaryTopRightArea, r.minX > l.maxX {
             let h = screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top : l.height
             notchRect = CGRect(x: l.maxX, y: screen.frame.maxY - h, width: r.minX - l.maxX, height: h)
@@ -83,11 +85,12 @@ public struct ScreenGeometry: Sendable, Equatable {
     }
 
     /// For tests.
-    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
+    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, dock: DockRoom = .none, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
         self.index = index
         self.name = name
         self.frame = frame
         self.menuBarHeight = menuBarHeight
+        self.dock = dock
         self.notchRect = notchRect
         self.maxFPS = maxFPS
         self.scale = scale
@@ -95,7 +98,7 @@ public struct ScreenGeometry: Sendable, Equatable {
 
     public var hasNotch: Bool { notchRect != nil }
 
-    public func area(cell: CGSize) -> PanelArea { PanelArea(screen: frame, menuBarHeight: menuBarHeight, cell: cell) }
+    public func area(cell: CGSize) -> PanelArea { PanelArea(screen: frame, menuBarHeight: menuBarHeight, dock: dock, cell: cell) }
 
     /// Where the sheet is born and where it returns: the notch, or a small capsule at the top centre
     /// (design B on a display without a notch: 120 x 20 at y 2).

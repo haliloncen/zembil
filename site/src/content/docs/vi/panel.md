@@ -32,7 +32,7 @@ Kích thước được lưu theo tỉ lệ của màn hình, nên cùng một c
 
 ## Trên, Giữa hoặc Toàn bộ
 
-Bảng có ba vị trí. Mỗi vị trí nhớ kích thước riêng của nó.
+Bảng có ba vị trí. Mỗi vị trí nhớ kích thước và chỗ riêng của nó.
 
 | Vị trí | Nằm ở đâu | Kích thước ban đầu |
 |---|---|---|
@@ -48,10 +48,10 @@ Bạn cũng có thể chọn vị trí trong Cài đặt → **Bảng**.
 
 Trỏ vào cạnh trái hoặc cạnh phải, cạnh dưới, hoặc một góc dưới. Một giọt kính nhỏ cho biết chỗ bạn có thể nắm. Hãy kéo nó.
 
-- Hai bên di chuyển cùng nhau, nên bảng luôn ở giữa. Ở vị trí **Giữa**, cạnh trên và cạnh dưới cũng di chuyển cùng nhau.
+- Bên bạn kéo sẽ di chuyển, bên kia đứng yên, nên bảng có thể nằm ở bên trái hoặc bên phải màn hình. Ở giữa màn hình, bảng khẽ bắt dính lại, nhờ vậy dễ căn giữa. Giữ <kbd>⌥</kbd> để di chuyển cả hai bên cùng lúc. Ở vị trí **Giữa**, cạnh trên và cạnh dưới luôn di chuyển cùng nhau.
 - Chiều cao thay đổi theo từng dòng chữ trọn vẹn, nên không có dòng nào bị cắt đôi.
 - Trong lúc kéo, một ô số cho biết vừa được bao nhiêu cột và dòng.
-- Bảng nhỏ nhất là 28% màn hình theo mỗi chiều, và không bao giờ ít hơn 40 cột × 6 dòng. Lớn nhất là toàn bộ màn hình dưới thanh menu.
+- Bảng nhỏ nhất là 28% màn hình theo mỗi chiều, và không bao giờ ít hơn 40 cột × 6 dòng. Lớn nhất là toàn bộ màn hình dưới thanh menu, trừ phần của Dock nếu Dock luôn hiển thị.
 - Kéo cạnh dưới của **Toàn bộ** và nó trở thành **Trên**, giữ nguyên chiều rộng.
 - Bấm hai lần vào cạnh dưới để chuyển sang **Toàn bộ**. Bấm hai lần lần nữa để về **Trên**.
 

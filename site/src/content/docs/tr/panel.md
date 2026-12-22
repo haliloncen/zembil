@@ -32,7 +32,7 @@ Boyutlar ekranın bir oranı olarak saklanır; böylece aynı ayar hem dizüstü
 
 ## Üst, Orta ya da Tam
 
-Panelin üç konumu vardır. Her biri kendi boyutunu hatırlar.
+Panelin üç konumu vardır. Her biri kendi boyutunu ve yerini hatırlar.
 
 | Konum | Nerede durur | İlk boyut |
 |---|---|---|
@@ -48,10 +48,10 @@ Konumu Ayarlar → **Panel** bölümünden de seçebilirsiniz.
 
 İmleci sol ya da sağ kenara, alt kenara ya da bir alt köşeye götürün. Küçük bir cam damlası nereden tutabileceğinizi gösterir. Sürükleyin.
 
-- İki yan birlikte hareket eder, böylece panel ortada kalır. **Orta**'da üst ve alt da birlikte hareket eder.
+- Sürüklediğiniz kenar hareket eder, öbürü yerinde kalır; böylece panel ekranın solunda ya da sağında durabilir. Ekranın ortasına gelince yakalanır, bu da ortalamayı kolaylaştırır. İki kenarı birden hareket ettirmek için <kbd>⌥</kbd> tuşunu basılı tutun. **Orta**'da üst ve alt her zaman birlikte hareket eder.
 - Yükseklik tam metin satırları kadar değişir, böylece hiçbir satır yarıdan kesilmez.
 - Siz sürüklerken bir gösterge kaç sütun ve satırın sığdığını gösterir.
-- En küçük panel her yönde ekranın %28'idir ve hiçbir zaman 40 sütun × 6 satırdan küçük olmaz. En büyüğü, menü çubuğunun altındaki ekranın tamamıdır.
+- En küçük panel her yönde ekranın %28'idir ve hiçbir zaman 40 sütun × 6 satırdan küçük olmaz. En büyüğü, menü çubuğunun altındaki ekranın tamamıdır; Dock hep görünüyorsa onun yeri hariçtir.
 - **Tam**'ın alt kenarını sürüklerseniz aynı genişlikte **Üst** olur.
 - **Tam**'a geçmek için alt kenara çift tıklayın. **Üst**'e dönmek için yeniden çift tıklayın.
 

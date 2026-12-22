@@ -32,7 +32,7 @@ Le dimensioni vengono salvate come porzione dello schermo, quindi la stessa impo
 
 ## Alto, Centro o Intero
 
-Il pannello ha tre posizioni. Ognuna ricorda le proprie dimensioni.
+Il pannello ha tre posizioni. Ognuna ricorda le proprie dimensioni e il proprio posto.
 
 | Posizione | Dove si trova | Dimensioni iniziali |
 |---|---|---|
@@ -48,10 +48,10 @@ Puoi scegliere la posizione anche in Impostazioni → **Pannello**.
 
 Porta il puntatore sul bordo sinistro o destro, sul bordo inferiore o su un angolo inferiore. Una piccola goccia di vetro mostra dove puoi afferrare. Trascinala.
 
-- I due lati si muovono insieme, così il pannello resta al centro. In **Centro** si muovono insieme anche il bordo superiore e quello inferiore.
+- Si muove il lato che trascini, l’altro resta dov’è: il pannello può quindi stare a sinistra o a destra dello schermo. Al centro dello schermo si aggancia, così è facile centrarlo. Tieni premuto <kbd>⌥</kbd> per muovere i due lati insieme. In **Centro** il bordo superiore e quello inferiore si muovono sempre insieme.
 - L’altezza cambia per righe di testo intere, così nessuna riga viene tagliata a metà.
 - Mentre trascini, un indicatore mostra quante colonne e righe ci stanno.
-- Il pannello più piccolo è il 28% dello schermo in ogni direzione e mai meno di 40 colonne × 6 righe. Il più grande è l’intero schermo sotto la barra dei menu.
+- Il pannello più piccolo è il 28% dello schermo in ogni direzione e mai meno di 40 colonne × 6 righe. Il più grande è l’intero schermo sotto la barra dei menu, senza il Dock se è sempre visibile.
 - Trascina il bordo inferiore di **Intero** e diventa **Alto**, con la stessa larghezza.
 - Fai doppio clic sul bordo inferiore per passare a **Intero**. Fai di nuovo doppio clic per tornare ad **Alto**.
 

@@ -152,7 +152,7 @@ final class DemoApp: NSObject, NSApplicationDelegate {
     private var pullTimer: Timer?
 
     /// Presses on an edge, moves in an ease-in-out, lets go. Events come at 120 Hz like from a real pointer.
-    func pull(_ edge: ResizeEdge, by d: CGVector, seconds: Double) {
+    func pull(_ edge: ResizeEdge, by d: CGVector, seconds: Double, option: Bool = false) {
         let from = point(on: edge), begun = CACurrentMediaTime()
         panel.sendPull(.mouseMoved, at: from)
         watched("pull") {}
@@ -162,7 +162,7 @@ final class DemoApp: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let t = min(1, (CACurrentMediaTime() - begun) / max(0.01, seconds)), s = t * t * (3 - 2 * t)
-                self.panel.sendPull(.leftMouseDragged, at: CGPoint(x: from.x + d.dx * s, y: from.y + d.dy * s))
+                self.panel.sendPull(.leftMouseDragged, at: CGPoint(x: from.x + d.dx * s, y: from.y + d.dy * s), modifiers: option ? .option : [])
                 if t >= 1 {
                     self.pullTimer?.invalidate()
                     self.panel.sendPull(.leftMouseUp, at: CGPoint(x: from.x + d.dx, y: from.y + d.dy))

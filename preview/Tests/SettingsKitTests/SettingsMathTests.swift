@@ -143,6 +143,21 @@ struct PanelPlacementTests {
         #expect(GridEstimate(panel: CGSize(width: 1704, height: 704), cellWidth: 8.62, fontSize: 14, lineHeight: 1.4) == GridEstimate(columns: 193, rows: 32))
     }
 
+    /// The same place as the panel's own geometry gives, beside every Dock and at every place; only whole rows are its own.
+    @Test func theDockAndThePlaceAsInThePanel() {
+        for dock in [DockRoom.none, DockRoom(left: 70), DockRoom(right: 71), DockRoom(bottom: 82)] {
+            let mini = PanelPlacement(screen: CGSize(width: 1728, height: 1117), menuBar: 33, dock: dock)
+            let real = PanelArea(screen: CGRect(x: 0, y: 0, width: 1728, height: 1117), menuBarHeight: 33, dock: dock, cell: CGSize(width: 8.5, height: 20))
+            for position in PanelPreset.allCases {
+                for place in [0.0, 35, 50, 100] {
+                    let a = mini.frame(position, SettingsSize(width: 60, height: 100, place: place))
+                    let b = real.frame(PanelSize(width: 60, height: 100, place: place), preset: position)
+                    #expect(a.minX == b.minX && a.width == b.width && abs(a.minY - (1117 - b.maxY)) <= 1 && abs(a.height - b.height) <= 1, "\(dock) \(position) \(place)")
+                }
+            }
+        }
+    }
+
     @Test func theEdgeStaysUnderThePointer() {
         let size = SettingsSize(width: 72, height: 70)
         let hung = mac.resized(.ust, from: size, edge: .bottom, to: CGPoint(x: 0, y: 640))
@@ -151,11 +166,31 @@ struct PanelPlacementTests {
         #expect(abs(mac.frame(.orta, centred).maxY - 900) < 2 && abs(mac.frame(.orta, centred).maxX - 1350) < 2)
         let top = mac.resized(.orta, from: size, edge: .top, to: CGPoint(x: 0, y: 200))
         #expect(abs(mac.frame(.orta, top).minY - 200) < 2)
-        // The width is mirrored: either side gives the same panel.
+        // With ⌥ either side gives the same panel.
         let full = SettingsSize(width: 100, height: 60)
-        let left = mac.resized(.ust, from: full, edge: .left, to: CGPoint(x: 300, y: 0))
-        #expect(left == mac.resized(.ust, from: full, edge: .right, to: CGPoint(x: 1428, y: 0)) && left.height == 60)
+        let left = mac.resized(.ust, from: full, edge: .left, to: CGPoint(x: 300, y: 0), bothSides: true)
+        #expect(left == mac.resized(.ust, from: full, edge: .right, to: CGPoint(x: 1428, y: 0), bothSides: true) && left.height == 60 && left.place == 50)
         #expect(abs(mac.frame(.ust, left).minX - 300) < 2)
+    }
+
+    /// Without ⌥ the other side stands still, over a whole drag.
+    @Test func oneEdgeLeavesTheOtherWhereItIs() {
+        for edge in [PanelPlacement.Edge.left, .right, .bottomLeft, .bottomRight] {
+            var size = SettingsSize(width: 60, height: 60, place: 30)
+            let isLeft = edge == .left || edge == .bottomLeft, start = mac.frame(.ust, size)
+            for step in 1 ... 60 {
+                let x = isLeft ? start.minX + CGFloat(step * 5) : start.maxX - CGFloat(step * 5)
+                size = mac.resized(.ust, from: size, edge: edge, to: CGPoint(x: x, y: start.maxY))
+                let now = mac.frame(.ust, size)
+                #expect(isLeft ? abs(now.maxX - start.maxX) <= 1 : abs(now.minX - start.minX) <= 1, "\(edge) \(step)")
+            }
+        }
+        // To the display's side and no further; the middle catches.
+        let left = SettingsSize(width: 40, height: 60, place: 0)
+        #expect(mac.resized(.ust, from: left, edge: .right, to: CGPoint(x: 9000, y: 0)).width == 100)
+        #expect(mac.resized(.ust, from: SettingsSize(width: 40, height: 60, place: 50), edge: .right, to: CGPoint(x: 9000, y: 0)).place == 100)
+        let off = SettingsSize(width: 40, height: 60, place: 20), mirror = 1728 - mac.frame(.ust, off).minX
+        #expect(mac.resized(.ust, from: off, edge: .right, to: CGPoint(x: mirror + 15, y: 0)).place == 50)
     }
 
     @Test func sizesSnapAndStayInRange() {

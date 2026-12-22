@@ -26,7 +26,7 @@ Velikosti se ukládají jako podíl obrazovky, takže stejné nastavení sedí n
 
 ## Nahoře, Střed nebo Celá
 
-Okno má tři polohy. Každá si pamatuje vlastní velikost.
+Okno má tři polohy. Každá si pamatuje vlastní velikost a umístění.
 
 | Poloha | Kde je | Výchozí velikost |
 |---|---|---|
@@ -42,10 +42,10 @@ Polohu můžete vybrat i v Nastavení → **Okno**.
 
 Najeďte na levý nebo pravý okraj, na dolní okraj nebo na dolní roh. Malá skleněná kapka ukáže, kde lze chytit. Táhněte.
 
-- Obě strany se pohybují společně, takže okno zůstává uprostřed. V poloze **Střed** se společně pohybuje i horní a dolní okraj.
+- Posouvá se strana, kterou táhnete, druhá zůstává na místě, takže okno může stát u levého nebo pravého okraje obrazovky. Uprostřed obrazovky se zachytí, takže se snadno vystředí. Podržením klávesy <kbd>⌥</kbd> posouváte obě strany najednou. V poloze **Střed** se horní a dolní okraj pohybují vždy společně.
 - Výška se mění po celých řádcích textu, takže žádný řádek není useknutý napůl.
 - Během tažení údaj ukazuje, kolik sloupců a řádků se vejde.
-- Nejmenší okno má v každém směru 28 % obrazovky a nikdy méně než 40 sloupců × 6 řádků. Největší je celá obrazovka pod řádkem nabídek.
+- Nejmenší okno má v každém směru 28 % obrazovky a nikdy méně než 40 sloupců × 6 řádků. Největší je celá obrazovka pod řádkem nabídek, bez Docku, pokud je stále viditelný.
 - Když potáhnete za dolní okraj polohy **Celá**, stane se z ní **Nahoře** se stejnou šířkou.
 - Dvojitým kliknutím na dolní okraj přepnete na **Celá**. Dalším dvojitým kliknutím se vrátíte na **Nahoře**.
 

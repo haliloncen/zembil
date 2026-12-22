@@ -32,7 +32,7 @@ Ukuran disimpan sebagai bagian dari layar, jadi pengaturan yang sama pas di laya
 
 ## Atas, Tengah, atau Penuh
 
-Panel punya tiga posisi. Masing-masing mengingat ukurannya sendiri.
+Panel punya tiga posisi. Masing-masing mengingat ukuran dan tempatnya sendiri.
 
 | Posisi | Letaknya | Ukuran awal |
 |---|---|---|
@@ -48,10 +48,10 @@ Kamu juga bisa memilih posisi di Pengaturan → **Panel**.
 
 Arahkan penunjuk ke tepi kiri atau kanan, tepi bawah, atau sudut bawah. Setetes kecil kaca menunjukkan tempat yang bisa kamu pegang. Seret.
 
-- Kedua sisi bergerak bersama, jadi panel tetap di tengah. Pada **Tengah**, sisi atas dan bawah juga bergerak bersama.
+- Sisi yang kamu seret bergerak dan sisi lainnya tetap di tempat, jadi panel bisa berada di kiri atau kanan layar. Di tengah layar panel menempel, sehingga mudah diletakkan di tengah. Tahan <kbd>⌥</kbd> untuk menggerakkan kedua sisi sekaligus. Pada **Tengah**, sisi atas dan bawah selalu bergerak bersama.
 - Tinggi berubah per baris teks utuh, jadi tidak ada baris yang terpotong setengah.
 - Selama kamu menyeret, sebuah angka menunjukkan berapa kolom dan baris yang muat.
-- Panel terkecil adalah 28% layar di setiap arah, dan tidak pernah kurang dari 40 kolom × 6 baris. Yang terbesar adalah seluruh layar di bawah bar menu.
+- Panel terkecil adalah 28% layar di setiap arah, dan tidak pernah kurang dari 40 kolom × 6 baris. Yang terbesar adalah seluruh layar di bawah bar menu, tanpa Dock jika Dock selalu terlihat.
 - Seret tepi bawah **Penuh**, dan panel menjadi **Atas** dengan lebar yang sama.
 - Klik dua kali tepi bawah untuk beralih ke **Penuh**. Klik dua kali lagi untuk kembali ke **Atas**.
 

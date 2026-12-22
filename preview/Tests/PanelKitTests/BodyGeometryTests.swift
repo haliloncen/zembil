@@ -6,7 +6,11 @@ import Testing
 /// The two displays of the owner's desk: built-in with notch at 2x, HP at 1x left of it and lower.
 private let builtIn = PanelArea(screen: CGRect(x: 0, y: 0, width: 1728, height: 1117), menuBarHeight: 33, cell: CGSize(width: 8.5, height: 20))
 private let hp = PanelArea(screen: CGRect(x: -1920, y: 210, width: 1920, height: 1080), menuBarHeight: 30, cell: CGSize(width: 9, height: 20))
-private let displays = [builtIn, hp]
+/// A Dock that is always visible, at each of its three places.
+private let docked = [DockRoom(left: 70), DockRoom(right: 71), DockRoom(bottom: 82)].map {
+    PanelArea(screen: builtIn.screen, menuBarHeight: 33, dock: $0, cell: builtIn.cell)
+}
+private let displays = [builtIn, hp] + docked
 
 private func isWholeRows(_ height: CGFloat, _ area: PanelArea) -> Bool {
     let rows = (height - PanelArea.fixedHeight) / area.cell.height
@@ -29,6 +33,34 @@ struct BodyGeometryTests {
         #expect(grid.rows == 32 && grid.columns == 196) // 1668 pt of 8.5 pt cells
     }
 
+    // MARK: the Dock
+
+    /// Full begins beside a visible Dock, wherever it stands, and nothing of any position lies under it.
+    @Test func thePanelEndsBesideTheDock() {
+        #expect(docked[0].frame(PanelPreset.tam.defaultSize, preset: .tam) == CGRect(x: 82, y: 12, width: 1634, height: 1060))
+        #expect(docked[1].frame(PanelPreset.ust.defaultSize, preset: .ust).maxX == 1644) // 71 and the margin from the right, and a point for an even width
+        #expect(docked[2].frame(PanelPreset.tam.defaultSize, preset: .tam) == CGRect(x: 12, y: 94, width: 1704, height: 978))
+        for (area, dock) in zip(docked, [CGRect(x: 0, y: 0, width: 70, height: 1117), CGRect(x: 1657, y: 0, width: 71, height: 1117), CGRect(x: 0, y: 0, width: 1728, height: 82)]) {
+            for preset in PanelPreset.allCases {
+                for place in [0.0, 50, 100] {
+                    let frame = area.frame(PanelSize(width: 100, height: 100, place: place), preset: preset)
+                    #expect(!frame.intersects(dock) && area.usable.contains(frame), "\(preset) \(place)")
+                }
+            }
+        }
+    }
+
+    /// `visibleFrame` leaves out the menu bar too, and a few points where a hidden Dock waits: neither is a Dock.
+    @Test func onlyAVisibleDockTakesRoom() {
+        let screen = CGRect(x: -103, y: 1117, width: 1920, height: 1080)
+        func room(_ left: CGFloat, _ right: CGFloat, _ bottom: CGFloat) -> DockRoom {
+            DockRoom(screen: screen, visible: CGRect(x: screen.minX + left, y: screen.minY + bottom, width: screen.width - left - right, height: screen.height - bottom - 30))
+        }
+        #expect(room(0, 0, 0) == .none)
+        #expect(room(4, 0, 0) == .none && room(0, 0, 4) == .none)
+        #expect(room(66, 0, 0) == DockRoom(left: 66) && room(0, 66, 0) == DockRoom(right: 66) && room(0, 0, 80) == DockRoom(bottom: 80))
+    }
+
     // MARK: percent and points
 
     /// A size the user dragged must come back unchanged from its stored percent, on either display.
@@ -43,7 +75,8 @@ struct BodyGeometryTests {
 
     @Test func percentIsClamped() {
         #expect(PanelSize(width: 3, height: 400).clamped == PanelSize(width: 28, height: 100))
-        #expect(PanelSize(width: .nan, height: -.infinity).clamped == PanelSize(width: 100, height: 100))
+        #expect(PanelSize(width: .nan, height: -.infinity, place: .nan).clamped == PanelSize(width: 100, height: 100))
+        #expect(PanelSize(width: 50, height: 50, place: 140).clamped.place == 100)
     }
 
     // MARK: snapping
@@ -74,37 +107,121 @@ struct BodyGeometryTests {
 
     // MARK: pulling
 
-    @Test(arguments: displays) func bothSidesMirror(area: PanelArea) {
-        let start = area.frame(PanelSize(width: 70, height: 60), preset: .ust)
-        let leftEdge = CGPoint(x: start.minX + 4, y: start.midY), rightEdge = CGPoint(x: start.maxX - 4, y: start.midY)
-        let left = area.pulled(.left, to: CGPoint(x: leftEdge.x - 50, y: 0), grab: area.grabOffset(.left, pointer: leftEdge, sheet: start), from: start.size, preset: .ust)
-        let right = area.pulled(.right, to: CGPoint(x: rightEdge.x + 50, y: 0), grab: area.grabOffset(.right, pointer: rightEdge, sheet: start), from: start.size, preset: .ust)
-        #expect(abs(left.width - (start.width + 100)) < 1.01)
-        #expect(abs(left.width - right.width) < 1.01)
-        #expect(left.height == start.height)
-        let frame = area.frame(area.fitted(left), preset: .ust)
-        #expect(abs(frame.midX - area.usable.midX) <= 0.5)
-        #expect(frame.maxY == start.maxY) // hangs from the same line
+    /// One pull from the sheet as `size` puts it: the pointer goes `by` from the edge, in one step or more.
+    private func pull(_ edge: ResizeEdge, _ size: PanelSize, _ preset: PanelPreset = .ust, in area: PanelArea, by steps: CGVector..., bothSides: Bool = false) -> (start: CGRect, pull: PanelPull) {
+        let start = area.frame(size, preset: preset)
+        let from = CGPoint(x: edge == .bottom ? start.midX : edge.isLeft ? start.minX + 4 : start.maxX - 4, y: edge.movesHeight ? start.minY + 5 : start.midY)
+        var pull = PanelPull(edge, at: from, sheet: start, before: size, preset: preset, in: area)
+        for step in steps { pull.follow(CGPoint(x: from.x + step.dx, y: from.y + step.dy), bothSides: bothSides, in: area) }
+        return (start, pull)
     }
 
-    /// The pulled edge stays under the pointer: pulling by nothing changes nothing.
+    /// Only the pulled side moves, and what is stored brings the same frame back.
+    @Test(arguments: displays) func oneSideMovesTheOtherStays(area: PanelArea) {
+        for place in [0.0, 20, 50, 100] {
+            let size = PanelSize(width: 60, height: 60, place: place)
+            for edge in [ResizeEdge.left, .right, .bottomLeft, .bottomRight] {
+                let inwards: CGFloat = edge.isLeft ? 120 : -120
+                let (start, pull) = pull(edge, size, in: area, by: CGVector(dx: inwards, dy: 0))
+                let drawn = pull.drawn(in: area), stored = area.frame(pull.stored(in: area), preset: .ust)
+                #expect(edge.isLeft ? drawn.maxX == start.maxX : drawn.minX == start.minX, "\(edge) \(place)")
+                #expect(abs(drawn.width - (start.width - 120)) < 0.01)
+                #expect(abs(stored.minX - drawn.minX) <= 1 && abs(stored.maxX - drawn.maxX) <= 1 && stored.maxY == start.maxY)
+            }
+        }
+    }
+
+    /// With ⌥ both sides move around the sheet's own middle.
+    @Test(arguments: displays) func withOptionBothSidesMove(area: PanelArea) {
+        for place in [50.0, 30] {
+            let size = PanelSize(width: 60, height: 60, place: place)
+            let (start, left) = pull(.left, size, in: area, by: CGVector(dx: 50, dy: 0), bothSides: true)
+            let right = pull(.right, size, in: area, by: CGVector(dx: -50, dy: 0), bothSides: true).pull
+            #expect(left.drawn(in: area) == right.drawn(in: area))
+            #expect(abs(left.drawn(in: area).width - (start.width - 100)) < 0.01 && left.drawn(in: area).midX == start.midX)
+            #expect(place != 50 || left.stored(in: area).place == 50)
+            // Pressed on the way: the other side comes along from there on, and goes back when it is let go.
+            var late = pull(.right, size, in: area, by: CGVector(dx: -50, dy: 0)).pull
+            #expect(late.drawn(in: area).minX == start.minX)
+            let pointer = CGPoint(x: start.maxX - 4 - 50, y: start.midY)
+            late.follow(pointer, bothSides: true, in: area)
+            #expect(late.drawn(in: area) == right.drawn(in: area))
+            late.follow(pointer, bothSides: false, in: area)
+            #expect(late.drawn(in: area).minX == start.minX)
+        }
+    }
+
+    /// From one side to the other: a panel at the left stays there at any width, and on another display.
+    @Test func aPanelAtASideStaysThere() {
+        // The right side of a full one half way in: it stands at the left.
+        let left = pull(.right, PanelSize(width: 100, height: 60), in: builtIn, by: CGVector(dx: -900, dy: 0)).pull.stored(in: builtIn)
+        #expect(left.place == 0)
+        let right = pull(.left, PanelSize(width: 100, height: 60), in: builtIn, by: CGVector(dx: 900, dy: 0)).pull.stored(in: builtIn)
+        #expect(right.place == 100)
+        for area in displays {
+            for width in [30.0, 47, 80] {
+                #expect(area.frame(PanelSize(width: width, height: 60, place: left.place), preset: .ust).minX == area.usable.minX)
+                #expect(abs(area.frame(PanelSize(width: width, height: 60, place: right.place), preset: .ust).maxX - area.usable.maxX) <= 0.5)
+            }
+        }
+        // As wide as the display it stands nowhere, and remembers where it stood.
+        #expect(pull(.right, PanelSize(width: 50, height: 60, place: 0), in: builtIn, by: CGVector(dx: 2000, dy: 0)).pull.stored(in: builtIn) == PanelSize(width: 100, height: 60, place: 0))
+    }
+
+    /// The middle of the display catches the pulled edge. A centred panel leaves it without a jerk.
+    @Test func theMiddleCatches() {
+        let size = PanelSize(width: 40, height: 60, place: 20), start = builtIn.frame(size, preset: .ust)
+        let toCentre = 2 * (builtIn.usable.midX - start.minX) - start.width
+        for off: CGFloat in [-9, 0, 9] {
+            let caught = pull(.right, size, in: builtIn, by: CGVector(dx: toCentre + off, dy: 0)).pull
+            #expect(caught.isCaught && caught.stored(in: builtIn).place == 50 && caught.drawn(in: builtIn).midX == builtIn.usable.midX)
+        }
+        #expect(!pull(.right, size, in: builtIn, by: CGVector(dx: toCentre + 12, dy: 0)).pull.isCaught)
+        let centred = PanelSize(width: 40, height: 60), width = builtIn.frame(centred, preset: .ust).width
+        let leaving = pull(.right, centred, in: builtIn, by: CGVector(dx: 6, dy: 0)).pull
+        #expect(!leaving.isCaught && leaving.drawn(in: builtIn).width == width + 6)
+        #expect(pull(.right, centred, in: builtIn, by: CGVector(dx: 60, dy: 0), CGVector(dx: 6, dy: 0)).pull.isCaught) // and back
+    }
+
+    /// The pulled edge stays under the pointer: a press that does not move changes nothing.
     @Test(arguments: PanelPreset.allCases) func noJumpAtTheStart(preset: PanelPreset) {
         for area in displays {
-            let start = area.frame(preset.defaultSize, preset: preset)
             for edge in ResizeEdge.allCases {
-                let pointer = CGPoint(x: edge == .left || edge == .bottomLeft ? start.minX + 7 : start.maxX - 7, y: start.minY + 6)
-                let size = area.pulled(edge, to: pointer, grab: area.grabOffset(edge, pointer: pointer, sheet: start), from: start.size, preset: preset)
-                #expect(abs(size.width - start.width) <= 1.01 && abs(size.height - start.height) <= 1.01, "\(edge) \(preset)")
+                let (start, held) = pull(edge, preset.defaultSize, preset, in: area, by: CGVector(dx: 1, dy: 1))
+                #expect(!held.moved && held.asked == start.size)
+                let out: CGFloat = edge.isLeft ? 4 : -4
+                let moving = pull(edge, preset.defaultSize, preset, in: area, by: CGVector(dx: out, dy: 4)).pull
+                #expect(moving.moved && abs(moving.asked.width - start.width) <= 4.01 && abs(moving.asked.height - start.height) <= 8.01, "\(edge) \(preset)")
             }
         }
     }
 
     @Test func ortaGrowsAroundItsMiddle() {
-        let start = builtIn.frame(PanelSize(width: 60, height: 50), preset: .orta)
-        let p = CGPoint(x: start.midX, y: start.minY + 5)
-        let size = builtIn.pulled(.bottom, to: CGPoint(x: p.x, y: p.y - 40), grab: builtIn.grabOffset(.bottom, pointer: p, sheet: start), from: start.size, preset: .orta)
-        #expect(abs(size.height - (start.height + 80)) <= 1.01) // 40 below and 40 above
-        #expect(abs(builtIn.frame(builtIn.fitted(size), preset: .orta).midY - builtIn.usable.midY) <= 0.5)
+        let (start, pull) = pull(.bottom, PanelSize(width: 60, height: 50, place: 10), .orta, in: builtIn, by: CGVector(dx: 0, dy: -40))
+        #expect(abs(pull.asked.height - (start.height + 80)) <= 1.01) // 40 below and 40 above
+        let frame = builtIn.frame(pull.stored(in: builtIn), preset: .orta)
+        #expect(abs(frame.midY - builtIn.usable.midY) <= 0.5)
+        #expect(frame.minX == start.minX && frame.width == start.width)
+    }
+
+    /// Pulling the bottom of Tam makes it an Üst of the same width at the same place.
+    @Test func tamBecomesUstWhereItStands() {
+        let (start, pull) = pull(.bottom, PanelSize(width: 50, height: 100, place: 100), .tam, in: builtIn, by: CGVector(dx: 0, dy: 300))
+        #expect(pull.preset == .ust)
+        let frame = builtIn.frame(pull.stored(in: builtIn), preset: .ust)
+        #expect(frame.minX == start.minX && frame.width == start.width && frame.maxY == start.maxY && frame.height < start.height)
+    }
+
+    /// Past the display's side the sheet gives a little; at the other end it keeps its smallest width.
+    @Test func aHeldSideLeavesTheRoomBesideIt() {
+        let size = PanelSize(width: 50, height: 60, place: 30), usable = builtIn.usable
+        let (start, out) = pull(.right, size, in: builtIn, by: CGVector(dx: 3000, dy: 0))
+        let drawn = out.drawn(in: builtIn), stored = builtIn.frame(out.stored(in: builtIn), preset: .ust)
+        #expect(drawn.minX == start.minX && drawn.maxX > usable.maxX && drawn.maxX < usable.maxX + 10)
+        #expect(stored.maxX == usable.maxX && abs(stored.minX - start.minX) <= 1)
+        let small = pull(.left, size, in: builtIn, by: CGVector(dx: 3000, dy: 0)).pull
+        #expect(builtIn.frame(small.stored(in: builtIn), preset: .ust).width == builtIn.fitted(.zero).width)
+        #expect(small.drawn(in: builtIn).maxX == start.maxX)
     }
 
     @Test func pastALimitTheSheetGivesButTheSizeDoesNot() {

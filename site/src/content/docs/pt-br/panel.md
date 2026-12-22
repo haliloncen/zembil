@@ -26,7 +26,7 @@ Os tamanhos são guardados como uma fração da tela, então o mesmo ajuste serv
 
 ## Topo, Centro ou Tela cheia
 
-O painel tem três posições. Cada uma lembra o próprio tamanho.
+O painel tem três posições. Cada uma lembra o próprio tamanho e lugar.
 
 | Posição | Onde fica | Tamanho inicial |
 |---|---|---|
@@ -42,10 +42,10 @@ Você também pode escolher a posição em Ajustes → **Painel**.
 
 Aponte para a borda esquerda ou direita, para a borda inferior ou para um canto inferior. Uma pequena gota de vidro mostra onde você pode pegar. Arraste.
 
-- Os dois lados se movem juntos, então o painel fica no meio. Em **Centro**, o topo e a base também se movem juntos.
+- O lado que você arrasta se move e o outro fica onde está, então o painel pode ficar à esquerda ou à direita da tela. No meio da tela ele se encaixa, o que facilita centralizar. Segure <kbd>⌥</kbd> para mover os dois lados ao mesmo tempo. Em **Centro**, o topo e a base sempre se movem juntos.
 - A altura muda em linhas inteiras de texto, então nenhuma linha fica cortada ao meio.
 - Enquanto você arrasta, um indicador mostra quantas colunas e linhas cabem.
-- O menor painel tem 28% da tela em cada direção e nunca menos que 40 colunas × 6 linhas. O maior é a tela inteira abaixo da barra de menus.
+- O menor painel tem 28% da tela em cada direção e nunca menos que 40 colunas × 6 linhas. O maior é a tela inteira abaixo da barra de menus, sem o Dock se ele estiver sempre visível.
 - Arraste a borda inferior de **Tela cheia** e ele vira **Topo**, com a mesma largura.
 - Clique duas vezes na borda inferior para passar para **Tela cheia**. Clique duas vezes de novo para voltar a **Topo**.
 

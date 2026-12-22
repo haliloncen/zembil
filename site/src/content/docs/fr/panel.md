@@ -32,7 +32,7 @@ Les tailles sont conservées en proportion de l’écran : le même réglage con
 
 ## Haut, Centre ou Plein
 
-Le panneau a trois positions. Chacune garde sa propre taille.
+Le panneau a trois positions. Chacune garde sa propre taille et son emplacement.
 
 | Position | Où il se place | Taille au départ |
 |---|---|---|
@@ -48,10 +48,10 @@ Vous pouvez aussi choisir la position dans Réglages → **Panneau**.
 
 Placez le pointeur sur le bord gauche ou droit, le bord inférieur ou un coin inférieur. Une petite goutte de verre montre où vous pouvez saisir. Faites-la glisser.
 
-- Les deux côtés bougent ensemble : le panneau reste centré. En **Centre**, le haut et le bas bougent aussi ensemble.
+- Le côté que vous faites glisser bouge, l’autre reste en place : le panneau peut donc se tenir à gauche ou à droite de l’écran. Au milieu de l’écran, il s’accroche, ce qui permet de le centrer facilement. Maintenez <kbd>⌥</kbd> pour déplacer les deux côtés à la fois. En **Centre**, le haut et le bas bougent toujours ensemble.
 - La hauteur change par rangées de texte entières : aucune ligne n’est coupée en deux.
 - Pendant que vous faites glisser, un indicateur montre combien de colonnes et de rangées tiennent.
-- Le plus petit panneau fait 28 % de l’écran dans chaque direction, et jamais moins de 40 colonnes × 6 rangées. Le plus grand occupe tout l’écran sous la barre des menus.
+- Le plus petit panneau fait 28 % de l’écran dans chaque direction, et jamais moins de 40 colonnes × 6 rangées. Le plus grand occupe tout l’écran sous la barre des menus, sans le Dock s’il est toujours visible.
 - Faites glisser le bord inférieur de **Plein** et il devient **Haut**, à la même largeur.
 - Double-cliquez sur le bord inférieur pour passer en **Plein**. Double-cliquez de nouveau pour revenir en **Haut**.
 

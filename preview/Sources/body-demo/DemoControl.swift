@@ -4,9 +4,9 @@ import PanelKit
 
 /// `ctl body <cmd> [arg]`.
 ///
-/// Panel:   show [key] | hide | toggle | preset ust|orta|tam | size W H [preset] (percent) | radius R | shadow on|off
-/// Edges:   pull left|right|bottom|bottomleft|bottomright DX DY [seconds] (right and down count positive; through the real
-///          mouse handlers) | hover EDGE|inside|off | dblclick
+/// Panel:   show [key] | hide | toggle | preset ust|orta|tam | size W H [preset [place]] (percent) | radius R | shadow on|off
+/// Edges:   pull left|right|bottom|bottomleft|bottomright DX DY [seconds [option]] (right and down count positive; through
+///          the real mouse handlers) | hover EDGE|inside|off | dblclick
 /// Look:    theme NAME (see DemoThemes) | backdrop glass|vev|opaque | opacity V | font SIZE [LINEHEIGHT] [FAMILY] | a11y rt|ic|rm 1|0|auto
 /// Tabs:    tab N | newtab | closetab [N] | type TEXT
 /// Tests:   screen auto|N | prime N | animscale V | freeze Q | fps default|LOW,HIGH,PREF | roomy on|off | maindraw on|off | pacer on|off |
@@ -53,7 +53,7 @@ final class DemoControl: NSObject {
             panel.frameRateRange = n.count == 3 ? CAFrameRateRange(minimum: n[0], maximum: n[1], preferred: n[2]) : nil
         case "size":
             guard words.count >= 2, let w = Double(words[0]), let h = Double(words[1]) else { return false }
-            panel.sizes[words.count > 2 ? PanelPreset(rawValue: words[2]) ?? panel.preset : panel.preset] = PanelSize(width: w, height: h)
+            panel.sizes[words.count > 2 ? PanelPreset(rawValue: words[2]) ?? panel.preset : panel.preset] = PanelSize(width: w, height: h, place: words.count > 3 ? Double(words[3]) ?? PanelSize.centred : PanelSize.centred)
         case "radius": Double(arg).map { panel.cornerRadius = $0 }
         case "shadow": panel.wantsShadow = arg != "off"
         case "theme": return app.setTheme(arg)
@@ -61,7 +61,7 @@ final class DemoControl: NSObject {
                                  family: words.count > 2 ? words.dropFirst(2).joined(separator: " ") : "Fira Code")
         case "pull":
             guard words.count >= 3, let edge = Self.edges[words[0]], let dx = Double(words[1]), let dy = Double(words[2]) else { return false }
-            app.pull(edge, by: CGVector(dx: dx, dy: -dy), seconds: words.count > 3 ? Double(words[3]) ?? 0.5 : 0.5)
+            app.pull(edge, by: CGVector(dx: dx, dy: -dy), seconds: words.count > 3 ? Double(words[3]) ?? 0.5 : 0.5, option: words.last == "option")
         case "hover": app.hover(arg == "off" ? nil : arg, edge: Self.edges[arg])
         case "dblclick":
             let p = app.point(on: .bottom)

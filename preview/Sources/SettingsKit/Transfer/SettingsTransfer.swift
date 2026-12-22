@@ -193,7 +193,11 @@ public enum SettingsTransfer {
             // An object in the file may leave parts out (one of the three sizes): those stay as they are.
             func take(_ value: TransferValue) {
                 if case let .object(part) = value, case var .object(whole)? = result.before.values[field.setting] {
-                    whole.merge(part) { $1 }
+                    // A size from before 1.0.2 says nothing about the place.
+                    whole.merge(part) { old, new in
+                        guard case let .object(o) = old, case let .object(n) = new else { return new }
+                        return .object(o.merging(n) { $1 })
+                    }
                     result.after.values[field.setting] = .object(whole)
                 } else {
                     result.after.values[field.setting] = value
@@ -530,7 +534,7 @@ extension SettingsTransfer {
         func read(_ m: SettingsModel) -> TransferValue {
             .object(Dictionary(uniqueKeysWithValues: PanelPreset.allCases.map { preset in
                 let size = m.sizes[preset] ?? SettingsModel.defaultSizes[preset]!
-                return (preset.rawValue, TransferValue.object(["width": .number(size.width), "height": .number(size.height)]))
+                return (preset.rawValue, TransferValue.object(["width": .number(size.width), "height": .number(size.height), "place": .number(size.place)]))
             }))
         }
         return TransferField(setting, "sizes", read: read,
@@ -539,7 +543,8 @@ extension SettingsTransfer {
                                  var sizes = m.sizes
                                  for preset in PanelPreset.allCases {
                                      guard case let .object(size)? = map[preset.rawValue], let w = size["width"]?.number, let h = size["height"]?.number else { continue }
-                                     sizes[preset] = SettingsSize(width: w, height: h).clamped
+                                     let place = size["place"]?.number ?? sizes[preset]?.place ?? PanelSize.centred
+                                     sizes[preset] = SettingsSize(width: w, height: h, place: place).clamped
                                  }
                                  m.sizes = sizes
                              },
@@ -550,8 +555,12 @@ extension SettingsTransfer {
                                  for preset in PanelPreset.allCases {
                                      guard let entry = map[preset.rawValue] else { continue }
                                      guard case let .object(size) = entry, let w = size["width"]?.number, let h = size["height"]?.number else { return .damaged }
-                                     let clamped = SettingsSize(width: w, height: h).clamped
-                                     out[preset.rawValue] = .object(["width": .number(clamped.width), "height": .number(clamped.height)])
+                                     let place = size["place"]
+                                     guard place == nil || place?.number != nil else { return .damaged }
+                                     let clamped = SettingsSize(width: w, height: h, place: place?.number ?? PanelSize.centred).clamped
+                                     var kept: [String: TransferValue] = ["width": .number(clamped.width), "height": .number(clamped.height)]
+                                     if place != nil { kept["place"] = .number(clamped.place) }
+                                     out[preset.rawValue] = .object(kept)
                                  }
                                  return .value(.object(out))
                              },
@@ -559,7 +568,9 @@ extension SettingsTransfer {
                                  guard case let .object(map) = v else { return "" }
                                  return PanelPreset.allCases.compactMap { preset in
                                      guard case let .object(size)? = map[preset.rawValue], let w = size["width"]?.number, let h = size["height"]?.number else { return nil }
-                                     return "\(preset.label) \(Readout.plain(w.rounded()))×\(Readout.plain(h.rounded()))"
+                                     let place = size["place"]?.number ?? PanelSize.centred
+                                     // Only a panel out of the middle says where it stands: 0 % is the left, 100 % the right.
+                                     return "\(preset.label) \(Readout.plain(w.rounded()))×\(Readout.plain(h.rounded()))" + (place == PanelSize.centred ? "" : " ↔ \(Readout.percent(place))")
                                  }.joined(separator: ", ")
                              })
     }

@@ -106,9 +106,9 @@ Branch `feat/v2-transfer`. Every setting goes into one JSON file and comes back 
     "fontSize": 14,
     …
     "sizes": {
-      "ust": { "width": 100, "height": 40 },
-      "orta": { "width": 72, "height": 70 },
-      "tam": { "width": 100, "height": 100 }
+      "ust": { "width": 60, "height": 40, "place": 0 },
+      "orta": { "width": 72, "height": 70, "place": 50 },
+      "tam": { "width": 100, "height": 100, "place": 50 }
     },
     "hotKey": { "keyCode": 122, "modifiers": [], "label": "F1" },
     "mascot": "bat",
@@ -132,7 +132,7 @@ Branch `feat/v2-transfer`. Every setting goes into one JSON file and comes back 
 | a known name with the wrong kind of value (format 1) | refused: "Dosya bozuk: punto okunamadı." |
 | the same in a newer format | skipped and counted; "Dosya Zembil'in daha yeni bir sürümünden; tanınan ayarlar okundu." |
 | unknown names | ignored and counted: "Tanınmayan 2 ayar atlandı." |
-| missing names, sizes for only one position | stay as they are |
+| missing names, sizes for only one position, a size without a place (files before 1.0.2) | stay as they are |
 | numbers out of range | held within `SettingsLimits` |
 | unknown theme, font not installed here, unknown character, unknown choice | current value stays, one sentence says so; font names match without regard to case, old theme ids (`tabby`) follow `ThemeCatalog.find` |
 | a key that cannot stand alone, or a key code out of range | current key stays, one sentence; a bare modifier or Escape says "Dosyadaki kısayol geçersiz; kısayol aynı kaldı." (no "#56") |

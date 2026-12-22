@@ -32,7 +32,7 @@ Los tamaños se guardan como proporción de la pantalla, así que el mismo ajust
 
 ## Arriba, Centro o Completa
 
-El panel tiene tres posiciones. Cada una recuerda su propio tamaño.
+El panel tiene tres posiciones. Cada una recuerda su propio tamaño y lugar.
 
 | Posición | Dónde se coloca | Tamaño inicial |
 |---|---|---|
@@ -48,10 +48,10 @@ También puedes elegir la posición en Ajustes → **Panel**.
 
 Apunta al borde izquierdo o derecho, al borde inferior o a una esquina inferior. Una pequeña gota de cristal indica por dónde puedes agarrar. Arrástrala.
 
-- Los dos lados se mueven a la vez, así que el panel sigue centrado. En **Centro**, la parte superior y la inferior también se mueven a la vez.
+- Se mueve el lado que arrastras y el otro se queda donde está, así que el panel puede quedar a la izquierda o a la derecha de la pantalla. En el centro de la pantalla se engancha, y así es fácil centrarlo. Mantén pulsada <kbd>⌥</kbd> para mover los dos lados a la vez. En **Centro**, la parte superior y la inferior se mueven siempre a la vez.
 - El alto cambia en filas enteras de texto, así que ninguna fila queda cortada.
 - Mientras arrastras, un indicador muestra cuántas columnas y filas caben.
-- El panel más pequeño ocupa el 28 % de la pantalla en cada dirección y nunca menos de 40 columnas × 6 filas. El más grande ocupa toda la pantalla bajo la barra de menús.
+- El panel más pequeño ocupa el 28 % de la pantalla en cada dirección y nunca menos de 40 columnas × 6 filas. El más grande ocupa toda la pantalla bajo la barra de menús, sin el Dock si está siempre visible.
 - Si arrastras el borde inferior de **Completa**, pasa a **Arriba**, con el mismo ancho.
 - Haz doble clic en el borde inferior para pasar a **Completa**. Vuelve a hacer doble clic para volver a **Arriba**.
 

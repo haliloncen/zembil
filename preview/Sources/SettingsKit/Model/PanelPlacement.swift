@@ -2,17 +2,21 @@ import CoreGraphics
 import PanelKit
 
 /// Where the panel sits on a screen, and what a drag on its miniature means. Top-left origin, in points of the
-/// screen; the same rules as `PanelKit.ScreenGeometry.sheetFrame`, without snapping to rows.
+/// screen; the same rules as `PanelKit.PanelArea`, without snapping to rows.
 public struct PanelPlacement: Equatable, Sendable {
     public var screen: CGSize
     public var menuBar: CGFloat
+    public var dock: DockRoom
     public var gap: CGFloat
 
-    public init(screen: CGSize, menuBar: CGFloat, gap: CGFloat = PanelMetrics.gap) {
+    public init(screen: CGSize, menuBar: CGFloat, dock: DockRoom = .none, gap: CGFloat = PanelMetrics.gap) {
         self.screen = screen
         self.menuBar = menuBar
+        self.dock = dock
         self.gap = gap
     }
+
+    public init(_ screen: SettingsScreen) { self.init(screen: screen.size, menuBar: screen.menuBarHeight, dock: screen.dock) }
 
     public enum Edge: Equatable, Sendable {
         case left, right, top, bottom, bottomLeft, bottomRight
@@ -21,37 +25,62 @@ public struct PanelPlacement: Equatable, Sendable {
         var movesHeight: Bool { self != .left && self != .right }
     }
 
-    var usable: CGSize { CGSize(width: max(1, screen.width - 2 * gap), height: max(1, screen.height - menuBar - 2 * gap)) }
-
-    public func frame(_ position: PanelPreset, _ size: SettingsSize) -> CGRect {
-        let w = (usable.width * size.width / 200).rounded() * 2, h = (usable.height * size.height / 100).rounded()
-        let y = position == .orta ? menuBar + gap + (usable.height - h) / 2 : menuBar + gap
-        return CGRect(x: ((screen.width - w) / 2).rounded(), y: y.rounded(), width: w, height: h)
+    /// What 100 % × 100 % covers.
+    var usable: CGRect {
+        CGRect(x: dock.left + gap, y: menuBar + gap, width: max(1, ((screen.width - dock.left - dock.right) / 2).rounded(.down) * 2 - 2 * gap),
+               height: max(1, screen.height - menuBar - dock.bottom - 2 * gap))
     }
 
-    /// The size after an edge has been pulled to `point`. Width is mirrored around the centre, and so is the height of a
-    /// centred panel; the others hang from the top.
-    public func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint) -> SettingsSize {
+    public func frame(_ position: PanelPreset, _ size: SettingsSize) -> CGRect {
+        let area = usable
+        let w = (area.width * size.width / 200).rounded() * 2, h = (area.height * size.height / 100).rounded()
+        let y = position == .orta ? area.minY + (area.height - h) / 2 : area.minY
+        return CGRect(x: (area.minX + (area.width - w) * size.place / 100).rounded(), y: y.rounded(), width: w, height: h)
+    }
+
+    /// The size and the place after an edge has been pulled to `point`: the other side stays where it is; with `bothSides`
+    /// (⌥) the panel's middle does. The height of a centred panel is mirrored around the middle, the others hang from the top.
+    public func resized(_ position: PanelPreset, from size: SettingsSize, edge: Edge, to point: CGPoint, bothSides: Bool = false) -> SettingsSize {
         var out = size
+        let area = usable
         if edge.movesWidth {
-            let half = edge == .left || edge == .bottomLeft ? screen.width / 2 - point.x : point.x - screen.width / 2
-            out.width = Self.magnet(Double(half * 2 / usable.width * 100), at: [50, 100])
+            let now = frame(position, size), isLeft = edge == .left || edge == .bottomLeft
+            let asked: CGFloat, room: CGFloat
+            if bothSides {
+                asked = 2 * (isLeft ? now.midX - point.x : point.x - now.midX)
+                room = 2 * min(now.midX - area.minX, area.maxX - now.midX)
+            } else {
+                asked = isLeft ? now.maxX - point.x : point.x - now.minX
+                room = isLeft ? now.maxX - area.minX : area.maxX - now.minX
+            }
+            let centred = 2 * (isLeft ? now.maxX - area.midX : area.midX - now.minX)
+            let least = SettingsLimits.size.lowerBound
+            func percent(_ width: CGFloat) -> Double { Double(width / area.width * 100) }
+            if !bothSides, percent(centred) >= least, centred <= room, abs(percent(asked) - percent(centred)) <= Self.reach {
+                (out.width, out.place) = (percent(centred), PanelSize.centred)
+            } else {
+                out.width = max(least, min(percent(room), Self.magnet(percent(asked), at: [50, 100])))
+                // From the width as it is drawn, so that what is held does not creep.
+                let width = frame(position, out).width
+                out.place = PanelSize.place(x: bothSides ? now.midX - width / 2 : isLeft ? now.maxX - width : now.minX, width: width, in: area, before: size.place)
+            }
         }
         if edge.movesHeight {
-            let height: CGFloat
-            if position == .orta {
-                let middle = menuBar + gap + usable.height / 2
-                height = (edge == .top ? middle - point.y : point.y - middle) * 2
+            let height: CGFloat = if position == .orta {
+                (edge == .top ? area.midY - point.y : point.y - area.midY) * 2
             } else {
-                height = point.y - menuBar - gap
+                point.y - area.minY
             }
-            out.height = Self.magnet(Double(height / usable.height * 100), at: [50, 100])
+            out.height = Self.magnet(Double(height / area.height * 100), at: [50, 100])
         }
         return out.clamped
     }
 
+    /// How near a magnet catches, in percent.
+    static let reach = 1.6
+
     /// Half and full are easy to hit; everything else moves in tenths of a percent.
-    static func magnet(_ value: Double, at stops: [Double], reach: Double = 1.6) -> Double {
+    static func magnet(_ value: Double, at stops: [Double], reach: Double = PanelPlacement.reach) -> Double {
         stops.first { abs($0 - value) <= reach } ?? (value * 10).rounded() / 10
     }
 

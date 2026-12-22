@@ -26,7 +26,7 @@ Formaten worden bewaard als deel van het scherm, dus dezelfde instelling past op
 
 ## Boven, Midden of Volledig
 
-Het paneel heeft drie posities. Elke positie onthoudt haar eigen formaat.
+Het paneel heeft drie posities. Elke positie onthoudt haar eigen formaat en plaats.
 
 | Positie | Waar het staat | Formaat in het begin |
 |---|---|---|
@@ -42,10 +42,10 @@ Je kunt de positie ook kiezen in Instellingen → **Paneel**.
 
 Wijs de linker- of rechterrand, de onderrand of een onderhoek aan. Een kleine glazen druppel laat zien waar je kunt pakken. Sleep hem.
 
-- Beide kanten bewegen samen, dus het paneel blijft in het midden. Bij **Midden** bewegen de boven- en onderkant ook samen.
+- De kant die je sleept beweegt, de andere blijft staan. Zo kan het paneel links of rechts op het scherm staan. In het midden van het scherm klikt het vast, zodat je het makkelijk centreert. Houd <kbd>⌥</kbd> ingedrukt om beide kanten tegelijk te bewegen. Bij **Midden** bewegen de boven- en onderkant altijd samen.
 - De hoogte verandert in hele tekstregels, dus geen regel wordt doormidden gesneden.
 - Tijdens het slepen zie je hoeveel kolommen en regels er passen.
-- Het kleinste paneel is in elke richting 28% van het scherm, en nooit minder dan 40 kolommen × 6 regels. Het grootste is het hele scherm onder de menubalk.
+- Het kleinste paneel is in elke richting 28% van het scherm, en nooit minder dan 40 kolommen × 6 regels. Het grootste is het hele scherm onder de menubalk, zonder het Dock als dat altijd zichtbaar is.
 - Sleep je de onderrand van **Volledig**, dan wordt het **Boven**, met dezelfde breedte.
 - Dubbelklik op de onderrand om naar **Volledig** te gaan. Dubbelklik nog een keer om terug te gaan naar **Boven**.
 

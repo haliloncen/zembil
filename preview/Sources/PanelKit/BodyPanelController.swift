@@ -32,7 +32,7 @@ public final class BodyPanelController: NSObject {
     }
     public var onPresetChange: ((PanelPreset) -> Void)?
 
-    /// Size of every position, in percent of the usable area. Setting the current one glides there.
+    /// Size and place of every position, in percent of the usable area. Setting the current one glides there.
     public var sizes: [PanelPreset: PanelSize] = Dictionary(uniqueKeysWithValues: PanelPreset.allCases.map { ($0, $0.defaultSize) }) {
         didSet { if sizes[preset] != oldValue[preset], pull == nil { settleRest(animated: true) } }
     }
@@ -63,6 +63,11 @@ public final class BodyPanelController: NSObject {
 
     /// Columns and rows for the readout while an edge is pulled. Without it they are computed from `cellSize`.
     public var gridSize: (() -> (columns: Int, rows: Int)?)?
+
+    /// The pulled edge has caught the middle of the display: a tick in the trackpad.
+    var onCatch: () -> Void = { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
+    /// What a display looks like; tests put the panel where nobody sees it.
+    var geometryOf: (NSScreen) -> ScreenGeometry = { ScreenGeometry(screen: $0) }
 
     /// Index into `NSScreen.screens`; nil = the screen that holds the pointer.
     public var forcedScreenIndex: Int?
@@ -96,7 +101,8 @@ public final class BodyPanelController: NSObject {
     public private(set) var lastStats: [FrameStats] = []
     public private(set) var frozenProgress: Double?
 
-    /// The sheet's resting frame, around its vertical middle line: mirrored resizing then stays exactly mirrored.
+    /// The sheet's resting frame, around its vertical middle line. Middle and width move on the same spring, so a side that
+    /// is at the same place in both frames stands still on the way.
     private struct Rest {
         var midX = Spring(0, response: 0.34, damping: 0.84)
         var top = Spring(0, response: 0.34, damping: 0.84)
@@ -129,15 +135,9 @@ public final class BodyPanelController: NSObject {
     }
 
     private struct Pull {
-        var edge: ResizeEdge
-        var grab: CGSize
-        var start: CGSize
-        /// The stored size when the edge was taken.
-        var before: PanelSize
-        var preset: PanelPreset
-        var asked: CGSize
-        var moved = false
-        var pointer: CGPoint?
+        var way: PanelPull
+        /// The last event, until its frame comes.
+        var pointer: (at: CGPoint, bothSides: Bool)?
         var movedAt: CFTimeInterval = 0
     }
 
@@ -175,7 +175,7 @@ public final class BodyPanelController: NSObject {
         sheet.onBackdropChange = { [weak self] in self?.updateShadowArt() }
         sheet.chrome.onPreset = { [weak self] p in self?.preset = p }
         sheet.grips.onBegin = { [weak self] edge, point in self?.beginPull(edge, at: point) }
-        sheet.grips.onPull = { [weak self] point in self?.pull(to: point) }
+        sheet.grips.onPull = { [weak self] point, bothSides in self?.pull(to: point, bothSides: bothSides) }
         sheet.grips.onEnd = { [weak self] in self?.endPull() }
         sheet.grips.onDoubleClick = { [weak self] in
             guard let self else { return }
@@ -183,6 +183,7 @@ public final class BodyPanelController: NSObject {
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(gotKeyboard), name: NSWindow.didBecomeKeyNotification, object: panel)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(accessibilityChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
@@ -234,7 +235,7 @@ public final class BodyPanelController: NSObject {
     /// Puts the sheet on a display at once, without a movement.
     public func relayout(on screen: NSScreen?) {
         guard let screen else { return log("layout skipped: no display") }
-        let g = ScreenGeometry(screen: screen)
+        let g = geometryOf(screen)
         geometry = g
         origin = g.dropOrigin
         pull = nil
@@ -274,7 +275,7 @@ public final class BodyPanelController: NSObject {
     /// every frame. While an edge is pulled it follows live in whole cells, as often as the engine can draw it.
     private func updateContentSize() {
         guard let area else { return }
-        let size = pull.map { area.fitted($0.asked) } ?? rest.target.size
+        let size = pull?.way.size(in: area) ?? rest.target.size
         let grid = area.grid(size)
         let full = CGSize(width: CGFloat(grid.columns) * cellSize.width, height: CGFloat(grid.rows) * cellSize.height)
         guard full != contentSize else { return }
@@ -308,6 +309,16 @@ public final class BodyPanelController: NSObject {
         // A show in flight places itself again when it settles; geometry may still change after this one.
         log("screen parameters changed: rebuilding")
         relayout(on: panel.isVisible ? currentScreenOrPointer() : targetScreen())
+    }
+
+    /// macOS does not promise a word when the Dock moves, grows or stays hidden: a look when the user comes back to the panel.
+    @objc private func gotKeyboard() {
+        guard panel.isVisible, wantShown, pull == nil, let old = geometry, let screen = currentScreenOrPointer() else { return }
+        let now = geometryOf(screen)
+        guard now.frame == old.frame, now.dock != old.dock else { return }
+        log("the Dock's room changed: \(old.dock) → \(now.dock)")
+        geometry = now
+        settleRest(animated: true)
     }
 
     @objc private func accessibilityChanged() {
@@ -418,15 +429,14 @@ public final class BodyPanelController: NSObject {
 
     private func beginPull(_ edge: ResizeEdge, at point: CGPoint) {
         guard let area, panel.isVisible, wantShown, frozenProgress == nil else { return }
-        let sheetNow = rest.rect
-        pull = Pull(edge: edge, grab: area.grabOffset(edge, pointer: point, sheet: sheetNow), start: sheetNow.size, before: sizes[preset] ?? preset.defaultSize, preset: preset, asked: sheetNow.size)
+        pull = Pull(way: PanelPull(edge, at: point, sheet: rest.rect, before: sizes[preset] ?? preset.defaultSize, preset: preset, in: area))
         showReadout()
     }
 
     /// Pointer events come as they like; the sheet follows once per frame.
-    private func pull(to point: CGPoint) {
+    private func pull(to point: CGPoint, bothSides: Bool) {
         guard pull != nil else { return }
-        pull?.pointer = point
+        pull?.pointer = (point, bothSides)
         pull?.movedAt = CACurrentMediaTime()
         // l10n-scan: off (names of movements and log lines, not UI)
         start(label: "pull")
@@ -435,31 +445,25 @@ public final class BodyPanelController: NSObject {
 
     /// Brings the sheet under the pointer. Called once per frame while an edge is held.
     private func followPointer() {
-        guard var p = pull, let point = p.pointer, let area else { return }
+        guard let p = pull, let pointer = p.pointer, let area else { return }
+        var way = p.way
+        let isMoving = way.follow(pointer.at, bothSides: pointer.bothSides, in: area)
         pull?.pointer = nil
-        let asked = area.pulled(p.edge, to: point, grab: p.grab, from: p.start, preset: p.preset)
-        if !p.moved {
-            guard abs(asked.width - p.start.width) > 2 || abs(asked.height - p.start.height) > 2 else { return }
-            p.moved = true
-            if p.edge.movesHeight, p.preset == .tam {
-                // Tam always fills the height: pulling its bottom edge makes it an Üst of the same width, which hangs at
-                // the same place (design B).
-                p.preset = .ust
-            }
-        }
-        p.asked = asked
-        p.pointer = nil
-        pull = p
+        guard isMoving else { return }
+        if way.isCaught, !p.way.isCaught { onCatch() }
+        pull?.way = way
         fitWindow()
-        let drawn = area.drawn(p.asked, edge: p.edge)
-        let frame = area.frame(drawn, preset: p.preset)
+        let frame = way.drawn(in: area)
         if reduceMotion {
             rest.jump(to: frame)
         } else {
-            // The width sticks to the pointer. The height clicks from row to row on a short spring.
-            if p.edge.movesWidth { rest.width.jump(to: drawn.width) }
-            if p.edge.movesHeight {
-                rest.height.animate(to: drawn.height, response: 0.11 * animationScale, damping: 0.86)
+            // The pulled side sticks to the pointer. The height clicks from row to row on a short spring.
+            if way.edge.movesWidth {
+                rest.midX.jump(to: frame.midX)
+                rest.width.jump(to: frame.width)
+            }
+            if way.edge.movesHeight {
+                rest.height.animate(to: frame.height, response: 0.11 * animationScale, damping: 0.86)
                 rest.top.animate(to: frame.maxY, response: 0.11 * animationScale, damping: 0.86)
             }
         }
@@ -468,20 +472,20 @@ public final class BodyPanelController: NSObject {
     }
 
     private func publishSize(finished: Bool) {
-        guard let p = pull, let area else { return }
-        let size = area.percent(area.fitted(p.asked), pulledBy: p.edge, before: p.before)
-        sizes[p.preset] = size      // no glide: a pull is going on
-        if preset != p.preset { preset = p.preset }
-        onSizeChange?(p.preset, size, finished)
+        guard let way = pull?.way, let area else { return }
+        let size = way.stored(in: area)
+        sizes[way.preset] = size      // no glide: a pull is going on
+        if preset != way.preset { preset = way.preset }
+        onSizeChange?(way.preset, size, finished)
     }
 
     private func endPull() {
         followPointer() // the last event may still wait for its frame
-        guard let p = pull else { return }
-        if p.moved { publishSize(finished: true) }
+        guard let moved = pull?.way.moved else { return }
+        if moved { publishSize(finished: true) }
         pull = nil
         sheet.grips.showReadout(nil)
-        guard p.moved, let frame = restingFrame() else { return }
+        guard moved, let frame = restingFrame() else { return }
         rest.glide(to: frame, response: 0.28 * animationScale, damping: 0.72) // also back from past a limit
         updateContentSize()
         // l10n-scan: off (names of movements and log lines, not UI)
@@ -491,7 +495,7 @@ public final class BodyPanelController: NSObject {
 
     private func showReadout() {
         guard let area else { return }
-        let size = pull.map { area.fitted($0.asked) } ?? rest.target.size
+        let size = pull?.way.size(in: area) ?? rest.target.size
         sheet.grips.showReadout(gridSize?() ?? area.grid(size))
     }
 
@@ -613,11 +617,10 @@ public final class BodyPanelController: NSObject {
     // MARK: test input
 
     /// Runs a pull of an edge through the real mouse handlers, with events made here and sent to our window only.
-    /// `by` is the travel of the pointer, right and up.
-    public func sendPull(_ phase: NSEvent.EventType, at point: CGPoint, clicks: Int = 1) {
+    public func sendPull(_ phase: NSEvent.EventType, at point: CGPoint, clicks: Int = 1, modifiers: NSEvent.ModifierFlags = []) {
         let inWindow = CGPoint(x: point.x - panel.frame.minX, y: point.y - panel.frame.minY)
         guard let event = NSEvent.mouseEvent(
-            with: phase, location: inWindow, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            with: phase, location: inWindow, modifierFlags: modifiers, timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: phase == .leftMouseUp ? 0 : 1)
         else { return }
         // Tracking areas do not see made-up moves.
@@ -645,7 +648,7 @@ public final class BodyPanelController: NSObject {
             "moving": isMoving,
             "frozen": frozenProgress.map { $0 as Any } ?? NSNull(),
             "preset": preset.rawValue,
-            "sizes": Dictionary(uniqueKeysWithValues: sizes.map { ($0.key.rawValue, [round2($0.value.width), round2($0.value.height)]) }),
+            "sizes": Dictionary(uniqueKeysWithValues: sizes.map { ($0.key.rawValue, [round2($0.value.width), round2($0.value.height), round2($0.value.place)]) }),
             "cell": [cellSize.width, cellSize.height],
             "content": [contentSize.width, contentSize.height],
             "grid": area.map { let g = $0.grid(rest.target.size); return [g.columns, g.rows] } ?? [],
@@ -668,7 +671,7 @@ public final class BodyPanelController: NSObject {
         ]
         if let g = geometry {
             d["screen"] = ["index": g.index, "name": g.name, "hasNotch": g.hasNotch, "maxFPS": g.maxFPS,
-                           "menuBar": g.menuBarHeight, "scale": g.scale, "frameTL": rectArray(GlobalCoords.topLeft(g.frame))]
+                           "menuBar": g.menuBarHeight, "dock": [g.dock.left, g.dock.right, g.dock.bottom], "scale": g.scale, "frameTL": rectArray(GlobalCoords.topLeft(g.frame))]
         }
         return d
     }

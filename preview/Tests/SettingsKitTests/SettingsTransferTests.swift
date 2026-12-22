@@ -38,7 +38,7 @@ final class SettingsTransferTests {
         m.backdrop = .glass
         m.opacity = 0.65
         m.position = .orta
-        m.sizes = [.ust: SettingsSize(width: 63.472811234, height: 41.5), .orta: SettingsSize(width: 55, height: 60), .tam: SettingsSize(width: 99, height: 98)]
+        m.sizes = [.ust: SettingsSize(width: 63.472811234, height: 41.5, place: 12.3456789), .orta: SettingsSize(width: 55, height: 60), .tam: SettingsSize(width: 99, height: 98)]
         m.cornerRadius = 20
         m.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.option, .control])
         m.mascotID = "cat"
@@ -326,7 +326,7 @@ final class SettingsTransferTests {
         #expect(v[.accountsMinimumGain] == .number(0))
         #expect(v[.accountsStaleMinutes] == .number(SettingsLimits.accountsStaleMinutes.lowerBound))
         guard case let .object(sizes)? = v[.size], case let .object(ust)? = sizes["ust"] else { Issue.record("no sizes"); return }
-        #expect(ust == ["width": .number(100), "height": .number(28)])
+        #expect(ust == ["width": .number(100), "height": .number(28), "place": .number(50)])
     }
 
     @Test func partOfTheSizesLeavesTheOthers() throws {
@@ -412,6 +412,21 @@ final class SettingsTransferTests {
         // Only once.
         transfer.undo()
         #expect(SettingsSnapshot(model) == before)
+    }
+
+    /// A file from before 1.0.2 has no place: the panel stays where it stands. A new one brings it and says so.
+    @Test func thePlaceTravelsAndOldFilesLeaveIt() throws {
+        let model = freshModel()
+        model.sizes[.ust] = SettingsSize(width: 60, height: 50, place: 0)
+        #expect(try read(json(#""sizes": {"ust": {"width": 60, "height": 50}}"#), into: model).get().changes.isEmpty)
+        let (transfer, _) = state(model)
+        transfer.read(try temporaryFile(json(#""sizes": {"ust": {"width": 70, "height": 50}}"#)))
+        transfer.apply()
+        #expect(model.sizes[.ust] == SettingsSize(width: 70, height: 50, place: 0))
+        let file = try LanguageScope.$code.withValue("en") { try read(json(#""sizes": {"ust": {"width": 70, "height": 50, "place": 900}}"#), into: model).get() }
+        #expect(file.changes.first.map { "\($0.from) → \($0.to)" } == "Top 70×50 ↔ 0% → Top 70×50 ↔ 100%")
+        guard case let .failure(.damaged(what)) = read(json(#""sizes": {"ust": {"width": 70, "height": 50, "place": "left"}}"#), into: model) else { Issue.record("a word is no place"); return }
+        #expect(!what.isEmpty)
     }
 
     @Test func whatMovedAfterReadingStays() throws {

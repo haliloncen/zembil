@@ -115,7 +115,8 @@ final class ResizeOverlay: NSView {
     var cornerRadius = PanelMetrics.sheetRadius { didSet { placeGrip() } }
     /// Global coordinates.
     var onBegin: ((ResizeEdge, CGPoint) -> Void)?
-    var onPull: ((CGPoint) -> Void)?
+    /// With ⌥ both sides move.
+    var onPull: ((CGPoint, _ bothSides: Bool) -> Void)?
     var onEnd: (() -> Void)?
     var onDoubleClick: (() -> Void)?
 
@@ -255,7 +256,7 @@ final class ResizeOverlay: NSView {
     override func mouseDragged(with event: NSEvent) {
         guard pulling != nil else { return }
         let p = convert(event.locationInWindow, from: nil)
-        onPull?(global(event))
+        onPull?(global(event), event.modifierFlags.contains(.option))
         // Along the edge the grip keeps following the pointer; across it the sheet does.
         centre.animate(to: track.distance(nearest: p))
         retarget()

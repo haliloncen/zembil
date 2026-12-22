@@ -26,7 +26,7 @@ Größen werden als Anteil des Bildschirms gespeichert. Dieselbe Einstellung pas
 
 ## Oben, Mitte oder Vollbild
 
-Das Panel hat drei Positionen. Jede merkt sich ihre eigene Größe.
+Das Panel hat drei Positionen. Jede merkt sich ihre eigene Größe und ihren Platz.
 
 | Position | Wo es sitzt | Anfangsgröße |
 |---|---|---|
@@ -42,10 +42,10 @@ Du kannst die Position auch in Einstellungen → **Panel** wählen.
 
 Zeig auf den linken oder rechten Rand, den unteren Rand oder eine untere Ecke. Ein kleiner Glastropfen zeigt, wo du anfassen kannst. Zieh daran.
 
-- Beide Seiten bewegen sich gemeinsam, das Panel bleibt also in der Mitte. In **Mitte** bewegen sich auch oberer und unterer Rand gemeinsam.
+- Die Seite, die du ziehst, bewegt sich, die andere bleibt stehen. So kann das Panel links oder rechts am Bildschirm stehen. In der Mitte des Bildschirms rastet es ein und lässt sich so leicht zentrieren. Halt <kbd>⌥</kbd> gedrückt, um beide Seiten gleichzeitig zu bewegen. In **Mitte** bewegen sich oberer und unterer Rand immer gemeinsam.
 - Die Höhe ändert sich in ganzen Textzeilen, damit keine Zeile halb abgeschnitten wird.
 - Während du ziehst, zeigt eine Anzeige, wie viele Spalten und Zeilen hineinpassen.
-- Das kleinste Panel ist in jeder Richtung 28 % des Bildschirms groß und hat nie weniger als 40 Spalten × 6 Zeilen. Das größte ist der ganze Bildschirm unter der Menüleiste.
+- Das kleinste Panel ist in jeder Richtung 28 % des Bildschirms groß und hat nie weniger als 40 Spalten × 6 Zeilen. Das größte ist der ganze Bildschirm unter der Menüleiste, ohne das Dock, wenn es immer sichtbar ist.
 - Ziehst du den unteren Rand von **Vollbild**, wird daraus **Oben** in derselben Breite.
 - Ein Doppelklick auf den unteren Rand wechselt zu **Vollbild**. Ein weiterer Doppelklick bringt dich zurück zu **Oben**.
 

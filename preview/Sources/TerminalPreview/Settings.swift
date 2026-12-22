@@ -42,7 +42,8 @@ final class Settings {
             if let v = defaults.string(forKey: "preset").flatMap(PanelPreset.init(rawValue:)) { m.position = v }
             for preset in PanelPreset.allCases {
                 if let size = defaults.array(forKey: "size.\(preset.rawValue)") as? [Double], size.count == 2 {
-                    m.sizes[preset] = SettingsSize(width: size[0], height: size[1])
+                    // Beside the size and not in it: 1.0.1 still reads its two numbers.
+                    m.sizes[preset] = SettingsSize(width: size[0], height: size[1], place: number("place.\(preset.rawValue)") ?? PanelSize.centred)
                 }
             }
             if let v = number("cornerRadius") { m.cornerRadius = v }
@@ -105,7 +106,11 @@ final class Settings {
         case .backdrop: defaults.set(m.backdrop.mode.rawValue, forKey: "backdrop")
         case .opacity: defaults.set(m.opacity, forKey: "opacity")
         case .position: defaults.set(m.position.rawValue, forKey: "preset")
-        case .size: for (preset, size) in m.sizes { defaults.set([size.width, size.height], forKey: "size.\(preset.rawValue)") }
+        case .size:
+            for (preset, size) in m.sizes {
+                defaults.set([size.width, size.height], forKey: "size.\(preset.rawValue)")
+                defaults.set(size.place, forKey: "place.\(preset.rawValue)")
+            }
         case .cornerRadius: defaults.set(m.cornerRadius, forKey: "cornerRadius")
         case .tabTitle: defaults.set(m.tabTitle.rawValue, forKey: "tabTitle")
         case .hotKey: defaults.set(m.hotKey.stored, forKey: "hotKey")
@@ -174,7 +179,7 @@ final class Settings {
     var smart: SmartSettings {
         SmartSettings(enabled: model.smartLinks, editorID: model.smartEditor, hints: model.smartHints, folderAction: model.smartFolderAction)
     }
-    var panelSizes: [PanelPreset: PanelSize] { model.sizes.mapValues { PanelSize(width: $0.width, height: $0.height) } }
+    var panelSizes: [PanelPreset: PanelSize] { model.sizes.mapValues { PanelSize(width: $0.width, height: $0.height, place: $0.place) } }
     var panelTheme: PanelTheme { PanelTheme(background: model.theme.background, isDark: model.theme.isDark) }
     var engineTheme: EngineTheme { EngineTheme(model.theme) }
     var engineFont: EngineFont { EngineFont(family: model.fontFamily, size: Float(model.fontSize), lineHeight: model.lineHeight) }
