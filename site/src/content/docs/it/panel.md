@@ -1,6 +1,6 @@
 ---
 title: Il pannello
-description: Dove scende il pannello, quanto è grande e come ridimensionarlo.
+description: Dove scende il pannello, quanto è grande e come spostarlo e ridimensionarlo.
 section: terminal
 order: 1
 ---
@@ -32,7 +32,7 @@ Le dimensioni vengono salvate come porzione dello schermo, quindi la stessa impo
 
 ## Alto, Centro o Intero
 
-Il pannello ha tre posizioni. Ognuna ricorda le proprie dimensioni e il proprio posto.
+Il pannello ha tre posizioni. Ognuna ricorda le proprie dimensioni.
 
 | Posizione | Dove si trova | Dimensioni iniziali |
 |---|---|---|
@@ -44,16 +44,15 @@ Per cambiare, fai clic sul pulsante della posizione nella barra superiore del pa
 
 Puoi scegliere la posizione anche in Impostazioni → **Pannello**.
 
-## Ridimensiona a mano
+## Sposta e ridimensiona a mano
 
-Porta il puntatore sul bordo sinistro o destro, sul bordo inferiore o su un angolo inferiore. Una piccola goccia di vetro mostra dove puoi afferrare. Trascinala.
+Il pannello può stare in qualsiasi punto dello schermo, con qualsiasi dimensione. Spostalo o tira un bordo e resta come lo lasci, anche se lo nascondi o esci da Zembil. Per tornare indietro, scegli **Alto**, **Centro** o **Intero**: riportano sempre il pannello al loro posto e alle loro dimensioni, qualunque cosa tu abbia fatto a mano.
 
-- Si muove il lato che trascini, l’altro resta dov’è: il pannello può quindi stare a sinistra o a destra dello schermo. Al centro dello schermo si aggancia, così è facile centrarlo. Tieni premuto <kbd>⌥</kbd> per muovere i due lati insieme. In **Centro** il bordo superiore e quello inferiore si muovono sempre insieme.
-- L’altezza cambia per righe di testo intere, così nessuna riga viene tagliata a metà.
-- Mentre trascini, un indicatore mostra quante colonne e righe ci stanno.
+- **Sposta**: trascina la parte vuota della barra superiore, accanto alle schede o appena sotto. Al centro dello schermo il pannello si aggancia, così è facile centrarlo. Un pannello largo quanto lo schermo si muove solo in su e in giù, e in **Intero** non ha spazio per muoversi: prima rimpicciolisci il pannello.
+- **Ridimensiona**: trascina un bordo o un angolo qualsiasi. Una piccola goccia di vetro mostra dove puoi afferrare. Si muove il lato che trascini, il lato opposto resta dov’è. Tieni premuto <kbd>⌥</kbd> per muoverli entrambi insieme.
+- L’altezza cambia per righe di testo intere, così nessuna riga viene tagliata a metà. Mentre ridimensioni, un indicatore mostra quante colonne e righe ci stanno.
 - Il pannello più piccolo è il 28% dello schermo in ogni direzione e mai meno di 40 colonne × 6 righe. Il più grande è l’intero schermo sotto la barra dei menu, senza il Dock se è sempre visibile.
-- Trascina il bordo inferiore di **Intero** e diventa **Alto**, con la stessa larghezza.
-- Fai doppio clic sul bordo inferiore per passare a **Intero**. Fai di nuovo doppio clic per tornare ad **Alto**.
+- Fai doppio clic sul bordo superiore o inferiore per passare a **Intero**. Fai di nuovo doppio clic per riportare il pannello com’era.
 
 ## Impostazioni → Pannello
 
@@ -61,9 +60,9 @@ Premi <kbd>⌘</kbd><kbd>,</kbd> e scegli **Pannello**. Tutto cambia subito, sot
 
 ![La sezione Pannello delle impostazioni: uno schermo in miniatura con il pannello, la scelta tra Alto, Centro e Intero, i cursori Larghezza, Altezza e Angoli, i tre sfondi e il cursore Opacità](/img/docs/it/settings-panel.webp "Impostazioni → Pannello")
 
-- **Posizione e dimensioni** è una miniatura del tuo schermo con sopra il pannello. Accanto alla didascalia vedi quante colonne e righe ci stanno. Trascina i bordi del pannello in miniatura per ridimensionarlo, oppure trascina il pannello in alto o in basso per spostarlo tra **Alto**, **Centro** e **Intero**.
-- **Posizione** passa tra **Alto**, **Centro** e **Intero**.
-- **Larghezza** e **Altezza** mostrano le dimensioni in punti su questo schermo. Tendono leggermente verso metà dimensione, dimensione piena e la dimensione iniziale della posizione.
+- **Posizione e dimensioni** è una miniatura del tuo schermo con sopra il pannello. Accanto alla didascalia vedi quante colonne e righe ci stanno. Trascina il pannello in miniatura per spostare quello vero, oppure trascina i suoi bordi e angoli per ridimensionarlo.
+- **Posizione** porta il pannello su **Alto**, **Centro** o **Intero**. Nessuna delle tre è selezionata finché il pannello sta dove l’hai messo a mano.
+- **Larghezza** e **Altezza** mostrano le dimensioni in punti su questo schermo. Cambiano anche le dimensioni della posizione selezionata. Tendono leggermente verso metà dimensione, dimensione piena e la dimensione iniziale della posizione.
 - **Angoli** imposta quanto sono arrotondati gli angoli del pannello, da 14 a 34 pt (26 all’inizio).
 
 > [!TIP]

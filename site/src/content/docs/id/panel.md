@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: Di mana panel turun, seberapa besar ukurannya, dan cara mengubah ukurannya.
+description: Di mana panel turun, seberapa besar ukurannya, dan cara memindahkan serta mengubah ukurannya.
 section: terminal
 order: 1
 ---
@@ -32,7 +32,7 @@ Ukuran disimpan sebagai bagian dari layar, jadi pengaturan yang sama pas di laya
 
 ## Atas, Tengah, atau Penuh
 
-Panel punya tiga posisi. Masing-masing mengingat ukuran dan tempatnya sendiri.
+Panel punya tiga posisi. Masing-masing mengingat ukurannya sendiri.
 
 | Posisi | Letaknya | Ukuran awal |
 |---|---|---|
@@ -44,16 +44,15 @@ Untuk beralih, klik tombol posisi di bilah atas panel (keterangannya **Posisi da
 
 Kamu juga bisa memilih posisi di Pengaturan → **Panel**.
 
-## Mengubah ukuran dengan tangan
+## Memindahkan dan mengubah ukuran dengan tangan
 
-Arahkan penunjuk ke tepi kiri atau kanan, tepi bawah, atau sudut bawah. Setetes kecil kaca menunjukkan tempat yang bisa kamu pegang. Seret.
+Panel bisa berada di mana saja di layar, dengan ukuran berapa pun. Pindahkan panel atau tarik salah satu tepinya, dan panel akan tetap seperti yang kamu tinggalkan, juga setelah kamu menyembunyikannya atau keluar dari Zembil. Untuk kembali, pilih **Atas**, **Tengah**, atau **Penuh**: ketiganya selalu membawa panel ke tempat dan ukurannya masing-masing, apa pun yang sudah kamu ubah dengan tangan.
 
-- Sisi yang kamu seret bergerak dan sisi lainnya tetap di tempat, jadi panel bisa berada di kiri atau kanan layar. Di tengah layar panel menempel, sehingga mudah diletakkan di tengah. Tahan <kbd>⌥</kbd> untuk menggerakkan kedua sisi sekaligus. Pada **Tengah**, sisi atas dan bawah selalu bergerak bersama.
-- Tinggi berubah per baris teks utuh, jadi tidak ada baris yang terpotong setengah.
-- Selama kamu menyeret, sebuah angka menunjukkan berapa kolom dan baris yang muat.
+- **Memindahkan**: seret bagian kosong bilah atas, di samping tab atau tepat di bawahnya. Di tengah layar panel menempel, sehingga mudah diletakkan di tengah. Panel yang selebar layar hanya bisa bergerak ke atas dan ke bawah, dan **Penuh** tidak punya ruang untuk bergerak: perkecil dulu panelnya.
+- **Mengubah ukuran**: seret tepi atau sudut mana pun. Setetes kecil kaca menunjukkan tempat yang bisa kamu pegang. Sisi yang kamu seret bergerak dan sisi seberangnya tetap di tempat. Tahan <kbd>⌥</kbd> untuk menggerakkan keduanya sekaligus.
+- Tinggi berubah per baris teks utuh, jadi tidak ada baris yang terpotong setengah. Selama kamu mengubah ukuran, sebuah angka menunjukkan berapa kolom dan baris yang muat.
 - Panel terkecil adalah 28% layar di setiap arah, dan tidak pernah kurang dari 40 kolom × 6 baris. Yang terbesar adalah seluruh layar di bawah bar menu, tanpa Dock jika Dock selalu terlihat.
-- Seret tepi bawah **Penuh**, dan panel menjadi **Atas** dengan lebar yang sama.
-- Klik dua kali tepi bawah untuk beralih ke **Penuh**. Klik dua kali lagi untuk kembali ke **Atas**.
+- Klik dua kali tepi atas atau bawah untuk beralih ke **Penuh**. Klik dua kali lagi untuk mengembalikan panel seperti sebelumnya.
 
 ## Pengaturan → Panel
 
@@ -61,9 +60,9 @@ Tekan <kbd>⌘</kbd><kbd>,</kbd> dan pilih **Panel**. Semuanya langsung berubah 
 
 ![Bagian Panel di pengaturan: miniatur layar dengan panel di atasnya, pilihan Atas, Tengah, dan Penuh, penggeser Lebar, Tinggi, dan Sudut, tiga latar, dan penggeser Opasitas](/img/docs/id/settings-panel.webp "Pengaturan → Panel")
 
-- **Posisi dan ukuran** adalah miniatur layarmu dengan panel di atasnya. Di samping keterangannya kamu melihat berapa kolom dan baris yang muat. Seret tepi panel miniatur untuk mengubah ukurannya, atau seret panelnya ke atas atau ke bawah untuk memindahkannya di antara **Atas**, **Tengah**, dan **Penuh**.
-- **Posisi** beralih di antara **Atas**, **Tengah**, dan **Penuh**.
-- **Lebar** dan **Tinggi** menunjukkan ukuran dalam poin di layar ini. Keduanya sedikit tertarik ke setengah ukuran, ukuran penuh, dan ukuran awal posisi tersebut.
+- **Posisi dan ukuran** adalah miniatur layarmu dengan panel di atasnya. Di samping keterangannya kamu melihat berapa kolom dan baris yang muat. Seret panel miniatur untuk memindahkan panel yang asli, atau seret tepi dan sudut panel miniatur itu untuk mengubah ukuran.
+- **Posisi** membawa panel ke **Atas**, **Tengah**, atau **Penuh**. Tidak ada yang terpilih selama panel berada di tempat kamu meletakkannya dengan tangan.
+- **Lebar** dan **Tinggi** menunjukkan ukuran dalam poin di layar ini. Keduanya juga mengubah ukuran posisi yang terpilih. Keduanya sedikit tertarik ke setengah ukuran, ukuran penuh, dan ukuran awal posisi tersebut.
 - **Sudut** mengatur seberapa bulat sudut panel, dari 14 sampai 34 pt (awalnya 26).
 
 > [!TIP]

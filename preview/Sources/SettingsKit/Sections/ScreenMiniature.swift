@@ -2,8 +2,8 @@ import AppKit
 import PanelKit
 import SwiftUI
 
-/// The screen at a small scale. The panel in it is the real control: its edges resize it, the rest of it can be picked up
-/// and dropped at the top, in the middle or over the whole screen.
+/// The screen at a small scale. The panel in it is the real control: its edges resize it, the rest of it can be picked up and
+/// put anywhere.
 struct ScreenMiniature: View {
     @Environment(\.look) private var look
     var model: SettingsModel
@@ -16,20 +16,12 @@ struct ScreenMiniature: View {
     /// Around it the bezel (5 pt) and the pointer's reach beyond its edges (`margin`) stand outside its frame.
     static var outside: CGFloat { margin }
 
-    private enum Grip: Equatable {
-        case edge(PanelPlacement.Edge)
-        case body
-    }
-
-    @State private var grip: Grip?
-    @State private var over: Grip?
+    @State private var pull: PanelPull?
+    /// The free panel before the hold.
+    @State private var freeBefore: SettingsSize?
+    @State private var over: PanelGrip?
     @State private var isFocused = false
-    /// Where the panel was picked up, and how far it has been carried (screen points).
-    @State private var start = CGPoint.zero
-    /// The middle catches the pulled edge (`PanelPlacement.resized`).
-    @State private var catches = false
-    @State private var carried = CGSize.zero
-    @State private var landing: PanelPreset?
+    private var grip: PanelGrip? { pull?.grip }
 
     static func size(for screen: SettingsScreen, limit: CGSize = surfaceLimit) -> CGSize {
         let scale = min(limit.width / screen.size.width, limit.height / screen.size.height)
@@ -52,15 +44,6 @@ struct ScreenMiniature: View {
                 .shadow(color: .black.opacity(0.35), radius: 10, y: 5)
             desktop.frame(width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 8.5, style: .continuous))
             MiniDock(room: screen.dock, scale: scale, dark: look.dark).frame(width: size.width, height: size.height)
-            if let landing {
-                let target = placement.frame(landing, model.sizes[landing] ?? SettingsModel.defaultSizes[landing]!)
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(look.accent.opacity(0.22))
-                    .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(look.accent, lineWidth: 1.5))
-                    .frame(width: target.width * scale, height: target.height * scale)
-                    .offset(x: target.minX * scale, y: target.minY * scale)
-                    .transition(.opacity)
-            }
             panel(shown)
             grips(shown)
             menuBar
@@ -120,13 +103,13 @@ struct ScreenMiniature: View {
     }
 
     private func panel(_ r: CGRect) -> some View {
-        let isCarried = grip == .body && carried != .zero
+        let isCarried = grip == .body && pull?.moved == true
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return ZStack {
             if model.backdrop != .opaque {
                 desktop.frame(width: size.width, height: size.height)
                     .blur(radius: model.backdrop == .blur ? 6 : 3)
-                    .position(x: size.width / 2 - r.minX - carried.width * scale, y: size.height / 2 - r.minY - carried.height * scale)
+                    .position(x: size.width / 2 - r.minX, y: size.height / 2 - r.minY)
                     .brightness(look.dark ? -0.14 : 0.1)
             }
             Color(hex: look.theme.background, opacity: model.backdrop == .opaque ? 1 : model.opacity)
@@ -137,13 +120,12 @@ struct ScreenMiniature: View {
         .overlay(shape.strokeBorder(look.dark ? .white.opacity(0.34) : .black.opacity(0.2), lineWidth: 0.75))
         .overlay { if grip != nil { readout.transition(.scale(scale: 0.7).combined(with: .opacity)) } }
         .shadow(color: .black.opacity(isCarried ? 0.55 : 0.4), radius: isCarried ? 12 : 5, y: isCarried ? 8 : 3)
-        .scaleEffect(isCarried ? 0.94 : 1)
-        .offset(x: r.minX + carried.width * scale, y: r.minY + carried.height * scale)
+        .offset(x: r.minX, y: r.minY)
     }
 
     private var readout: some View {
-        let frame = placement.frame(landing ?? model.position, landing.flatMap { model.sizes[$0] } ?? model.size)
-        return Text(grip == .body ? (landing ?? model.position).label : "\(Int(frame.width)) × \(Int(frame.height))")
+        let frame = placement.frame(model.position, model.size)
+        return Text("\(Int(frame.width)) × \(Int(frame.height))")
             .font(.system(size: 12, weight: .semibold).monospacedDigit())
             .foregroundStyle(look.label)
             .fixedSize()
@@ -158,20 +140,22 @@ struct ScreenMiniature: View {
     private func grips(_ r: CGRect) -> some View {
         GlassEffectContainer(spacing: 0) {
             ZStack(alignment: .topLeading) {
+                handle(.top, at: CGPoint(x: r.midX, y: r.minY), isWide: true)
                 handle(.bottom, at: CGPoint(x: r.midX, y: r.maxY), isWide: true)
                 handle(.left, at: CGPoint(x: r.minX, y: r.midY), isWide: false)
                 handle(.right, at: CGPoint(x: r.maxX, y: r.midY), isWide: false)
-                if model.position == .orta { handle(.top, at: CGPoint(x: r.midX, y: r.minY), isWide: true) }
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
         .opacity(grip == .body ? 0 : 1)
     }
 
-    private func handle(_ edge: PanelPlacement.Edge, at point: CGPoint, isWide: Bool) -> some View {
+    private func handle(_ edge: ResizeEdge, at point: CGPoint, isWide: Bool) -> some View {
         let now = grip ?? over
         let isOn: Bool = switch now {
         case .edge(edge): true
+        case .edge(.topLeft): edge == .left || edge == .top
+        case .edge(.topRight): edge == .right || edge == .top
         case .edge(.bottomLeft): edge == .left || edge == .bottom
         case .edge(.bottomRight): edge == .right || edge == .bottom
         default: false
@@ -186,16 +170,16 @@ struct ScreenMiniature: View {
 
     private func toScreen(_ point: CGPoint) -> CGPoint { CGPoint(x: (point.x - Self.margin) / scale, y: (point.y - Self.margin) / scale) }
 
-    private func find(_ point: CGPoint, _ shown: CGRect) -> Grip? {
-        let p = CGPoint(x: point.x - Self.margin, y: point.y - Self.margin)
-        if let edge = PanelPlacement.edge(at: p, of: shown, position: model.position) { return .edge(edge) }
-        return shown.contains(p) ? .body : nil
+    private func find(_ point: CGPoint, _ shown: CGRect) -> PanelGrip? {
+        PanelPlacement.grip(at: CGPoint(x: point.x - Self.margin, y: point.y - Self.margin), of: shown)
     }
 
-    private func cursor(for grip: Grip?) -> NSCursor {
+    private func cursor(for grip: PanelGrip?) -> NSCursor {
         switch grip {
         case .edge(.left), .edge(.right): .frameResize(position: .right, directions: .all)
         case .edge(.bottom), .edge(.top): .frameResize(position: .bottom, directions: .all)
+        case .edge(.topLeft): .frameResize(position: .topLeft, directions: .all)
+        case .edge(.topRight): .frameResize(position: .topRight, directions: .all)
         case .edge(.bottomLeft): .frameResize(position: .bottomLeft, directions: .all)
         case .edge(.bottomRight): .frameResize(position: .bottomRight, directions: .all)
         case .body: self.grip == nil ? .openHand : .closedHand
@@ -206,49 +190,41 @@ struct ScreenMiniature: View {
     private func down(_ press: PointerSurface.Press) {
         let frame = placement.frame(model.position, model.size)
         let shown = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
-        start = toScreen(press.point)
-        catches = false
         if press.clicks == 2 {
-            // Back to the position's own size, in the middle.
-            withAnimation(look.settle) { model.size = SettingsModel.defaultSizes[model.position]! }
+            // Back to the size and the place it came with.
+            withAnimation(look.settle) { model.size = model.position.defaultSize }
             return
         }
-        withAnimation(look.swell) { grip = find(press.point, shown) }
+        freeBefore = model.sizes[.free]
+        withAnimation(look.swell) {
+            pull = find(press.point, shown).map { placement.pull($0, at: toScreen(press.point), model.position, model.size) }
+        }
         if grip == .body { NSCursor.closedHand.set() }
     }
 
     private func drag(_ press: PointerSurface.Press) {
-        let point = toScreen(press.point)
-        switch grip {
-        case let .edge(edge):
-            let next = placement.resized(model.position, from: model.size, edge: edge, to: point, bothSides: press.modifiers.contains(.option), catches: &catches)
-            guard next != model.size else { return }
-            if next.place == PanelSize.centred, model.size.place != PanelSize.centred { Haptics.level() }
-            for (old, new) in [(model.width, next.width), (model.height, next.height)] where old != new && (new == 100 || new == 50) { Haptics.snap() }
-            withAnimation(look.follow) { model.drag { $0.size = next } }
-        case .body:
-            let target = placement.position(at: point)
-            if landing != target {
-                if landing != nil { Haptics.level() }
-                withAnimation(look.settle) { landing = target }
+        guard var pull else { return }
+        let caught = pull.caught
+        guard let next = placement.follow(&pull, to: toScreen(press.point), bothSides: press.modifiers.contains(.option)) else { return }
+        if pull.caught > caught { Haptics.snap() }
+        withAnimation(look.follow) {
+            self.pull = pull
+            var sizes = model.sizes
+            sizes[.free] = freeBefore // back where it was taken nothing is left of the way there
+            sizes[next.preset] = next.size
+            model.drag {
+                $0.sizes = sizes
+                $0.position = next.preset
             }
-            withAnimation(look.follow) { carried = CGSize(width: point.x - start.x, height: point.y - start.y) }
-        case nil: break
         }
     }
 
     private func up() {
-        switch grip {
-        case .edge: model.endDrag(.size)
-        case .body:
-            withAnimation(look.spring(0.36, 0.76)) {
-                if let landing { model.position = landing }
-                carried = .zero
-                landing = nil
-            }
-        case nil: break
+        if pull?.moved == true {
+            model.endDrag(.size)
+            model.endDrag(.position)
         }
-        withAnimation(look.swell) { grip = nil }
+        withAnimation(look.swell) { pull = nil }
     }
 
     private func key(_ event: NSEvent) -> Bool {
@@ -269,8 +245,8 @@ struct ScreenMiniature: View {
     }
 
     private func step(position by: Int) {
-        let all = PanelPreset.allCases
-        let next = all.firstIndex(of: model.position)! + by
+        let all = PanelPreset.arrangements
+        let next = all.firstIndex(of: model.position).map { $0 + by } ?? (by > 0 ? 0 : all.count - 1)
         if all.indices.contains(next) { withAnimation(look.settle) { model.position = all[next] } }
     }
 }

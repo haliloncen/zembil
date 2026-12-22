@@ -197,10 +197,13 @@ enum WindowPictures {
         }
         add("en-dark-minimum-1-appearance", "en", "wombat", .appearance, least, dark: true)
         add("en-dark-minimum-2-panel", "en", "wombat", .panel, least, dark: true)
-        // Beside a Dock that is always visible, and a panel at one side (#11, #12).
+        // Beside a Dock that is always visible, and a free panel (#11, #12).
         add("en-dark-dock-left-2-panel", "en", "wombat", .panel, normal, dark: true, dock: DockRoom(left: 76))
         add("en-light-dock-bottom-2-panel", "en", "wombat", .panel, normal, dark: false, dock: DockRoom(bottom: 84)) { $0.position = .tam }
-        add("en-dark-dock-right-2-panel", "en", "wombat", .panel, normal, dark: true, dock: DockRoom(right: 76)) { $0.size = SettingsSize(width: 48, height: 80, place: 0) }
+        add("en-dark-dock-right-2-panel", "en", "wombat", .panel, normal, dark: true, dock: DockRoom(right: 76)) {
+            $0.position = .free
+            $0.size = SettingsSize(width: 48, height: 60, place: 0, drop: 80)
+        }
         // Claude accounts' cards (feat/acct-settings): one column at the minimum size, the empty state, the widest window.
         let accounts = "\(SettingsWindowSection.accounts.number)-\(SettingsWindowSection.accounts.rawValue)"
         for lang in ["en", "tr"] {

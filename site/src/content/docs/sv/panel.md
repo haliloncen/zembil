@@ -1,6 +1,6 @@
 ---
 title: Panelen
-description: Var panelen fälls ned, hur stor den är och hur du ändrar storleken.
+description: Var panelen fälls ned, hur stor den är och hur du flyttar den och ändrar storleken.
 section: terminal
 order: 1
 ---
@@ -32,7 +32,7 @@ Storlekarna sparas som en andel av skärmen, så samma inställning passar både
 
 ## Överst, Mitten eller Helskärm
 
-Panelen har tre positioner. Var och en minns sin egen storlek och plats.
+Panelen har tre positioner. Var och en minns sin egen storlek.
 
 | Position | Var den sitter | Storlek från början |
 |---|---|---|
@@ -44,16 +44,15 @@ Om du vill byta klickar du på positionsknappen i panelens översta list (dess t
 
 Du kan också välja position i Inställningar → **Panel**.
 
-## Ändra storlek för hand
+## Flytta och ändra storlek för hand
 
-Peka på vänster- eller högerkanten, nederkanten eller ett nedre hörn. En liten glasdroppe visar var du kan ta tag. Dra i den.
+Panelen kan stå var som helst på skärmen, i vilken storlek som helst. Flytta den eller dra i en kant, så förblir den som du lämnar den, även efter att du har gömt den eller avslutat Zembil. Om du vill gå tillbaka väljer du **Överst**, **Mitten** eller **Helskärm**: då får panelen alltid den positionens egen plats och storlek, vad du än har gjort för hand.
 
-- Sidan du drar i rör sig och den andra står kvar, så panelen kan stå till vänster eller höger på skärmen. Mitt på skärmen fäster den lätt, så att den är enkel att centrera. Håll ned <kbd>⌥</kbd> för att flytta båda sidorna samtidigt. I **Mitten** rör sig över- och nederkanten alltid tillsammans.
-- Höjden ändras i hela textrader, så ingen rad skärs mitt itu.
-- Medan du drar visar en mätare hur många kolumner och rader som får plats.
+- **Flytta**: dra i den tomma delen av den översta listen, bredvid flikarna eller strax under dem. Mitt på skärmen fäster panelen, så att den är enkel att centrera. En panel som är lika bred som skärmen rör sig bara uppåt och nedåt, och i **Helskärm** finns inget utrymme att flytta panelen: gör panelen mindre först.
+- **Ändra storlek**: dra i valfri kant eller valfritt hörn. En liten glasdroppe visar var du kan ta tag. Sidan du drar i rör sig och den motsatta sidan står kvar. Håll ned <kbd>⌥</kbd> för att flytta båda samtidigt.
+- Höjden ändras i hela textrader, så ingen rad skärs mitt itu. Medan du ändrar storleken visar en mätare hur många kolumner och rader som får plats.
 - Den minsta panelen är 28 % av skärmen i varje riktning och aldrig mindre än 40 kolumner × 6 rader. Den största är hela skärmen under menyraden, utom Dock om den alltid syns.
-- Drar du i nederkanten på **Helskärm** blir den **Överst**, med samma bredd.
-- Dubbelklicka på nederkanten för att byta till **Helskärm**. Dubbelklicka igen för att gå tillbaka till **Överst**.
+- Dubbelklicka på över- eller nederkanten för att byta till **Helskärm**. Dubbelklicka igen så blir panelen som den var innan.
 
 ## Inställningar → Panel
 
@@ -61,9 +60,9 @@ Tryck på <kbd>⌘</kbd><kbd>,</kbd> och välj **Panel**. Allt ändras direkt me
 
 ![Avsnittet Panel i inställningarna: en miniatyrskärm med panelen på, valet mellan Överst, Mitten och Helskärm, reglagen för Bredd, Höjd och Hörn, de tre bakgrunderna och reglaget för Opacitet](/img/docs/sv/settings-panel.webp "Inställningar → Panel")
 
-- **Position och storlek** är en miniatyr av din skärm med panelen på. Bredvid rubriken ser du hur många kolumner och rader som får plats. Dra i miniatyrpanelens kanter för att ändra storleken, eller dra panelen uppåt eller nedåt för att flytta den mellan **Överst**, **Mitten** och **Helskärm**.
-- **Position** byter mellan **Överst**, **Mitten** och **Helskärm**.
-- **Bredd** och **Höjd** visar storleken i punkter på den här skärmen. De dras lätt mot halv storlek, full storlek och positionens startstorlek.
+- **Position och storlek** är en miniatyr av din skärm med panelen på. Bredvid rubriken ser du hur många kolumner och rader som får plats. Dra miniatyrpanelen för att flytta den riktiga, eller dra i dess kanter och hörn för att ändra storleken.
+- **Position** flyttar panelen till **Överst**, **Mitten** eller **Helskärm**. Ingen av dem är vald så länge panelen står där du har placerat den för hand.
+- **Bredd** och **Höjd** visar storleken i punkter på den här skärmen. De ändrar också storleken på den valda positionen. De dras lätt mot halv storlek, full storlek och positionens startstorlek.
 - **Hörn** anger hur rundade panelens hörn är, från 14 till 34 pt (26 från början).
 
 > [!TIP]

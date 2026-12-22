@@ -1,25 +1,20 @@
 import AppKit
 
-/// Position presets of design B (Konum menüsü).
+/// How the panel stands: in one of the three arrangements of design B (Konum menüsü), or free, where the user left it.
 public enum PanelPreset: String, CaseIterable, Sendable {
     case ust, orta, tam
+    /// Pulled at an edge or carried by hand. Nothing to choose: a hand on the panel leads here, an arrangement leads out.
+    case free
+
+    /// What there is to choose.
+    public static let arrangements: [PanelPreset] = [.ust, .orta, .tam]
 
     public var label: String {
         switch self {
         case .ust: PanelKitStrings.top
         case .orta: PanelKitStrings.center
         case .tam: PanelKitStrings.full
-        }
-    }
-
-    /// Width and height in percent of the usable area (design B `S.size`).
-    public var sizePercent: (w: CGFloat, h: CGFloat) { (defaultSize.width, defaultSize.height) }
-
-    public var symbolName: String {
-        switch self {
-        case .ust: "rectangle.topthird.inset.filled"
-        case .orta: "rectangle.center.inset.filled"
-        case .tam: "rectangle.inset.filled"
+        case .free: PanelKitStrings.free
         }
     }
 }
@@ -45,8 +40,8 @@ public enum PanelMetrics {
     public static let cellWidth: CGFloat = 8.5       // the same on a 2x display; the engine reports the real one
     public static let positionMenuSize = CGSize(width: 272, height: 104)
     public static let resizeBand: CGFloat = 11       // where an edge can be grabbed, inside the empty margins
-    public static let resizeCorner: CGFloat = 34     // reach of a bottom corner along both edges
-    public static let resizeTopClear: CGFloat = 60   // the sides start below the tab capsule and the tools
+    public static let resizeTop: CGFloat = 8         // the same at the top, above the tab capsule and the tools
+    public static let resizeCorner: CGFloat = 34     // reach of a corner along both edges
     public static let cornerRadii: ClosedRange<CGFloat> = 14 ... 34
 
     /// The radius of a shape `inset` points inside a rounded shape, so both curves share their centre. Never past a capsule.

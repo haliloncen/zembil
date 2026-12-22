@@ -1,6 +1,6 @@
 ---
 title: O painel
-description: Onde o painel desce, qual o tamanho dele e como redimensioná-lo.
+description: Onde o painel desce, qual o tamanho dele e como movê-lo e redimensioná-lo.
 section: terminal
 order: 1
 ---
@@ -26,7 +26,7 @@ Os tamanhos são guardados como uma fração da tela, então o mesmo ajuste serv
 
 ## Topo, Centro ou Tela cheia
 
-O painel tem três posições. Cada uma lembra o próprio tamanho e lugar.
+O painel tem três posições. Cada uma lembra o próprio tamanho.
 
 | Posição | Onde fica | Tamanho inicial |
 |---|---|---|
@@ -38,16 +38,15 @@ Para trocar, clique no botão de posição na barra superior do painel (a dica d
 
 Você também pode escolher a posição em Ajustes → **Painel**.
 
-## Redimensionar à mão
+## Mover e redimensionar à mão
 
-Aponte para a borda esquerda ou direita, para a borda inferior ou para um canto inferior. Uma pequena gota de vidro mostra onde você pode pegar. Arraste.
+O painel pode ficar em qualquer lugar da tela, em qualquer tamanho. Mova-o ou puxe uma borda, e ele fica do jeito que você deixar, mesmo depois que você o ocultar ou encerrar o Zembil. Para voltar, escolha **Topo**, **Centro** ou **Tela cheia**: essas posições sempre levam o painel ao lugar e ao tamanho delas, não importa o que você tenha feito à mão.
 
-- O lado que você arrasta se move e o outro fica onde está, então o painel pode ficar à esquerda ou à direita da tela. No meio da tela ele se encaixa, o que facilita centralizar. Segure <kbd>⌥</kbd> para mover os dois lados ao mesmo tempo. Em **Centro**, o topo e a base sempre se movem juntos.
-- A altura muda em linhas inteiras de texto, então nenhuma linha fica cortada ao meio.
-- Enquanto você arrasta, um indicador mostra quantas colunas e linhas cabem.
+- **Mover**: arraste a parte vazia da barra superior, ao lado das abas ou logo abaixo delas. No meio da tela o painel se encaixa, o que facilita centralizar. Um painel da largura da tela só se move para cima e para baixo, e em **Tela cheia** não há espaço para movê-lo: diminua o painel antes.
+- **Redimensionar**: arraste qualquer borda ou canto. Uma pequena gota de vidro mostra onde você pode pegar. O lado que você arrasta se move e o lado oposto fica onde está. Segure <kbd>⌥</kbd> para mover os dois ao mesmo tempo.
+- A altura muda em linhas inteiras de texto, então nenhuma linha fica cortada ao meio. Enquanto você redimensiona, um indicador mostra quantas colunas e linhas cabem.
 - O menor painel tem 28% da tela em cada direção e nunca menos que 40 colunas × 6 linhas. O maior é a tela inteira abaixo da barra de menus, sem o Dock se ele estiver sempre visível.
-- Arraste a borda inferior de **Tela cheia** e ele vira **Topo**, com a mesma largura.
-- Clique duas vezes na borda inferior para passar para **Tela cheia**. Clique duas vezes de novo para voltar a **Topo**.
+- Clique duas vezes na borda superior ou inferior para passar para **Tela cheia**. Clique duas vezes de novo para o painel voltar a ser como era.
 
 ## Ajustes → Painel
 
@@ -55,9 +54,9 @@ Pressione <kbd>⌘</kbd><kbd>,</kbd> e escolha **Painel**. Tudo muda na hora, en
 
 ![A seção Painel dos ajustes: uma tela em miniatura com o painel, a escolha entre Topo, Centro e Tela cheia, os controles deslizantes de Largura, Altura e Cantos, os três fundos e o controle de Opacidade](/img/docs/pt-br/settings-panel.webp "Ajustes → Painel")
 
-- **Posição e tamanho** é uma miniatura da sua tela com o painel. Ao lado da legenda você vê quantas colunas e linhas cabem. Arraste as bordas do painel em miniatura para redimensioná-lo ou arraste o painel para cima ou para baixo para passar entre **Topo**, **Centro** e **Tela cheia**.
-- **Posição** alterna entre **Topo**, **Centro** e **Tela cheia**.
-- **Largura** e **Altura** mostram o tamanho em pontos nesta tela. Elas puxam de leve para a metade, para o tamanho total e para o tamanho inicial da posição.
+- **Posição e tamanho** é uma miniatura da sua tela com o painel. Ao lado da legenda você vê quantas colunas e linhas cabem. Arraste o painel em miniatura para mover o de verdade; para redimensionar, arraste as bordas e os cantos do painel em miniatura.
+- **Posição** leva o painel para **Topo**, **Centro** ou **Tela cheia**. Nenhuma delas fica selecionada enquanto o painel está onde você o colocou à mão.
+- **Largura** e **Altura** mostram o tamanho em pontos nesta tela. Elas também mudam o tamanho da posição selecionada. Elas puxam de leve para a metade, para o tamanho total e para o tamanho inicial da posição.
 - **Cantos** define o quanto os cantos do painel são arredondados, de 14 a 34 pt (26 no início).
 
 > [!TIP]

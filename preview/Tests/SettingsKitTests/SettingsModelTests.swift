@@ -69,7 +69,7 @@ struct SettingsModelTests {
         model.height = 50
         model.position = .ust
         #expect(model.size == SettingsSize(width: 80, height: 66.4))
-        #expect(model.sizes[.orta] == SettingsSize(width: 72, height: 50))
+        #expect(model.sizes[.orta] == SettingsSize(width: 72, height: 50, drop: 50))
     }
 
     @Test func valuesFromTheAppDoNotComeBack() {

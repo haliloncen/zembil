@@ -6,18 +6,31 @@ import Testing
 
 @MainActor
 struct PanelPlaceStoreTests {
-    /// What 1.0.1 stored has no place: the panel is centred as before. A place comes back, and the size stays readable for 1.0.1.
-    @Test func thePlaceIsStoredBesideTheSize() throws {
+    /// What 1.0.1 stored comes back as it was: the arrangement and its size. A free panel is stored beside them, under names
+    /// 1.0.1 does not read, and comes back where it was left.
+    @Test func aFreePanelIsStoredBesideTheArrangements() throws {
         let name = "zembil.tests.place.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        defaults.set([63.5, 41.5], forKey: "size.ust")
-        #expect(Settings(defaults: defaults).panelSizes[.ust] == PanelSize(width: 63.5, height: 41.5, place: 50))
-
+        defaults.set([63.5, 41.5], forKey: "size.orta")
+        defaults.set("orta", forKey: "preset")
         let settings = Settings(defaults: defaults)
-        settings.model.setSilently { $0.sizes[.ust] = SettingsSize(width: 40, height: 60, place: 0) }
+        #expect(settings.model.position == .orta && settings.model.size == PanelSize(width: 63.5, height: 41.5, place: 50, drop: 50))
+        #expect(settings.model.sizes[.free] == nil)
+
+        let free = PanelSize(width: 40, height: 60, place: 0, drop: 72.5)
+        settings.model.setSilently {
+            $0.sizes[.free] = free
+            $0.position = .free
+        }
         settings.store(.size)
-        #expect(Settings(defaults: defaults).panelSizes[.ust] == PanelSize(width: 40, height: 60, place: 0))
-        #expect(defaults.array(forKey: "size.ust") as? [Double] == [40, 60])
+        settings.store(.position)
+        let again = Settings(defaults: defaults).model
+        #expect(again.position == .free && again.size == free)
+        #expect(defaults.array(forKey: "size.orta") as? [Double] == [63.5, 41.5])
+        // Taken back ("Geri al"): there was none.
+        settings.model.setSilently { $0.sizes[.free] = nil }
+        settings.store(.size)
+        #expect(Settings(defaults: defaults).model.sizes[.free] == nil)
     }
 }

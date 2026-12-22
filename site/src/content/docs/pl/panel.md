@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: Gdzie zjeżdża panel, jaki ma rozmiar i jak go zmienić.
+description: Gdzie zjeżdża panel, jak duży jest oraz jak go przesunąć i zmienić jego rozmiar.
 section: terminal
 order: 1
 ---
@@ -26,7 +26,7 @@ Rozmiary są zapamiętywane jako część ekranu, więc to samo ustawienie pasuj
 
 ## Góra, Środek albo Pełny
 
-Panel ma trzy położenia. Każde z nich pamięta swój rozmiar i miejsce.
+Panel ma trzy położenia. Każde z nich pamięta swój rozmiar.
 
 | Położenie | Gdzie jest | Rozmiar na początku |
 |---|---|---|
@@ -38,16 +38,15 @@ Aby przełączyć, kliknij przycisk położenia na górnym pasku panelu (jego po
 
 Położenie możesz też wybrać w Ustawieniach → **Panel**.
 
-## Zmiana rozmiaru ręcznie
+## Ręczne przesuwanie i zmiana rozmiaru
 
-Wskaż lewą lub prawą krawędź, dolną krawędź albo dolny róg. Mała kropla szkła pokazuje, gdzie można chwycić. Przeciągnij ją.
+Panel może stać w dowolnym miejscu ekranu i mieć dowolny rozmiar. Przesuń go albo pociągnij za krawędź, a zachowa to miejsce i ten rozmiar, także po ukryciu panelu i po zamknięciu Zembila. Aby wrócić, wybierz **Góra**, **Środek** albo **Pełny**: każde z nich zawsze przywraca własne miejsce i rozmiar panelu, bez względu na to, co zmieniłeś ręcznie.
 
-- Przesuwa się strona, którą przeciągasz, a druga zostaje na miejscu, więc panel może stać po lewej albo po prawej stronie ekranu. Środek ekranu lekko go przyciąga, dzięki czemu łatwo go wyśrodkować. Przytrzymaj <kbd>⌥</kbd>, aby przesuwać obie strony naraz. W położeniu **Środek** górna i dolna krawędź zawsze przesuwają się razem.
-- Wysokość zmienia się o całe wiersze tekstu, więc żaden wiersz nie jest ucięty w połowie.
-- Podczas przeciągania widać, ile kolumn i wierszy się mieści.
+- **Przesuwanie**: chwyć pustą część górnego paska, obok kart albo tuż pod nimi, i przeciągnij. Środek ekranu lekko przyciąga panel, dzięki czemu łatwo go wyśrodkować. Panel o szerokości całego ekranu przesuwa się tylko w górę i w dół, a w położeniu **Pełny** nie ma miejsca na ruch: najpierw zmniejsz panel.
+- **Zmiana rozmiaru**: przeciągnij dowolną krawędź albo róg. Mała kropla szkła pokazuje, gdzie można chwycić. Przesuwa się strona, którą przeciągasz, a przeciwna zostaje na miejscu. Przytrzymaj <kbd>⌥</kbd>, aby przesuwać obie naraz.
+- Wysokość zmienia się o całe wiersze tekstu, więc żaden wiersz nie jest ucięty w połowie. Podczas zmiany rozmiaru widać, ile kolumn i wierszy się mieści.
 - Najmniejszy panel ma 28% ekranu w każdym kierunku i nigdy mniej niż 40 kolumn × 6 wierszy. Największy zajmuje cały ekran pod paskiem menu, bez Docka, jeśli jest zawsze widoczny.
-- Przeciągnij dolną krawędź w położeniu **Pełny**, a panel przejdzie w położenie **Góra** przy tej samej szerokości.
-- Kliknij dwukrotnie dolną krawędź, aby przełączyć na **Pełny**. Kliknij dwukrotnie ponownie, aby wrócić do położenia **Góra**.
+- Kliknij dwukrotnie górną lub dolną krawędź, aby przełączyć na **Pełny**. Kliknij ją dwukrotnie ponownie, aby przywrócić panel do poprzedniego stanu.
 
 ## Ustawienia → Panel
 
@@ -55,9 +54,9 @@ Naciśnij <kbd>⌘</kbd><kbd>,</kbd> i wybierz **Panel**. Wszystko zmienia się 
 
 ![Sekcja Panel w ustawieniach: miniatura ekranu z panelem, wybór Góra, Środek i Pełny, suwaki Szerokość, Wysokość i Narożniki, trzy rodzaje tła i suwak Krycie](/img/docs/pl/settings-panel.webp "Ustawienia → Panel")
 
-- **Położenie i rozmiar** to miniatura twojego ekranu z panelem. Obok podpisu widać, ile kolumn i wierszy się mieści. Przeciągaj krawędzie miniaturowego panelu, aby zmienić jego rozmiar, albo przeciągnij panel w górę lub w dół, aby przełączać między położeniami **Góra**, **Środek** i **Pełny**.
-- **Położenie** przełącza między **Góra**, **Środek** i **Pełny**.
-- **Szerokość** i **Wysokość** pokazują rozmiar w punktach na tym ekranie. Lekko przyciągają do połowy rozmiaru, pełnego rozmiaru i rozmiaru początkowego danego położenia.
+- **Położenie i rozmiar** to miniatura twojego ekranu z panelem. Obok podpisu widać, ile kolumn i wierszy się mieści. Przeciągnij miniaturowy panel, aby przesunąć prawdziwy, albo przeciągaj jego krawędzie i rogi, aby zmienić rozmiar.
+- **Położenie** ustawia panel w położeniu **Góra**, **Środek** albo **Pełny**. Żadne z nich nie jest wybrane, gdy panel stoi tam, gdzie go ręcznie ustawiłeś.
+- **Szerokość** i **Wysokość** pokazują rozmiar w punktach na tym ekranie. Zmieniają też rozmiar wybranego położenia. Lekko przyciągają do połowy rozmiaru, pełnego rozmiaru i rozmiaru początkowego danego położenia.
 - **Narożniki** ustawiają zaokrąglenie narożników panelu, od 14 do 34 pkt (na początku 26).
 
 > [!TIP]

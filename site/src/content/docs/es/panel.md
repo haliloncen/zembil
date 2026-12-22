@@ -1,6 +1,6 @@
 ---
 title: El panel
-description: Dónde baja el panel, qué tamaño tiene y cómo cambiarlo.
+description: Dónde baja el panel, qué tamaño tiene y cómo moverlo y cambiar su tamaño.
 section: terminal
 order: 1
 ---
@@ -32,7 +32,7 @@ Los tamaños se guardan como proporción de la pantalla, así que el mismo ajust
 
 ## Arriba, Centro o Completa
 
-El panel tiene tres posiciones. Cada una recuerda su propio tamaño y lugar.
+El panel tiene tres posiciones. Cada una recuerda su propio tamaño.
 
 | Posición | Dónde se coloca | Tamaño inicial |
 |---|---|---|
@@ -44,16 +44,15 @@ Para cambiar, haz clic en el botón de posición de la barra superior del panel 
 
 También puedes elegir la posición en Ajustes → **Panel**.
 
-## Cambiar el tamaño a mano
+## Mover y cambiar el tamaño a mano
 
-Apunta al borde izquierdo o derecho, al borde inferior o a una esquina inferior. Una pequeña gota de cristal indica por dónde puedes agarrar. Arrástrala.
+El panel puede estar en cualquier lugar de la pantalla y tener cualquier tamaño. Muévelo o tira de un borde y se queda tal como lo dejas, incluso después de ocultarlo o de salir de Zembil. Para volver atrás, elige **Arriba**, **Centro** o **Completa**: siempre llevan el panel a su propio lugar y tamaño, hayas hecho lo que hayas hecho a mano.
 
-- Se mueve el lado que arrastras y el otro se queda donde está, así que el panel puede quedar a la izquierda o a la derecha de la pantalla. En el centro de la pantalla se ajusta ligeramente, y así es fácil centrarlo. Mantén pulsada <kbd>⌥</kbd> para mover los dos lados a la vez. En **Centro**, la parte superior y la inferior se mueven siempre a la vez.
-- El alto cambia en filas enteras de texto, así que ninguna fila queda cortada.
-- Mientras arrastras, un indicador muestra cuántas columnas y filas caben.
+- **Mover**: arrastra la parte vacía de la barra superior, al lado de las pestañas o justo debajo de ellas. Al pasar por el centro de la pantalla, el panel se ajusta a él, y así es fácil centrarlo. Un panel tan ancho como la pantalla solo se mueve hacia arriba y hacia abajo, y en **Completa** no tiene espacio para moverse: haz antes el panel más pequeño.
+- **Cambiar el tamaño**: arrastra cualquier borde o esquina. Una pequeña gota de cristal indica por dónde puedes agarrar. Se mueve el lado que arrastras y el lado opuesto se queda donde está. Mantén pulsada <kbd>⌥</kbd> para mover los dos a la vez.
+- El alto cambia en filas enteras de texto, así que ninguna fila queda cortada. Mientras cambias el tamaño, un indicador muestra cuántas columnas y filas caben.
 - El panel más pequeño ocupa el 28 % de la pantalla en cada dirección y nunca menos de 40 columnas × 6 filas. El más grande ocupa toda la pantalla bajo la barra de menús, sin el Dock si está siempre visible.
-- Si arrastras el borde inferior de **Completa**, pasa a **Arriba**, con el mismo ancho.
-- Haz doble clic en el borde inferior para pasar a **Completa**. Vuelve a hacer doble clic para volver a **Arriba**.
+- Haz doble clic en el borde superior o inferior para pasar a **Completa**. Vuelve a hacer doble clic para dejar el panel como estaba.
 
 ## Ajustes → Panel
 
@@ -61,9 +60,9 @@ Pulsa <kbd>⌘</kbd><kbd>,</kbd> y elige **Panel**. Todo cambia al momento, mien
 
 ![La sección Panel de los ajustes: una pantalla en miniatura con el panel, la elección entre Arriba, Centro y Completa, los reguladores Ancho, Alto y Esquinas, los tres fondos y el regulador Opacidad](/img/docs/es/settings-panel.webp "Ajustes → Panel")
 
-- **Posición y tamaño** es una miniatura de tu pantalla con el panel encima. Junto al título ves cuántas columnas y filas caben. Arrastra los bordes del panel en miniatura para cambiar su tamaño, o arrastra el panel arriba o abajo para moverlo entre **Arriba**, **Centro** y **Completa**.
-- **Posición** cambia entre **Arriba**, **Centro** y **Completa**.
-- **Ancho** y **Alto** muestran el tamaño en puntos en esta pantalla. Tienden suavemente hacia la mitad, el tamaño completo y el tamaño inicial de la posición.
+- **Posición y tamaño** es una miniatura de tu pantalla con el panel encima. Junto al título ves cuántas columnas y filas caben. Arrastra el panel en miniatura para mover el de verdad, o arrastra sus bordes y esquinas para cambiar su tamaño.
+- **Posición** lleva el panel a **Arriba**, **Centro** o **Completa**. Ninguna está seleccionada mientras el panel está donde lo has puesto a mano.
+- **Ancho** y **Alto** muestran el tamaño en puntos en esta pantalla. También cambian el tamaño de la posición seleccionada. Tienden suavemente hacia la mitad, el tamaño completo y el tamaño inicial de la posición.
 - **Esquinas** define lo redondeadas que son las esquinas del panel, de 14 a 34 pt (26 al principio).
 
 > [!TIP]

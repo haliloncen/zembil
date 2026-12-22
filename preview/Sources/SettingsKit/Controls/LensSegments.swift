@@ -9,7 +9,8 @@ struct LensSegments<Choice: Hashable>: View {
     @Environment(\.look) private var look
     var title: String
     var choices: [(Choice, String)]
-    var selection: Choice
+    /// nil, or none of the choices: no lens.
+    var selection: Choice?
     /// Medium weight; smaller only when the labels do not fit.
     var textSize: CGFloat = 12.5
     var height: CGFloat = 32
@@ -23,22 +24,29 @@ struct LensSegments<Choice: Hashable>: View {
     @State private var grab: CGFloat = 0
     @State private var carried = false
 
-    private var index: Int { choices.firstIndex { $0.0 == selection } ?? 0 }
+    private var index: Int? { choices.firstIndex { $0.0 == selection } }
 
     var body: some View {
         GeometryReader { box in
             let fit = SegmentFit(labels: SegmentFit.measure(choices.map(\.1), size: textSize), width: box.size.width)
             ZStack {
                 Well(shape: Capsule())
-                Animated(left ?? fit.minX(index)) { left in
-                    Animated(right ?? fit.maxX(index)) { right in
-                        lens(left: left, right: right, fit: fit, size: box.size)
+                Group {
+                    if index == nil, !isHeld {
+                        labels(fit: fit, lit: nil, width: box.size.width).transition(.opacity)
+                    } else {
+                        Animated(left ?? fit.minX(index ?? 0)) { left in
+                            Animated(right ?? fit.maxX(index ?? 0)) { right in
+                                lens(left: left, right: right, fit: fit, size: box.size)
+                            }
+                        }
+                        .transition(.opacity)
                     }
                 }
                 .accessibilityHidden(true)
                 FocusHalo(shape: Capsule(), isOn: isFocused)
                 PointerSurface(
-                    voice: ControlVoice(role: .radioGroup, label: title, value: choices[index].1),
+                    voice: ControlVoice(role: .radioGroup, label: title, value: index.map { choices[$0].1 }),
                     choices: choices.indices.map { i in
                         VoiceChoice(label: choices[i].1, isSelected: i == index, frame: CGRect(x: fit.minX(i), y: 0, width: fit.width(i), height: height))
                     },
@@ -62,7 +70,15 @@ struct LensSegments<Choice: Hashable>: View {
                     onChoose: { select(choices[$0].0) }
                 )
             }
-            .onChange(of: index) { travel(to: index, fit: fit) }
+            .onChange(of: index) { old, new in
+                if let new, old != nil || left != nil {
+                    travel(to: new, fit: fit)
+                } else {
+                    // It comes and goes where it is.
+                    left = nil
+                    right = nil
+                }
+            }
             .onChange(of: fit) {
                 left = nil
                 right = nil
@@ -134,7 +150,7 @@ struct LensSegments<Choice: Hashable>: View {
         guard isHeld else { return }
         withAnimation(look.swell) { isHeld = false }
         let middle = ((left ?? 0) + (right ?? 0)) / 2
-        let target = left == nil ? index : fit.slot(at: middle)
+        guard let target = left == nil ? index : fit.slot(at: middle) else { return }
         travel(to: target, fit: fit)
         if target != index {
             if carried { Haptics.snap() }
@@ -143,7 +159,7 @@ struct LensSegments<Choice: Hashable>: View {
     }
 
     private func step(_ by: Int) {
-        let next = index + by
+        let next = index.map { $0 + by } ?? (by > 0 ? 0 : choices.count - 1)
         if choices.indices.contains(next) { select(choices[next].0) }
     }
 
@@ -155,8 +171,8 @@ struct LensSegments<Choice: Hashable>: View {
         let goesRight = newLeft + newRight > (left ?? newLeft) + (right ?? newRight)
         if left == nil || right == nil {
             // First move: start from where the lens rests.
-            left = fit.minX(index)
-            right = fit.maxX(index)
+            left = index.map(fit.minX) ?? newLeft
+            right = index.map(fit.maxX) ?? newRight
         }
         withAnimation(goesRight ? lead : trail) { right = newRight }
         withAnimation(goesRight ? trail : lead) { left = newLeft }

@@ -120,7 +120,7 @@ extension AppController {
         panel.onSizeChange = { [weak self] preset, size, finished in
             sizeChange?(preset, size, finished)
             guard let self, let tour else { return }
-            if finished { tourSaw(.resized) }
+            if finished, !panel.isCarried { tourSaw(.resized) }
             if tour.note.isPresent { placeTourNote(tour.note) }
         }
         let resourceCard = chrome.onResourceCard

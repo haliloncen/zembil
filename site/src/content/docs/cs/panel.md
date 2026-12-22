@@ -1,6 +1,6 @@
 ---
 title: Okno
-description: Kde okno sjede, jak je velké a jak změnit jeho velikost.
+description: Kde okno sjede, jak je velké a jak ho přesunout a změnit jeho velikost.
 section: terminal
 order: 1
 ---
@@ -26,7 +26,7 @@ Velikosti se ukládají jako podíl obrazovky, takže stejné nastavení sedí n
 
 ## Nahoře, Střed nebo Celá
 
-Okno má tři polohy. Každá si pamatuje vlastní velikost a umístění.
+Okno má tři polohy. Každá si pamatuje vlastní velikost.
 
 | Poloha | Kde je | Výchozí velikost |
 |---|---|---|
@@ -38,16 +38,15 @@ Polohu přepnete tlačítkem polohy v horní liště okna (jeho popisek je **Pol
 
 Polohu můžete vybrat i v Nastavení → **Okno**.
 
-## Ruční změna velikosti
+## Ruční přesun a změna velikosti
 
-Najeďte na levý nebo pravý okraj, na dolní okraj nebo na dolní roh. Malá skleněná kapka ukáže, kde lze chytit. Táhněte.
+Okno může stát kdekoli na obrazovce a mít libovolnou velikost. Přesuňte ho nebo potáhněte za okraj a zůstane tak, jak ho necháte, i když ho skryjete nebo Zembil ukončíte. Chcete-li se vrátit, vyberte **Nahoře**, **Střed** nebo **Celá**: okno se vždy přesune na místo dané polohy a dostane její velikost, ať jste ho ručně upravili jakkoli.
 
-- Posouvá se strana, kterou táhnete, druhá zůstává na místě, takže okno může stát u levého nebo pravého okraje obrazovky. Uprostřed obrazovky se zachytí, takže se snadno vystředí. Podržením klávesy <kbd>⌥</kbd> posouváte obě strany najednou. V poloze **Střed** se horní a dolní okraj pohybují vždy společně.
-- Výška se mění po celých řádcích textu, takže žádný řádek není useknutý napůl.
-- Během tažení údaj ukazuje, kolik sloupců a řádků se vejde.
+- **Přesun**: táhněte za prázdnou část horní lišty vedle panelů nebo těsně pod nimi. Uprostřed obrazovky se okno zachytí, takže se snadno vystředí. Okno široké jako obrazovka se posouvá jen nahoru a dolů a v poloze **Celá** se nemá kam posunout: nejdřív okno zmenšete.
+- **Změna velikosti**: táhněte za kterýkoli okraj nebo roh. Malá skleněná kapka ukáže, kde lze chytit. Posouvá se strana, kterou táhnete, protější zůstává na místě. Podržením klávesy <kbd>⌥</kbd> posouváte obě najednou.
+- Výška se mění po celých řádcích textu, takže žádný řádek není useknutý napůl. Během změny velikosti údaj ukazuje, kolik sloupců a řádků se vejde.
 - Nejmenší okno má v každém směru 28 % obrazovky a nikdy méně než 40 sloupců × 6 řádků. Největší je celá obrazovka pod řádkem nabídek, bez Docku, pokud je stále viditelný.
-- Když potáhnete za dolní okraj polohy **Celá**, stane se z ní **Nahoře** se stejnou šířkou.
-- Dvojitým kliknutím na dolní okraj přepnete na **Celá**. Dalším dvojitým kliknutím se vrátíte na **Nahoře**.
+- Dvojitým kliknutím na horní nebo dolní okraj přepnete na **Celá**. Dalším dvojitým kliknutím vrátíte okno do předchozí podoby.
 
 ## Nastavení → Okno
 
@@ -55,9 +54,9 @@ Stiskněte <kbd>⌘</kbd><kbd>,</kbd> a vyberte **Okno**. Všechno se mění hne
 
 ![Část Okno v nastavení: zmenšenina obrazovky s oknem, volba Nahoře, Střed a Celá, posuvníky Šířka, Výška a Rohy, tři pozadí a posuvník Krytí](/img/docs/cs/settings-panel.webp "Nastavení → Okno")
 
-- **Poloha a velikost** je zmenšenina vaší obrazovky s oknem. Vedle popisku vidíte, kolik sloupců a řádků se vejde. Velikost změníte tažením okrajů zmenšeného okna; tažením okna nahoru nebo dolů ho přesunete mezi polohami **Nahoře**, **Střed** a **Celá**.
-- **Poloha** přepíná mezi **Nahoře**, **Střed** a **Celá**.
-- **Šířka** a **Výška** ukazují velikost v bodech na této obrazovce. Lehce se přichytávají k poloviční velikosti, k plné velikosti a k výchozí velikosti dané polohy.
+- **Poloha a velikost** je zmenšenina vaší obrazovky s oknem. Vedle popisku vidíte, kolik sloupců a řádků se vejde. Tažením zmenšeného okna přesunete to skutečné, tažením jeho okrajů a rohů změníte velikost.
+- **Poloha** přesune okno do polohy **Nahoře**, **Střed** nebo **Celá**. Když okno stojí tam, kam jste ho ručně umístili, není vybraná žádná z nich.
+- **Šířka** a **Výška** ukazují velikost v bodech na této obrazovce. Mění také velikost vybrané polohy. Lehce se přichytávají k poloviční velikosti, k plné velikosti a k výchozí velikosti dané polohy.
 - **Rohy** nastavují, jak kulaté jsou rohy okna, od 14 do 34 pt (výchozí je 26).
 
 > [!TIP]

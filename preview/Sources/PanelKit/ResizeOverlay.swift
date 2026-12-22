@@ -1,70 +1,100 @@
 import AppKit
 import SwiftUI
 
-/// The way around the sheet's lower outline, `inset` points inside: down the left side, around both bottom corners, up the
-/// right side. The grip travels on it. Pure geometry in the sheet's coordinates (origin at the bottom left).
+/// The way around the sheet's outline, `inset` points inside, once around from the middle of the bottom edge: to the right, up,
+/// back along the top, down the left side. The grip travels on it; a place a whole round further is the same place.
+/// Pure geometry in the sheet's coordinates (origin at the bottom left).
 struct RimTrack: Equatable {
     var size: CGSize
     var radius: CGFloat
     var inset: CGFloat
 
     private var r: CGFloat { max(1, min(radius - inset, min(size.width, size.height) / 2 - inset)) }
-    private var sideLength: CGFloat { max(0, size.height - PanelMetrics.resizeTopClear - inset - r) }
-    private var bottomLength: CGFloat { max(0, size.width - 2 * inset - 2 * r) }
-    private var arc: CGFloat { .pi / 2 * r }
-    var length: CGFloat { 2 * sideLength + 2 * arc + bottomLength }
-    var bottomCentre: CGFloat { length / 2 }
+    private var flat: CGFloat { max(0, size.width - 2 * inset - 2 * r) }
+    private var side: CGFloat { max(0, size.height - 2 * inset - 2 * r) }
+    var length: CGFloat { 2 * flat + 2 * side + 2 * .pi * r }
 
-    func point(at distance: CGFloat) -> CGPoint {
-        var s = min(length, max(0, distance))
-        let top = size.height - PanelMetrics.resizeTopClear
-        if s <= sideLength { return CGPoint(x: inset, y: top - s) }
-        s -= sideLength
-        if s <= arc { // from the left side (180°) to the bottom (270°)
-            let angle = .pi + s / r
-            return CGPoint(x: inset + r + r * cos(angle), y: inset + r + r * sin(angle))
-        }
-        s -= arc
-        if s <= bottomLength { return CGPoint(x: inset + r + s, y: inset) }
-        s -= bottomLength
-        if s <= arc {
-            let angle = 1.5 * .pi + s / r
-            return CGPoint(x: size.width - inset - r + r * cos(angle), y: inset + r + r * sin(angle))
-        }
-        return CGPoint(x: size.width - inset, y: inset + r + (s - arc))
+    private enum Part {
+        case line(from: CGPoint, to: CGPoint)
+        case arc(centre: CGPoint, start: CGFloat)
     }
 
-    /// The nearest place on the track.
-    func distance(nearest p: CGPoint) -> CGFloat {
-        let c = inset + r
-        if p.y < c, p.x < c { return sideLength + r * min(.pi / 2, max(0, atan2(c - p.y, c - p.x))) }
-        if p.y < c, p.x > size.width - c {
-            return sideLength + arc + bottomLength + r * min(.pi / 2, max(0, atan2(p.x - (size.width - c), c - p.y)))
+    private var parts: [(length: CGFloat, part: Part)] {
+        let left = inset + r, right = size.width - inset - r, low = inset + r, high = size.height - inset - r, middle = size.width / 2
+        let arc = .pi / 2 * r
+        return [
+            (flat / 2, .line(from: CGPoint(x: middle, y: inset), to: CGPoint(x: right, y: inset))),
+            (arc, .arc(centre: CGPoint(x: right, y: low), start: -.pi / 2)),
+            (side, .line(from: CGPoint(x: size.width - inset, y: low), to: CGPoint(x: size.width - inset, y: high))),
+            (arc, .arc(centre: CGPoint(x: right, y: high), start: 0)),
+            (flat, .line(from: CGPoint(x: right, y: size.height - inset), to: CGPoint(x: left, y: size.height - inset))),
+            (arc, .arc(centre: CGPoint(x: left, y: high), start: .pi / 2)),
+            (side, .line(from: CGPoint(x: inset, y: high), to: CGPoint(x: inset, y: low))),
+            (arc, .arc(centre: CGPoint(x: left, y: low), start: .pi)),
+            (flat / 2, .line(from: CGPoint(x: left, y: inset), to: CGPoint(x: middle, y: inset))),
+        ]
+    }
+
+    /// The same place, at most half a round from the middle of the bottom edge.
+    func nearest(_ distance: CGFloat) -> CGFloat { distance - length * (distance / length).rounded() }
+
+    func point(at distance: CGFloat) -> CGPoint {
+        var s = nearest(distance)
+        if s < 0 { s += length }
+        for (length, part) in parts {
+            if s <= length { return point(part, length, at: s) }
+            s -= length
         }
-        // Between the sides: whichever line is closer.
-        let toBottom = p.y - inset, toLeft = p.x - inset, toRight = size.width - inset - p.x
-        if toBottom <= min(toLeft, toRight) { return sideLength + arc + min(bottomLength, max(0, p.x - c)) }
-        let down = min(sideLength, max(0, size.height - PanelMetrics.resizeTopClear - p.y))
-        return toLeft < toRight ? down : length - down
+        return CGPoint(x: size.width / 2, y: inset)
+    }
+
+    private func point(_ part: Part, _ length: CGFloat, at s: CGFloat) -> CGPoint {
+        switch part {
+        case let .line(from, to):
+            let q = length > 0 ? s / length : 0
+            return CGPoint(x: lerp(from.x, to.x, q), y: lerp(from.y, to.y, q))
+        case let .arc(centre, start): return CGPoint(x: centre.x + r * cos(start + s / r), y: centre.y + r * sin(start + s / r))
+        }
+    }
+
+    /// The place on the track nearest to a point, at most half a round from the middle of the bottom edge.
+    func distance(nearest p: CGPoint) -> CGFloat {
+        var best = (gap: CGFloat.infinity, at: CGFloat(0)), before: CGFloat = 0
+        for (length, part) in parts {
+            let s: CGFloat
+            switch part {
+            case let .line(from, to):
+                s = length > 0 ? min(length, max(0, ((p.x - from.x) * (to.x - from.x) + (p.y - from.y) * (to.y - from.y)) / length)) : 0
+            case let .arc(centre, start):
+                // Seen from the middle of the arc, so that the angle never jumps inside it.
+                let half = CGFloat.pi / 4, angle = atan2(p.y - centre.y, p.x - centre.x) - start - half
+                s = r * (min(half, max(-half, atan2(sin(angle), cos(angle)))) + half)
+            }
+            let q = point(part, length, at: s), gap = hypot(p.x - q.x, p.y - q.y)
+            if gap < best.gap { best = (gap, before + s) }
+            before += length
+        }
+        return nearest(best.at)
     }
 
     /// The piece of the track `span` points long around `centre`, relative to `origin`: straight lines and true arcs.
     func piece(centre: CGFloat, span: CGFloat, origin: CGPoint) -> Path {
-        let from = max(0, centre - span / 2), to = min(length, centre + span / 2)
-        let cuts = [0, sideLength, sideLength + arc, sideLength + arc + bottomLength, length - sideLength, length]
-        let middles: [Int: (CGPoint, CGFloat)] = [
-            1: (CGPoint(x: inset + r, y: inset + r), .pi), 3: (CGPoint(x: size.width - inset - r, y: inset + r), 1.5 * .pi),
-        ]
+        let from = centre - span / 2, to = centre + span / 2, round = length
         func local(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x - origin.x, y: p.y - origin.y) }
         return Path { path in
             path.move(to: local(point(at: from)))
-            for i in 0 ..< 5 {
-                let a = max(from, cuts[i]), b = min(to, cuts[i + 1])
-                guard b - a > 0.01 else { continue }
-                if let (middle, start) = middles[i] {
-                    path.addRelativeArc(center: local(middle), radius: r, startAngle: .radians(start + (a - cuts[i]) / r), delta: .radians((b - a) / r))
-                } else {
-                    path.addLine(to: local(point(at: b)))
+            var start = round * (from / round).rounded(.down)
+            while start < to {
+                for (length, part) in parts {
+                    let a = max(from, start), b = min(to, start + length)
+                    if b - a > 0.01 {
+                        switch part {
+                        case let .arc(centre, angle):
+                            path.addRelativeArc(center: local(centre), radius: r, startAngle: .radians(angle + (a - start) / r), delta: .radians((b - a) / r))
+                        case .line: path.addLine(to: local(point(part, length, at: b - start)))
+                        }
+                    }
+                    start += length
                 }
             }
         }
@@ -109,19 +139,22 @@ private struct GripView: View {
     }
 }
 
-/// Lies over the sheet and takes the pointer only in the empty margins at its edges.
+/// Lies over the sheet and takes the pointer only where nothing else does: in the empty margins at its edges, which resize the
+/// panel, and in the empty part of its top bar, which carries it.
 final class ResizeOverlay: NSView {
     weak var chrome: NSView?
+    weak var terminal: NSView?
     var cornerRadius = PanelMetrics.sheetRadius { didSet { placeGrip() } }
     /// Global coordinates.
-    var onBegin: ((ResizeEdge, CGPoint) -> Void)?
+    var onBegin: ((PanelGrip, CGPoint) -> Void)?
     /// With ⌥ both sides move.
     var onPull: ((CGPoint, _ bothSides: Bool) -> Void)?
     var onEnd: (() -> Void)?
     var onDoubleClick: (() -> Void)?
 
-    private(set) var pulling: ResizeEdge?
+    private(set) var held: PanelGrip?
     private(set) var hovered: ResizeEdge?
+    private var isPulling: Bool { held != nil && held != .body }
     private var pointerInside = false
     private var dark = true
 
@@ -162,24 +195,32 @@ final class ResizeOverlay: NSView {
         super.setFrameSize(newSize)
         let r = ReadoutView.size
         readout.frame = CGRect(x: ((bounds.width - r.width) / 2).rounded(), y: ((bounds.height - r.height) / 2).rounded(), width: r.width, height: r.height)
-        // The grip stays at the same place relative to the middle of the bottom edge.
-        guard presence.value > 0.001 || presence.isLive, old.length > 0 else { return }
-        let shift = track.bottomCentre - old.bottomCentre
-        if shift != 0 { centre.shift(by: shift) }
+        // The grip stays where it is on its edge.
+        guard presence.value > 0.001 || presence.isLive, old.size.width > 0, old.size.height > 0 else { return }
+        let p = old.point(at: centre.value), now = track
+        let there = now.distance(nearest: CGPoint(x: p.x * now.size.width / old.size.width, y: p.y * now.size.height / old.size.height))
+        if there != centre.value { centre.shift(by: there - centre.value) }
         placeGrip()
     }
 
     // MARK: pointer
 
-    private func edge(at point: NSPoint) -> ResizeEdge? {
-        // A surface of the chrome (settings, tab list) may reach into the margin: it goes first.
+    private func grip(at point: NSPoint) -> PanelGrip? {
+        // The tabs and the tools go first; a surface of the chrome (settings, tab list) may reach into the margin.
         if let chrome, let parent = chrome.superview, chrome.hitTest(convert(point, to: parent)) != nil { return nil }
-        return PanelArea.edge(at: point, sheet: bounds)
+        let grip = PanelArea.grip(at: point, sheet: bounds)
+        // The handles, marks and dividers of a split reach a little above the grid, into the top bar.
+        if grip == .body, let terminal, let parent = terminal.superview, terminal.hitTest(convert(point, to: parent)) != nil { return nil }
+        return grip
+    }
+
+    private func edge(at point: NSPoint) -> ResizeEdge? {
+        if case let .edge(edge) = grip(at: point) { edge } else { nil }
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         let p = convert(point, from: superview)
-        return pulling != nil || edge(at: p) != nil ? self : nil
+        return held != nil || grip(at: p) != nil ? self : nil
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -188,12 +229,12 @@ final class ResizeOverlay: NSView {
     override func mouseMoved(with event: NSEvent) { moved(event) }
     override func mouseExited(with event: NSEvent) {
         pointerInside = false
-        if pulling == nil { setHover(nil, at: nil) }
+        if held == nil { setHover(nil, at: nil) }
     }
 
     private func moved(_ event: NSEvent) {
         pointerInside = true
-        guard pulling == nil else { return }
+        guard held == nil else { return }
         let p = convert(event.locationInWindow, from: nil)
         setHover(edge(at: p), at: p)
     }
@@ -206,33 +247,51 @@ final class ResizeOverlay: NSView {
             Self.cursor(edge).set()
             let there = track.distance(nearest: point ?? .zero)
             if presence.value < 0.02, !presence.isLive { centre.jump(to: there) } // it appears where the pointer is
-            centre.animate(to: there)
+            slide(to: there)
         } else if before != nil {
             NSCursor.arrow.set()
-            centre.animate(to: track.bottomCentre)
+            slide(to: 0)
         } else if presence.target == 0 {
-            centre.jump(to: track.bottomCentre)
+            centre.jump(to: 0)
         }
         retarget()
     }
 
+    /// The shorter way around the sheet.
+    private func slide(to place: CGFloat) {
+        let track = track
+        centre.shift(by: track.nearest(centre.value) - centre.value)
+        centre.animate(to: centre.value + track.nearest(place - centre.value))
+    }
+
     override func resetCursorRects() {
-        let b = bounds, band = PanelMetrics.resizeBand, corner = PanelMetrics.resizeCorner
-        guard b.width > 2 * corner, b.height > PanelMetrics.resizeTopClear + corner else { return }
-        let side = b.height - PanelMetrics.resizeTopClear - corner
-        addCursorRect(CGRect(x: 0, y: corner, width: band, height: side), cursor: Self.cursor(.left))
-        addCursorRect(CGRect(x: b.width - band, y: corner, width: band, height: side), cursor: Self.cursor(.right))
+        let b = bounds, band = PanelMetrics.resizeBand, corner = PanelMetrics.resizeCorner, bar = PanelMetrics.gridTop
+        // Beside the tabs and the tools the margin is as narrow as above them.
+        let top = PanelMetrics.resizeTop
+        guard b.width > 2 * corner, b.height > bar + corner else { return }
+        for isLeft in [true, false] {
+            func add(_ edge: ResizeEdge, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+                addCursorRect(CGRect(x: isLeft ? 0 : b.width - width, y: y, width: width, height: height), cursor: Self.cursor(edge))
+            }
+            let side: ResizeEdge = isLeft ? .left : .right, high: ResizeEdge = isLeft ? .topLeft : .topRight, low: ResizeEdge = isLeft ? .bottomLeft : .bottomRight
+            add(side, corner, band, b.height - bar - corner)
+            add(side, b.height - bar, top, bar - corner)
+            add(high, b.height - corner, top, corner)
+            add(high, b.height - top, corner, top)
+            add(low, 0, band, corner)
+            add(low, 0, corner, band)
+        }
         addCursorRect(CGRect(x: corner, y: 0, width: b.width - 2 * corner, height: band), cursor: Self.cursor(.bottom))
-        addCursorRect(CGRect(x: 0, y: 0, width: corner, height: band), cursor: Self.cursor(.bottomLeft))
-        addCursorRect(CGRect(x: 0, y: 0, width: band, height: corner), cursor: Self.cursor(.bottomLeft))
-        addCursorRect(CGRect(x: b.width - corner, y: 0, width: corner, height: band), cursor: Self.cursor(.bottomRight))
-        addCursorRect(CGRect(x: b.width - band, y: 0, width: band, height: corner), cursor: Self.cursor(.bottomRight))
+        addCursorRect(CGRect(x: corner, y: b.height - top, width: b.width - 2 * corner, height: top), cursor: Self.cursor(.top))
     }
 
     private static func cursor(_ edge: ResizeEdge) -> NSCursor {
         switch edge {
         case .left: .frameResize(position: .left, directions: .all)
         case .right: .frameResize(position: .right, directions: .all)
+        case .top: .frameResize(position: .top, directions: .all)
+        case .topLeft: .frameResize(position: .topLeft, directions: .all)
+        case .topRight: .frameResize(position: .topRight, directions: .all)
         case .bottom: .frameResize(position: .bottom, directions: .all)
         case .bottomLeft: .frameResize(position: .bottomLeft, directions: .all)
         case .bottomRight: .frameResize(position: .bottomRight, directions: .all)
@@ -243,28 +302,31 @@ final class ResizeOverlay: NSView {
 
     override func mouseDown(with event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        guard let edge = edge(at: p) else { return }
-        if event.clickCount == 2, edge.movesHeight {
-            onDoubleClick?()
-            return
+        guard let grip = grip(at: p) else { return }
+        if case let .edge(edge) = grip {
+            if event.clickCount == 2, edge.movesHeight {
+                onDoubleClick?()
+                return
+            }
+            setHover(edge, at: p)
         }
-        pulling = edge
-        setHover(edge, at: p)
-        onBegin?(edge, global(event))
+        held = grip
+        retarget()
+        onBegin?(grip, global(event))
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard pulling != nil else { return }
-        let p = convert(event.locationInWindow, from: nil)
+        guard held != nil else { return }
         onPull?(global(event), event.modifierFlags.contains(.option))
         // Along the edge the grip keeps following the pointer; across it the sheet does.
-        centre.animate(to: track.distance(nearest: p))
+        guard isPulling else { return }
+        slide(to: track.distance(nearest: convert(event.locationInWindow, from: nil)))
         retarget()
     }
 
     override func mouseUp(with event: NSEvent) {
-        guard pulling != nil else { return }
-        pulling = nil
+        guard held != nil else { return }
+        held = nil
         onEnd?()
         let p = convert(event.locationInWindow, from: nil)
         let still = pointerInside && bounds.contains(p)
@@ -273,13 +335,14 @@ final class ResizeOverlay: NSView {
 
     // MARK: grip
 
-    private var track: RimTrack { RimTrack(size: bounds.size, radius: cornerRadius, inset: 6.5) }
+    /// So near the outline that the grip stays clear of the tabs and the tools, 8 pt inside.
+    private var track: RimTrack { RimTrack(size: bounds.size, radius: cornerRadius, inset: 4.5) }
 
     private func retarget() {
-        presence.animate(to: hovered != nil || pulling != nil || pointerInside ? 1 : 0)
-        glass.animate(to: hovered != nil || pulling != nil ? 1 : 0)
-        span.animate(to: pulling != nil ? 96 : (hovered != nil ? 72 : 44))
-        thickness.animate(to: pulling != nil ? 6 : (hovered != nil ? 7 : 4))
+        presence.animate(to: hovered != nil || held != nil || pointerInside ? 1 : 0)
+        glass.animate(to: hovered != nil || isPulling ? 1 : 0)
+        span.animate(to: isPulling ? 96 : (hovered != nil ? 72 : 44))
+        thickness.animate(to: isPulling ? 6 : (hovered != nil ? 7 : 4))
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             for path in [\ResizeOverlay.centre, \.presence, \.glass, \.span, \.thickness] { self[keyPath: path].jump(to: self[keyPath: path].target) }
             placeGrip()
@@ -324,7 +387,7 @@ final class ResizeOverlay: NSView {
         guard !grip.isHidden else { return }
         let track = track, p = track.point(at: centre.value)
         var origin = CGPoint(x: p.x - Self.box.width / 2, y: p.y - Self.box.height / 2)
-        if pulling == nil { origin = CGPoint(x: origin.x.rounded(), y: origin.y.rounded()) }
+        if held == nil { origin = CGPoint(x: origin.x.rounded(), y: origin.y.rounded()) }
         grip.frame = CGRect(origin: origin, size: Self.box)
         grip.alphaValue = alpha
 

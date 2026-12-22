@@ -198,12 +198,10 @@ final class AppController: NSObject, NSApplicationDelegate {
 
     private func setUpPanel() {
         let model = settings.model
-        panel = BodyPanelController(content: content, theme: settings.panelTheme)
+        panel = BodyPanelController(content: content, theme: settings.panelTheme, sizes: model.sizes, preset: model.position)
         panel.log = { Log.life($0) }
         panel.sheet.requestedMode = model.backdrop.mode
         panel.sheet.opacity = model.opacity
-        panel.sizes = settings.panelSizes
-        panel.preset = model.position
         panel.cornerRadius = model.cornerRadius
         chrome.sheetCornerRadius = model.cornerRadius
         chrome.apply(dark: model.theme.isDark)
@@ -216,7 +214,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         }
         panel.onSizeChange = { [weak self] preset, size, finished in
             guard let self else { return }
-            settings.model.setSilently { $0.sizes[preset] = SettingsSize(width: size.width, height: size.height, place: size.place) }
+            settings.model.setSilently { $0.sizes[preset] = size }
             if finished { settings.store(.size) }
         }
         panel.onWillShow = { [weak self] in

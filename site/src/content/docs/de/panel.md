@@ -1,6 +1,6 @@
 ---
 title: Das Panel
-description: Wo das Panel herunterkommt, wie groß es ist und wie du seine Größe änderst.
+description: Wo das Panel herunterkommt, wie groß es ist und wie du es verschiebst und seine Größe änderst.
 section: terminal
 order: 1
 ---
@@ -26,7 +26,7 @@ Größen werden als Anteil des Bildschirms gespeichert. Dieselbe Einstellung pas
 
 ## Oben, Mitte oder Vollbild
 
-Das Panel hat drei Positionen. Jede merkt sich ihre eigene Größe und ihren Platz.
+Das Panel hat drei Positionen. Jede merkt sich ihre eigene Größe.
 
 | Position | Wo es sitzt | Anfangsgröße |
 |---|---|---|
@@ -38,16 +38,15 @@ Zum Wechseln klickst du in der oberen Leiste des Panels auf die Positionstaste (
 
 Du kannst die Position auch in Einstellungen → **Panel** wählen.
 
-## Größe von Hand ändern
+## Von Hand verschieben und Größe ändern
 
-Zeig auf den linken oder rechten Rand, den unteren Rand oder eine untere Ecke. Ein kleiner Glastropfen zeigt, wo du anfassen kannst. Zieh daran.
+Das Panel kann überall auf dem Bildschirm stehen, in jeder Größe. Verschieb es oder zieh an einem Rand, und es bleibt so, wie du es zurücklässt, auch wenn du es ausblendest oder Zembil beendest. Zurück geht es mit **Oben**, **Mitte** oder **Vollbild**: Sie bringen das Panel immer an ihren eigenen Platz und auf ihre eigene Größe, egal, was du von Hand geändert hast.
 
-- Die Seite, die du ziehst, bewegt sich, die andere bleibt stehen. So kann das Panel links oder rechts am Bildschirm stehen. In der Mitte des Bildschirms rastet es ein und lässt sich so leicht zentrieren. Halt <kbd>⌥</kbd> gedrückt, um beide Seiten gleichzeitig zu bewegen. In **Mitte** bewegen sich oberer und unterer Rand immer gemeinsam.
-- Die Höhe ändert sich in ganzen Textzeilen, damit keine Zeile halb abgeschnitten wird.
-- Während du ziehst, zeigt eine Anzeige, wie viele Spalten und Zeilen hineinpassen.
+- **Verschieben**: Zieh am leeren Teil der oberen Leiste, neben den Tabs oder direkt darunter. In der Mitte des Bildschirms rastet das Panel ein und lässt sich so leicht zentrieren. Ein Panel, das so breit ist wie der Bildschirm, bewegt sich nur nach oben und unten, und in **Vollbild** ist kein Platz zum Verschieben: Mach das Panel zuerst kleiner.
+- **Größe ändern**: Zieh an einem beliebigen Rand oder einer beliebigen Ecke. Ein kleiner Glastropfen zeigt, wo du anfassen kannst. Die Seite, an der du ziehst, bewegt sich, die gegenüberliegende bleibt stehen. Halt <kbd>⌥</kbd> gedrückt, um beide gleichzeitig zu bewegen.
+- Die Höhe ändert sich in ganzen Textzeilen, damit keine Zeile halb abgeschnitten wird. Während du die Größe änderst, zeigt eine Anzeige, wie viele Spalten und Zeilen hineinpassen.
 - Das kleinste Panel ist in jeder Richtung 28 % des Bildschirms groß und hat nie weniger als 40 Spalten × 6 Zeilen. Das größte ist der ganze Bildschirm unter der Menüleiste, ohne das Dock, wenn es immer sichtbar ist.
-- Ziehst du den unteren Rand von **Vollbild**, wird daraus **Oben** in derselben Breite.
-- Ein Doppelklick auf den unteren Rand wechselt zu **Vollbild**. Ein weiterer Doppelklick bringt dich zurück zu **Oben**.
+- Ein Doppelklick auf den oberen oder unteren Rand wechselt zu **Vollbild**. Nach einem weiteren Doppelklick ist das Panel wieder so wie vorher.
 
 ## Einstellungen → Panel
 
@@ -55,9 +54,9 @@ Drück <kbd>⌘</kbd><kbd>,</kbd> und wähle **Panel**. Alles ändert sich sofor
 
 ![Der Bereich Panel in den Einstellungen: ein Miniaturbildschirm mit dem Panel darauf, die Auswahl Oben, Mitte und Vollbild, die Regler Breite, Höhe und Ecken, die drei Hintergründe und der Regler Deckkraft](/img/docs/de/settings-panel.webp "Einstellungen → Panel")
 
-- **Position und Größe** ist eine Miniatur deines Bildschirms mit dem Panel darauf. Neben der Beschriftung siehst du, wie viele Spalten und Zeilen hineinpassen. Zieh an den Rändern des Miniatur-Panels, um seine Größe zu ändern, oder zieh das Panel nach oben oder unten, um zwischen **Oben**, **Mitte** und **Vollbild** zu wechseln.
-- **Position** wechselt zwischen **Oben**, **Mitte** und **Vollbild**.
-- **Breite** und **Höhe** zeigen die Größe in Punkt auf diesem Bildschirm. Sie rasten sanft bei halber Größe, voller Größe und der Anfangsgröße der Position ein.
+- **Position und Größe** ist eine Miniatur deines Bildschirms mit dem Panel darauf. Neben der Beschriftung siehst du, wie viele Spalten und Zeilen hineinpassen. Zieh das Miniatur-Panel, um das echte zu verschieben, oder zieh an seinen Rändern und Ecken, um die Größe zu ändern.
+- **Position** setzt das Panel auf **Oben**, **Mitte** oder **Vollbild**. Keine davon ist ausgewählt, solange das Panel dort steht, wo du es von Hand hingesetzt hast.
+- **Breite** und **Höhe** zeigen die Größe in Punkt auf diesem Bildschirm. Sie ändern auch die Größe der ausgewählten Position. Sie rasten sanft bei halber Größe, voller Größe und der Anfangsgröße der Position ein.
 - **Ecken** legt fest, wie rund die Ecken des Panels sind, von 14 bis 34 pt (anfangs 26).
 
 > [!TIP]

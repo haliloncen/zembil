@@ -6,7 +6,7 @@ The floating glass settings: `SettingsKit` (model, control family, four sections
 
 - **Control family**, used everywhere, no system control in sight: `GlassSlider` (track thickens under the pointer, thumb swells into a lens that shows the track magnified, value bubble that trails, ticks with a soft pull, rubber band, haptics, wheel, arrows, ⇧ arrows, Home/End, double click or ⌫ for the default), `LensSegments`, `GlassToggle`, `ValueField` (click the number and type), `ChoiceSurface` with `GlidingRing` (cards), `FontCarousel`, `KeyCap`, `GlassButton`, `GlassPopUp` (a glass button with a list of our own that hangs from it; the language, see "Dil seçici").
 - **Görünüm**: 12 themes as miniature terminals, a ring of font cards, size and line height.
-- **Panel**: a miniature of the real screen; edges resize, the body is carried between Üst, Orta and Tam. Sliders in step, corner radius, Cam/Bulanık/Opak on a small scene, opacity, text contrast. An opaque panel has no opacity row.
+- **Panel**: a miniature of the real screen; its edges and corners resize the panel and the rest of it carries it, as on the real one. Üst, Orta and Tam bring it back; none is chosen while it is free. The sliders change the arrangement or the free panel, whichever is out. Sliders in step, corner radius, Cam/Bulanık/Opak on a small scene, opacity, text contrast. An opaque panel has no opacity row.
 - **Kısayol**: the global key as a key cap that records in place (F1 by default since 2026-12-18; while another app holds it too the row says so and offers "F2 yap" and "Kısayolu Değiştir…", only the latter when F2 is held elsewhere as well, docs/v2/hotkey.md), and the app's shortcuts as key caps.
 - **Çentik**: a notch stage for each state, the mascots, energy, switches and durations.
 - The accent is the terminal theme's own blue (`ansi[4]`), so it changes with the theme.
@@ -106,9 +106,10 @@ Branch `feat/v2-transfer`. Every setting goes into one JSON file and comes back 
     "fontSize": 14,
     …
     "sizes": {
-      "ust": { "width": 60, "height": 40, "place": 0 },
-      "orta": { "width": 72, "height": 70, "place": 50 },
-      "tam": { "width": 100, "height": 100, "place": 50 }
+      "ust": { "width": 100, "height": 40 },
+      "orta": { "width": 72, "height": 70 },
+      "tam": { "width": 100, "height": 100 },
+      "free": { "width": 45, "height": 60, "place": 100, "drop": 0 }
     },
     "hotKey": { "keyCode": 122, "modifiers": [], "label": "F1" },
     "mascot": "bat",
@@ -132,7 +133,7 @@ Branch `feat/v2-transfer`. Every setting goes into one JSON file and comes back 
 | a known name with the wrong kind of value (format 1) | refused: "Dosya bozuk: punto okunamadı." |
 | the same in a newer format | skipped and counted; "Dosya Zembil'in daha yeni bir sürümünden; tanınan ayarlar okundu." |
 | unknown names | ignored and counted: "Tanınmayan 2 ayar atlandı." |
-| missing names, sizes for only one position, a size without a place (files before 1.0.2) | stay as they are |
+| missing names, sizes for only one position, no `free` (files before 1.0.2, or never moved by hand) | stay as they are |
 | numbers out of range | held within `SettingsLimits` |
 | unknown theme, font not installed here, unknown character, unknown choice | current value stays, one sentence says so; font names match without regard to case, old theme ids (`tabby`) follow `ThemeCatalog.find` |
 | a key that cannot stand alone, or a key code out of range | current key stays, one sentence; a bare modifier or Escape says "Dosyadaki kısayol geçersiz; kısayol aynı kaldı." (no "#56") |

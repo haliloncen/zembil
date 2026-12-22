@@ -91,7 +91,7 @@ struct WidePanelSection: View {
                 .frame(width: columns.miniature.width, height: columns.miniature.height)
                 .padding(ScreenMiniature.outside)
                 .frame(maxWidth: .infinity)
-            LensSegments(title: SettingsKitStrings.position, choices: PanelPreset.allCases.map { ($0, $0.label) }, selection: model.position) { choice in
+            LensSegments(title: SettingsKitStrings.position, choices: PanelPreset.arrangements.map { ($0, $0.label) }, selection: model.position) { choice in
                 withAnimation(look.settle) { model.position = choice }
             }
             .padding(.top, 8)
@@ -102,7 +102,7 @@ struct WidePanelSection: View {
     /// column's whole width. An opaque panel has no opacity to set.
     private func sliders(screen: SettingsScreen) -> some View {
         let usable = PanelPlacement(screen).usable
-        let own = SettingsModel.defaultSizes[model.position]!
+        let own = model.position.defaultSize
         let field = Self.fieldWidth
         return VStack(alignment: .leading, spacing: Self.sliderGap) {
             StackedSliderRow(title: SettingsKitStrings.width, value: model.width, scale: PanelSection.sizeScale(own.width), defaultValue: own.width,
