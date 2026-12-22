@@ -40,10 +40,11 @@ Přepnutí, ruční i automatické, proběhne okamžitě, i když Claude právě
 
 Co přepnutí dělá, krok za krokem:
 
-1. Zembil si vezme stejné zámky, jaké Claude Code používá pro své přihlášení, takže oba nikdy nezapisují současně.
-2. Uloží aktuální přihlášení do kopie daného účtu ve vaší Klíčence. Uloží i přihlášení, které nepatří žádnému uloženému účtu, takže se nikdy neztratí.
-3. Dá přihlášení vybraného účtu tam, kde ho Claude Code uchovává, a v `~/.claude.json` změní jen údaj o účtu. Každý další bajt tohoto souboru zůstane, jak byl.
-4. Obojí přečte zpět. Pokud cokoli selže, vrátí staré přihlášení.
+1. Zembil nejdřív ověří, že se k vybranému účtu dá stále přihlásit: obnoví jeho přihlášení u Anthropicu. Pokud ho Anthropic odmítne, nic se nezmění a účet ukáže **Znovu přihlásit**.
+2. Vezme si stejné zámky, jaké Claude Code používá pro své přihlášení, takže oba nikdy nezapisují současně.
+3. Uloží aktuální přihlášení do kopie daného účtu ve vaší Klíčence. Uloží i přihlášení, které nepatří žádnému uloženému účtu, takže se nikdy neztratí.
+4. Dá přihlášení vybraného účtu tam, kde ho Claude Code uchovává, a v `~/.claude.json` změní jen údaj o účtu. Každý další bajt tohoto souboru zůstane, jak byl.
+5. Obojí přečte zpět. Pokud cokoli selže, vrátí staré přihlášení.
 
 Zembil nikdy neobnovuje přihlášení aktivního účtu; to dělá Claude Code sám a dva programy obnovující stejné přihlášení by se navzájem rušily.
 
@@ -86,6 +87,15 @@ Pár věcí, které stojí za to vědět:
 - **Hranice platí jen pro limity, které účet má.** Některé účty nemají pětihodinový nebo týdenní limit; místo pruhu ukazují **Bez 5hodinového limitu** nebo **Bez týdenního limitu**.
 - **Návrat se týká jen automatického přepnutí, a jen s volbou Podle priority.** Když přepnete ručně nebo se v Claude Code sami přihlásíte k jinému účtu, Zembil vás tam nechá.
 - **Když jsou všechny účty na limitu**, Zembil zůstane, kde je, a řekne to ve výřezu, i s tím, za jak dlouho bude mít první účet zase rezervu.
+
+### Když účet nejde použít
+
+Než Zembil přepne, ověří přihlášení účtu u Anthropicu, takže autopřepínání nikdy nepřevede Claude Code na přihlášení, které už nefunguje.
+
+- **Přihlášení účtu vypršelo:** Zembil jde rovnou na další vhodný účet a řekne vám to: „Přepnuto na Personal · Work se musí znovu přihlásit“.
+- **Ověření selže z jiného důvodu**, například kvůli chybějícímu připojení nebo vytíženému serveru: Zembil zkusí stejný účet po dvou sekundách ještě jednou a pak přejde na další. K přeskočenému účtu se vrátí později: poprvé po 30 sekundách, potom po čím dál delší pauze, nejvýš 10 minut.
+- **Přihlášení používaného účtu přestane fungovat:** Zembil opustí i tento účet a nečeká, až dosáhne své hranice. Když se sami odhlásíte příkazem `/logout`, Zembil nic nezmění.
+- **Žádný jiný účet nejde použít:** Zembil zůstane, kde je, a ukáže **Žádný jiný účet se nepodařilo použít**.
 
 ## Historie
 

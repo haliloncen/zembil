@@ -5,7 +5,7 @@ import Testing
 /// What comes after a login died (the review of fix/accounts-next-account): the loop rests, the login Claude Code holds is
 /// never renewed, a new sign-in is not lost, and what the person does meanwhile holds.
 @MainActor
-@Suite("Accounts: after a dead login", .serialized)
+@Suite("Accounts: after a dead login")
 struct AfterADeadLoginTests {
     /// Every 3 minutes a reading of the active account, the saved ones and their retries between them: far below this.
     static let passesAnHour = 60
@@ -148,16 +148,23 @@ struct AfterADeadLoginTests {
         #expect(n.switches.isEmpty && n.signInNeeded.isEmpty)
     }
 
-    /// Claude Code gave the login up after the last pass: seen when the sign-in ends, not only at the next one.
-    @Test func aLoginGivenUpSinceTheLastPassIsRevivedToo() async throws {
+    /// Claude Code gave the login up: signing in again in Zembil puts the new one in its place, whether a pass saw it already
+    /// or it happened after the last one.
+    @Test(arguments: [true, false])
+    func signingInAgainRevivesALoginClaudeCodeGaveUp(seenByAPass: Bool) async throws {
         let n = try Night(auto: false)
         defer { n.remove() }
         await n.service.tick()
         try n.claudeGivesUp("work")
+        if seenByAPass {
+            await n.service.tick()
+            #expect(n.account("work").needsSignIn)
+        }
         try await n.signInAgain("work", 7)
-        #expect(n.live?.refreshToken == "rt-work-8")
+        #expect(n.live?.refreshToken == "rt-work-8" && n.service.notice == .refreshed(AccountID("work")))
         await n.service.tick()
-        #expect(!n.account("work").needsSignIn && n.account("work").fetch.lastError == nil)
+        #expect(n.active == "work" && !n.account("work").needsSignIn && n.account("work").fetch.lastError == nil)
+        #expect(n.switches.isEmpty)
     }
 
     /// A login that works is Claude Code's own: a second sign-in of the same account only refreshes the saved copy.

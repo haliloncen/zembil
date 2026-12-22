@@ -57,7 +57,7 @@ Di bawah **Judul tab** kamu memilih nama tab saat kamu belum menamainya sendiri.
 
 | Pilihan | Yang ditampilkan tab |
 |---|---|
-| **Otomatis** (bawaan) | Apa yang berjalan di dalamnya, menurut judulnya sendiri atau perintahnya, dan foldernya saat tidak ada yang berjalan |
+| **Otomatis** (bawaan) | Topik sesi agen, atau hal lain yang berjalan di dalamnya, menurut judulnya sendiri atau perintahnya; foldernya saat tidak ada yang berjalan |
 | **Folder** | Nama folder |
 | **Jalur** | Jalur folder, dipendekkan dari kiri saat ruangnya sempit |
 | **Program** | Perintah dan foldernya, seperti `pnpm dev · web`; hanya foldernya saat tidak ada yang berjalan |

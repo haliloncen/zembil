@@ -9,6 +9,8 @@ public protocol SmartOpener: AnyObject {
     @discardableResult func openURL(_ url: URL) -> Bool
     /// A file with one app, by bundle id (Preview for images and PDF).
     @discardableResult func open(_ file: URL, withBundleID bundleID: String) -> Bool
+    /// An HTML file in the browser, in the background; false when there is none.
+    @discardableResult func openInBrowser(_ file: URL) -> Bool
     /// Selects the item in Finder. Nothing is opened or run.
     func reveal(_ url: URL)
     /// A folder in Finder.
@@ -41,6 +43,17 @@ public final class WorkspaceOpener: SmartOpener {
     public func open(_ file: URL, withBundleID bundleID: String) -> Bool {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return false }
         NSWorkspace.shared.open([file], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        return true
+    }
+
+    public func openInBrowser(_ file: URL) -> Bool {
+        // Whoever opens web addresses: the app HTML files are bound to may be an editor.
+        // l10n-scan: off (an address to ask about, never loaded)
+        guard let web = URL(string: "https://example.com"), let browser = application(for: web) else { return false }
+        // l10n-scan: on
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        NSWorkspace.shared.open([file], withApplicationAt: browser, configuration: configuration)
         return true
     }
 
@@ -79,6 +92,7 @@ public final class RecordingOpener: SmartOpener {
     public private(set) var lines: [String] = []
     /// Apps the bench pretends are installed, by bundle id.
     public var apps: [String: URL]
+    public var hasBrowser = true
     /// What `application(for:)` answers, by scheme.
     public var handlers: [String: URL]
 
@@ -102,6 +116,11 @@ public final class RecordingOpener: SmartOpener {
         guard apps[bundleID] != nil else { return false }
         lines.append("open \(bundleID) \(file.path)")
         return true
+    }
+
+    public func openInBrowser(_ file: URL) -> Bool {
+        if hasBrowser { lines.append("browser \(file.path)") }
+        return hasBrowser
     }
 
     public func reveal(_ url: URL) { lines.append("reveal \(url.path)") }

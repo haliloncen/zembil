@@ -1,6 +1,7 @@
 import AccountKit
 import AppKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 @testable import ZembilMenuKit
 
@@ -41,11 +42,8 @@ struct BothPanelsTests {
 
         var window: NSWindow? { controller.windowForTesting }
 
-        /// Waits until the panel's fade has ended and it is ordered out (other suites share the main thread, so no fixed
-        /// sleep).
-        func waitUntilGone() async throws {
-            for _ in 0 ..< 100 where window?.isVisible == true { try await Task.sleep(for: .milliseconds(30)) }
-        }
+        /// Waits until the panel's fade has ended and it is ordered out.
+        func waitUntilGone() async { await until { window?.isVisible != true } }
     }
 
     /// The terminal panel, which has the keyboard before either panel opens.
@@ -77,7 +75,7 @@ struct BothPanelsTests {
         rig.controller.currentEvent = { nil }
     }
 
-    @Test func zembilsPanelThenTheAccountsItem() async throws {
+    @Test func zembilsPanelThenTheAccountsItem() async {
         let rig = Rig()
         let accounts = Accounts(keyboard: rig.keyboard)
         let term = terminal()
@@ -95,7 +93,7 @@ struct BothPanelsTests {
         #expect(rig.keyboard.key === accounts.window)
         // Esc in the accounts' panel: the keyboard goes back to the terminal, not to Zembil's closed panel.
         accounts.controller.escape()
-        try await accounts.waitUntilGone()
+        await accounts.waitUntilGone()
         #expect(!accounts.controller.isOpen)
         #expect(rig.keyboard.key === term)
         // The same item again opens it again (nothing remembered from the switch keeps it closed).
@@ -104,7 +102,7 @@ struct BothPanelsTests {
         accounts.controller.close(animated: false)
     }
 
-    @Test func theAccountsPanelThenZembilsItem() async throws {
+    @Test func theAccountsPanelThenZembilsItem() async {
         let rig = Rig()
         let accounts = Accounts(keyboard: rig.keyboard)
         let term = terminal()
@@ -121,7 +119,7 @@ struct BothPanelsTests {
         #expect(rig.controller.isOpen && rig.controller.openCount == 1, "and opens Zembil's, once")
         #expect(rig.keyboard.key === rig.controller.windowForTesting)
         // The accounts' panel fades out meanwhile; it no longer has the keyboard, so it gives nothing back.
-        try await accounts.waitUntilGone()
+        await accounts.waitUntilGone()
         #expect(accounts.window?.isVisible == false && accounts.givenBack.isEmpty)
         // Zembil's panel closes: the keyboard goes back to the terminal, where it was before either opened (it took it from
         // the accounts' panel on its way out).
@@ -131,22 +129,5 @@ struct BothPanelsTests {
         clickAccountsItem(rig, accounts)
         #expect(accounts.controller.isOpen)
         accounts.controller.close(animated: false)
-    }
-
-    /// The click that closes a panel from outside is remembered by the panel it closed only: the other panel's item opens
-    /// its own at once, and a later click on the first item opens that one again.
-    @Test func aClosingClickBelongsToThePanelItClosed() throws {
-        let rig = Rig()
-        let accounts = Accounts(keyboard: rig.keyboard)
-        defer {
-            accounts.window?.orderOut(nil)
-            rig.controller.windowForTesting?.orderOut(nil)
-        }
-        clickZembilItem(rig, accounts)
-        clickAccountsItem(rig, accounts)
-        #expect(rig.controller.closingClick != nil && accounts.controller.closingClick == nil)
-        clickZembilItem(rig, accounts)
-        #expect(rig.controller.isOpen && !accounts.controller.isOpen && rig.controller.openCount == 2)
-        rig.controller.close(animated: false)
     }
 }

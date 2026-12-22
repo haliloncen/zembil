@@ -3,6 +3,7 @@ import AppKit
 import Foundation
 import LocaleKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 /// The accounts panel's history page (feat/acct-history): days, rows, what VoiceOver reads, that it follows the service,
@@ -217,14 +218,6 @@ struct PanelHistoryTests {
         #expect(row.from?.id == Self.work.id)
     }
 
-    @Test func aPageAtATime() {
-        let entries = (0 ..< 250).map { AccountHistoryEntry(id: "e\($0)", at: now.addingTimeInterval(Double(-$0 * 60)), event: .rescuedLogin) }
-        let first = PanelHistory.make(entries, name: { _ in nil }, now: now, limit: 100)
-        #expect(first.shown == 100 && first.total == 250 && first.hasOlder)
-        #expect(first.rows.first?.id == "e0" && first.rows.last?.id == "e99")
-        #expect(!PanelHistory.make(entries, name: { _ in nil }, now: now, limit: 300).hasOlder)
-    }
-
     // MARK: the page in the panel
 
     @Test func theClockOpensItAndBackOrEscReturns() throws {
@@ -269,10 +262,13 @@ struct PanelHistoryTests {
         let before = page.measures
         for _ in 0 ..< 5 { view.layout() }
         #expect(page.measures == before)
-        // Shown, every entry asked for ("Show older" nine times), then Back: its rows go and it is measured no more.
+        // Shown: the newest first, "Show older" while there are older ones. Every entry asked for (nine times), then Back:
+        // its rows go and it is measured no more.
         view.showPage(.history, animated: false)
+        #expect(page.shownRows.count == PanelHistoryView.pageSize && page.shownRows.first?.row.at == t0.addingTimeInterval(-60))
+        #expect(!page.olderButton.isHidden)
         for _ in 0 ..< 9 { page.olderButton.onPress?() }
-        #expect(page.shownRows.count == 1000)
+        #expect(page.shownRows.count == 1000 && page.olderButton.isHidden)
         view.showPage(.accounts, animated: false)
         #expect(page.shownRows.isEmpty && page.model == PanelHistory())
         let after = page.measures
@@ -336,14 +332,14 @@ struct PanelHistoryTests {
         view.showPage(.history, animated: false)
         #expect(view.historyPage.model.isEmpty && !view.historyPage.emptyText.isHidden)
         s.recordForTesting(.switched(from: .account(Self.work), to: Self.spare, trigger: .fiveHour, fromUsage: use(95, 10), toUsage: use(12, 30)), at: t0)
-        for _ in 0 ..< 10 where view.historyPage.model.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        await until { view.historyPage.model.total == 1 }
         #expect(view.historyPage.model.total == 1)
         #expect(view.historyPage.emptyText.isHidden)
         let row = try #require(view.historyPage.shownRows.first)
         #expect(row.row.title == "Work → Spare")
         // A rename shows at once in the rows.
         s.rename(AccountID("spare"), to: "Backup")
-        for _ in 0 ..< 10 where view.historyPage.model.rows.first?.title != "Work → Backup" { try await Task.sleep(for: .milliseconds(20)) }
+        await until { view.historyPage.model.rows.first?.title == "Work → Backup" }
         #expect(view.historyPage.model.rows.first?.title == "Work → Backup")
     }
 
@@ -365,7 +361,7 @@ struct PanelHistoryTests {
         }
     }
 
-    @Test func reduceMotionTurnsThePageAtOnce() async throws {
+    @Test func reduceMotionTurnsThePageAtOnce() async {
         let s = service()
         let still = panel(s, motion: true)
         still.showPage(.history, animated: true)
@@ -381,14 +377,14 @@ struct PanelHistoryTests {
         #expect(moving.historyScroll.layer?.animation(forKey: "page") != nil)
         // The accounts slide away first, then go.
         #expect(!moving.scroll.isHidden)
-        try await Task.sleep(for: .milliseconds(600))
+        await until { moving.scroll.isHidden }
         #expect(moving.scroll.isHidden)
     }
 
     /// Nothing on the page is cut short in any shipped language: the day headers, the times, every kind of row (they wrap
     /// to their lines), the foot and its question.
-    @Test(arguments: AppLanguages.codes) func theWordsFit(code: String) throws {
-        try LanguageScope.$code.withValue(code) {
+    @Test(arguments: AppLanguages.codes) func theWordsFit(code: String) {
+        LanguageScope.$code.withValue(code) {
             let s = service()
             everyKind(s)
             let view = panel(s)

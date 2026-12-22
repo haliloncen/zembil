@@ -46,7 +46,7 @@ When [Claude accounts](/docs/claude-accounts/) are on, a line at the foot of the
 
 ## Without a notch
 
-On a display without a notch, Zembil puts a small glass **capsule** in the middle of the menu bar instead. It shows the mascot, what runs (for example "Claude Code" or the command), the folder when there is room, and how long it has been running or its percentage. Cards and the list grow out of it just as they do from the notch.
+On a display without a notch, Zembil puts a small glass **capsule** in the middle of the menu bar instead. It shows the mascot, what runs (for example "Claude Code" or the command), the agent's topic or the folder when there is room, and how long it has been running or its percentage. Cards and the list grow out of it just as they do from the notch.
 
 ![A capsule in the menu bar: the bat, pnpm test running in the web folder for 42 minutes, and the turning ring](/img/docs/capsules.webp "The capsule on a display without a notch")
 

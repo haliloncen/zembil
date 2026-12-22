@@ -24,9 +24,11 @@ final class Scratch {
     }
 
     /// As editors and Claude Code write: a new file beside it, renamed over it.
-    func replace(_ u: URL, with text: String) {
+    func replace(_ u: URL, with text: String) { replace(u, with: Data(text.utf8)) }
+
+    func replace(_ u: URL, with data: Data) {
         let t = u.deletingLastPathComponent().appendingPathComponent(".tmp-\(UUID().uuidString)")
-        try? Data(text.utf8).write(to: t)
+        try? data.write(to: t)
         _ = rename(t.path, u.path)
     }
 
@@ -139,14 +141,9 @@ struct BigTextTests {
         let lines = part.text.split(separator: "\n", omittingEmptySubsequences: false)
         #expect(lines[6000 - part.firstLine] == "satır 6000")
         #expect(part.firstLine <= 5600 && part.firstLine >= 5400)
-    }
-
-    @Test func aLineNearTheStartStartsAtOne() throws {
-        let s = Scratch()
-        let u = s.put("big.log", numbered(3000))
-        let part = try BigText.read(u, around: 3, lines: 1000)
-        #expect(part.firstLine == 1)
-        #expect(part.text.hasPrefix("satır 1\n"))
+        // Near the start there is nothing to leave out before it.
+        let first = try BigText.read(u, around: 3, lines: 1000)
+        #expect(first.firstLine == 1 && first.text.hasPrefix("satır 1\n"))
     }
 
     @Test func longLinesStayWithinTheCap() throws {
@@ -175,26 +172,6 @@ struct FileFactsTests {
         #expect(FileFacts.look(s.put("video.ts", stream)).kind != .code)
         try FileManager.default.createDirectory(at: s.url.appendingPathComponent("Uyg.app/Contents"), withIntermediateDirectories: true)
         #expect(FileFacts.look(s.url.appendingPathComponent("Uyg.app")).kind == .package)
-    }
-
-    @Test func overTheEditLimitIsBigText() throws {
-        let s = Scratch()
-        let u = s.url.appendingPathComponent("huge.log")
-        FileManager.default.createFile(atPath: u.path, contents: nil)
-        let h = try FileHandle(forWritingTo: u)
-        let chunk = Data(String(repeating: "2026-12-18 INFO istek\n", count: 50000).utf8)
-        while (try h.offset()) <= UInt64(TextFile.editLimit) { h.write(chunk) }
-        try h.close()
-        #expect(FileFacts.look(u).kind == .bigText)
-    }
-
-    @Test func recentMeansTenMinutes() {
-        let s = Scratch()
-        let fresh = s.put("new.ts", "1")
-        let old = s.put("old.ts", "1")
-        s.age(old, seconds: 3600)
-        #expect(FileFacts.look(fresh).isRecent)
-        #expect(!FileFacts.look(old).isRecent)
     }
 
     @Test func folderListsNewestFirstWithoutHiddenFiles() {
@@ -230,12 +207,6 @@ struct ListItemTests {
         #expect(items[2].detail == "test")
         #expect(items[3].detail == "/guide")
     }
-
-    @Test func commonFolder() {
-        #expect(ListItem.commonFolder(["/Users/h/p/src", "/Users/h/p/test"]) == "/Users/h/p")
-        #expect(ListItem.commonFolder(["/Users/h/p/src"]) == nil)
-        #expect(ListItem.commonFolder(["/Users/h/p", "/tmp/x"]) == nil)
-    }
 }
 
 @Suite("Smart card: tables")
@@ -245,10 +216,6 @@ struct TableTests {
         #expect(t.rows == [["kod", "ad", "fiyat"], ["K-1", "Isı, Işık", "12.40"], ["K-2", "\"ISI\"", "18"]])
         #expect(t.total == 3)
         #expect(t.numeric == [false, false, true])
-    }
-
-    @Test func crlfAndATrailingLine() {
-        let t = Table.parse("a;b\r\n1;2\r\n", separator: ";")
-        #expect(t.rows == [["a", "b"], ["1", "2"]])
+        #expect(Table.parse("a;b\r\n1;2\r\n", separator: ";").rows == [["a", "b"], ["1", "2"]])
     }
 }

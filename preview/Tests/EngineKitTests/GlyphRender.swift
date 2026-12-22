@@ -8,6 +8,7 @@ import AppKit
 import Foundation
 @testable import GhosttyTerminalFixed
 import SmartBench
+import TestWaits
 
 /// How far one drawn glyph reaches outside its cell, in pixels of the engine's frame.
 struct Spill: CustomStringConvertible {
@@ -50,16 +51,15 @@ enum GlyphRender {
 
     /// A controller of its own per call (one ghostty app, so one font grid), so nothing leaks into the shared bench
     /// controller or between calls. `symbols: false` drops the symbol map, which is the engine as it was before it.
-    static func controller(font: EngineFont, symbols: Bool = true, extra: [(String, String)] = []) -> TerminalController {
+    static func controller(font: EngineFont, symbols: Bool = true) -> TerminalController {
         let controller = EngineAppearance.makeController(theme: .wombat, font: font)
-        controller.setTerminalConfiguration(configuration(font: font, symbols: symbols, extra: extra))
+        controller.setTerminalConfiguration(configuration(font: font, symbols: symbols))
         return controller
     }
 
-    static func configuration(font: EngineFont, symbols: Bool = true, extra: [(String, String)] = []) -> TerminalConfiguration {
+    static func configuration(font: EngineFont, symbols: Bool = true) -> TerminalConfiguration {
         var commands = EngineAppearance.isolatedOverrides(font: font).commands
         if !symbols { commands.removeAll { if case .custom("font-codepoint-map", _) = $0 { true } else { false } } }
-        for (key, value) in extra { commands.append(.custom(key: key, value: value)) }
         return TerminalConfiguration(commands: commands)
     }
 
@@ -107,24 +107,34 @@ enum GlyphRender {
         // Whole pixels: the engine's frame is thrown away when its size is not the layer's (BenchHost adds half a point).
         let scale = host.window.backingScaleFactor
         let size = NSSize(width: Double(grid.columns) * Double(grid.cellWidthPixels) / scale, height: Double(grid.rows) * Double(grid.cellHeightPixels) / scale)
-        host.window.setContentSize(size)
-        host.view.frame = NSRect(origin: .zero, size: size)
-        host.pump(0.15)
-        host.feed(Data(text.utf8))
-        host.pump(0.3)
-        guard let metrics = host.view.gridMetrics else { throw GlyphRenderError.noGrid }
-        // A window that is never on screen gets no frames from the display link: draw one now, on this thread, as
-        // upstream's main-thread draw does (same renderer, same glyphs; the render thread has built the cells).
-        host.view.core.surface?.draw()
-        var picture = host.picture(background: CGColor(gray: 0, alpha: 1))
-        for _ in 0 ..< 20 where picture == nil {
-            host.pump(0.1)
-            host.view.core.surface?.draw()
-            picture = host.picture(background: CGColor(gray: 0, alpha: 1))
+        if host.view.frame.size != size {
+            host.window.setContentSize(size)
+            host.view.frame = NSRect(origin: .zero, size: size)
         }
-        guard let image = picture else { throw GlyphRenderError.noFrame }
-        return (image, try RGBA(image), Int(metrics.cellWidthPixels), Int(metrics.cellHeightPixels), Double(scale))
+        // The text ends with a cell in the draw's own colour, in a corner no test looks at: a frame that shows it shows
+        // everything before it, so the picture is waited for, not a time.
+        draws += 1
+        let mark = [red, green, blue][draws % 3], markRow = Int(grid.rows) - 1, markColumn = Int(grid.columns) - 2
+        host.feed(Data((text + at(markRow, markColumn) + "\u{1B}[48;2;\(mark.0);\(mark.1);\(mark.2)m \u{1B}[0m").utf8))
+        var drawn: (image: CGImage, pixels: RGBA, cellWidth: Int, cellHeight: Int)?
+        runLoopUntil {
+            // A window that is never on screen gets no frames from the display link: draw one now, on this thread, as
+            // upstream's main-thread draw does (same renderer, same glyphs; the render thread builds the cells).
+            host.view.core.surface?.draw()
+            guard let metrics = host.view.gridMetrics, let image = host.picture(background: CGColor(gray: 0, alpha: 1)),
+                  let pixels = try? RGBA(image) else { return false }
+            let cw = Int(metrics.cellWidthPixels), ch = Int(metrics.cellHeightPixels)
+            let x = markColumn * cw + cw / 2, y = markRow * ch + ch / 2
+            guard x < pixels.width, y < pixels.height, pixels.isInk(x, y, mark) else { return false }
+            drawn = (image, pixels, cw, ch)
+            return true
+        }
+        guard let drawn else { throw GlyphRenderError.noFrame }
+        return (drawn.image, drawn.pixels, drawn.cellWidth, drawn.cellHeight, Double(scale))
     }
+
+    /// Draws so far; the next one's mark has another colour than the last one's.
+    private static var draws = 0
 
     /// Ink of `rgb` in `row`, between columns `from` and `to` (inclusive).
     static func extent(_ pixels: RGBA, _ rgb: (Int, Int, Int), row: Int, from: Int, to: Int, cellWidth cw: Int, cellHeight ch: Int) -> ClosedRange<Int>? {
@@ -209,10 +219,10 @@ struct RGBA {
     /// Whether the pixel is ink of the pure colour `rgb` (one channel at 255, the others 0): that channel clearly
     /// stronger than the other two.
     func isInk(_ x: Int, _ y: Int, _ rgb: (Int, Int, Int)) -> Bool {
-        let channels = [Int(r(x, y)), Int(g(x, y)), Int(b(x, y))]
-        let main = rgb.0 > 0 ? 0 : rgb.1 > 0 ? 1 : 2
-        let others = channels.enumerated().filter { $0.offset != main }.map(\.element)
-        return channels[main] > 90 && channels[main] > (others.max() ?? 0) + 60
+        // Asked for every pixel of every glyph: no arrays here.
+        let red = Int(r(x, y)), green = Int(g(x, y)), blue = Int(b(x, y))
+        let (main, other) = rgb.0 > 0 ? (red, max(green, blue)) : rgb.1 > 0 ? (green, max(red, blue)) : (blue, max(red, green))
+        return main > 90 && main > other + 60
     }
 
     /// The pixels of a rectangle, for comparing two frames.

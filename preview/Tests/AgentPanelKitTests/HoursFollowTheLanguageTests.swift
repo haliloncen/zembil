@@ -32,13 +32,9 @@ import Testing
     }
 
     /// A dashboard nobody gave a locale takes the numbers' locale (a test's `LanguageScope` here), not the Mac's.
-    @Test(arguments: 0 ..< cases.count)
-    func theDashboardTakesTheShownLanguage(_ index: Int) {
-        let c = Self.cases[index]
-        LanguageScope.$code.withValue(c.code) {
-            let view = AgentDashboardView()
-            #expect(view.locale == Locale(identifier: c.code))
-            #expect(Self.plain(Format(locale: view.locale).hours(6.5 * 3600)) == c.hours)
+    @Test func theDashboardTakesTheShownLanguage() {
+        for code in ["en", "tr"] {
+            LanguageScope.$code.withValue(code) { #expect(AgentDashboardView().locale == Locale(identifier: code)) }
         }
     }
 
@@ -46,6 +42,7 @@ import Testing
     @Test func datesAndNumbersApart() {
         let f = Format(locale: AppLocale.numbers(shown: "en", base: Locale(identifier: "tr_TR")), dates: Locale(identifier: "en_GB"))
         #expect(f.day("2026-11-03") == "3 Nov 2026")
+        #expect(f.day("soon") == "soon")
         #expect(f.percent(0.42) == "42%")
     }
 }

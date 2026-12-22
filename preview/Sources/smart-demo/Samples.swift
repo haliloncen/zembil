@@ -167,6 +167,42 @@ enum Samples {
     K-0043,İğne Oyası,9.90,TRY
     """
 
+    /// A page as an agent writes one: a chart, a button and a form, all in one file.
+    static let page = """
+    <!doctype html>
+    <html lang="tr">
+    <head>
+    <meta charset="utf-8">
+    <title>Arama raporu</title>
+    <style>
+      body { font: 15px -apple-system; margin: 28px; color: #1d1d1f; background: #f7f5f0 }
+      .grafik { display: flex; align-items: flex-end; gap: 10px; height: 150px }
+      .grafik div { flex: 1; background: #2a66c9; border-radius: 5px 5px 0 0; transition: height .3s }
+      form { display: grid; gap: 10px; max-width: 320px; margin-top: 24px }
+      input, button { font: inherit; padding: 7px 10px }
+    </style>
+    </head>
+    <body>
+    <h1>Arama raporu</h1>
+    <div class="grafik"></div>
+    <p><button onclick="ciz()">Yeniden ölç</button> <span id="ortalama"></span></p>
+    <form onsubmit="event.preventDefault(); sonuc.textContent = sorgu.value + ' için ' + sorgu.value.length * 7 + ' kitap'">
+      <input id="sorgu" placeholder="Kitap ara"><button>Ara</button><output id="sonuc"></output>
+    </form>
+    <p><a href="../README.md">Notlar</a> · <a href="https://vitest.dev">vitest.dev</a></p>
+    <script>
+      const grafik = document.querySelector('.grafik')
+      function ciz() {
+        const sure = Array.from({ length: 8 }, () => 40 + Math.random() * 110)
+        grafik.innerHTML = sure.map(s => `<div style="height:${s}px"></div>`).join('')
+        ortalama.textContent = 'ortalama ' + Math.round(sure.reduce((a, b) => a + b) / 8) + ' ms'
+      }
+      ciz()
+    </script>
+    </body>
+    </html>
+    """
+
     static let migrations: [(String, String, TimeInterval)] = [
         ("0039_kupon.sql", "create table kupon (kod text primary key, oran real);\n", 3 * 86400),
         ("0040_stok_esitleme.sql", String(repeating: "update stok set adet = adet where 1 = 1;\n", count: 60), 2 * 86400),
@@ -200,7 +236,8 @@ enum Samples {
         try fm.createDirectory(at: root.appendingPathComponent("docs/ekran"), withIntermediateDirectories: true)
         try picture(width: 1600, height: 1000).write(to: root.appendingPathComponent("docs/ekran/arama.png"))
         try pdf().write(to: root.appendingPathComponent("docs/rapor.pdf"))
-        for rel in ["src/arama/anahtar.ts", "docs/ekran/arama.png", "docs/rapor.pdf"] {
+        try put("docs/rapor.html", page + "\n")
+        for rel in ["src/arama/anahtar.ts", "docs/ekran/arama.png", "docs/rapor.pdf", "docs/rapor.html"] {
             try fm.setAttributes([.modificationDate: now.addingTimeInterval(-5400)], ofItemAtPath: root.appendingPathComponent(rel).path)
         }
     }

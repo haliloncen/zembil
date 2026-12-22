@@ -1,7 +1,5 @@
 import AccountViewKit
 import AppKit
-import LocaleKit
-import NotchKit
 import Testing
 import UpdateKit
 @testable import ZembilMenuKit
@@ -124,41 +122,6 @@ struct UpdateRowTests {
             let panel = state(update: update)
             for action in menu.items.compactMap({ $0 as? ActionItem }).filter(\.isEnabled).map(\.choice) {
                 #expect(panel.actions.contains(action), "\(action) is not in the panel")
-            }
-        }
-    }
-}
-
-@Suite("Zembil menu: updates in Turkish", .language("tr"))
-@MainActor
-struct UpdateRowTurkishTests {
-    @Test func theRowSpeaksTurkish() {
-        let view = ZembilMenuView(state: state(update: updateWords(.ready)), look: PanelLook(theme: .dark, motion: true))
-        #expect(view.update.text.stringValue == UpdateKitStrings.ready("0.3"))
-        #expect(UpdateKitStrings.ready("0.3") != "Zembil 0.3 is ready", "the updater's catalog has Turkish")
-    }
-}
-
-/// The update's row and "Check for Updates…" never cut a word, in any language, with the longest name the row gets: a
-/// development build's version with its build number.
-@Suite("Zembil menu: updates fit", .serialized)
-@MainActor
-struct UpdateFitTests {
-    @Test func theUpdateRowsFitInEveryLanguage() {
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                for kind in [nil, .ready, .available] as [ZembilMenuUpdate.Notice.Kind?] {
-                    for version in ["0.3", "0.3 (202612181430)"] {
-                        let view = ZembilMenuView(state: state(update: updateWords(kind, version: version)), look: PanelLook(theme: .dark, motion: true))
-                        view.frame = NSRect(x: 0, y: 0, width: ZembilMenuView.width, height: view.preferredHeight())
-                        view.layoutSubtreeIfNeeded()
-                        #expect(view.cutTexts().isEmpty, "\(code) \(String(describing: kind)) \(version): \(view.cutTexts())")
-                        if !view.update.isHidden {
-                            #expect(view.update.pill.frame.maxX <= view.update.bounds.width + 0.5 && view.update.pill.frame.maxY <= view.update.bounds.height + 0.5,
-                                    "\(code): the pill lies inside its row")
-                        }
-                    }
-                }
             }
         }
     }

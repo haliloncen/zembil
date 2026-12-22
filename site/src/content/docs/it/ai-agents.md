@@ -47,7 +47,7 @@ Un agente è sempre in uno di questi stati:
 
 Vedi lo stato in tre posti:
 
-- **Sulla scheda.** Con il titolo della scheda impostato su **Automatico** (Impostazioni → **Aspetto**), la scheda prende il nome dell’agente, per esempio "Claude Code · Fix login".
+- **Sulla scheda.** Con il titolo della scheda impostato su **Automatico** (Impostazioni → **Aspetto**), la scheda dice di cosa si occupa la sessione, per esempio "Fix the login form", accanto al segno dell’agente. Claude Code ricava da solo questo argomento dalla conversazione; se dai un nome alla sessione con `/rename`, al suo posto compare quello. Finché non c’è un argomento, la scheda dice "Claude Code".
 - **Nel notch**, mentre il pannello è nascosto. L’isola mostra il segno dell’agente e cosa sta facendo. Punta sull’isola per vedere tutte le schede in cui succede qualcosa. Altro in [Il notch e le mascotte](/docs/notch/).
 - **Nella barra dei menu.** L’elemento di Zembil nella barra dei menu prende il segno della scheda che ha più bisogno di te. Fai clic per vedere ogni scheda con il suo stato accanto, come **in esecuzione**, **ti aspetta** o **finito**.
 

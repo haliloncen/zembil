@@ -100,12 +100,14 @@ Bunlar Ayarlar → **Akıllı bağlantılar** bölümünde **Akıllı yollar ve 
 
 | Tuşlar | Ne yapar |
 |---|---|
-| <kbd>Space</kbd> ya da <kbd>Esc</kbd> | Kartı kapatır |
+| <kbd>Space</kbd> ya da <kbd>Esc</kbd> | Kartı kapatır (video ya da seste <kbd>Space</kbd> oynatır ve duraklatır) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Video ya da seste: oynatır ve duraklatır, 5 saniye sarar, sesi kapatır |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Kaydırır |
 | <kbd>⌘</kbd><kbd>F</kbd> | Arar |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Uzun satırları kaydır ya da kaydırma |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopyalar, tümünü seçer |
 | <kbd>⌘</kbd><kbd>O</kbd> | Dosyayı editörünüzde açar |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Dosyayı Finder'da gösterir |
 | <kbd>⌘</kbd><kbd>W</kbd> | Kartı kapatır (her şeyden önce) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Düzenlerken kaydeder |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Düzenlerken geri alır, yineler |

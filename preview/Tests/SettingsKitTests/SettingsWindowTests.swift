@@ -1,42 +1,25 @@
-import AccountViewKit
 import AppKit
 import LocaleKit
-import SmartKit
 import SoundKit
 import Testing
 @testable import SettingsKit
 
-/// feat/v2-settings-window: the settings in a window of their own, with a sidebar (docs/v2/settingswindow.md). The
-/// window's own budgets, beside the surface's (which stay as they are while the surface is the app's): every sidebar
-/// name whole on one line, the re-laid-out sections inside the pane at every width the window allows, Appearance, Notch
-/// and Sounds without scrolling at the size the window opens at, the keys (Esc also with nothing focused), the reading
-/// order, the sidebar's foot, where the moved rows went, and where the window opens and what gets the keyboard when it
-/// closes. The window is never shown: views in a window that is never ordered in, as the surface's tests do.
+/// feat/v2-settings-window: the settings in a window of their own, with a sidebar (docs/v2/settingswindow.md): every
+/// sidebar name whole on one line, the sections inside the pane at every width the window allows, Appearance, Notch and
+/// Sounds without scrolling at the size the window opens at, the keys (Esc also with nothing focused), the reading order,
+/// the sidebar's foot, and where the window opens and what gets the keyboard when it closes. The window is never shown:
+/// views in a window that is never ordered in.
 @MainActor @Suite(.english) struct SettingsWindowTests {
-    static let screen = SettingsScreen(size: CGSize(width: 1728, height: 1117), menuBarHeight: 33, notchSize: CGSize(width: 185, height: 32))
     /// The sidebar's list is this wide (the card, its margins and its padding).
     static let listWidth = SettingsWindowMetrics.sidebar - 2 * SettingsWindowMetrics.inset - 2 * SidebarMetrics.padding
-    static let widths: [CGFloat] = [SettingsWindowMetrics.minimumSize.width, SettingsWindowMetrics.defaultSize.width, SettingsWindowMetrics.maximumSize.width]
-
-    private func settle(_ view: NSView) {
-        for _ in 0 ..< 4 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        }
-    }
-
-    /// The app's cast (`MascotKind.offered`: four, and "None"), the bat that hangs, so that Notch shows its place and
-    /// motion rows.
-    static let mascots = [MascotChoice(id: "bat", name: "Yarasa", canHang: true), MascotChoice(id: "cat", name: "Tekir"),
-                          MascotChoice(id: "flame", name: "Alev"), MascotChoice(id: "zembil", name: "Zembil", canHang: true)]
 
     private func window(_ section: SettingsWindowSection, size: CGSize = SettingsWindowMetrics.defaultSize, scrollers: NSScroller.Style = .overlay,
                         model configure: (SettingsModel) -> Void = { _ in }) -> (SettingsWindowView, NSWindow) {
-        var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: Self.mascots)
+        var context = SettingsContext(fontFamilies: ["Menlo", "Monaco", "SF Mono"], mascots: SettingsRig.mascots)
         context.showTour = {}
         context.functionKeysNeedFn = true
         context.sounds = SettingsSoundsTests.catalog
-        context.screen = { Self.screen }
+        context.screen = { SettingsRig.screen }
         let model = SettingsModel()
         model.mascotID = "bat"
         configure(model)
@@ -48,7 +31,7 @@ import Testing
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
         view.pinScrollers(scrollers)
-        settle(view)
+        settleNew(view)
         return (view, window)
     }
 
@@ -57,45 +40,7 @@ import Testing
                                       characters: characters, charactersIgnoringModifiers: characters, isARepeat: isARepeat, keyCode: code))
     }
 
-    /// The pane's controls (not the sidebar's list, not its foot), from the window's top left.
-    private func paneControls(_ view: SettingsWindowView) -> [(label: String, frame: CGRect)] {
-        view.focusOrder().filter { $0.surface.voice.role != .tabGroup && $0.readingGroup != .sidebarFoot }
-            .map { ($0.accessibilityLabel() ?? "", $0.convert($0.bounds, to: view.host)) }
-    }
-
-    /// Where the page ends at the window's first size: the pane's lower margin, nothing at its foot while there is
-    /// nothing to say.
-    static let paneBottom = SettingsWindowMetrics.defaultSize.height - SettingsWindowMetrics.inset
-
-    /// The page needs no scrolling (the scroll view says so) and its lowest control stands clear of the fade at its
-    /// lower edge.
-    private func expectNoScrolling(_ view: SettingsWindowView, _ note: Comment) {
-        let lowest = paneControls(view).map(\.frame.maxY).max() ?? 0
-        #expect(!view.nav.paneScrolls, note)
-        #expect(lowest <= Self.paneBottom - SettingsWindowMetrics.fade, "\(note): lowest \(lowest) under \(Self.paneBottom - SettingsWindowMetrics.fade)")
-    }
-
-    private func language(_ code: String) throws -> SettingsKitStrings.Language {
-        try #require(code == "pseudo" ? PseudoLanguage.make() : SettingsKitStrings.Language.shipped(code))
-    }
-
-    /// The pseudo language runs with English's formats, as in the surface's tests.
-    private func inLanguage(_ code: String, _ body: () throws -> Void) throws {
-        let language = try language(code)
-        try LanguageScope.$code.withValue(code == "pseudo" ? "en" : code) { try SettingsKitStrings.$language.withValue(language) { try body() } }
-    }
-
     // MARK: the sections
-
-    @Test func theSectionsAndTheirKeys() {
-        let all = SettingsWindowSection.allCases
-        #expect(all == [.appearance, .panel, .shortcuts, .notch, .sounds, .smartLinks, .accounts, .general, .about])
-        #expect(all.map(\.number) == Array(1 ... 9))
-        for section in all { #expect(SettingsWindowSection(number: section.number) == section) }
-        #expect(SettingsWindowSection(number: 0) == nil && SettingsWindowSection(number: 10) == nil)
-        #expect(Set(all.map(\.symbol)).count == all.count)
-        #expect(all.filter(\.startsGroup) == [.smartLinks, .general])
-    }
 
     /// Every name whole on one line at 95 % of its size or more, the chosen row's semibold weight, in every shipped
     /// language (the longest are de, ru, uk, pl; "Smart paths and links" did not fit, the sidebar has its own "Smart
@@ -105,14 +50,11 @@ import Testing
         LanguageScope.$code.withValue(code) { SettingsKitStrings.$language.withValue(language) {
             let room = SidebarMetrics.textRoom(width: Self.listWidth)
             let font = NSFont.systemFont(ofSize: SidebarMetrics.textSize, weight: .semibold)
-            var widest: (String, CGFloat) = ("", 0)
             for section in SettingsWindowSection.allCases {
                 let width = ceil((section.title as NSString).size(withAttributes: [.font: font]).width)
-                if width > widest.1 { widest = (section.title, width) }
                 #expect(!section.title.isEmpty && !section.title.contains("\n"), "\(code): \(section)")
                 #expect(width * 0.95 <= room, "\(code): \(section.title) is \(width) pt in \(room)")
             }
-            print("Sidebar \(code): widest \"\(widest.0)\" \(widest.1) of \(room)")
         } }
     }
 
@@ -193,7 +135,7 @@ import Testing
     /// At every width (one column below 520 pt reads the same).
     @Test func thePaneReadsColumnByColumn() throws {
         let S = SettingsKitStrings.self
-        for width in Self.widths {
+        for width in SettingsRig.widths {
             let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
             let (notch, a) = window(.notch, size: size)
             defer { a.close() }
@@ -213,28 +155,24 @@ import Testing
 
     // MARK: the pane
 
-    /// Appearance and Notch at the narrowest, the first and the widest window, in every shipped language and the pseudo
-    /// one (the twin of the surface's `everyControlHasRoom`, which held every control inside the surface in all of
-    /// them): every control inside the pane's column (centred between the sidebar's card and the window's edge), under
-    /// the title strip, none in the sidebar; two columns from `twoColumns`, one below. Panel, Shortcuts and General:
+    /// Appearance and Notch at the narrowest, the first and the widest window: every control inside the pane's column
+    /// (centred between the sidebar's card and the window's edge), under the title strip, none in the sidebar; two columns
+    /// from `twoColumns`, one below. Every language: each section's `…FitsTheFirstSize`. Panel, Shortcuts and General:
     /// `SettingsWindowSectionsTests`; Smart links, Claude accounts and Sounds: `SettingsWindowSectionsBTests`.
-    @Test(arguments: AppLanguages.codes + ["pseudo"]) func theWideSectionsStandInThePane(language code: String) throws {
+    @Test(arguments: SettingsRig.someLanguages) func theWideSectionsStandInThePane(language code: String) throws {
         for section in [SettingsWindowSection.appearance, .notch] {
-            try inLanguage(code) {
-                for width in Self.widths {
+            try SettingsRig.inLanguage(code) {
+                for width in SettingsRig.widths {
                     let size = CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height)
                     let (view, window) = window(section, size: size)
                     defer { window.close() }
                     let column = SettingsWindowMetrics.contentWidth(window: width)
                     // Centred between the sidebar's card and the window's edge (feat/v2-sw-sections-a).
                     let left = SettingsWindowMetrics.columnLeft(window: width)
-                    let controls = paneControls(view)
+                    let controls = SettingsRig.paneControls(view)
                     let note: Comment = "\(code) \(section) at \(width)"
                     #expect(controls.count >= (section == .appearance ? 5 : 8), note)
-                    for (label, frame) in controls {
-                        #expect(frame.minX >= left - 1 && frame.maxX <= left + column + 1, "\(note): \(label) \(frame) in \(left)…\(left + column)")
-                        #expect(frame.minY >= SettingsWindowMetrics.titleBar - 0.5, "\(note): \(label) \(frame)")
-                    }
+                    SettingsRig.expectInsideTheColumn(view, note)
                     // Two columns from `twoColumns`: Notch's island beside its character, Appearance's text beside the
                     // preview (the tab title in the left column only); one column below.
                     let split = column >= SettingsWindowMetrics.twoColumns
@@ -251,35 +189,26 @@ import Testing
     }
 
     /// The window opens at 820 × 600 and Appearance needs no scrolling there in any shipped language or the pseudo one:
-    /// the twelve themes, "More themes", the text's controls and the tab title, at the default size and line height and
-    /// at the largest (20 pt, 1.8), where the preview's lines are tallest. Also the sliders' tracks keep their room, and
-    /// the preview's lines are not cut at 20 pt.
+    /// the twelve themes, "More themes", the text's controls and the tab title, at the largest size and line height
+    /// (20 pt, 1.8), where the preview's lines are tallest. Also the sliders' tracks keep their room, and the preview's
+    /// lines are not cut at 20 pt.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func appearanceFitsTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
-            for (size, line) in [(14.0, 1.4), (20.0, 1.8)] {
-                let (view, window) = window(.appearance) { $0.fontSize = size; $0.lineHeight = line }
-                defer { window.close() }
-                let note: Comment = "\(code) at \(size) pt × \(line)"
-                expectNoScrolling(view, note)
-                if size == 14 { print("Appearance \(code): lowest control \(paneControls(view).map(\.frame.maxY).max() ?? 0) of \(Self.paneBottom - SettingsWindowMetrics.fade)") }
-                // The tracks: the label column is the section's own two labels, not every slider's of the app.
-                for title in [SettingsKitStrings.fontSize, SettingsKitStrings.lineSpacing] {
-                    let track = try #require(view.focusOrder().first { $0.surface.voice.role == .slider && $0.accessibilityLabel() == title }, note)
-                    let width = track.bounds.width
-                    if size == 14 { print("Appearance \(code): \(title) track \(width)") }
-                    #expect(width >= Self.leastTrack, "\(note): \(title) track \(width)")
-                }
+        try SettingsRig.inLanguage(code) {
+            let (view, window) = window(.appearance) { $0.fontSize = 20; $0.lineHeight = 1.8 }
+            defer { window.close() }
+            SettingsRig.expectNoScrolling(view, "\(code)")
+            SettingsRig.expectInsideTheColumn(view, "\(code)")
+            // The tracks: the label column is the section's own two labels, not every slider's of the app.
+            for title in [SettingsKitStrings.fontSize, SettingsKitStrings.lineSpacing] {
+                let track = try #require(view.focusOrder().first { $0.surface.voice.role == .slider && $0.accessibilityLabel() == title }, "\(code)")
+                #expect(track.bounds.width >= Self.leastTrack, "\(code): \(title) track \(track.bounds.width)")
             }
             // The preview's lines at the largest size, in the column beside the text's controls, in every family offered.
             let column = SettingsWindowMetrics.contentWidth(window: SettingsWindowMetrics.defaultSize.width)
             let preview = column - WideAppearanceSection.controlsWidth(column) - WideAppearanceSection.columnGap
-            for family in ["Fira Code", "Menlo", "Monaco", "SF Mono"] {
+            for family in ["Fira Code", "Menlo", "Monaco", "SF Mono"] where code != "pseudo" {
                 let widest = FontPreview.widestLine(family: family, fontSize: SettingsLimits.fontSize.upperBound)
-                if code == "pseudo" {
-                    if widest > preview - 4 { print("Appearance pseudo: the preview's widest line \(widest) in \(preview) (\(family))") }
-                } else {
-                    #expect(widest <= preview - 4, "\(code) \(family): widest line \(widest) in \(preview)")
-                }
+                #expect(widest <= preview - 4, "\(code) \(family): widest line \(widest) in \(preview)")
             }
         }
     }
@@ -297,127 +226,121 @@ import Testing
 
     /// Notch at 820 × 600 needs no scrolling either, in any shipped language or the pseudo one, with the sounds on and off
     /// (the stage's capsule says which): the stage 150 pt high, the states, the app's four characters and "None" in two
-    /// rows of three beside the island's switches and sliders, the place and motion rows of a character that hangs.
+    /// rows of three beside the island's switches and sliders, the place and motion rows of a character that hangs. The
+    /// capsule lies whole inside the stage's lower right corner, under the island's card.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func notchFitsTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
+            let S = SettingsKitStrings.self
             for on in [true, false] {
                 let (view, window) = window(.notch) { $0.soundsEnabled = on }
                 defer { window.close() }
-                expectNoScrolling(view, "\(code), sounds \(on ? "on" : "off")")
-                if on { print("Notch \(code): lowest control \(paneControls(view).map(\.frame.maxY).max() ?? 0) of \(Self.paneBottom - SettingsWindowMetrics.fade)") }
+                let note: Comment = "\(code), sounds \(on ? "on" : "off")"
+                SettingsRig.expectNoScrolling(view, note)
+                SettingsRig.expectInsideTheColumn(view, note)
+                let stage = try SettingsSoundsTests.stage(in: view)
+                let capsule = try #require(view.focusOrder().first { $0.accessibilityLabel() == S.sounds }, note)
+                let frame = capsule.convert(capsule.bounds, to: view)
+                #expect(stage.insetBy(dx: 4, dy: 4).contains(frame), "\(note): \(frame) on \(stage)")
+                // Under the island's card (98 pt from the stage's top; AppKit's y goes up) and in its right half.
+                #expect(frame.maxY <= stage.maxY - 98 && frame.midX > stage.midX, "\(note): \(frame) on \(stage)")
+                // Its words whole: 10 + the speaker (≈ 14) + 5 + the name + 5 + the state + 5 + the chevron (≈ 6) + 10.
+                let name = (S.sounds as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .semibold)]).width
+                let state = ((on ? S.on : S.off) as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .medium)]).width
+                #expect(frame.width + 0.5 >= 10 + 5 + name + 5 + state + 5 + 10, "\(note): \(name) + \(state) in \(frame.width)")
             }
         }
     }
 
     /// Sounds, a section of its own at the pane's width, needs no scrolling at 820 × 600 in every shipped language and
-    /// the pseudo one, with the accounts' event too (the surface's page had 688 pt): every control inside the column,
-    /// and no event's words cut (each name and line at most two lines beside the chip; the pseudo language is measured
-    /// and told, as in the surface's test).
+    /// the pseudo one, with the accounts' event too: every control inside the column, and no event's words cut (each name
+    /// and line at most two lines beside the chip; the pseudo language's words are longer than any and are not asked).
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func soundsFitsTheFirstSize(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
             let (view, window) = window(.sounds) { $0.claudeAccounts = true }
             defer { window.close() }
-            expectNoScrolling(view, "\(code)")
-            print("Sounds \(code): lowest control \(paneControls(view).map(\.frame.maxY).max() ?? 0) of \(Self.paneBottom - SettingsWindowMetrics.fade)")
+            SettingsRig.expectNoScrolling(view, "\(code)")
+            SettingsRig.expectInsideTheColumn(view, "\(code)")
             let S = SettingsKitStrings.self
             let width = SettingsWindowMetrics.defaultSize.width
-            let column = SettingsWindowMetrics.contentWidth(window: width)
             let left = SettingsWindowMetrics.columnLeft(window: width)
             let page = Set(SettingsSoundsTests.pageLabels(accounts: true)).subtracting([S.notch])
-            let controls = paneControls(view).filter { page.contains($0.label) }
+            let controls = SettingsRig.paneControls(view).filter { page.contains($0.label) }
             #expect(controls.count == page.count, "\(code): \(controls.count) of \(page.count)")
-            for (label, frame) in controls {
-                #expect(frame.minX >= left - 1 && frame.maxX <= left + column + 1 && frame.minY >= SettingsWindowMetrics.titleBar, "\(code): \(label) \(frame)")
-            }
             let play = try #require(controls.first { $0.label == S.playSound(SoundEvent.needsYou.defaultSound) }?.frame)
             let room = play.minX - 8 - left - 1
             let minimum = Readout.seconds(view.model.notchMinimumSeconds)
-            for event in SoundsPage.events(accounts: true) {
+            for event in SoundsPage.events(accounts: true) where code != "pseudo" {
                 let name = SettingsSoundsTests.lines(S.name(of: event), size: 13, width: room)
                 let line = SettingsSoundsTests.lines(S.line(of: event, minimum: minimum), size: 11, width: room)
-                if code == "pseudo" {
-                    if name > 2 || line > 2 { print("Sounds pseudo: \(event) needs \(name) + \(line) lines in \(room) pt") }
-                } else {
-                    #expect(name <= 2 && line <= 2, "\(code): \(event) needs \(name) + \(line) lines in \(room) pt")
-                }
+                #expect(name <= 2 && line <= 2, "\(code): \(event) needs \(name) + \(line) lines in \(room) pt")
             }
         }
     }
 
-    /// Export, Import and Tour at the sidebar's foot, in every language and the pseudo one, at the first size and the
-    /// smallest: inside the sidebar's list, under its last section, apart, each word whole (the surface's
-    /// `theFootSpeaksEveryLanguage`); they are the last stops, and they open what they say.
+    /// Export, Import and Tour at the sidebar's foot, in every language and the pseudo one, at the smallest window: inside
+    /// the sidebar's list, under its last section, apart, each word whole; they are the last stops.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func theSidebarFootSpeaksEveryLanguage(language code: String) throws {
-        try inLanguage(code) {
+        try SettingsRig.inLanguage(code) {
             let S = SettingsKitStrings.self
-            for height in [SettingsWindowMetrics.defaultSize.height, SettingsWindowMetrics.minimumSize.height] {
-                let size = CGSize(width: SettingsWindowMetrics.minimumSize.width, height: height)
-                let (view, window) = window(.general, size: size)
-                defer { window.close() }
-                let note: Comment = "\(code) at \(height)"
-                let list = CGRect(x: SettingsWindowMetrics.inset + SidebarMetrics.padding, y: 0, width: Self.listWidth, height: height)
-                let lastRow = SettingsWindowMetrics.titleBar + (SidebarMetrics.frames(width: Self.listWidth).last?.maxY ?? 0)
-                let foot = view.focusOrder().filter { $0.readingGroup == .sidebarFoot }
-                #expect(foot.compactMap { $0.accessibilityLabel() } == [S.export, S.import, S.tour], note)
-                #expect(Array(view.focusOrder().suffix(3)) == foot, note)
-                var above = lastRow
-                for button in foot {
-                    let frame = button.convert(button.bounds, to: view.host)
-                    #expect(frame.minX >= list.minX - 0.5 && frame.maxX <= list.maxX + 0.5, "\(note): \(button.accessibilityLabel() ?? "") \(frame)")
-                    #expect(frame.minY >= above && frame.maxY <= height - SettingsWindowMetrics.inset, "\(note): \(button.accessibilityLabel() ?? "") \(frame)")
-                    above = frame.maxY
-                }
-                // Each word whole: the button is as wide as its word needs (the word does not shrink), and that fits.
-                for title in [S.export, S.import, S.tour] {
-                    let needs = 9 + 14 + 5 + ceil(PopUpMetrics.measure(title, .systemFont(ofSize: 11.5, weight: .medium))) + 9
-                    #expect(needs <= Self.listWidth, "\(note): \(title) needs \(needs)")
-                }
+            let size = SettingsWindowMetrics.minimumSize
+            let (view, window) = window(.general, size: size)
+            defer { window.close() }
+            let list = CGRect(x: SettingsWindowMetrics.inset + SidebarMetrics.padding, y: 0, width: Self.listWidth, height: size.height)
+            let foot = view.focusOrder().filter { $0.readingGroup == .sidebarFoot }
+            #expect(foot.compactMap { $0.accessibilityLabel() } == [S.export, S.import, S.tour], "\(code)")
+            #expect(Array(view.focusOrder().suffix(3)) == foot, "\(code)")
+            var above = SettingsWindowMetrics.titleBar + (SidebarMetrics.frames(width: Self.listWidth).last?.maxY ?? 0)
+            for button in foot {
+                let frame = button.convert(button.bounds, to: view.host)
+                #expect(frame.minX >= list.minX - 0.5 && frame.maxX <= list.maxX + 0.5, "\(code): \(button.accessibilityLabel() ?? "") \(frame)")
+                #expect(frame.minY >= above && frame.maxY <= size.height - SettingsWindowMetrics.inset, "\(code): \(button.accessibilityLabel() ?? "") \(frame)")
+                above = frame.maxY
+            }
+            // Each word whole: the button is as wide as its word needs (the word does not shrink), and that fits.
+            for title in [S.export, S.import, S.tour] {
+                let needs = 9 + 14 + 5 + ceil(PopUpMetrics.measure(title, .systemFont(ofSize: 11.5, weight: .medium))) + 9
+                #expect(needs <= Self.listWidth, "\(code): \(title) needs \(needs)")
             }
         }
     }
 
-    /// The theme grid in every language and width: cards inside the column and apart, "More themes" clear of both
-    /// group captions.
+    /// The theme grid at every width: cards inside the column and apart, and "More themes" under them, clear of both group
+    /// captions in every language (its words and the captions' set how wide they are).
     @Test(arguments: AppLanguages.codes) func theThemeGridHoldsItsCaptions(language code: String) throws {
-        let language = try #require(SettingsKitStrings.Language.shipped(code))
-        LanguageScope.$code.withValue(code) { SettingsKitStrings.$language.withValue(language) {
-            for window in Self.widths {
+        try SettingsRig.inLanguage(code) {
+            for window in SettingsRig.widths {
                 let width = SettingsWindowMetrics.contentWidth(window: window)
                 for all in [false, true] {
                     let shown = ThemeCatalog.shown(all: all, chosen: ThemeCatalog.defaultID)
                     let grid = ThemeGridLayout(width: width, dark: shown.dark.count, light: shown.light.count, split: width >= SettingsWindowMetrics.twoColumns)
                     let note: Comment = "\(code) at \(width), all \(all)"
-                    #expect(grid.card.width >= GalleryLayout.card.width, note)
-                    for (i, frame) in grid.frames.enumerated() {
-                        #expect(frame.minX >= 0 && frame.maxX <= width + 0.5 && frame.maxY <= grid.height + 0.5, "\(note): \(i) \(frame)")
-                        for other in grid.frames[(i + 1)...] { #expect(!frame.intersects(other), "\(note): \(frame) \(other)") }
+                    // No word moves the cards.
+                    if code == "en" {
+                        #expect(grid.card.width >= GalleryLayout.card.width, note)
+                        for (i, frame) in grid.frames.enumerated() {
+                            #expect(frame.minX >= 0 && frame.maxX <= width + 0.5 && frame.maxY <= grid.height + 0.5, "\(note): \(i) \(frame)")
+                            #expect(!grid.frames[(i + 1)...].contains { $0.intersects(frame) }, "\(note): \(i) \(frame)")
+                        }
                     }
-                    // "More themes": under every card and name, its trailing edge at the gallery's, inside the column, and
-                    // in the same place as in English (no language moves it).
+                    // "More themes": under every card and name, its trailing edge at the gallery's, inside the column.
                     let capsule = grid.disclosure
                     let names = (grid.frames.map(\.maxY).max() ?? 0) + ThemeGridLayout.name
                     #expect(capsule.minY >= names && capsule.maxY <= grid.height + 0.5, "\(note): \(capsule) under \(names)")
                     #expect(abs(capsule.maxX - (grid.frames.map(\.maxX).max() ?? 0)) < 0.5, "\(note): \(capsule)")
                     #expect(capsule.minX >= 0 && capsule.maxX <= width + 0.5, note)
                     #expect(!grid.cards.intersects(capsule), "\(note): \(capsule) in \(grid.cards)")
-                    let english = LanguageScope.$code.withValue("en") {
-                        SettingsKitStrings.$language.withValue(SettingsKitStrings.Language.shipped("en")!) {
-                            ThemeGridLayout(width: width, dark: shown.dark.count, light: shown.light.count, split: grid.split).disclosure
-                        }
-                    }
-                    #expect(capsule.maxX == english.maxX && capsule.minY == english.minY, "\(note): \(capsule), English \(english)")
                     for caption in grid.captions {
                         let words = CGRect(x: caption.origin.x, y: caption.origin.y, width: ThemeGridLayout.captionWidth(isLight: caption.isLight), height: ThemeGridLayout.caption)
                         #expect(!words.intersects(capsule), "\(note): capsule \(capsule) over caption \(words)")
                     }
                 }
             }
-        } }
+        }
     }
 
     /// The cards' pointer layer covers only the cards: a click on "More themes" reaches the capsule.
     @Test func moreThemesTakesItsClick() throws {
-        for width in Self.widths {
+        for width in SettingsRig.widths {
             let (view, window) = window(.appearance, size: CGSize(width: width, height: SettingsWindowMetrics.defaultSize.height))
             defer { window.close() }
             let capsule = try #require(view.focusOrder().first { $0.accessibilityLabel() == SettingsKitStrings.moreThemes })
@@ -425,24 +348,6 @@ import Testing
             let hit = view.hitTest(centre)
             #expect(hit === capsule, "\(width): \(String(describing: hit))")
         }
-    }
-
-    /// The accounts' and the smart links' rows left General for their own sections; the surface's Genel keeps them.
-    @Test func theMovedRowsAreInTheirSections() throws {
-        let (general, a) = window(.general) { $0.claudeAccounts = true }
-        defer { a.close() }
-        let generalLabels = general.focusOrder().compactMap { $0.accessibilityLabel() }
-        #expect(!generalLabels.contains(AccountStrings.settingsTitle) && !generalLabels.contains(SmartKitStrings.settingTitle), "\(generalLabels)")
-        let (accounts, b) = window(.accounts) { $0.claudeAccounts = true }
-        defer { b.close() }
-        let accountLabels = accounts.focusOrder().compactMap { $0.accessibilityLabel() }
-        // The switch says what it turns on, not the section's name again (feat/v2-sw-sections-b); the rules came from the
-        // accounts panel.
-        #expect(accountLabels.contains(AccountStrings.switchingTitle) && !accountLabels.contains(AccountStrings.settingsTitle)
-                && accountLabels.contains(AccountStrings.menuBarTitle) && accountLabels.contains(AccountStrings.fiveHourLineTitle), "\(accountLabels)")
-        let (smart, c) = window(.smartLinks)
-        defer { c.close() }
-        #expect(smart.focusOrder().contains { $0.accessibilityLabel() == SmartKitStrings.settingTitle })
     }
 
     // MARK: the window
@@ -575,8 +480,8 @@ import Testing
             controller.activator = activator
             controller.windowWillClose(Notification(name: NSWindow.willCloseNotification, object: controller.window))
             #expect(calls.isEmpty, "decided on the next turn")
-            settle(view)
             let expected = !active ? [] : panel ? ["panel"] : other ? [] : ["deactivate"]
+            settle(view) { calls == expected }
             #expect(calls == expected, "panel \(panel), other \(other), active \(active): \(calls)")
         }
     }

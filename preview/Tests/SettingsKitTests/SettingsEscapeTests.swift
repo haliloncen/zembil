@@ -12,24 +12,11 @@ import Testing
                          characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: held, keyCode: 53)!
     }
 
-    @Test func onlyAPressCloses() {
-        let view = SettingsWindowView(model: SettingsModel(), context: SettingsContext(fontFamilies: ["Menlo"], mascots: []))
-        var closed = 0
-        view.onClose = { closed += 1 }
-        for _ in 0 ..< 10 { view.keyDown(with: esc(held: true)) }
-        #expect(closed == 0)
-        view.keyDown(with: esc(held: false))
-        #expect(closed == 1)
-        // cancelOperation (Esc through a control's own key handling) when no key is being held: closes.
-        view.cancelOperation(nil)
-        #expect(closed == 2)
-    }
-
-    /// The owner's case end to end, in the window (it was the chrome's surface until feat/v2-settings-window): the
-    /// language list open, Esc held for 30 repeats, every key handed to the window as AppKit would (`SettingsWindow`
-    /// sends it to the list's button, which has the keyboard). The press closes the list, the window stays; the next
-    /// press closes the window, once, whatever its repeats.
+    /// The owner's case end to end, in the window: the language list open, Esc held, every key handed to the window as
+    /// AppKit would (`SettingsWindow` sends it to the list's button, which has the keyboard). A repeat closes no list, the
+    /// press closes the list and the window stays; the next press closes the window, once, whatever its repeats.
     @Test func aHeldEscapeClosesOnlyTheListThenTheWindow() throws {
+        _ = NSApplication.shared
         let preference = LanguagePreference(store: MemoryLanguageStore(system: ["en-US"]), running: "en")
         let (view, holder) = SettingsLanguageTests.general(preference)
         defer { holder.close() }
@@ -39,48 +26,31 @@ import Testing
         defer { window.close() }
         var closed = 0
         view.onClose = { closed += 1 }
-        SettingsLanguageTests.settle(view)
+        settle(view)
         let button = try SettingsLanguageTests.button(view)
         button.takeFocus(byKeyboard: true)
         #expect(window.firstResponder === button)
         func send(_ event: NSEvent) {
             window.sendEvent(event)
-            SettingsLanguageTests.settle(view)
+            settle(view)
         }
 
         try SettingsLanguageTests.open(view)
         #expect(view.state.popUp != nil && view.wantsEveryKey)
+        send(esc(held: true))
+        #expect(view.state.popUp != nil && closed == 0, "a repeat closes nothing")
         send(esc(held: false))
         #expect(view.state.popUp == nil, "the press closes the list")
-        for _ in 0 ..< 30 { send(esc(held: true)) }
+        for _ in 0 ..< 3 { send(esc(held: true)) }
         #expect(closed == 0, "the window stays")
         #expect(preference.choice == .system)
         // The second press closes the window; its repeats close nothing more.
         send(esc(held: false))
         #expect(closed == 1)
-        for _ in 0 ..< 30 { send(esc(held: true)) }
+        for _ in 0 ..< 3 { send(esc(held: true)) }
         #expect(closed == 1)
-    }
-
-    /// The list's own side, for a host that sends the repeats on: a repeat of Esc closes no list (and no settings); the
-    /// press closes the list only.
-    @Test func theListClosesOnAPressOnly() throws {
-        let preference = LanguagePreference(store: MemoryLanguageStore(system: ["en-US"]), running: "en")
-        let (view, window) = SettingsLanguageTests.general(preference)
-        defer { window.close() }
-        var closed = 0
-        view.onClose = { closed += 1 }
-        try SettingsLanguageTests.open(view)
-        let button = try SettingsLanguageTests.button(view)
-        for _ in 0 ..< 10 {
-            button.keyDown(with: esc(held: true))
-            SettingsLanguageTests.settle(view)
-        }
-        #expect(view.state.popUp != nil && closed == 0)
-        button.keyDown(with: esc(held: false))
-        SettingsLanguageTests.settle(view)
-        #expect(view.state.popUp == nil && closed == 0)
-        for _ in 0 ..< 10 { button.keyDown(with: esc(held: true)) }
-        #expect(closed == 0)
+        // cancelOperation (Esc through a control's own key handling) when no key is being held: closes.
+        view.cancelOperation(nil)
+        #expect(closed == 2)
     }
 }

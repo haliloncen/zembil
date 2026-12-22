@@ -123,7 +123,7 @@ let package = Package(
         // The smart card: code, Quick Look, folders, big files, editing with a safe save, and the ⌘Y list.
         .target(
             name: "SmartCardKit",
-            dependencies: ["SmartKit", "PanelKit", "LocaleKit", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
+            dependencies: ["SmartKit", "PanelKit", "LocaleKit", "SideChannel", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
             resources: [.process("Resources")]
         ),
 
@@ -185,48 +185,53 @@ let package = Package(
         // Measuring helper for the scripts: who owns the window at a point. Not part of the app.
         .executableTarget(name: "preview-probe"),
 
-        .testTarget(name: "SideChannelTests", dependencies: ["SideChannel"]),
-        .testTarget(name: "PtyKitTests", dependencies: ["PtyKit", "SideChannel"]),
-        .testTarget(name: "GhosttyTerminalFixedTests", dependencies: ["GhosttyTerminalFixed"]),
+        // How the tests wait for what they expect; no test target of its own.
+        .target(name: "TestWaits", path: "Tests/TestWaits"),
+        .testTarget(name: "SideChannelTests", dependencies: ["TestWaits", "SideChannel"]),
+        .testTarget(name: "PtyKitTests", dependencies: ["TestWaits", "PtyKit", "SideChannel"]),
+        .testTarget(name: "GhosttyTerminalFixedTests", dependencies: ["TestWaits", "GhosttyTerminalFixed"]),
         // The engine itself, in a window that is never ordered in: restored output and the screen read at the quit; the
         // engine's config for a font (symbol fallbacks) and pictures of the real engine drawing it, off screen.
-        .testTarget(name: "EngineKitTests", dependencies: ["EngineKit", "GhosttyTerminalFixed", "PtyKit", "SideChannel", "RestoreKit", "SmartBench"]),
-        .testTarget(name: "MarkKitTests", dependencies: ["MarkKit"]),
-        .testTarget(name: "NotchKitTests", dependencies: ["NotchKit", "MarkKit", "ToolKit", "LocaleKit"]),
-        .testTarget(name: "SessionKitTests", dependencies: ["SessionKit", "SideChannel", "LocaleKit"]),
-        .testTarget(name: "RestoreKitTests", dependencies: ["RestoreKit"]),
-        .testTarget(name: "HotKeyKitTests", dependencies: ["HotKeyKit", "LocaleKit"]),
-        .testTarget(name: "SplitKitTests", dependencies: ["SplitKit", "LocaleKit", "PanelKit", "AgentPanelKit", "AgentKit"]),
-        .testTarget(name: "SettingsKitTests", dependencies: ["SettingsKit", "AccountKit", "AccountViewKit", "LocaleKit", "SmartKit", "PanelKit", "LoginItemKit", "SoundKit"]),
-        .testTarget(name: "SoundKitTests", dependencies: ["SoundKit"]),
-        .testTarget(name: "PanelKitTests", dependencies: ["PanelKit", "ToolKit", "LocaleKit"]),
-        .testTarget(name: "ResourceKitTests", dependencies: ["ResourceKit", "PtyKit", "LocaleKit"]),
-        .testTarget(name: "AboutKitTests", dependencies: ["AboutKit", "LocaleKit"]),
-        .testTarget(name: "LocaleKitTests", dependencies: ["LocaleKit"]),
-        .testTarget(name: "ToolKitTests", dependencies: ["ToolKit", "SideChannel"]),
-        .testTarget(name: "ToolMarksTests", dependencies: ["ToolMarks", "ToolKit"]),
-        .testTarget(name: "AgentKitTests", dependencies: ["AgentKit"]),
-        .testTarget(name: "AgentPanelKitTests", dependencies: ["AgentPanelKit", "AgentKit", "ToolKit", "ToolMarks", "PanelKit", "SplitKit", "LocaleKit"]),
-        .testTarget(name: "TourKitTests", dependencies: ["TourKit"]),
-        .testTarget(name: "LoginItemKitTests", dependencies: ["LoginItemKit"]),
+        .testTarget(name: "EngineKitTests", dependencies: ["TestWaits", "EngineKit", "GhosttyTerminalFixed", "PtyKit", "SideChannel", "RestoreKit", "SmartBench"]),
+        .testTarget(name: "MarkKitTests", dependencies: ["TestWaits", "MarkKit"]),
+        .testTarget(name: "NotchKitTests", dependencies: ["TestWaits", "NotchKit", "MarkKit", "ToolKit", "LocaleKit"]),
+        .testTarget(name: "SessionKitTests", dependencies: ["TestWaits", "SessionKit", "SideChannel", "LocaleKit"]),
+        .testTarget(name: "RestoreKitTests", dependencies: ["TestWaits", "RestoreKit"]),
+        .testTarget(name: "HotKeyKitTests", dependencies: ["TestWaits", "HotKeyKit", "LocaleKit"]),
+        .testTarget(name: "SplitKitTests", dependencies: ["TestWaits", "SplitKit", "LocaleKit", "PanelKit", "AgentPanelKit", "AgentKit"]),
+        .testTarget(name: "SettingsKitTests", dependencies: ["TestWaits", "SettingsKit", "AccountKit", "AccountViewKit", "LocaleKit", "SmartKit", "PanelKit", "LoginItemKit", "SoundKit"]),
+        .testTarget(name: "SoundKitTests", dependencies: ["TestWaits", "SoundKit"]),
+        .testTarget(name: "PanelKitTests", dependencies: ["TestWaits", "PanelKit", "ToolKit", "LocaleKit"]),
+        .testTarget(name: "ResourceKitTests", dependencies: ["TestWaits", "ResourceKit", "PtyKit", "LocaleKit"]),
+        .testTarget(name: "AboutKitTests", dependencies: ["TestWaits", "AboutKit", "LocaleKit"]),
+        .testTarget(name: "LocaleKitTests", dependencies: ["TestWaits", "LocaleKit"]),
+        .testTarget(name: "ToolKitTests", dependencies: ["TestWaits", "ToolKit", "SideChannel"]),
+        .testTarget(name: "ToolMarksTests", dependencies: ["TestWaits", "ToolMarks", "ToolKit"]),
+        .testTarget(name: "AgentKitTests", dependencies: ["TestWaits", "AgentKit"]),
+        .testTarget(name: "AgentPanelKitTests", dependencies: ["TestWaits", "AgentPanelKit", "AgentKit", "ToolKit", "ToolMarks", "PanelKit", "SplitKit", "LocaleKit"]),
+        .testTarget(name: "TourKitTests", dependencies: ["TestWaits", "TourKit"]),
+        .testTarget(name: "LoginItemKitTests", dependencies: ["TestWaits", "LoginItemKit"]),
         // The settings' move with throwaway preference domains only, and the login item's carry-over after it.
-        .testTarget(name: "IdentityKitTests", dependencies: ["IdentityKit", "LoginItemKit"]),
-        .testTarget(name: "AccountKitTests", dependencies: ["AccountKit"]),
-        .testTarget(name: "AccountViewKitTests", dependencies: ["AccountViewKit", "AccountKit"]),
-        .testTarget(name: "SmartKitTests", dependencies: ["SmartKit", "LocaleKit"]),
-        .testTarget(name: "SmartBenchTests", dependencies: ["SmartBench", "SmartKit", "GhosttyTerminalFixed", "EngineKit"], resources: [.copy("Baseline")]),
-        .testTarget(name: "SmartCardKitTests", dependencies: ["SmartCardKit", "SmartKit"]),
+        .testTarget(name: "IdentityKitTests", dependencies: ["TestWaits", "IdentityKit", "LoginItemKit"]),
+        .testTarget(name: "AccountKitTests", dependencies: ["TestWaits", "AccountKit"]),
+        .testTarget(name: "AccountViewKitTests", dependencies: ["TestWaits", "AccountViewKit", "AccountKit"]),
+        .testTarget(name: "SmartKitTests", dependencies: ["TestWaits", "SmartKit", "LocaleKit"]),
+        .testTarget(name: "SmartBenchTests", dependencies: ["TestWaits", "SmartBench", "SmartKit", "GhosttyTerminalFixed", "EngineKit"], resources: [.copy("Baseline")]),
+        // Fixtures: tiny silent clips (made with ffmpeg's testsrc2), read by path: a resource bundle of the tests' own would hide the card's
+        // (`Bundle.module`) from the tests of its words.
+        .testTarget(name: "SmartCardKitTests", dependencies: ["TestWaits", "SmartCardKit", "SmartKit", "LocaleKit"], exclude: ["Fixtures"]),
         // UpdateKit for its words only: the panel's update row is measured with them in every language.
-        .testTarget(name: "ZembilMenuKitTests", dependencies: ["ZembilMenuKit", "AccountKit", "AccountViewKit", "NotchKit", "ToolKit", "LocaleKit", "HotKeyKit",
+        .testTarget(name: "ZembilMenuKitTests", dependencies: ["TestWaits", "ZembilMenuKit", "AccountKit", "AccountViewKit", "NotchKit", "ToolKit", "LocaleKit", "HotKeyKit",
                                                                "UpdateKit"]),
-        .testTarget(name: "UpdateKitTests", dependencies: ["UpdateKit", "LocaleKit", "NotchKit", "AboutKit", .product(name: "Sparkle", package: "Sparkle")]),
+        .testTarget(name: "UpdateKitTests", dependencies: ["TestWaits", "UpdateKit", "LocaleKit", "NotchKit", "AboutKit", .product(name: "Sparkle", package: "Sparkle")]),
         // The app's own glue (feat/v2-settings-window, phase 1): the settings window's doors, its activation and the keyboard's
         // way back, the panel's rules beside it. Fakes only: no AppController is launched, nothing is shown or activated.
         // SmartBench, ToolKit and the engine for ⌘V of a picture (docs/v2/paste.md): the app's answer, driven with a real program
         // in a real terminal and the real engine, on a private pasteboard.
-        .testTarget(name: "TerminalPreviewTests", dependencies: ["TerminalPreview", "SettingsKit", "PanelKit", "AboutKit", "TourKit", "LocaleKit",
+        .testTarget(name: "TerminalPreviewTests", dependencies: ["TestWaits", "TerminalPreview", "SettingsKit", "PanelKit", "AboutKit", "TourKit", "LocaleKit",
                                                                  "AccountKit", "AccountViewKit", "ZembilMenuKit", "SmartBench", "ToolKit",
-                                                                 "GhosttyTerminalFixed", "PtyKit", "EngineKit", "SplitKit", "RestoreKit"]),
+                                                                 "GhosttyTerminalFixed", "PtyKit", "EngineKit", "SplitKit", "RestoreKit",
+                                                                 "SmartCardKit", "SmartKit"]),
     ],
     swiftLanguageModes: [.v6]
 )

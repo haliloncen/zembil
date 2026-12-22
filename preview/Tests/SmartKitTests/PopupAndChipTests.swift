@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import Testing
+import TestWaits
 @testable import SmartKit
 
 /// The checker's findings of 2026-12-18: a closing popup no longer counts as open, popups fit narrow panes, the chip keeps
@@ -60,16 +61,6 @@ struct PopupAndChipTests {
         #expect(presenter.calls.count == 1)
     }
 
-    @Test func escapeClosesAtOnce() throws {
-        let view = view(600, 300)
-        let menu = try #require(showMenu(in: view))
-        #expect(menu.handle(key(53, "\u{1B}")))
-        #expect(menu.isClosing)
-        #expect(!router.dismissPopups())
-        #expect(opener.take().isEmpty)
-        #expect(presenter.calls.isEmpty)
-    }
-
     /// A held Esc (the owner, 2026-12-18): a repeat while the menu is open closes nothing; the press closes it. After that
     /// the menu is gone and takes no key.
     @Test func aHeldEscapeClosesTheMenuOnce() throws {
@@ -80,7 +71,7 @@ struct PopupAndChipTests {
         #expect(menu.handle(held))
         #expect(!menu.isClosing && router.liveMenu(of: view) === menu)
         #expect(menu.handle(key(53, "\u{1B}")))
-        #expect(menu.isClosing && router.liveMenu(of: view) == nil)
+        #expect(menu.isClosing && router.liveMenu(of: view) == nil && !router.dismissPopups())
         #expect(opener.take().isEmpty && presenter.calls.isEmpty)
     }
 
@@ -143,13 +134,6 @@ struct PopupAndChipTests {
         #expect(question.open.frame.width >= question.open.intrinsicContentSize.width)
     }
 
-    @Test func wideQuestionIsUnchanged() throws {
-        let view = view(800, 400)
-        router.ask(URL(string: "vscode://file/etc/hosts")!, in: view, near: nil)
-        let question = try #require(router.openQuestion)
-        #expect(question.frame.size == NSSize(width: 340, height: 132))
-    }
-
     @Test func tinyPaneQuestionMovesToTheViewAround() throws {
         let around = NSView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
         let view = view(160, 66)
@@ -180,7 +164,7 @@ struct PopupAndChipTests {
         view.chip.showNow()
         #expect(view.chip.alphaValue == 1)
         _ = try #require(showMenu(in: view))
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        runLoopUntil { view.chip.alphaValue < 0.01 }
         #expect(view.chip.alphaValue < 0.01)
         #expect(router.hasOpenPopup)
     }

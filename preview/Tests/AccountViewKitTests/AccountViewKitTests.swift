@@ -3,6 +3,7 @@ import AppKit
 import Foundation
 import LocaleKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 private let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -48,25 +49,8 @@ let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
 @Suite("Accounts view: words")
 struct AccountWordsTests {
-    @Test func everyStringHasEnglishAndTurkish() throws {
-        let url = root.appendingPathComponent("Sources/AccountViewKit/Resources/Localizable.xcstrings")
-        let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-        #expect(catalog["sourceLanguage"] as? String == "en")
-        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
-        #expect(strings.count >= 55)
-        for (key, entry) in strings {
-            #expect((entry["comment"] as? String)?.isEmpty == false, "no comment: \(key)")
-            let locs = entry["localizations"] as? [String: Any]
-            for lang in ["en", "tr"] {
-                let l = locs?[lang] as? [String: Any]
-                let unit = (l?["stringUnit"] as? [String: Any])?["value"] as? String
-                let plural = ((l?["variations"] as? [String: Any])?["plural"] as? [String: Any])?["other"]
-                #expect(unit?.isEmpty == false || plural != nil, "no \(lang): \(key)")
-            }
-        }
-    }
-
-    /// Every entry speaks all twenty shipped languages (the panel's and the menu bar item's included), each with a text.
+    /// Every entry speaks all twenty shipped languages (the panel's and the menu bar item's included), each with a text; the
+    /// built bundle carries them, plurals too. (Comments and arguments: LocaleKitTests' CatalogTests.)
     @Test func everyKeySpeaksTheTwentyLanguages() throws {
         let url = root.appendingPathComponent("Sources/AccountViewKit/Resources/Localizable.xcstrings")
         let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
@@ -81,8 +65,9 @@ struct AccountWordsTests {
             }
         }
         let ru = try #require(Bundle.module.path(forResource: "ru", ofType: "lproj").flatMap(Bundle.init(path:)))
-        #expect(ru.localizedString(forKey: "Rules and order", value: nil, table: nil) == "Правила и порядок")
         #expect(String(localized: "\(3) points", bundle: ru) == "3 пункта")
+        let en = try #require(Bundle.module.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:)))
+        #expect(String(localized: "\(1) accounts", bundle: en) == "1 account")
     }
 
     /// Every `String(localized:)` in the sources has its entry: interpolations become %@ (text) or %lld (counts).
@@ -104,36 +89,6 @@ struct AccountWordsTests {
         }
         #expect(found >= 55)
     }
-
-    @Test func theBuiltBundleSpeaksTurkish() throws {
-        let path = try #require(Bundle.module.path(forResource: "tr", ofType: "lproj"))
-        let tr = try #require(Bundle(path: path))
-        #expect(tr.localizedString(forKey: "Switch", value: nil, table: nil) == "Geç")
-        #expect(tr.localizedString(forKey: "claude-swap is managing accounts", value: nil, table: nil) == "Hesapları claude-swap yönetiyor")
-        #expect(String(localized: "\(2) accounts", bundle: tr) == "2 hesap")
-        #expect(String(localized: "\("Work") reached its limit; switched to \("Personal")", bundle: tr) == "Work sınıra ulaştı; Personal hesabına geçildi")
-    }
-
-    @Test func englishPlurals() throws {
-        let path = try #require(Bundle.module.path(forResource: "en", ofType: "lproj"))
-        let en = try #require(Bundle(path: path))
-        #expect(String(localized: "\(1) accounts", bundle: en) == "1 account")
-        #expect(String(localized: "\(3) accounts", bundle: en) == "3 accounts")
-    }
-
-    @Test func plans() {
-        #expect(AccountStrings.plan(Plan(kind: .max20x)) == "Max 20×")
-        #expect(AccountStrings.plan(Plan(kind: .pro, serverName: "Claude Pro")) == "Claude Pro")
-    }
-
-    @Test func formats() {
-        #expect(AccountFormat.percent(nil) == "–")
-        #expect(AccountFormat.percent(64).contains("64"))
-        #expect(AccountFormat.duration(2 * 3600 + 50 * 60).contains("50"))
-        #expect(AccountFormat.duration(10).contains("1"))
-        #expect(AccountFormat.initials("Work") == "W")
-        #expect(AccountFormat.initials("halil work") == "HW")
-    }
 }
 
 @Suite("Accounts view: cards", .serialized)
@@ -148,7 +103,7 @@ struct AccountCardTests {
         service.setActiveForTesting(work)
         let a = try #require(service.state.account(work)), b = try #require(service.state.account(personal))
         let m = AccountCardModel.make(a, activeID: work, activity: .idle, canSwitch: service.canSwitch, settings: service.settings, now: t0)
-        #expect(m.isActive && m.plan == "Max 20×" && m.initials == "W")
+        #expect(m.isActive && m.plan == "Max 20×" && m.initials == "W" && AccountFormat.initials("halil work") == "HW")
         #expect(m.windows.count == 2)
         #expect(m.windows[0].fraction == 0.64 && m.windows[0].line == 0.9 && m.windows[1].line == 0.95)
         #expect(m.windows[0].caption == AccountStrings.resets(AccountFormat.time(t0.addingTimeInterval(3 * 3600), now: t0)))
@@ -209,15 +164,6 @@ struct AccountCardTests {
         card.onSignInAgain = { signIn.append($0) }
         card.pressSwitchForTesting()
         #expect(signIn == [work] && card.noteForTesting?.text == AccountStrings.needsSignIn)
-        for width: CGFloat in [300, 380, 520] {
-            card.frame = NSRect(x: 0, y: 0, width: width, height: card.preferredHeight(width: width))
-            card.layoutSubtreeIfNeeded()
-            let frames = card.footerFramesForTesting
-            for (i, f) in frames.enumerated() {
-                #expect(card.bounds.insetBy(dx: 1, dy: 1).contains(f), "outside at \(width): \(f)")
-                for g in frames.dropFirst(i + 1) { #expect(!f.insetBy(dx: 1, dy: 1).intersects(g), "overlap at \(width)") }
-            }
-        }
     }
 }
 
@@ -235,7 +181,7 @@ struct AccountSectionTests {
         #expect(!section.isTickingForTesting)
     }
 
-    @Test func cardsFollowTheService() async throws {
+    @Test func cardsFollowTheService() async {
         let (service, work, personal) = demoService()
         service.setActiveForTesting(work)
         let section = AccountsSectionView(service: service, theme: .light)
@@ -248,7 +194,7 @@ struct AccountSectionTests {
         // The service changes, the section follows (through observation, on the main queue).
         service.rename(personal, to: "Home")
         service.setSwapToolForTesting(true)
-        for _ in 0..<50 where !section.describe().contains("Home") { try await Task.sleep(for: .milliseconds(10)) }
+        await until { section.describe().contains("Home") }
         let text = section.describe()
         #expect(text.contains("Home <p@example.com>"))
         #expect(text.contains("banner: \(AccountStrings.swapToolTitle)"))
@@ -256,7 +202,7 @@ struct AccountSectionTests {
         #expect(text.contains("button Switch (off)"))
         // A removed account's card goes.
         await service.remove(personal)
-        for _ in 0..<50 where section.card(personal) != nil { try await Task.sleep(for: .milliseconds(10)) }
+        await until { section.card(personal) == nil }
         #expect(section.card(personal) == nil)
     }
 

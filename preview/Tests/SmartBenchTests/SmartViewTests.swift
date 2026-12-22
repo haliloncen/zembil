@@ -21,12 +21,19 @@ enum Expected {
 @Suite("Harm-free bench: the smart view", .serialized)
 @MainActor
 struct SmartViewTests {
+    @Test func theBaselineCoversEveryScenario() {
+        #expect(Set(Baseline.runs.map(\.scenario)) == Set(BenchScenario.all.filter(\.available).map(\.name)))
+        // Claude fullscreen has the mouse; classic leaves it to the terminal.
+        #expect(Baseline.run("claude-fullscreen")?.mouseCaptured == true)
+        #expect(Baseline.run("claude-classic")?.mouseCaptured == false)
+    }
+
     @Test(arguments: BenchScenario.all.filter(\.available).map(\.name))
     func switchedOffIsToday(_ name: String) throws {
         let scenario = try #require(BenchScenario.all.first { $0.name == name })
         let base = try #require(Baseline.run(name))
         let off = try Bench.runSmart(scenario, enabled: false, workspace: BenchWorkspace.make())
-        #expect(Bench.differences(base, off) == [])
+        #expect(Bench.differences(base, off) == [], "\(name == "htop" ? Baseline.htopNote() : "")")
         let acted = off.steps.filter { !$0.actions.isEmpty }.map(\.name)
         #expect(acted == [])
     }

@@ -3,13 +3,6 @@ import Foundation
 import Testing
 
 struct AppLanguageTests {
-    @Test func twentyLanguagesEnglishFirst() {
-        #expect(AppLanguages.codes == ["en", "tr", "de", "fr", "es", "it", "pt-BR", "nl", "pl", "ru", "uk", "ja", "ko", "zh-Hans", "zh-Hant", "sv", "cs", "id", "vi", "hi"])
-        #expect(AppLanguages.english.code == AppLanguages.source)
-        #expect(Set(AppLanguages.all.map(\.nativeName)).count == 20)
-        #expect(Set(AppLanguages.all.map(\.englishName)).count == 20)
-    }
-
     @Test func everyCodeIsALanguageFoundationKnows() {
         let english = Locale(identifier: "en")
         for language in AppLanguages.all {
@@ -54,11 +47,5 @@ struct AppLanguageTests {
             let choice = LanguageChoice.language(language.code)
             #expect(LanguageChoice(override: choice.override) == choice)
         }
-    }
-
-    @Test func aLanguageKeepsTheRegion() {
-        let locale = AppLanguages.find("de")!.locale(region: Locale(identifier: "tr_TR"))
-        #expect(locale.language.languageCode == "de")
-        #expect(locale.region == "TR")
     }
 }

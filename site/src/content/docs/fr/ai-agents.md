@@ -47,7 +47,7 @@ Un agent est toujours dans l’un de ces états :
 
 Vous voyez l’état à trois endroits :
 
-- **Sur l’onglet.** Avec le titre d’onglet réglé sur **Automatique** (Réglages → **Apparence**), l’onglet porte le nom de l’agent, par exemple « Claude Code · Fix login ».
+- **Sur l’onglet.** Avec le titre d’onglet réglé sur **Automatique** (Réglages → **Apparence**), l’onglet indique le sujet de la session, par exemple « Fix the login form », à côté du repère de l’agent. Claude Code trouve lui-même ce sujet dans votre conversation ; si vous nommez la session avec `/rename`, ce nom le remplace. Tant qu’il n’y a pas de sujet, l’onglet affiche « Claude Code ».
 - **Dans l’encoche**, pendant que le panneau est masqué. L’îlot affiche le repère de l’agent et ce qu’il fait. Pointez l’îlot pour voir tous les onglets où il se passe quelque chose. Pour en savoir plus : [L’encoche et les mascottes](/docs/notch/).
 - **Dans la barre des menus.** L’icône de Zembil dans la barre des menus prend le repère de l’onglet qui a le plus besoin de vous. Cliquez dessus pour voir chaque onglet avec son état à côté, comme **en cours**, **vous attend** ou **terminé**.
 

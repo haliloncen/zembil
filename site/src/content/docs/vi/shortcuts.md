@@ -100,12 +100,14 @@ Trong thẻ xem trước, sau khi bạn đã bấm vào trong thẻ:
 
 | Phím | Tác dụng |
 |---|---|
-| <kbd>Space</kbd> hoặc <kbd>Esc</kbd> | Đóng thẻ |
+| <kbd>Space</kbd> hoặc <kbd>Esc</kbd> | Đóng thẻ (với video hay âm thanh, <kbd>Space</kbd> phát và tạm dừng) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Với video hay âm thanh: phát và tạm dừng, lùi hoặc tiến 5 giây, tắt tiếng |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Cuộn |
 | <kbd>⌘</kbd><kbd>F</kbd> | Tìm |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Ngắt dòng dài hoặc không |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Sao chép, chọn tất cả |
 | <kbd>⌘</kbd><kbd>O</kbd> | Mở tệp trong trình sửa của bạn |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Hiển thị tệp trong Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Đóng thẻ (trước mọi thứ khác) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Lưu, khi đang sửa |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Hoàn tác, làm lại, khi đang sửa |

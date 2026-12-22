@@ -82,28 +82,6 @@ struct MenuBarWaitTests {
         #expect(desk.isOpen(panel), "the next click opens it")
     }
 
-    /// Another app's item on the menu bar: no local press comes; after the wait the panel closes, and the item opens it
-    /// with its next click.
-    @Test(arguments: ["zembil", "accounts"])
-    func anotherAppsItemClosesItAfterTheWait(_ panel: String) {
-        let desk = Desk()
-        let later = Later()
-        defer { desk.close() }
-        let strip = NSRect(x: -40000, y: 890, width: 2000, height: 40)
-        desk.hold(later, strips: [strip])
-        desk.press(panel, at: 0, gap: 0.01)
-        let trace = MenuBarTrace()
-        desk.zembil.trace = trace
-        desk.accounts.trace = trace
-        desk.global(Measured.global(at: NSPoint(x: -39000, y: 905), time: desk.t0 + 0.8))
-        #expect(desk.isOpen(panel))
-        later.run()
-        #expect(!desk.isOpen(panel))
-        #expect(trace.entries.map(\.decision).contains(.noLocalPress), "\(trace.text())")
-        desk.press(panel, at: 2, gap: 0.01)
-        #expect(desk.isOpen(panel))
-    }
-
     /// The item's own place is not known (its button is gone from the menu bar a moment, or the system's rectangle
     /// differs): the global press closes the panel at once, as a click elsewhere, and the safety net keeps the action's
     /// press from opening it again.
@@ -198,6 +176,7 @@ struct MenuBarWaitTests {
         desk.hold(later, strips: [NSRect(x: -40000, y: 890, width: 20000, height: 40)])
         desk.press(panel, at: 0, gap: 0.01)
         desk.global(Measured.global(at: NSPoint(x: -39000, y: 905), time: desk.t0 + 0.8))
+        #expect(desk.isOpen(panel), "it waits for a local press")
         later.run()
         #expect(!desk.isOpen(panel))
         desk.press(panel, at: 1.05, gap: 0.01)

@@ -1,6 +1,8 @@
 import Foundation
 @testable import RestoreKit
+import Synchronization
 import Testing
+import TestWaits
 
 /// The session file: what it holds, how it is read back, and what a damaged, absurd or newer one does.
 struct SavedSessionTests {
@@ -107,28 +109,37 @@ struct SavedSessionTests {
         let real = FileManager.default.temporaryDirectory.appendingPathComponent("restore-folder-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: real) }
-        #expect(RestoredFolder.nearest(real.appendingPathComponent("missing").path, home: "/") == real.standardizedFileURL.path)
+        // On the disk itself, without the launch's time limit (the next test's).
+        let onDisk = RestoredFolder.isFolder
+        #expect(RestoredFolder.nearest(real.appendingPathComponent("missing").path, home: "/", isFolder: onDisk) == real.standardizedFileURL.path)
         // "/" itself comes back as "/"; a top-level folder that is gone still gives home.
-        #expect(RestoredFolder.nearest("/", home: "/Users/me") == "/")
-        #expect(RestoredFolder.nearest("/gone-\(UUID().uuidString)/x", home: "/Users/me") == "/Users/me")
+        #expect(RestoredFolder.nearest("/", home: "/Users/me", isFolder: onDisk) == "/")
+        #expect(RestoredFolder.nearest("/gone-\(UUID().uuidString)/x", home: "/Users/me", isFolder: onDisk) == "/Users/me")
     }
 
-    @Test func aVolumeThatDoesNotAnswerGivesHomeAtOnce() {
-        // A stat that hangs (a network volume gone away): home after the wait, and nothing more asked on that volume.
+    @Test func aVolumeThatDoesNotAnswerGivesHomeAndIsAskedOnce() async {
+        // A stat that hangs (a network volume gone away) until the test ends: home all the same, nothing more asked on that
+        // volume, and the others still asked.
+        let gate = DispatchSemaphore(value: 0), asked = Mutex<[String]>([])
+        defer { for _ in 0 ..< 8 { gate.signal() } }
         let checker = RestoredFolder.Checker(timeout: 0.05) { path in
-            if path.hasPrefix("/Volumes/NAS") { Thread.sleep(forTimeInterval: 0.5) }
+            asked.withLock { $0.append(path) }
+            if path.hasPrefix("/Volumes/NAS") { gate.wait() }
             return path == "/Users/me"
         }
-        let started = Date()
         #expect(RestoredFolder.nearest("/Volumes/NAS/project/src", home: "/Users/me", isFolder: checker.callAsFunction) == "/Users/me")
-        #expect(RestoredFolder.nearest("/Volumes/NAS/other", home: "/Users/me", isFolder: checker.callAsFunction) == "/Users/me")
-        #expect(Date().timeIntervalSince(started) < 0.4)
         #expect(checker.silent == ["/Volumes/NAS"])
-        #expect(RestoredFolder.nearest("/Users/me/gone", home: "/", isFolder: checker.callAsFunction) == "/Users/me")
+        #expect(RestoredFolder.nearest("/Volumes/NAS/other", home: "/Users/me", isFolder: checker.callAsFunction) == "/Users/me")
+        _ = checker("/Users/me/gone")
+        await until { asked.withLock { $0.count } >= 2 }
+        let paths = asked.withLock { $0 }
+        #expect(Set(paths) == ["/Volumes/NAS/project/src", "/Users/me/gone"], "\(paths)")
     }
 
-    @Test func onlyAClaudePaneGetsItsCommandLine() {
-        #expect(RestoredCommand.prefill(for: SavedShell(folder: "/", claude: true)) == "claude --continue")
-        #expect(RestoredCommand.prefill(for: SavedShell(folder: "/", claude: false)) == nil)
+    /// The launch's own way to ask: an answer that comes, yes or no, is the one used, and the volume is asked again.
+    @Test func aVolumeThatAnswersIsBelieved() {
+        let checker = RestoredFolder.Checker(timeout: patience) { $0 == "/Users/me/work" }
+        #expect(RestoredFolder.nearest("/Users/me/work/gone", home: "/", isFolder: checker.callAsFunction) == "/Users/me/work")
+        #expect(checker.silent.isEmpty)
     }
 }

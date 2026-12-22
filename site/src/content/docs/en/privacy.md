@@ -28,7 +28,7 @@ Commands you run in Zembil run as part of Zembil. So when a command wants your D
 
 ## What goes over the network
 
-Only two things, and the second only if you turn it on.
+Only three things, and the last two only if you ask for them.
 
 **Updates.** Once a day Zembil asks `zembil.halil.works` whether there is a newer version. The request tells the server which version of Zembil you have; the optional system profile that the updater (Sparkle) can send is off. A new version is downloaded from Zembil's releases on GitHub, and Zembil checks its signature before it unpacks it. You can choose to install updates yourself: see [Updates](/docs/updates/).
 
@@ -39,7 +39,9 @@ Only two things, and the second only if you turn it on.
 
 Zembil never renews the login Claude Code is using; Claude Code does that itself. With Claude accounts off, Zembil reads no login and sends nothing to Anthropic. See [Claude accounts](/docs/claude-accounts/).
 
-Everything else you see in Zembil, such as the notch, the dashboard and the preview card, is made on your Mac.
+**Web pages in the preview card**, only after you click **Load**. An HTML file you open in the [preview card](/docs/preview-card/) cannot reach the internet by itself. When it refers to the internet, the card says so, and **Load** lets this one page fetch what it asks for until you close the card.
+
+Everything else you see in Zembil, such as the notch, the dashboard and the rest of the preview card, is made on your Mac.
 
 ## What Zembil reads on your Mac
 

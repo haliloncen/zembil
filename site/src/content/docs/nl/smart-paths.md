@@ -54,6 +54,7 @@ Heb je tekst geselecteerd, dan staat **Kopieer** bovenaan. Kies met de pijltoets
 
 - Met <kbd>↑</kbd> en <kbd>↓</kbd> loop je door de lijst.
 - <kbd>Space</kbd> toont of verbergt naast de lijst een voorvertoning van het gekozen bestand.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> toont het gekozen bestand in Finder.
 - <kbd>Return</kbd> doet het belangrijkste ermee: code- en tekstbestanden openen in je editor, afbeeldingen en pdf's in Voorvertoning, links in je browser, en mappen en andere bestanden worden in Finder getoond.
 - <kbd>Esc</kbd> of nog een keer <kbd>⌘</kbd><kbd>Y</kbd> sluit de lijst. Een letter typen sluit hem ook, en de letter gaat naar het programma.
 

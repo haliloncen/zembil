@@ -32,11 +32,26 @@ extension AppController {
         card.onAction = { [weak self] action, target in self?.cardAction(action, target) }
         card.log = { line in Log.session("card: \(line)") }
         applySmartTheme()
-        // The card stays with its edits while the panel is away (nothing asks), but it does not fly with the folding sheet:
-        // it fades before the panel goes and comes back once it stands again.
+        cardGoesWithPanel(panel)
+        // The sheet changed size (an edge pulled, another position): the card and the list find their place again.
+        let container = panel.sheet.terminal
+        container.postsFrameChangedNotifications = true
+        _ = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: container, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.card.isCardOpen || self.card.isListOpen else { return }
+                self.card.insets = self.card.insets
+            }
+        }
+    }
+
+    /// The card stays with its edits while the panel is away (nothing asks), but it does not fly with the folding sheet:
+    /// it fades before the panel goes and comes back once it stands again.
+    func cardGoesWithPanel(_ panel: BodyPanelController) {
         let willHide = panel.onWillHide, willShow = panel.onWillShow, settled = panel.onSettled
         panel.onWillHide = { [weak self] in
             willHide?()
+            // A film or a sound never plays on unseen: it waits, paused, for the panel to come back.
+            self?.card.stopPlaying()
             self?.showCard(false)
         }
         panel.onWillShow = { [weak self] in
@@ -46,15 +61,6 @@ extension AppController {
         panel.onSettled = { [weak self] shown in
             settled?(shown)
             if shown { self?.showCard(true) }
-        }
-        // The sheet changed size (an edge pulled, another position): the card and the list find their place again.
-        let container = panel.sheet.terminal
-        container.postsFrameChangedNotifications = true
-        _ = NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: container, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self, self.card.isCardOpen || self.card.isListOpen else { return }
-                self.card.insets = self.card.insets
-            }
         }
     }
 
@@ -126,6 +132,7 @@ extension AppController {
     /// asks first when something is unsaved).
     func cardFollowsTab(to tab: Tab) {
         guard card.isCardOpen || card.isListOpen else { return }
+        card.stopPlaying()
         if let source = card.sourcePaneID, tab.panes[PaneID(source)] != nil { return }
         card.close()
     }
@@ -150,8 +157,9 @@ extension AppController {
 
     // MARK: - ctl
 
-    /// `ctl preview smart state | click TEXT | open PATH | list | close`. `click` finds TEXT on the focused pane's screen and
-    /// gives that view a synthetic ⌘-click on it, as the bench does; nothing reaches the window server.
+    /// `ctl preview smart state | click TEXT | open PATH | press NAME | list | close`. `click` finds TEXT on the focused pane's
+    /// screen and gives that view a synthetic ⌘-click on it, as the bench does; `press` works a button of the card by its name
+    /// (play, mute, source, load, close, …). Nothing reaches the window server.
     func smartCommand(_ arg: String) {
         let words = arg.split(separator: " ", maxSplits: 1).map(String.init)
         let view = current?.focused?.engine.view as? SmartTerminalView
@@ -170,6 +178,9 @@ extension AppController {
             guard let view, words.count == 2 else { return Log.life("smart open: no pane or no path") }
             if smart.settings.enabled { _ = smart.router.engineWantsToOpen(words[1], in: view) }
             Log.life("smart open: \(smartState)")
+        case "press":
+            let taken = words.count == 2 && card.press(words[1])
+            Log.life("smart press: taken=\(taken) \(smartState)")
         case "list":
             guard let view, let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: ProcessInfo.processInfo.systemUptime,
                                                          windowNumber: panel.panel.windowNumber, context: nil, characters: "y", charactersIgnoringModifiers: "y",
@@ -187,9 +198,9 @@ extension AppController {
     /// Counts and kinds only: no path.
     var smartState: String {
         "enabled=\(smart.settings.enabled) card=\(card.isCardOpen) list=\(card.isListOpen) unsaved=\(card.isShowingUnsaved) keys=\(card.hasKeys)"
-            + " source=\(card.sourcePaneID ?? "-") host=\(card.host.map { $0 === panel.sheet.terminal ? "panel" : "\(type(of: $0))" } ?? "-")"
+            + " source=\(card.sourcePaneID ?? "-") host=\(card.host.map { $0 === panel?.sheet.terminal ? "panel" : "\(type(of: $0))" } ?? "-")"
             + " frame=\(card.cardView.map { "\(Int($0.frame.minX)),\(Int($0.frame.minY)),\(Int($0.frame.width)),\(Int($0.frame.height))" } ?? "-")"
-            + " editor=\(smart.settings.editorID)"
+            + " editor=\(smart.settings.editorID)" + (card.bodyState.map { " body=[\($0)]" } ?? "")
     }
 
     /// The middle of the first cell of `text` on the view's screen.

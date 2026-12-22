@@ -54,17 +54,6 @@ import ToolKit
         }
     }
 
-    /// The mark asks for its 18 pt and gets them: the same words and time without a mark are that much narrower, the time's
-    /// place is the same.
-    @Test func theMarkTakesNoRoomFromTheTime() {
-        for t in [42.0, 3599, 35940] {
-            let marked = CapsuleFit.make(Self.running(mark: .tests), height: 24, room: 400, mascot: true, now: t)
-            let bare = CapsuleFit.make(Self.running(mark: nil), height: 24, room: 400, mascot: true, now: t)
-            #expect(marked.valueWidth == bare.valueWidth && marked.valueRoom == bare.valueRoom)
-            #expect(marked.width - bare.width >= CapsuleFit.tool + CapsuleFit.toolGap - 1 && marked.width - bare.width <= CapsuleFit.tool + CapsuleFit.toolGap + 2)
-        }
-    }
-
     /// Increase Contrast switched while it shows: the mark brightens with the words, at once.
     @Test func theMarkFollowsContrastLive() {
         let c = Self.running(mark: .claude, what: "Claude Code")

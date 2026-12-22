@@ -3,6 +3,7 @@ import AppKit
 import Foundation
 import LocaleKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 /// pack6 wires the accounts into the app through `AccountsLink`: the settings switch, Zembil's own turns, the menu bar
@@ -19,16 +20,13 @@ import Testing
         return (AccountService(environment: env), claude, vault, http, dir)
     }
 
-    private static func settle() async {
-        for _ in 0 ..< 5 { try? await Task.sleep(for: .milliseconds(20)) }
-    }
-
     /// An agent run (`mayRun` false) keeps the feature off whatever the switch says: no loop, no keychain, no request.
     @Test func anAgentRunNeverTurnsItOn() async {
         let (service, claude, vault, http, _) = Self.fake()
         let link = AccountsLink(service: service, mayRun: false)
         link.apply(switchOn: true)
-        await Self.settle()
+        // Room for a loop that must not come.
+        try? await Task.sleep(for: .milliseconds(100))
         #expect(link.switchedOn && !link.isRunning && !service.settings.enabled)
         #expect(service.sleepingLoopsForTesting == 0)
         #expect(claude.readCount == 0 && vault.readCount == 0 && claude.writeCount == 0 && vault.writeCount == 0)
@@ -51,10 +49,17 @@ import Testing
         link.apply(switchOn: true)
         #expect(link.isRunning && service.settings.enabled)
         #expect(FileManager.default.fileExists(atPath: file.path))
-        await Self.settle()
+        // The settings' auto-switch rules reach it.
+        var rules = AutoSwitchRules()
+        rules.weeklyLine = 80
+        rules.strategy = .mostRoom
+        link.setRules(rules)
+        #expect(service.settings.rules == rules)
+        // The loop runs: it sleeps after its first pass.
+        await until { service.sleepingLoopsForTesting == 1 }
+        #expect(service.sleepingLoopsForTesting == 1)
         link.apply(switchOn: false)
         #expect(!link.isRunning && !service.settings.enabled)
-        await Self.settle()
         #expect(service.sleepingLoopsForTesting == 0)
         // Zembil quit with it on: the next launch starts it again without being told twice.
         let (again, _, _, _, _) = Self.fake(stateFile: file)
@@ -82,7 +87,7 @@ import Testing
         #expect(!link.islandView.isHidden && told == [true])
         #expect(link.islandView.accessibilityLabel() == link.islandLine?.text)
         link.apply(switchOn: false)
-        await Self.settle()
+        await until { told == [true, false] }
         #expect(link.islandLine == nil && link.islandView.isHidden && told == [true, false])
     }
 
@@ -109,22 +114,5 @@ import Testing
             #expect(link.islandNotice(for: .switchFailed(personal))?.text == "No other account could be used · Personal has to sign in again")
             #expect(link.islandNotice(for: .switchFailed(personal, again: true)) == nil)
         }
-    }
-
-    /// The standalone section is the lane's, with the link's clock; in the settings window's presentation a feature that
-    /// does not run shows nothing (the section's switch above it says so).
-    @Test func theSectionShowsItsOffStateWhenOff() {
-        let (service, _, _, _, _) = Self.fake()
-        let link = AccountsLink(service: service, mayRun: false)
-        link.apply(switchOn: true)
-        let section = link.makeSection(theme: .dark)
-        section.frame = CGRect(x: 0, y: 0, width: 340, height: section.preferredHeight(width: 340))
-        section.refresh(animated: false)
-        section.layoutSubtreeIfNeeded()
-        #expect(section.describe().contains("empty: \(AccountStrings.offTitle)"))
-        #expect(section.preferredHeight(width: 340) > 0)
-        let inWindow = link.makeSection(theme: .dark, presentation: .settingsWindow)
-        #expect(inWindow.preferredHeight(width: 340) == 0)
-        #expect(inWindow.emptyForTesting.title == nil && !inWindow.emptyForTesting.settings)
     }
 }

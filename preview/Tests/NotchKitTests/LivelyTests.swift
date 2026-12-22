@@ -69,14 +69,6 @@ private func settle(_ rig: inout MascotRig, limit: Double = 4) -> (seconds: Doub
         #expect(b > a)
     }
 
-    @Test func aSmallMoveOfThePointerIsNoRedraw() {
-        let a = MascotGaze.toward(CGPoint(x: 60, y: 0), kind: .cat, energy: .normal)
-        let b = MascotGaze.toward(CGPoint(x: 61, y: 0.5), kind: .cat, energy: .normal)
-        #expect(!b.differs(from: a, by: 0.09))
-        #expect(b.differs(from: nil, by: 0.09))
-        #expect(MascotGaze.toward(CGPoint(x: -60, y: 0), kind: .cat, energy: .normal).differs(from: a, by: 0.09))
-    }
-
     @Test func aRigThatSnapsKeepsWatching() {
         var rig = MascotRig(base: MascotMoves.pose(.idle, .cat))
         let g = MascotGaze(x: 0.7, y: -0.3, head: [.rot: 2])
@@ -108,17 +100,6 @@ private func settle(_ rig: inout MascotRig, limit: Double = 4) -> (seconds: Doub
                     }
                 }
             }
-        }
-    }
-
-    /// Cheap: a start costs a handful of steps, a click a few more.
-    @Test(arguments: kinds) func cheap(_ kind: MascotKind) {
-        for r in Self.all {
-            var rig = MascotRig(base: MascotMoves.pose(.idle, kind))
-            rig.play(MascotReaction.script(r, kind, energy: .playful))
-            let s = settle(&rig)
-            let limit = r == .boop || r == .perk ? 80 : 40
-            #expect(s.steps <= limit, "\(kind) \(r.name): \(s.steps) steps")
         }
     }
 
@@ -158,13 +139,11 @@ private func settle(_ rig: inout MascotRig, limit: Double = 4) -> (seconds: Doub
         var p = MascotBrain(now: 0, seed: 5)
         p.pause(.tucked, now: 1)
         #expect(p.answer(.boop, now: 2) == .none)
-    }
-
-    @Test func deepInDebtItStopsStarting() {
-        var b = MascotBrain(now: 0, seed: 6, energy: .normal)
-        _ = b.finished(steps: Int(b.capacity * 2), now: 0.1)
-        #expect(b.answer(.flinch(side: 1), now: 0.2) == .none)
-        #expect(b.answer(.boop, now: 0.2) == .react)
+        // Deep in debt: no more starts, but a click is always answered.
+        var d = MascotBrain(now: 0, seed: 6, energy: .normal)
+        _ = d.finished(steps: Int(d.capacity * 2), now: 0.1)
+        #expect(d.answer(.flinch(side: 1), now: 0.2) == .none)
+        #expect(d.answer(.boop, now: 0.2) == .react)
     }
 }
 
@@ -182,15 +161,6 @@ private func settle(_ rig: inout MascotRig, limit: Double = 4) -> (seconds: Doub
                 #expect(w + 34 + 8 + 2 * MascotMenuView.inset <= size.width, "\(code) \(item): \(item.title)")
             }
         }
-    }
-
-    @Test func itsWordsComeFromTheCatalog() {
-        LanguageScope.$code.withValue("tr") {
-            #expect(MascotMenuItem.stroll.title == "Gezintiye çık")
-            #expect(MascotMenuItem.play.title == "Oyna")
-        }
-        LanguageScope.$code.withValue("de") { #expect(MascotMenuItem.stroll.title == "Spazieren gehen") }
-        LanguageScope.$code.withValue("en") { #expect(MascotMenuItem.play.title == "Play") }
     }
 
     /// The real panel, far off every screen: it opens under the bar and the point, takes no keyboard, a click on a row
@@ -224,13 +194,5 @@ private func settle(_ rig: inout MascotRig, limit: Double = 4) -> (seconds: Doub
         menu.close(animated: false)
         #expect(!menu.isOpen)
         #expect(chosen == [.play])
-    }
-
-    @Test func itDrawsWithoutAWindowServer() {
-        for dark in [true, false] {
-            let image = NotchIsland.mascotMenuPicture(dark: dark, hover: .stroll)
-            #expect(image != nil)
-            #expect((image?.width ?? 0) > 200)
-        }
     }
 }

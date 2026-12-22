@@ -28,7 +28,7 @@ Zembil'de çalıştırdığınız komutlar Zembil'in bir parçası olarak çalı
 
 ## Ağ üzerinden ne gider
 
-Yalnız iki şey; ikincisi de yalnız siz açarsanız.
+Yalnız üç şey; son ikisi de yalnız siz isterseniz.
 
 **Güncellemeler.** Zembil günde bir kez `zembil.halil.works` adresine daha yeni bir sürüm olup olmadığını sorar. İstek sunucuya hangi Zembil sürümüne sahip olduğunuzu söyler; güncelleyicinin (Sparkle) gönderebildiği isteğe bağlı sistem profili kapalıdır. Yeni sürüm Zembil'in GitHub'daki sürümlerinden indirilir ve Zembil onu açmadan önce imzasını denetler. Güncellemeleri kendiniz kurmayı seçebilirsiniz: bkz. [Güncellemeler](/tr/docs/updates/).
 
@@ -39,7 +39,9 @@ Yalnız iki şey; ikincisi de yalnız siz açarsanız.
 
 Zembil, Claude Code'un kullandığı girişi hiçbir zaman yenilemez; bunu Claude Code kendisi yapar. Claude hesapları kapalıyken Zembil hiçbir girişi okumaz ve Anthropic'e hiçbir şey göndermez. Bkz. [Claude hesapları](/tr/docs/claude-accounts/).
 
-Zembil'de gördüğünüz diğer her şey, örneğin çentik, pano ve önizleme kartı, Mac'inizde üretilir.
+**Önizleme kartındaki web sayfaları**, yalnız siz **Yükle**'ye tıkladıktan sonra. [Önizleme kartında](/tr/docs/preview-card/) açtığınız bir HTML dosyası internete kendiliğinden erişemez. Sayfa internetten bir şey istiyorsa kart bunu söyler; **Yükle**, kartı kapatana kadar yalnız bu sayfaya istediklerini indirme izni verir.
+
+Zembil'de gördüğünüz diğer her şey, örneğin çentik, pano ve önizleme kartının geri kalanı, Mac'inizde üretilir.
 
 ## Zembil Mac'inizde neyi okur
 

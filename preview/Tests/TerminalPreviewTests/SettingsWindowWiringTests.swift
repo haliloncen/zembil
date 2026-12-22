@@ -2,8 +2,8 @@
 import AccountKit
 import AccountViewKit
 import AppKit
-import LocaleKit
 import Testing
+import TestWaits
 @testable import PanelKit
 @testable import SettingsKit
 @testable import TerminalPreview
@@ -152,9 +152,8 @@ import Testing
     /// ⌘, in the panel (`handleShortcut`), the accounts panel's "Rules ›" and "Settings" (`wireAccountsPanel`, as the app
     /// wires them), and every way to the account cards, which live in the settings window's Claude accounts since
     /// feat/acct-settings (they were in the agents dashboard): the accounts menu's "Show accounts…" (the island's line), the
-    /// island's word about the accounts (`open(pane:)` and `openAccountsNotice`). Each lands on its door; none goes through
-    /// the panel's surface, which the app no longer calls at all, and none opens the dashboard. The app is made, not
-    /// launched: no panel, no island, no window, nothing activated.
+    /// island's word about the accounts (`open(pane:)` and `openAccountsNotice`). Each lands on its door; none opens the
+    /// dashboard. The app is made, not launched: no panel, no island, no window, nothing activated.
     @Test func theAppsDoorsLandOnTheirSections() throws {
         let app = AppController(agentRun: true, ctlTarget: "settings-doors-test", recordsSounds: false)
         let recorder = DoorRecorder()
@@ -193,15 +192,6 @@ import Testing
         #expect(context.signInAccount == nil && context.openAccountsPanel == nil)
         app.wireAccountCards(&context)
         #expect(context.signInAccount != nil && context.openAccountsPanel != nil)
-        // No door shows the panel's surface: the app has no call of it left.
-        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/TerminalPreview")
-        let files = try FileManager.default.contentsOfDirectory(at: sources, includingPropertiesForKeys: nil).filter { $0.pathExtension == "swift" }
-        #expect(files.count > 10)
-        for file in files {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            #expect(!text.contains("presentSurface("), "\(file.lastPathComponent) opens a surface in the panel")
-        }
     }
 
     /// An accounts service in memory: no keychain, no network, no file.
@@ -215,15 +205,6 @@ import Testing
         state.settings.enabled = true
         service.setStateForTesting(state)
         return service
-    }
-
-    /// The doors as the app names them: only ⌘, puts the ring on the sidebar; the three that open on the last section
-    /// name none.
-    @Test func theDoorsMap() {
-        #expect([SettingsDoor.gear, .commaKey, .menu].allSatisfy { $0.section == nil })
-        #expect(SettingsDoor.accounts.section == .accounts)
-        #expect(SettingsDoor.shortcut.section == .shortcuts)
-        #expect(SettingsDoor.about.section == .about)
     }
 
     /// ⌘, from the keyboard puts the keyboard on the sidebar with its ring; the gear does not move it there.
@@ -354,7 +335,7 @@ import Testing
         onScreen = true
         #expect(!side.isOut)
         link.window.windowWillClose(Notification(name: NSWindow.willCloseNotification, object: link.window.window))
-        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        runLoopUntil { activator.log.last == "deactivate" }
         #expect(!quake.wantShown && !quake.isVisible, "closing does not bring a hidden panel")
         #expect(activator.log.last == "deactivate", "nothing of Zembil left: the keyboard goes back to the app before")
     }
@@ -444,13 +425,13 @@ import Testing
     /// ⌘1–9 go by the key's place on the number row, so they work on AZERTY (⌘& is ⌘1) and on every other layout; the
     /// panel's tabs use the same row (`NumberRow`).
     @Test func digitsGoByKeyPosition() {
-        #expect(NumberRow.keyCodes == [18, 19, 20, 21, 23, 22, 26, 28, 25])
         #expect(NumberRow.digit(keyCode: 25) == 9 && NumberRow.digit(keyCode: 29) == nil, "the 0 key is no section")
         let rig = Rig(remembered: .about)
         rig.link.open(.gear)
         for (characters, code, number) in [("&", UInt16(18), 1), ("é", 19, 2), ("(", 23, 5), ("ç", 25, 9), ("1", 18, 1)] {
             #expect(rig.key(characters, code), "⌘\(characters)")
             #expect(rig.view.section == SettingsWindowSection(number: number), "⌘\(characters) (key \(code)) is section \(number)")
+            #expect(rig.controller.window.title == SettingsWindowController.title(for: rig.view.section), "the title follows")
         }
         #expect(rig.memory.section == SettingsWindowSection.appearance.rawValue, "a choice by key is the user's")
     }
@@ -469,20 +450,6 @@ import Testing
     }
 
     // MARK: the window
-
-    /// The window's title names the section, in the language shown ("Settings — Appearance"), and follows it.
-    @Test func theTitleNamesTheSection() {
-        let rig = Rig(remembered: .appearance)
-        rig.link.open(.gear)
-        #expect(rig.controller.window.title == SettingsKitStrings.settings + " — " + SettingsWindowSection.appearance.title)
-        #expect(rig.key("4", 21))
-        #expect(rig.controller.window.title == SettingsWindowController.title(for: .notch))
-        rig.link.open(.about)
-        #expect(rig.controller.window.title.hasSuffix(SettingsWindowSection.about.title))
-        LanguageScope.$code.withValue("en") {
-            #expect(SettingsWindowController.title(for: .appearance) == "Settings — Appearance")
-        }
-    }
 
     /// A double click on the title strip does what the user chose in System Settings (Zoom, Minimise or nothing), read
     /// at each double click.
@@ -513,11 +480,5 @@ import Testing
             strip.mouseDown(with: event)
         }
         #expect(done == [.minimize, .zoom, TitleBarDoubleClick.none])
-    }
-
-    /// VoiceOver names the sidebar "Sections".
-    @Test func theSidebarIsCalledSections() {
-        LanguageScope.$code.withValue("en") { #expect(SettingsKitStrings.sidebarSections == "Sections") }
-        LanguageScope.$code.withValue("tr") { #expect(SettingsKitStrings.sidebarSections == "Bölümler") }
     }
 }

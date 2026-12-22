@@ -13,37 +13,20 @@ import Testing
         return m
     }
 
-    private static func presenter(plain: Bool) -> IslandPresenter {
-        let screen = plain ? CGRect(x: -40000, y: 0, width: 1920, height: 1080) : CGRect(x: -40000, y: 0, width: 1512, height: 982)
-        let bar: CGFloat = plain ? 30 : 37
-        let visible = CGRect(x: screen.minX, y: 0, width: screen.width, height: screen.height - bar)
-        let geometry = plain
-            ? ScreenGeometry.make(frame: screen, visibleFrame: visible, safeTop: 0, left: nil, right: nil)
-            : ScreenGeometry.make(frame: screen, visibleFrame: visible, safeTop: 32,
-                                  left: CGRect(x: screen.minX, y: screen.maxY - 32, width: 664, height: 32),
-                                  right: CGRect(x: screen.minX + 664 + 185, y: screen.maxY - 32, width: 663, height: 32))
-        let p: IslandPresenter = plain ? CapsulePresenter(displayID: 0, screenIndex: 0, geometry: geometry, level: .normal)
-            : IslandPresenter(displayID: 0, screenIndex: 0, geometry: geometry, level: .normal)
-        p.offscreen = true
-        p.setHoverForTesting(true)
-        return p
-    }
-
-    private static func views(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(views) }
-
     /// The card grows by the line's height and no more; the rows of the tabs stay where they were; the line lies inside the
     /// card below the last row, and a click on it says where it is.
     @Test func theFootHasItsOwnRoomInBothCards() throws {
         for plain in [false, true] {
             for count in [1, 3] {
                 let note: Comment = "\(plain ? "capsule" : "notch") \(count)"
-                let p = Self.presenter(plain: plain)
+                let p = offscreenIsland(plain: plain)
+                p.setHoverForTesting(true)
                 defer { p.tearDown() }
                 p.update(IslandScene(model: Self.busy(count), details: true), animated: false)
                 #expect(p.view == .list, note)
                 let bare = p.layout
                 // Rows lie in the card's flipped content view (y down); the window itself grows with the card.
-                let rowsBefore = Self.views(p.root).compactMap { $0 as? ListRowView }.map(\.frame)
+                let rowsBefore = allViews(p.root).compactMap { $0 as? ListRowView }.map(\.frame)
                 #expect(rowsBefore.count == count, note)
 
                 let foot = NSView(frame: .zero)
@@ -55,7 +38,7 @@ import Testing
                 #expect(p.layout.height - bare.height == NotchIsland.listFootHeight, note)
                 #expect(p.layout.width == bare.width, note)
 
-                let rows = Self.views(p.root).compactMap { $0 as? ListRowView }
+                let rows = allViews(p.root).compactMap { $0 as? ListRowView }
                 #expect(rows.count == count + 1, note)
                 let row = try #require(foot.superview as? ListRowView, note)
                 #expect(Array(rows.map(\.frame).prefix(count)) == rowsBefore, note)
@@ -81,7 +64,8 @@ import Testing
 
     /// Without a list (nothing runs) the line has nowhere to be: hovering the notch stays the small nudge.
     @Test func withoutWorkThereIsNoCardForTheFoot() {
-        let p = Self.presenter(plain: false)
+        let p = offscreenIsland(plain: false)
+        p.setHoverForTesting(true)
         defer { p.tearDown() }
         let foot = NSView(frame: .zero)
         p.update(IslandScene(model: NotchModel(), details: true, foot: foot), animated: false)

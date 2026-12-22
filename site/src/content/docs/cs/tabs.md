@@ -52,7 +52,7 @@ Vlevo na každém panelu je malá značka:
 
 Tečka vpravo znamená, že program zazvonil nebo poslal oznámení, zatímco jste se na panel nedívali. Panel s rozdělením má vedle názvu malou značku podokna a jeho značky mluví za nejnaléhavější podokno: nejdřív to, které na vás čeká, pak to, které selhalo, a pak to, které pracuje.
 
-Podržte ukazatel nad panelem a uvidíte celý jeho název, složku a příkaz, který v něm běží.
+Podržte ukazatel nad panelem a uvidíte celý jeho název, složku a příkaz, který v něm běží. Když v panelu běží agent, první řádek uvádí i jeho název.
 
 ## Prostředky
 

@@ -46,7 +46,7 @@ Quando gli [account Claude](/docs/claude-accounts/) sono attivi, una riga in fon
 
 ## Senza notch
 
-Su uno schermo senza notch, Zembil mette invece una piccola **capsula** di vetro al centro della barra dei menu. Mostra la mascotte, cosa è in esecuzione (per esempio "Claude Code" o il comando), la cartella quando c’è spazio e da quanto tempo gira o la sua percentuale. Le card e l’elenco nascono da lei proprio come dal notch.
+Su uno schermo senza notch, Zembil mette invece una piccola **capsula** di vetro al centro della barra dei menu. Mostra la mascotte, cosa è in esecuzione (per esempio "Claude Code" o il comando), l’argomento dell’agente o la cartella quando c’è spazio, e da quanto tempo gira o la sua percentuale. Le card e l’elenco nascono da lei proprio come dal notch.
 
 ![Una capsula nella barra dei menu: il pipistrello, pnpm test in esecuzione nella cartella web da 42 minuti e l’anello che gira](/img/docs/capsules.webp "La capsula su uno schermo senza notch")
 

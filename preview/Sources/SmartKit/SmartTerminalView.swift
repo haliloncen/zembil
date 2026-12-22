@@ -62,6 +62,9 @@ open class SmartTerminalView: AppTerminalView {
     /// The modifier keys held now, asked once at rest besides the last event's: a split pane without the keys gets no
     /// flagsChanged. The bench, whose events are synthetic, says none (the real keyboard must not reach it).
     public var currentModifiers: () -> NSEvent.ModifierFlags = { NSEvent.modifierFlags }
+    /// How long a look waits for the file system (a dead mount, a permission prompt) before it finds nothing. The bench waits
+    /// longer: its files are local, its machine may be slow.
+    public var lookSeconds: TimeInterval = 0.06
     /// How long the pointer rests before Zembil looks under it.
     public static let restSeconds: TimeInterval = 0.35
 
@@ -174,7 +177,7 @@ open class SmartTerminalView: AppTerminalView {
         var finder = PathFinder(folders: scope.folders, kind: FileProbe.kind)
         finder.absoluteOnly = scope.absoluteOnly
         let probe = finder
-        guard let hit = Deadline.shared.run(within: 0.06, { var f = probe; return f.path(at: row, character: index, in: texts) }) else { return nil }
+        guard let hit = Deadline.shared.run(within: lookSeconds, { var f = probe; return f.path(at: row, character: index, in: texts) }) else { return nil }
         let spans = hit.spans.map { TextSpan(row: $0.row + around.lowerBound, characters: $0.characters) }
         return SmartFound(kind: .path(hit), spans: spans)
     }

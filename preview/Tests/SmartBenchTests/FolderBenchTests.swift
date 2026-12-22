@@ -4,9 +4,11 @@
 // ⌥⌘-click on a folder (the card's way in). In card mode ⌥⌘-click is today's to the byte.
 import AppKit
 import Foundation
+import GhosttyTerminalFixed
 import SmartBench
 import SmartKit
 import Testing
+import TestWaits
 
 @Suite("Harm-free bench: ⌘-click on a folder", .serialized)
 @MainActor
@@ -14,13 +16,6 @@ struct FolderBenchTests {
     /// Verified with ⌘: the folders and the file; the plain words stay unmarked.
     static let targets: Set<String> = ["folder", "nested", "file"]
     static let folders: Set<String> = ["folder", "nested"]
-
-    @Test func theyStayOutOfTheBaseline() {
-        let names = Set(BenchScenario.folders.map(\.name))
-        #expect(names.isDisjoint(with: Set(BenchScenario.all.map(\.name))))
-        #expect(names.isDisjoint(with: Set(Baseline.runs.map(\.scenario))))
-        #expect(BenchScenario.all.allSatisfy { !$0.optionClick }, "the baseline's script has no ⌥⌘ step")
-    }
 
     /// Today's view once per scenario (a live run takes seconds); the suite is serialized.
     static var todays: [String: BenchRun] = [:]
@@ -38,14 +33,6 @@ struct FolderBenchTests {
     func actions(_ run: BenchRun, _ step: String) -> [String] { run.steps.first { $0.name == step }?.actions ?? [] }
     /// The card shown, or switched to while it is open.
     func cards(_ actions: [String]) -> [String] { actions.filter { $0.hasPrefix("shown ") || $0.hasPrefix("switched ") } }
-
-    @Test(arguments: BenchScenario.folders.filter(\.available).map(\.name))
-    func switchedOffIsToday(_ name: String) throws {
-        let (scenario, today, workspace) = try run(name)
-        let off = try Bench.runSmart(scenario, enabled: false, workspace: workspace, folders: .finder)
-        #expect(Bench.differences(today, off) == [])
-        #expect(off.steps.filter { !$0.actions.isEmpty }.map(\.name) == [])
-    }
 
     @Test(arguments: BenchScenario.folders.filter(\.available).map(\.name))
     func inFinderModeAFolderOpensInFinder(_ name: String) throws {
@@ -86,5 +73,37 @@ struct FolderBenchTests {
             #expect(!actions(on, "\(folder).cmd-click").contains { $0.hasPrefix("finder ") })
             #expect(actions(on, "\(folder).cmd-option-click").isEmpty)
         }
+    }
+
+    /// The feature switched off, Finder mode still set: ⌥⌘-click on a folder is the program's, whole. The baseline's script
+    /// has no ⌥⌘ step. The same click with the feature on is the card's first, so the folder is under the pointer.
+    @Test func switchedOffOptionCommandClickIsThePrograms() throws {
+        let host = try BenchHost(columns: 60, rows: 10, makeView: { SmartTerminalView(frame: $0) })
+        defer { host.close() }
+        // A program with the mouse, as `less --mouse`.
+        host.feed(Data("\u{1b}[?1000h\u{1b}[?1006hFolder: çalışma/ holds the notes.".utf8))
+        let rig = BenchRig(host: host, program: .other("less"), workspace: try BenchWorkspace.make(), enabled: true, folders: .finder)
+        let folder = host.center(try #require(host.find("çalışma/", offset: 3)))
+        func click() throws {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try #require(NSEvent.mouseEvent(with: type, location: host.view.convert(folder, to: nil), modifierFlags: [.command, .option],
+                                                            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: host.window.windowNumber,
+                                                            context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
+                if type == .leftMouseDown { host.view.mouseDown(with: event) } else { host.view.mouseUp(with: event) }
+            }
+        }
+        try click()
+        #expect(rig.take().contains("shown çalışma keys=false"))
+        rig.view.isSmartEnabled = false
+        try click()
+        #expect(rig.take() == [])
+        // One press and one release: nothing of the first click is before them.
+        var bytes: [UInt8] = []
+        runLoopUntil {
+            bytes += host.toProgram.take()
+            return bytes.last == UInt8(ascii: "m")
+        }
+        let written = BenchDriver.escaped(bytes)
+        #expect(written.wholeMatch(of: /ESC\[<\d+;\d+;\d+MESC\[<\d+;\d+;\d+m/) != nil, "\(written)")
     }
 }

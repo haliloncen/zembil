@@ -8,20 +8,13 @@ import Testing
 @MainActor
 @Suite("Smart card: a folder", .serialized)
 struct FolderCardTests {
-    func show(_ r: Rig, _ url: URL) async {
-        var ready = false
-        r.presenter.onReady = { _, _ in ready = true }
-        r.presenter.show(target: SmartTarget(url: url, sourcePaneID: "p1"), from: CGRect(x: 100, y: 300, width: 120, height: 20), in: r.host, keysToCard: false)
-        await r.until { ready }
-    }
-
     @Test func itsButtonRevealsTheFolderInFinder() async throws {
         let r = Rig()
         r.scratch.put("src/README.md", "# src\n")
         let folder = r.scratch.url.appendingPathComponent("src", isDirectory: true)
         var acted: [String] = []
         r.presenter.onAction = { acted.append("\($0.rawValue) \($1.url.standardizedFileURL.path)") }
-        await show(r, folder)
+        await r.open(folder)
         #expect(r.presenter.describe.contains("card=src kind=folder"), "\(r.presenter.describe)")
         let button = try #require(r.presenter.card?.header.actions.compactMap { $0 as? PillButton }.first { $0.name == "finder" })
         #expect(button.isPrimary && button.isEnabled)

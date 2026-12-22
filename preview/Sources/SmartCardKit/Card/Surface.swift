@@ -101,11 +101,31 @@ final class GlassSurface: NSView {
     }
 }
 
+/// A header control that can shorten to its symbol where the words do not fit (`CardHeader`); its tooltip and VoiceOver
+/// then say the words.
+@MainActor
+protocol Shortening: NSView {
+    var isShort: Bool { get set }
+    /// Its width as a symbol; the same as in words when it has none.
+    var shortWidth: CGFloat { get }
+}
+
 /// A capsule button of design B (`.pb`): a quiet fill, or the bright primary one; an optional key hint after the title.
 @MainActor
-final class PillButton: NSView {
+final class PillButton: NSView, Shortening {
     var title: String { didSet { invalidateIntrinsicContentSize(); needsDisplay = true; setAccessibilityLabel(title) } }
     var key: String?
+    /// The key that does the same, for the tooltip only.
+    var tipKey: String? { didSet { paintTip() } }
+    var symbol: String?
+    var isShort = false {
+        didSet {
+            guard isShort != oldValue else { return }
+            invalidateIntrinsicContentSize()
+            needsDisplay = true
+            paintTip()
+        }
+    }
     var isPrimary: Bool { didSet { needsDisplay = true } }
     var isEnabled = true { didSet { needsDisplay = true; setAccessibilityEnabled(isEnabled) } }
     var height: CGFloat = 28
@@ -136,10 +156,17 @@ final class PillButton: NSView {
 
     private var font: NSFont { .systemFont(ofSize: fontSize, weight: isPrimary ? .semibold : .medium) }
 
-    override var intrinsicContentSize: NSSize {
+    private func paintTip() {
+        toolTip = isShort || tipKey != nil ? [title, key ?? tipKey].compactMap(\.self).joined(separator: "  ") : nil
+    }
+
+    var shortWidth: CGFloat { symbol == nil ? wordsWidth : height }
+    override var intrinsicContentSize: NSSize { NSSize(width: isShort ? shortWidth : wordsWidth, height: height) }
+
+    private var wordsWidth: CGFloat {
         var w = (title as NSString).size(withAttributes: [.font: font]).width + 24
         if let key { w += (key as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: fontSize - 1, weight: .medium)]).width + 6 }
-        return NSSize(width: ceil(w), height: height)
+        return ceil(w)
     }
 
     override func updateTrackingAreas() {
@@ -169,6 +196,10 @@ final class PillButton: NSView {
         path.fill()
         let ink = isPrimary ? style.primaryText : style.label
         let alpha: CGFloat = isEnabled ? 1 : 0.4
+        if isShort, let symbol {
+            NSImage.drawSymbol(symbol, ink.withAlphaComponent(ink.alphaComponent * alpha), in: bounds)
+            return
+        }
         let t = NSAttributedString(string: title, attributes: [.font: font, .foregroundColor: ink.withAlphaComponent(ink.alphaComponent * alpha)])
         var k: NSAttributedString?
         if let key {
@@ -250,27 +281,26 @@ final class IconButton: NSView {
             style.fill.setFill()
             NSBezierPath(ovalIn: bounds).fill()
         }
-        let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-        guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config) else { return }
-        let tinted = image.tinted(hover || isOn == true ? style.label : style.label2)
-        let s = tinted.size
-        tinted.draw(in: CGRect(x: (bounds.width - s.width) / 2, y: (bounds.height - s.height) / 2, width: s.width, height: s.height))
+        NSImage.drawSymbol(symbol, hover || isOn == true ? style.label : style.label2, in: bounds)
     }
 }
 
 /// Two choices in one capsule (`.seg2`): Markdown and tables show "View" or "Source".
 @MainActor
-final class SegmentPill: NSView {
+final class SegmentPill: NSView, Shortening, NSViewToolTipOwner {
     let name: String
     let titles: [String]
+    let symbols: [String]
+    var isShort = false { didSet { if isShort != oldValue { invalidateIntrinsicContentSize(); needsDisplay = true; needsLayout = true } } }
     var selected = 0 { didSet { needsDisplay = true } }
     var onChange: ((Int) -> Void)?
     var style: CardStyle? { didSet { needsDisplay = true } }
     private let font = NSFont.systemFont(ofSize: 12, weight: .medium)
 
-    init(_ name: String, titles: [String]) {
+    init(_ name: String, titles: [String], symbols: [String]) {
         self.name = name
         self.titles = titles
+        self.symbols = symbols
         super.init(frame: .zero)
         wantsLayer = true
         setAccessibilityElement(true)
@@ -283,8 +313,51 @@ final class SegmentPill: NSView {
     override var isFlipped: Bool { true }
     override func acceptsFirstMouse(for _: NSEvent?) -> Bool { true }
 
-    private var widths: [CGFloat] { titles.map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) + 20 } }
+    private var widths: [CGFloat] {
+        isShort ? symbols.map { _ in 30 } : titles.map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) + 20 }
+    }
+    var shortWidth: CGFloat { 4 + 30 * CGFloat(symbols.count) }
     override var intrinsicContentSize: NSSize { NSSize(width: widths.reduce(4, +), height: 28) }
+
+    /// Each half where it is drawn.
+    private var halves: [CGRect] {
+        var x: CGFloat = 2
+        return widths.map { w in
+            defer { x += w }
+            return CGRect(x: x, y: 2, width: w, height: 24)
+        }
+    }
+
+    // As symbols, each half says its word under the pointer.
+    override func layout() {
+        super.layout()
+        removeAllToolTips()
+        if isShort { halves.forEach { addToolTip($0, owner: self, userData: nil) } }
+    }
+
+    func view(_: NSView, stringForToolTip _: NSView.ToolTipTag, point: NSPoint, userData _: UnsafeMutableRawPointer?) -> String {
+        zip(titles, halves).first { point.x < $1.maxX }?.0 ?? titles.last ?? ""
+    }
+
+    /// VoiceOver finds a radio button per half, named by its word.
+    override func accessibilityChildren() -> [Any]? {
+        zip(titles, halves).enumerated().map { i, half in
+            let e = SegmentElement()
+            e.setAccessibilityRole(.radioButton)
+            e.setAccessibilityLabel(half.0)
+            e.setAccessibilityValue(i == selected ? 1 : 0)
+            e.setAccessibilityParent(self)
+            e.setAccessibilityFrameInParentSpace(isFlipped ? CGRect(x: half.1.minX, y: bounds.height - half.1.maxY, width: half.1.width, height: half.1.height) : half.1)
+            e.onPress = { [weak self] in self?.select(i) }
+            return e
+        }
+    }
+
+    /// The accessibility client asks on the main thread, as for every element of the app.
+    private final class SegmentElement: NSAccessibilityElement {
+        var onPress: (() -> Void)?
+        override func accessibilityPerformPress() -> Bool { onPress?(); return onPress != nil }
+    }
 
     override func mouseDown(with _: NSEvent) {}
     override func mouseUp(with event: NSEvent) {
@@ -321,14 +394,26 @@ final class SegmentPill: NSView {
                 lens.fill()
                 NSGraphicsContext.restoreGraphicsState()
             }
+            x += w
+            if isShort {
+                NSImage.drawSymbol(symbols[i], i == selected ? style.label : style.label2, in: r)
+                continue
+            }
             let t = NSAttributedString(string: titles[i], attributes: [.font: font, .foregroundColor: i == selected ? style.label : style.label2])
             t.draw(at: CGPoint(x: r.midX - t.size().width / 2, y: r.midY - t.size().height / 2))
-            x += w
         }
     }
 }
 
 extension NSImage {
+    /// A symbol of a header button, centred in `rect`.
+    @MainActor static func drawSymbol(_ name: String, _ color: NSColor, in rect: CGRect) {
+        let config = NSImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config)?.tinted(color) else { return }
+        let s = image.size
+        image.draw(in: CGRect(x: rect.midX - s.width / 2, y: rect.midY - s.height / 2, width: s.width, height: s.height))
+    }
+
     /// A template symbol in one colour.
     func tinted(_ color: NSColor) -> NSImage {
         let image = NSImage(size: size, flipped: false) { rect in

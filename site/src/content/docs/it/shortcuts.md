@@ -100,12 +100,14 @@ Nell’anteprima, dopo averci fatto clic dentro:
 
 | Tasti | Cosa fanno |
 |---|---|
-| <kbd>Space</kbd> o <kbd>Esc</kbd> | Chiudi l’anteprima |
+| <kbd>Space</kbd> o <kbd>Esc</kbd> | Chiudi l’anteprima (con un video o un audio, <kbd>Space</kbd> avvia e mette in pausa) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Con un video o un audio: avvia e metti in pausa, vai indietro o avanti di 5 secondi, togli l’audio |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Scorri |
 | <kbd>⌘</kbd><kbd>F</kbd> | Cerca |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Mandare a capo le righe lunghe o no |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copia, seleziona tutto |
 | <kbd>⌘</kbd><kbd>O</kbd> | Apri il file nel tuo editor |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostra il file nel Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Chiudi l’anteprima (prima di qualsiasi altra cosa) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Salva, mentre modifichi |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Annulla, ripeti, mentre modifichi |

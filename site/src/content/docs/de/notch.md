@@ -33,7 +33,7 @@ Sind die [Claude-Accounts](/docs/claude-accounts/) eingeschaltet, zeigt eine Zei
 
 ## Ohne Notch
 
-Auf einem Bildschirm ohne Notch setzt Zembil stattdessen eine kleine Glas-**Kapsel** in die Mitte der Menüleiste. Sie zeigt das Maskottchen, was läuft (zum Beispiel „Claude Code“ oder den Befehl), den Ordner, wenn Platz ist, und die Laufzeit oder den Prozentwert. Karten und Liste wachsen aus ihr heraus, genau wie aus der Notch.
+Auf einem Bildschirm ohne Notch setzt Zembil stattdessen eine kleine Glas-**Kapsel** in die Mitte der Menüleiste. Sie zeigt das Maskottchen, was läuft (zum Beispiel „Claude Code“ oder den Befehl), das Thema des Agenten oder den Ordner, wenn Platz ist, und die Laufzeit oder den Prozentwert. Karten und Liste wachsen aus ihr heraus, genau wie aus der Notch.
 
 ![Eine Kapsel in der Menüleiste: die Fledermaus, pnpm test läuft seit 42 Minuten im Ordner web, dazu der drehende Ring](/img/docs/capsules.webp "Die Kapsel auf einem Bildschirm ohne Notch")
 

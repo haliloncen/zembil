@@ -1,6 +1,7 @@
 import Foundation
 @testable import RestoreKit
 import Testing
+import TestWaits
 
 /// When the session is written, read and deleted.
 @MainActor
@@ -18,14 +19,13 @@ struct SessionKeeperTests {
     ], selected: 1)
 
     /// A keeper as the app has it after its launch (`launched`), or before.
-    func keeper(on: Bool = true, delay: Duration = .milliseconds(40), launched: Bool = true) -> SessionKeeper {
-        let keeper = SessionKeeper(store: folder.store, isOn: on, delay: delay)
+    func keeper(on: Bool = true, launched: Bool = true) -> SessionKeeper {
+        let keeper = SessionKeeper(store: folder.store, isOn: on, delay: .milliseconds(40))
+        keeper.outputTime = .seconds(3600) // a slow machine is no quit that took too long
         keeper.now = { Date(timeIntervalSince1970: 1_800_000_000) }
         if launched { _ = keeper.launch() }
         return keeper
     }
-
-    func settle(_ ms: Int = 160) async { try? await Task.sleep(for: .milliseconds(ms)) }
 
     @Test func changesAreWrittenOnceAfterTheyStop() async {
         let keeper = keeper()
@@ -33,7 +33,7 @@ struct SessionKeeperTests {
         keeper.changed(Self.layout(["/a", "/b"]))
         keeper.changed(Self.layout(["/a", "/b", "/c"]))
         #expect(keeper.writes == 0 && keeper.isWaiting)
-        await settle()
+        await until { !keeper.isWaiting }
         #expect(keeper.writes == 1)
         guard case let .session(saved) = folder.store.load() else {
             Issue.record("nothing written")
@@ -42,21 +42,20 @@ struct SessionKeeperTests {
         #expect(saved.layout == Self.layout(["/a", "/b", "/c"]) && !saved.atQuit)
         // The same state again is not written again.
         keeper.changed(Self.layout(["/a", "/b", "/c"]))
-        await settle()
-        #expect(keeper.writes == 1)
+        #expect(!keeper.isWaiting)
     }
 
     @Test func aChangeBackBeforeTheWriteCancelsIt() async {
         let keeper = keeper()
         keeper.changed(Self.layout(["/a"]))
-        await settle()
+        await until { keeper.writes == 1 }
         keeper.changed(Self.layout(["/a", "/b"]))
+        #expect(keeper.isWaiting)
         keeper.changed(Self.layout(["/a"]))
-        await settle()
-        #expect(keeper.writes == 1)
+        #expect(!keeper.isWaiting && keeper.writes == 1)
     }
 
-    @Test func theQuitWritesOutputAndTheSessionAndNothingAfterIt() async throws {
+    @Test func theQuitWritesOutputAndTheSessionAndNothingAfterIt() throws {
         let keeper = keeper()
         var asked: [String] = []
         keeper.quit(Self.split) { tab, pane in
@@ -78,7 +77,7 @@ struct SessionKeeperTests {
         #expect(text == "\u{1B}[0m\u{1B}[31mtab 0 pane 1\u{1B}[0m\u{1B}[0m")
         // Nothing writes over the quit's file.
         keeper.changed(Self.layout(["/elsewhere"]))
-        await settle()
+        #expect(!keeper.isWaiting)
         keeper.quit(Self.layout(["/again"])) { _, _ in Data("x".utf8) }
         #expect(folder.store.load() == .session(saved))
         #expect(keeper.writes == 1)
@@ -126,28 +125,27 @@ struct SessionKeeperTests {
 
     @Test func theQuitStopsAskingForOutputWhenItsTimeIsUp() {
         let keeper = keeper()
-        keeper.outputTime = .milliseconds(100)
         var asked: [String] = []
         keeper.quit(Self.split) { tab, pane in
             asked.append("\(tab).\(pane)")
-            Thread.sleep(forTimeInterval: 0.06)
+            keeper.outputTime = .zero // this pane used it up
             return Data("tab \(tab) pane \(pane)\n".utf8)
         }
-        // The first is always asked; by the third the time is up. The session is written all the same, every tab in it.
-        #expect(asked.first == "1.0" && asked.count <= 2 && !asked.contains("0.1"), "\(asked)")
+        // The tab on screen is asked, nobody after it. The session is written all the same, every tab in it.
+        #expect(asked == ["1.0"])
         guard case let .session(saved) = folder.store.load() else {
             Issue.record("nothing written")
             return
         }
-        #expect(saved.tabs.count == 2 && saved.tabs[0].layout.shells[1].output == nil && saved.tabs[1].layout.shells[0].output != nil)
+        #expect(saved.tabs.count == 2 && saved.tabs[0].layout.shells.allSatisfy { $0.output == nil } && saved.tabs[1].layout.shells[0].output != nil)
     }
 
-    @Test func nothingIsWrittenBeforeTheLaunchHasRead() async {
+    @Test func nothingIsWrittenBeforeTheLaunchHasRead() {
         keeper().quit(Self.split) { _, _ in Data("x\n".utf8) }
         let early = keeper(launched: false)
         // The first tab of a launch in progress, and even a quit, leave the last session alone.
         early.changed(Self.layout(["/new"]))
-        await settle()
+        #expect(!early.isWaiting)
         early.quit(Self.layout(["/new"])) { _, _ in nil }
         guard case let .session(saved) = folder.store.load() else {
             Issue.record("the session went")
@@ -162,14 +160,14 @@ struct SessionKeeperTests {
         #expect(folder.store.load() == .none && folder.store.outputFiles().isEmpty)
     }
 
-    @Test func offWritesNothingAndTurningOffDeletesEverything() async throws {
+    @Test func offWritesNothingAndTurningOffDeletesEverything() async {
         let off = keeper(on: false)
         off.changed(Self.layout(["/a"]))
+        #expect(!off.isWaiting)
         off.quit(Self.split) { _, _ in
             Issue.record("output asked while off")
             return nil
         }
-        await settle()
         #expect(folder.store.load() == .none && off.writes == 0)
 
         let on = keeper()
@@ -180,7 +178,7 @@ struct SessionKeeperTests {
         #expect(folder.store.load() == .none && folder.store.outputFiles().isEmpty)
         // On again: the tabs are written after the delay.
         next.setOn(true, layout: Self.split)
-        await settle()
+        await until { next.writes == 1 }
         #expect(next.writes == 1)
     }
 
@@ -188,7 +186,8 @@ struct SessionKeeperTests {
         let keeper = keeper()
         keeper.changed(Self.layout(["/a"]))
         keeper.setOn(false, layout: Self.layout(["/a"]))
-        await settle()
+        #expect(!keeper.isWaiting)
+        try? await Task.sleep(for: .milliseconds(160)) // four times the delay: nothing comes
         #expect(folder.store.load() == .none && keeper.writes == 0)
     }
 
@@ -226,15 +225,15 @@ struct SessionKeeperTests {
         #expect(folder.store.outputFiles().isEmpty)
     }
 
-    @Test func aRunWithoutAFolderKeepsNothing() async {
+    @Test func aRunWithoutAFolderKeepsNothing() {
         let keeper = SessionKeeper(store: nil, isOn: true, delay: .milliseconds(10))
         _ = keeper.launch()
         keeper.changed(Self.split)
+        #expect(!keeper.isWaiting)
         keeper.quit(Self.split) { _, _ in
             Issue.record("output asked without a folder")
             return nil
         }
-        await settle(40)
         #expect(keeper.launch() == nil && keeper.writes == 0)
     }
 

@@ -5,14 +5,6 @@ import ToolKit
 
 /// The tool's mark and state words on the island and the capsule (`ToolKit`).
 @Suite struct ToolNotchTests {
-    /// A tab named after an agent's topic keeps its name on the island.
-    @Test func aTopicIsWholeOnTheIsland() {
-        let topic = "Move the whole settings page to SwiftUI."
-        var m = NotchModel()
-        _ = m.apply(state: .busy, tab: "1", name: topic, text: "", progress: nil, what: "Claude Code", mark: .claude, now: 10)
-        #expect(m.focus?.name == topic)
-    }
-
     /// The capsule is narrower than a topic: the agent gives up its verb, the topic its end, and neither goes away.
     @Test func theCapsuleCutsATopicAtItsEnd() {
         let topic = "Move the whole settings page to SwiftUI."

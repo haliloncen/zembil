@@ -61,6 +61,7 @@ Si tienes texto seleccionado, **Copiar** aparece primero. Usa las flechas y <kbd
 
 - <kbd>↑</kbd> y <kbd>↓</kbd> recorren la lista.
 - <kbd>Space</kbd> muestra u oculta una vista previa del archivo elegido junto a la lista.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> muestra el archivo elegido en el Finder.
 - <kbd>Return</kbd> hace lo principal con él: los archivos de código y de texto se abren en tu editor, las imágenes y los PDF en Vista Previa, los enlaces en tu navegador, y las carpetas y demás archivos se muestran en el Finder.
 - <kbd>Esc</kbd> o volver a pulsar <kbd>⌘</kbd><kbd>Y</kbd> cierra la lista. Escribir una letra también la cierra, y la letra va al programa.
 

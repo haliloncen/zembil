@@ -45,7 +45,7 @@ Em **Título da aba** você escolhe como uma aba se chama quando você não deu 
 
 | Opção | A aba mostra |
 |---|---|
-| **Automático** (padrão) | O que roda nela, pelo próprio título ou pelo comando, e a pasta quando nada roda |
+| **Automático** (padrão) | O assunto da sessão de um agente, ou o que mais estiver rodando nela, pelo próprio título ou pelo comando; a pasta quando nada roda |
 | **Pasta** | O nome da pasta |
 | **Caminho** | O caminho da pasta, encurtado pela esquerda quando há pouco espaço |
 | **Programa** | O comando e a pasta, como `pnpm dev · web`; só a pasta quando nada roda |

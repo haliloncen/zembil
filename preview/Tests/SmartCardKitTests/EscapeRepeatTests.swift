@@ -102,7 +102,6 @@ struct CardEscapeRepeatTests {
         let other = r.scratch.put("README.md", "# x\n")
         r.presenter.showList(targets: [r.target, SmartTarget(url: other, sourcePaneID: "p1")])
         #expect(r.presenter.handle(key: r.space))
-        await r.settle(120)
         #expect(r.presenter.isCardOpen && r.presenter.isListOpen)
         #expect(r.presenter.handle(key: r.escape))
         #expect(!r.presenter.isCardOpen && r.presenter.isListOpen)
@@ -113,14 +112,5 @@ struct CardEscapeRepeatTests {
         #expect(!r.presenter.isListOpen)
         for _ in 0 ..< 20 { route(held(r), r) }
         #expect(r.pane.keys.isEmpty)
-    }
-
-    @Test func withoutTheKeysEscIsTheProgramsHeldOrNot() async {
-        let r = Rig()
-        await r.open()
-        #expect(!r.presenter.hasKeys)
-        #expect(!r.presenter.handle(key: held(r)))
-        #expect(!r.presenter.handle(key: r.escape))
-        #expect(r.presenter.isCardOpen)
     }
 }

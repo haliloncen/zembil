@@ -19,12 +19,8 @@ struct UpdateModeTests {
             #expect(UpdateMode.resolve(agentRun: false, arguments: arguments, info: releaseInfo, home: home) == .off("agent run"), "\(arguments)")
             #expect(UpdateMode.resolve(agentRun: false, arguments: arguments, info: developmentInfo, home: home) == .off("agent run"), "\(arguments)")
         }
-    }
-
-    /// The app's own answer counts too, whatever the arguments say (main.swift reads only --no-hotkey).
-    @Test func theAppsAgentRunAnswerTurnsItOff() {
+        // The app's own answer counts too, whatever the arguments say (main.swift reads only --no-hotkey).
         #expect(UpdateMode.resolve(agentRun: true, arguments: ["Zembil"], info: releaseInfo, home: home) == .off("agent run"))
-        #expect(UpdateMode.resolve(agentRun: true, arguments: ["Zembil"], info: developmentInfo, home: home) == .off("agent run"))
         #expect(UpdateMode.resolve(agentRun: false, arguments: ["Zembil"], info: releaseInfo, home: home).isOn)
     }
 

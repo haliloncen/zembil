@@ -33,11 +33,14 @@ The app started under the working name "mac-terminal", and some internal names s
 
 ```sh
 cd preview
-swift build --build-tests
-swift test --skip-build --skip '^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'
+scripts/test.sh                  # builds, then runs every test target, several at a time
+scripts/test.sh PanelKitTests    # one target
+scripts/test.sh --slow           # at background priority, to see what a slow machine does to the tests
 ```
 
-The full suite takes about 20 minutes on an M3 Max. The skip list is CI's (`SWIFT_TEST_SKIP` in `.github/workflows/ci.yml`; [ci.md](ci.md), "Which Swift tests run"): `RealKeychainTests` writes to the login keychain and is skipped everywhere except on purpose, and the four baseline suites of `SmartBenchTests` compare screens of live `htop` (Homebrew), `vim` and `less` with baselines recorded on the maintainer's Mac, so they fail on another htop version or screen; run them alone with `swift test --filter SmartBenchTests` when you change the smart paths. Some tests draw pictures with Metal and expect the Fira Code font in `~/Library/Fonts` (CI installs Fira Code 6.2; see [ci.md](ci.md), "Which Swift tests run"). Tests never read your real settings: they use throwaway defaults suites, temporary folders and fake keychains.
+It is the command CI runs. A few tests stay out of it: `RealKeychainTests` writes to the login keychain and runs only on purpose (`swift test --filter RealKeychainTests`); the tests that measure speed, and three suites of `SmartBenchTests` that compare live `vim`, `less` and `htop` (Homebrew) with a recording from the maintainer's Mac, run with `scripts/test.sh --mac` before a release ([ci.md](ci.md), "Which Swift tests run"). Some tests draw with Metal and expect the Fira Code font in `~/Library/Fonts` (CI brings Fira Code 6.2 itself). Tests never read your real settings: they use throwaway defaults suites, temporary folders and fake keychains.
+
+How to write one: wait until what you expect is there (`await until { … }` or `runLoopUntil { … }` from `Tests/TestWaits`), never for a fixed time, so that a slow machine only takes longer; a fixed sleep is only for proving that something does not happen. A test that measures speed gets `.enabled(if: measuresSpeed)`. One test per behaviour a user can see, and one language loop per surface.
 
 The translations must stay complete in all 20 languages:
 

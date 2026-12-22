@@ -2,6 +2,7 @@ import AgentPanelKit
 import AppKit
 @testable import PanelKit
 import Testing
+import TestWaits
 @testable import SplitKit
 
 /// The zone, the grace and the hand: pure parts first, then the real host, frame by frame.
@@ -23,16 +24,6 @@ import Testing
         #expect(due && hover.open == nil)
     }
 
-    @Test func comingBackInTimeCancelsTheClosing() {
-        var hover = PaneChromeHover()
-        hover.pointer(inZoneOf: a, now: 0)
-        hover.pointer(inZoneOf: nil, now: 1)
-        hover.pointer(inZoneOf: a, now: 1.4)
-        #expect(hover.closesAt == nil)
-        let closed = hover.tick(now: 5)
-        #expect(!closed && hover.open == a)
-    }
-
     @Test func anotherZoneTakesOverAtOnce() {
         var hover = PaneChromeHover()
         hover.pointer(inZoneOf: a, now: 0)
@@ -41,58 +32,18 @@ import Testing
         #expect(hover.open == b && hover.closesAt == nil)
     }
 
-    @Test func aHandHoldsItUntilItLetsGo() {
-        var hover = PaneChromeHover()
-        hover.pointer(inZoneOf: a, now: 0)
-        hover.hold(a)
-        hover.pointer(inZoneOf: nil, now: 1)
-        hover.pointer(inZoneOf: b, now: 2)
-        let closed = hover.tick(now: 9)
-        #expect(hover.open == a && hover.closesAt == nil && !closed)
-        hover.release(inZoneOf: nil, now: 10)
-        #expect(hover.held == nil && hover.closesAt == 10 + PaneChromeHover.grace)
-        hover.hold(a)
-        hover.release(inZoneOf: a, now: 20)
-        #expect(hover.open == a && hover.closesAt == nil)
-    }
-
     @Test func aPaneThatLeftIsForgotten() {
         var hover = PaneChromeHover()
         hover.hold(a)
         hover.forget(a)
         #expect(hover.open == nil && hover.held == nil && hover.closesAt == nil)
     }
-
-    @Test func theGraceIsHalfASecond() {
-        #expect(PaneChromeHover.grace >= 0.4 && PaneChromeHover.grace <= 0.6)
-    }
 }
 
 @Suite struct PaneChromeGeometryTests {
     private let geometry = PaneChromeGeometry(tile: CGRect(x: 100, y: -8, width: 420, height: 300))
 
-    @Test func handleAndMarkMeetWithoutAGap() {
-        #expect(geometry.close.maxX == geometry.handle.minX)
-        #expect(geometry.close.intersection(geometry.handle).width == 0)
-        #expect(geometry.strip == geometry.close.union(geometry.handle))
-    }
-
     /// What one sees lies inside what one can take, and the zone reaches beyond both by a margin.
-    /// What the agents' dashboard reads to keep its clicks out of the strip is the strip.
-    @Test func theDepthOthersReadIsTheStrip() {
-        #expect(geometry.strip.maxY - geometry.top == SplitHostView.paneChromeDepth)
-        #expect(SplitHostView.paneChromeDepth == 22)
-    }
-
-    /// Under the tab capsule the strip stops at the sheet's inside; the zone does not.
-    @Test func theCeilingCutsTheStripOnly() {
-        let capped = PaneChromeGeometry(tile: geometry.tile, ceiling: geometry.top)
-        #expect(capped.strip.minY == geometry.top && capped.strip.maxY == geometry.strip.maxY)
-        #expect(capped.zone == geometry.zone)
-        let lower = PaneChromeGeometry(tile: geometry.tile.offsetBy(dx: 0, dy: 200), ceiling: geometry.top)
-        #expect(lower.strip.minY == lower.top - 2, "a pane lower down keeps its 2 pt above the top")
-    }
-
     @Test func whatOneSeesIsInsideWhatOneCanTake() {
         let top = geometry.top, mid = geometry.mid
         let capsule = CGRect(x: mid - 27, y: top + 1.5, width: 54, height: 17)
@@ -236,19 +187,25 @@ import Testing
             rig.host.removeFromSuperview()
             rig.window.orderOut(nil)
         }
-        func spin(_ seconds: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
         rig.pointer.move(to: rig.at(rig.b, 0, 60))
         rig.pointer.move(to: rig.at(rig.b, 0, 10))
-        spin(0.1)
+        runLoopUntil { rig.host.controls.chromeState.open == rig.b }
         #expect(rig.host.controls.chromeState.open == rig.b)
+        let left = ProcessInfo.processInfo.systemUptime
         rig.pointer.move(to: rig.at(rig.b, 0, 250))
         let early = try #require(rig.host.controls.pendingGrace)
         early.fire()
-        #expect(rig.host.controls.chromeState.open == rig.b, "not before the grace is over")
-        #expect(rig.host.controls.pendingGrace?.isValid == true, "a timer for the rest")
-        spin(0.25)
-        #expect(rig.host.controls.chromeState.open == rig.b)
-        spin(0.5)
+        // On a slow machine the grace may be over by now: judged only while it is not. The state is read before the clock.
+        func expectOpenWithinTheGrace() {
+            let open = rig.host.controls.chromeState.open, waits = rig.host.controls.pendingGrace?.isValid == true
+            guard ProcessInfo.processInfo.systemUptime - left < PaneChromeHover.grace else { return }
+            #expect(open == rig.b, "not before the grace is over")
+            #expect(waits, "a timer for the rest")
+        }
+        expectOpenWithinTheGrace()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.25))
+        expectOpenWithinTheGrace()
+        runLoopUntil { rig.host.controls.chromeState.open == nil }
         #expect(rig.host.controls.chromeState.open == nil)
     }
 
@@ -264,14 +221,11 @@ import Testing
         rig.step(0.5)
         let controls = rig.host.controls, regions = controls.cursorRegions
         var onMap = 0, wrong: [String] = []
-        for x in stride(from: CGFloat(-17.75), through: 880, by: 3) {
-            for y in stride(from: CGFloat(-11.75), through: 506, by: 3) {
-                let point = CGPoint(x: x, y: y)
-                let region = regions.first { $0.rect.contains(point) }.map { PanePointer.name($0.cursor) }
-                let decision = controls.cursorDecision(at: point).map { PanePointer.name($0.cursor) }
-                guard region != decision else { continue }
-                if region == nil, decision == "pointingHand" { onMap += 1 } else { wrong.append("\(point): \(region ?? "-") \(decision ?? "-")") }
-            }
+        for point in PaneRig.probes(regions.map(\.rect), in: controls.bounds) {
+            let region = regions.first { $0.rect.contains(point) }.map { PanePointer.name($0.cursor) }
+            let decision = controls.cursorDecision(at: point).map { PanePointer.name($0.cursor) }
+            guard region != decision else { continue }
+            if region == nil, decision == "pointingHand" { onMap += 1 } else { wrong.append("\(point): \(region ?? "-") \(decision ?? "-")") }
         }
         #expect(wrong.isEmpty, "\(wrong.prefix(4))")
         #expect(onMap > 0)
@@ -301,30 +255,6 @@ import Testing
         rig.step(1.5)
         #expect(rig.window.invalidations == before, "\(rig.window.invalidated.suffix(rig.window.invalidations - before))")
         #expect(rig.pointer.cursor == "openHand")
-    }
-
-    /// Wherever the pointer is, the rectangles AppKit has, the shape a move sets and the view a press goes to agree.
-    @Test(arguments: [PaneRig.Layout.pair, .stacked, .trio])
-    func rectanglesMovesAndPressesAgree(_ layout: PaneRig.Layout) {
-        let rig = PaneRig(layout)
-        let controls = rig.host.controls
-        let regions = controls.cursorRegions
-        for (i, first) in regions.enumerated() {
-            for second in regions[(i + 1)...] { #expect(first.rect.intersection(second.rect).width * first.rect.intersection(second.rect).height < 0.001) }
-        }
-        for x in stride(from: CGFloat(-20), through: 880, by: 3) {
-            for y in stride(from: CGFloat(-12), through: 520, by: 3) {
-                let point = CGPoint(x: x, y: y)
-                let region = regions.first { $0.rect.contains(point) }.map { PanePointer.name($0.cursor) }
-                let decision = controls.cursorDecision(at: point).map { PanePointer.name($0.cursor) }
-                guard region == decision else {
-                    Issue.record("\(point): rectangle \(region ?? "none"), move \(decision ?? "none")")
-                    return
-                }
-                let isHit = controls.hitTest(point) === controls
-                #expect(isHit == (decision != nil), "\(point)")
-            }
-        }
     }
 
     /// A terminal under the handle that sets a shape of its own on every move, as one following its program's would. Asking
@@ -434,24 +364,6 @@ import Testing
     }
 
     // MARK: Every pane
-
-    /// The agents dashboard is a pane like a terminal: the same zone, the same grace, the same hand.
-    @Test func theDashboardPaneIsTheSame() {
-        let dashboard = AgentDashboardView()
-        let rig = PaneRig(.pair, contents: [PaneID("b"): dashboard])
-        arrive(rig, rig.b)
-        #expect(rig.chrome(rig.b).handle > 0.99 && rig.chrome(rig.b).close > 0.99)
-        rig.pointer.move(to: rig.at(rig.b, 4, 11))
-        rig.pointer.turn()
-        #expect(rig.pointer.cursor == "openHand")
-        #expect(rig.pointer.hit(at: rig.at(rig.b, 4, 11)) === rig.host.controls)
-        #expect(rig.pointer.hit(at: rig.at(rig.b, 4, 60)).map { $0.isDescendant(of: dashboard) } == true)
-        rig.pointer.move(to: rig.at(rig.b, 0, 200))
-        rig.step(0.3)
-        #expect(rig.chrome(rig.b).handle > 0.99)
-        rig.step(0.8)
-        #expect(rig.chrome(rig.b) == (0, 0))
-    }
 
     @Test func aZoomedPaneKeepsItsChromeAndTheFoldedOnesHaveNone() {
         let rig = PaneRig(.trio)

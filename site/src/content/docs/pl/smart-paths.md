@@ -54,6 +54,7 @@ Jeśli masz zaznaczony tekst, na początku jest **Kopiuj**. Wybieraj strzałkami
 
 - <kbd>↑</kbd> i <kbd>↓</kbd> przesuwają po liście.
 - <kbd>Space</kbd> pokazuje lub ukrywa podgląd wybranego pliku obok listy.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> pokazuje wybrany plik w Finderze.
 - <kbd>Return</kbd> wykonuje główną czynność: pliki z kodem i tekstem otwierają się w edytorze, obrazki i PDF-y w Podglądzie, łącza w przeglądarce, a foldery i inne pliki są pokazywane w Finderze.
 - <kbd>Esc</kbd> albo ponowne <kbd>⌘</kbd><kbd>Y</kbd> zamyka listę. Wpisanie litery też ją zamyka, a litera trafia do programu.
 

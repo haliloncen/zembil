@@ -89,12 +89,14 @@ W karcie podglądu, gdy już ją klikniesz:
 
 | Klawisze | Co robią |
 |---|---|
-| <kbd>Space</kbd> lub <kbd>Esc</kbd> | Zamyka kartę |
+| <kbd>Space</kbd> lub <kbd>Esc</kbd> | Zamyka kartę (przy wideo lub dźwięku <kbd>Space</kbd> odtwarza i wstrzymuje) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | Przy wideo lub dźwięku: odtwarza i wstrzymuje, przewija o 5 sekund, wycisza |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Przewijanie |
 | <kbd>⌘</kbd><kbd>F</kbd> | Szukanie |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Zawijaj długie wiersze lub nie |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiowanie, zaznaczenie wszystkiego |
 | <kbd>⌘</kbd><kbd>O</kbd> | Otwiera plik w edytorze |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Pokazuje plik w Finderze |
 | <kbd>⌘</kbd><kbd>W</kbd> | Zamyka kartę (przed czymkolwiek innym) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Zachowuje podczas edycji |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Cofa i ponawia podczas edycji |

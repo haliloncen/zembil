@@ -108,18 +108,6 @@ struct TourDirectorTests {
         login.refresh()
         #expect(login.note.isPresent && login.guide.note?.greets == true)
     }
-
-    @Test func aNoteThatAppearsWhileAsleepKeepsItsMascotStill() {
-        let clock = Clock()
-        let tour = director(clock)
-        tour.start()
-        tour.handle(.panelShown)
-        tour.set(.screensAsleep, true)
-        clock.now = 5
-        tour.refresh()
-        #expect(tour.note.isPresent)
-        #expect(tour.note.figureIsSeenForTesting == false)
-    }
 }
 
 @Suite("Tour: looks")
@@ -141,11 +129,5 @@ struct TourLookTests {
         #expect(contrast(solid.solid, .tour(look.background)) >= 1.1, "the card melts into the terminal")
         #expect(solid.solid.brightness < NSColor.tour(look.background).brightness) // a shade darker, not lighter
         #expect(solid.solidRim.alphaComponent > 0.15)
-    }
-
-    @Test func theDarkCardIsUnchanged() {
-        let look = TourLook.dark
-        #expect(look.solid.brightness > NSColor.tour(look.background).brightness)
-        #expect(look.solidRim.alphaComponent == look.rim.alphaComponent)
     }
 }

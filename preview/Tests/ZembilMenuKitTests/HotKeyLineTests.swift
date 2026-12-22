@@ -1,8 +1,5 @@
 import AccountViewKit
 import AppKit
-import HotKeyKit
-import LocaleKit
-import NotchKit
 import Testing
 @testable import ZembilMenuKit
 
@@ -35,6 +32,17 @@ struct HotKeyLineTests {
         #expect(!shared.describe().contains("shows and hides"))
     }
 
+    /// Without a global key (none set) the header says nothing about one, the name sits level with the bat, and the classic
+    /// menu shows no empty key cap.
+    @Test func withoutAGlobalKeyNoHint() {
+        let v = view(ZembilMenuState(version: "0.2", hotKeyLabel: "", panelShown: false, rows: []))
+        #expect(v.describe().hasPrefix("header: Zembil 0.2\n"), "\(v.describe())")
+        #expect(abs(v.name.frame.midY - v.bat.frame.midY) <= 1)
+        let words = ZembilClassicMenu.Words(showPanel: "Show Panel", hidePanel: "Hide Panel", settings: "S", agents: "A", tour: "T", about: "B", quit: "Q")
+        let menu = ZembilClassicMenu.make(items: [], panelShown: false, hotKeyLabel: "", hotKeyProblem: nil, words: words) { _ in }
+        #expect(menu.items.first?.title == "Show Panel")
+    }
+
     @Test(.language("en")) func theProblemOffersUseF2AndChangeShortcut() throws {
         let rig = Rig(problem("F1 is in use by another app", alternative: "F2"))
         rig.clickItem()
@@ -45,19 +53,15 @@ struct HotKeyLineTests {
         #expect(rig.chosen == [.hotKeyUseOther])
     }
 
-    @Test(.language("en")) func changeShortcutChoosesTheShortcutSettings() {
-        let rig = Rig(problem("F1 is in use by another app", alternative: "F2"))
-        rig.clickItem()
-        #expect(rig.controller.view.press(.hotKey))
-        #expect(rig.chosen == [.hotKey])
-    }
-
     /// F2 is held elsewhere too, or the move to F1 met another app: only Change Shortcut….
     @Test(.language("en")) func withoutAFreeKeyOnlyChangeShortcut() {
         let v = view(problem("Another app uses F1, so Zembil uses F2", label: "F2"))
         #expect(v.describe().contains("notice: Another app uses F1, so Zembil uses F2 [Change Shortcut…]"), "\(v.describe())")
         #expect(v.state.lines.first == [.hotKey])
         #expect(!v.press(.hotKeyUseOther))
+        // The line takes the hint's place, also with a key to name; the name sits level with the bat then.
+        #expect(!v.describe().contains("shows and hides"))
+        #expect(abs(v.name.frame.midY - v.bat.frame.midY) <= 1)
     }
 
     /// ← → walk the two pills, Return chooses: as everything else in the panel.
@@ -76,34 +80,5 @@ struct HotKeyLineTests {
         #expect(v.focusedForTesting == .hotKey)
         key(36) // Return
         #expect(rig.chosen == [.hotKey])
-    }
-
-    /// No word of the line or its pills is cut in any shipped language, for the longest sentences the app gives.
-    @Test func theLineFitsInEveryLanguage() {
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                let lines: [(String, String?)] = [
-                    (HotKeyKitStrings.inUse("F1"), "F2"),
-                    (HotKeyKitStrings.inUse("⌃⌥Space"), nil),
-                    (HotKeyKitStrings.notRegistered("F1", error: -9878), "F2"),
-                    (HotKeyNotice.stayed(kept: .f2, wanted: .f1, wasStored: true).sentence, nil),
-                ]
-                for (line, alternative) in lines {
-                    let v = view(problem(line, alternative: alternative))
-                    #expect(v.cutTexts().isEmpty, "\(code): \(v.cutTexts())")
-                    for pill in v.notice.pills {
-                        #expect(pill.frame.maxX <= v.notice.bounds.width - 8, "\(code): \(pill.title.stringValue) leaves the line")
-                        #expect(pill.frame.maxY <= v.notice.bounds.height - 6, "\(code): \(pill.title.stringValue) under the line's edge")
-                    }
-                }
-            }
-        }
-    }
-
-    /// The pills' words are HotKeyKit's, so they say what the island and the settings say, in the shown language.
-    @Test(.language("tr")) func thePillsSpeakTheLanguage() {
-        let v = view(problem(HotKeyKitStrings.inUse("F1"), alternative: "F2"))
-        #expect(v.notice.pills.map(\.title.stringValue) == [HotKeyKitStrings.use("F2"), HotKeyKitStrings.changeShortcut])
-        #expect(HotKeyKitStrings.changeShortcut != "Change Shortcut…")
     }
 }

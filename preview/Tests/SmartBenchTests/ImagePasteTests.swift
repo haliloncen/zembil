@@ -10,13 +10,14 @@ import Foundation
 import GhosttyTerminalFixed
 import SmartBench
 import Testing
+import TestWaits
 
 @Suite("⌘V of a picture", .serialized)
 @MainActor
 struct ImagePasteTests {
     // MARK: - Pasteboards
 
-    enum Content: String, CaseIterable, Sendable {
+    enum Content {
         /// A screenshot copied to the clipboard: PNG only.
         case png
         /// An older app's picture: TIFF only.
@@ -126,42 +127,39 @@ struct ImagePasteTests {
                              isARepeat: false, keyCode: code)!
         }
 
-        /// ⌘V as AppKit delivers it: a key equivalent first.
-        func commandV() -> [UInt8] {
+        /// ⌘V as AppKit delivers it: a key equivalent first. `count`: how many bytes are expected.
+        func commandV(_ count: Int) -> [UInt8] {
             let handled = host.view.performKeyEquivalent(with: key("v", ignoring: "v", .command, code: 9))
             #expect(handled)
             host.view.keyUp(with: key("v", ignoring: "v", .command, code: 9, up: true))
-            return written()
+            return written(count)
         }
 
         /// Edit ▸ Paste, or Paste from a menu: the responder chain's `paste(_:)`.
-        func pasteAction() -> [UInt8] {
+        func pasteAction(_ count: Int) -> [UInt8] {
             host.view.paste(nil)
-            return written()
+            return written(count)
         }
 
         /// The user's own Ctrl+V on this terminal in its modes: what ⌘V must write in Claude Code's place.
-        func controlV() -> [UInt8] {
+        func controlV(_ count: Int) -> [UInt8] {
             host.view.keyDown(with: key("\u{16}", ignoring: "v", .control, code: 9))
             host.view.keyUp(with: key("\u{16}", ignoring: "v", .control, code: 9, up: true))
-            return written()
+            return written(count)
         }
 
-        func written() -> [UInt8] {
-            // The press waits a main turn after the paste; the engine writes on its own queue.
+        /// What the program got: waits for `count` bytes, then a moment for what must not follow them. The press waits a
+        /// main turn after the paste; the engine writes on its own queue.
+        func written(_ count: Int) -> [UInt8] {
+            var bytes: [UInt8] = []
+            runLoopUntil {
+                bytes += host.toProgram.take()
+                return bytes.count >= count
+            }
             host.pump(0.08)
             _ = host.session.waitForPendingOutput()
             host.pump(0.04)
-            return host.toProgram.take()
-        }
-
-        /// Like `written()`, giving the main actor up between pumps so that main-queue turns (libghostty's tick) run.
-        func writtenAfterTicks() async -> [UInt8] {
-            for _ in 0 ..< 8 {
-                try? await Task.sleep(for: .milliseconds(25))
-                host.pump(0.01)
-            }
-            return written()
+            return bytes + host.toProgram.take()
         }
 
         func close() {
@@ -178,137 +176,60 @@ struct ImagePasteTests {
         bytes.map { (0x20 ..< 0x7f).contains($0) ? String(UnicodeScalar($0)) : String(format: "\\x%02x", $0) }.joined()
     }
 
-    // MARK: - A picture and Claude Code in front
+    // MARK: - A picture alone
 
-    @Test("A picture alone: ⌘V writes exactly the bytes of the user's Ctrl+V", arguments: [Content.png, .tiff], Modes.allCases)
-    func pictureWritesControlV(_ content: Content, _ modes: Modes) throws {
-        let expected = try {
-            let rig = try Rig(modes, answer: nil)
-            defer { rig.close() }
-            return rig.controlV()
-        }()
-        #expect(!expected.isEmpty)
-
+    @Test("Claude Code in front: ⌘V of a picture, and Edit ▸ Paste, write exactly the bytes of the user's Ctrl+V", arguments: Modes.allCases)
+    func pictureWritesControlV(_ modes: Modes) throws {
+        // The kitty protocol's Ctrl+V, else the control byte. Nothing of ⌘V itself: no paste brackets, no ⌘V as a key.
+        let expected: [UInt8] = modes == .claudeCode ? Array("\u{1b}[118;5u".utf8) : [0x16]
         let rig = try Rig(modes, answer: Self.controlV)
         defer { rig.close() }
-        rig.board.put(content)
-        let bytes = rig.commandV()
-        #expect(bytes == expected, "⌘V wrote \(Self.readable(bytes)), Ctrl+V writes \(Self.readable(expected))")
-        #expect(rig.asked == 1)
-        // Nothing of ⌘V itself reaches the program: no paste brackets, no ⌘V as a key.
-        #expect(!Self.readable(bytes).contains("[200~"))
-        #expect(!Self.readable(bytes).contains("[118;9u"))
+        #expect(rig.controlV(expected.count) == expected)
+        for content in [Content.png, .tiff] {
+            rig.board.put(content)
+            let bytes = rig.commandV(expected.count)
+            #expect(bytes == expected, "\(content): ⌘V wrote \(Self.readable(bytes))")
+        }
+        #expect(rig.pasteAction(expected.count) == expected)
+        #expect(rig.asked == 3)
     }
 
-    @Test("Claude Code's own modes: Ctrl+V goes as the kitty protocol says, ESC [118;5u")
-    func claudeModesEncodeControlV() throws {
-        let rig = try Rig(.claudeCode, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(.png)
-        #expect(rig.commandV() == Array("\u{1b}[118;5u".utf8))
-    }
-
-    @Test("Without the kitty protocol Ctrl+V is the control byte 0x16", arguments: [Modes.plain, .bracketed])
-    func legacyModesEncodeControlV(_ modes: Modes) throws {
-        let rig = try Rig(modes, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(.png)
-        #expect(rig.commandV() == [0x16])
-    }
-
-    @Test("Paste from the responder chain (Edit ▸ Paste) takes the same way", arguments: Modes.allCases)
-    func pasteActionWritesControlV(_ modes: Modes) throws {
-        let rig = try Rig(modes, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(.png)
-        let viaAction = rig.pasteAction()
-        rig.board.put(.png)
-        #expect(viaAction == rig.commandV())
-        #expect(rig.asked == 2)
-    }
-
-    // MARK: - A picture and another program in front: Ghostty's way, as before
-
-    @Test("A picture and a shell in front: nothing is pasted, as before", arguments: [Content.png, .tiff], [Modes.plain, .bracketed])
-    func pictureWithoutAnswerWritesNothing(_ content: Content, _ modes: Modes) throws {
+    @Test("Another program in front, or no host answer: as upstream, nothing is pasted; under the kitty protocol ⌘V goes on as a key",
+          arguments: Modes.allCases)
+    func pictureElsewhereIsUpstreams(_ modes: Modes) throws {
+        let expected: [UInt8] = modes == .claudeCode ? Self.commandVAsKey : []
         let rig = try Rig(modes, answer: nil)
         defer { rig.close() }
-        rig.board.put(content)
-        #expect(rig.commandV() == [])
-        #expect(rig.asked == 1)
-    }
-
-    @Test("A picture and a kitty-protocol program that is not Claude Code: ⌘V still goes on as the key ⌘V, as before")
-    func pictureWithoutAnswerUnderKittyGoesOnAsKey() throws {
-        let rig = try Rig(.claudeCode, answer: nil)
-        defer { rig.close() }
         rig.board.put(.png)
-        #expect(rig.commandV() == Self.commandVAsKey)
-    }
-
-    @Test("No host answer installed at all: the view behaves as upstream's", arguments: Modes.allCases)
-    func noHookIsUpstream(_ modes: Modes) throws {
-        let rig = try Rig(modes, answer: nil)
-        defer { rig.close() }
+        #expect(rig.commandV(expected.count) == expected)
+        #expect(rig.asked == 1)
         rig.host.view.keyForPasteWithoutText = nil
-        rig.board.put(.png)
-        #expect(rig.commandV() == (modes == .claudeCode ? Self.commandVAsKey : []))
+        #expect(rig.commandV(expected.count) == expected)
     }
 
     // MARK: - Text, files: exactly as before, and the host is never asked
 
-    @Test("Text, lines, files and a picture with text paste as before; the host is not asked",
-          arguments: [Content.text, .lines, .finderFiles, .imageAndText, .imageAndWebURL], Modes.allCases)
-    func textPastesAsBefore(_ content: Content, _ modes: Modes) throws {
-        let before = try {
-            let rig = try Rig(modes, answer: nil)
-            defer { rig.close() }
-            rig.host.view.keyForPasteWithoutText = nil
+    /// Text as it is, files as their shell-escaped paths, a picture with an address as the address (Ghostty's way), framed
+    /// when the program asked for bracketed paste; never Ctrl+V.
+    @Test("Text, lines, files and a picture with text paste as without our hook; the host is not asked", arguments: Modes.allCases)
+    func textPastesAsBefore(_ modes: Modes) throws {
+        let rig = try Rig(modes, answer: Self.controlV)
+        defer { rig.close() }
+        let hook = rig.host.view.keyForPasteWithoutText
+        for (content, text) in [(Content.text, "merhaba dünya"), (.lines, "echo bir\necho iki\n"), (.finderFiles, Self.filesTyped),
+                                (.imageAndText, "caption"), (.imageAndWebURL, Self.webURL)] {
+            let typed = Array((modes == .plain ? text : "\u{1b}[200~" + text + "\u{1b}[201~").utf8)
             rig.board.put(content)
-            return rig.commandV()
-        }()
-        let rig = try Rig(modes, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(content)
-        let bytes = rig.commandV()
-        #expect(bytes == before)
-        #expect(rig.asked == 0)
-        #expect(!bytes.isEmpty)
-        #expect(!bytes.contains(0x16))
-    }
-
-    @Test("Files copied in Finder paste their shell-escaped paths, framed when the program asked for bracketed paste",
-          arguments: Modes.allCases)
-    func finderFilesPastePaths(_ modes: Modes) throws {
-        let rig = try Rig(modes, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(.finderFiles)
-        let typed = modes == .plain ? Self.filesTyped : "\u{1b}[200~" + Self.filesTyped + "\u{1b}[201~"
-        #expect(rig.commandV() == Array(typed.utf8))
-    }
-
-    @Test("A picture with its web address and no text: the address is pasted (Ghostty's way), bracketed when asked; no Ctrl+V",
-          arguments: Modes.allCases)
-    func pictureWithWebURLPastesTheAddress(_ modes: Modes) throws {
-        let rig = try Rig(modes, answer: Self.controlV)
-        defer { rig.close() }
-        rig.board.put(.imageAndWebURL)
-        #expect(rig.board.pasteboard.string(forType: .string) == nil, "no plain text on this pasteboard")
-        #expect(!TerminalPasteboardContent.holdsImageWithoutText(rig.board.pasteboard))
-        let typed = modes == .plain ? Self.webURL : "\u{1b}[200~" + Self.webURL + "\u{1b}[201~"
-        #expect(rig.commandV() == Array(typed.utf8))
-        #expect(rig.asked == 0)
-    }
-
-    @Test("Text pastes exactly: plain, or framed for bracketed paste")
-    func textBytes() throws {
-        for modes in Modes.allCases {
-            let rig = try Rig(modes, answer: Self.controlV)
-            defer { rig.close() }
-            rig.board.put(.text)
-            let typed = modes == .plain ? "merhaba dünya" : "\u{1b}[200~merhaba dünya\u{1b}[201~"
-            #expect(rig.commandV() == Array(typed.utf8))
+            rig.host.view.keyForPasteWithoutText = nil
+            let before = rig.commandV(typed.count)
+            rig.host.view.keyForPasteWithoutText = hook
+            let bytes = rig.commandV(typed.count)
+            #expect(bytes == before && bytes.count == typed.count, "\(content): \(Self.readable(bytes))")
+            // Several lines: Ghostty decides how a line's end is typed.
+            if content != .lines { #expect(bytes == typed, "\(content): \(Self.readable(bytes))") }
+            #expect(!bytes.contains(0x16))
         }
+        #expect(rig.asked == 0)
     }
 
     // MARK: - A program reading the clipboard never presses a key
@@ -328,14 +249,23 @@ struct ImagePasteTests {
         rig.board.put(.png)
         rig.host.feed(Data("\u{1b}]52;c;?\u{07}".utf8))
         // libghostty serves a program's read from its own tick, a main-queue turn: let the main actor go so it runs.
-        let bytes = await rig.writtenAfterTicks()
+        for _ in 0 ..< 8 {
+            try await Task.sleep(for: .milliseconds(25))
+            rig.host.pump(0.01)
+        }
+        let bytes = rig.written(0)
         #expect(rig.asked == 0)
         #expect(!bytes.contains(0x16))
         #expect(!Self.readable(bytes).contains("[118;5u"))
         // And with text on the pasteboard the same read is answered, so the read did reach the pasteboard callback.
         rig.board.put(.text)
         rig.host.feed(Data("\u{1b}]52;c;?\u{07}".utf8))
-        let answer = Self.readable(await rig.writtenAfterTicks())
+        var answer = ""
+        await until {
+            rig.host.pump(0.01)
+            answer += Self.readable(rig.host.toProgram.take())
+            return answer.contains("]52;c;")
+        }
         #expect(answer.contains("]52;c;"))
         #expect(rig.asked == 0)
     }

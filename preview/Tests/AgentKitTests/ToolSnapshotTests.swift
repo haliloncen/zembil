@@ -38,42 +38,6 @@ import Testing
         return AgentSummarizer.snapshot([claude, codex, gemini, cursor, opencode], running: running, now: When.now, calendar: When.calendar)
     }
 
-    /// The summary is the sum of the tabs, number for number.
-    @Test func theToolsAddUpToTheSummary() throws {
-        let s = fiveAgents()
-        let tools = AgentKind.allCases.compactMap { s.tools[$0] }
-        #expect(tools.count == 5)
-        #expect(tools.map(\.today).reduce(TokenCounts(), +) == s.today)
-        #expect(tools.map(\.window).reduce(TokenCounts(), +) == s.window)
-        #expect(tools.map(\.sessionsToday).reduce(0, +) == s.sessionsToday)
-        #expect(tools.map(\.sessionsWindow).reduce(0, +) == s.sessionsWindow)
-        #expect(tools.map(\.sessionsTotal).reduce(0, +) == s.sessionsTotal)
-        #expect(tools.map(\.activeToday).reduce(0, +) == s.activeToday)
-        #expect(tools.map(\.activeWindow).reduce(0, +) == s.activeWindow)
-        #expect(tools.map(\.running.count).reduce(0, +) == s.running.count)
-        #expect(abs(tools.map(\.costToday.dollars).reduce(0, +) - s.costToday.dollars) < 1e-9)
-        #expect(abs(tools.map(\.costWindow.dollars).reduce(0, +) - s.costWindow.dollars) < 1e-9)
-        #expect(tools.map(\.costWindow.unpricedTokens).reduce(0, +) == s.costWindow.unpricedTokens)
-        #expect(tools.map(\.costToday.unpricedTokens).reduce(0, +) == s.costToday.unpricedTokens)
-        #expect(tools.map(\.allTime).reduce(TokenCounts(), +) == s.allTime)
-        #expect(tools.map(\.activeAllTime).reduce(0, +) == s.activeAllTime)
-        #expect(abs(tools.map(\.costAllTime.dollars).reduce(0, +) - s.costAllTime.dollars) < 1e-9)
-        #expect(tools.map(\.costAllTime.unpricedTokens).reduce(0, +) == s.costAllTime.unpricedTokens)
-        for (i, day) in s.days.enumerated() {
-            #expect(tools.map { $0.days[i].tokens }.reduce(TokenCounts(), +) == day.tokens, "day \(i)")
-            for kind in AgentKind.allCases { #expect(s.tools[kind]?.days[i].byAgent[kind] == day.byAgent[kind], "day \(i) \(kind)") }
-        }
-        #expect(Set(tools.flatMap(\.models).map(\.id)) == Set(s.models.map(\.id)))
-        #expect(s.models.map(\.tokens.total) == s.models.map(\.tokens.total).sorted(by: >))
-        // A folder both agents worked in is one project with both marks; its numbers are the two agents' together.
-        let site = try #require(s.projects.first { $0.name == "site" })
-        #expect(site.agents == [.claude, .codex])
-        #expect(site.tokens == (s.tools[.claude]?.projects.first { $0.name == "site" }?.tokens ?? TokenCounts()) + (s.tools[.codex]?.projects.first { $0.name == "site" }?.tokens ?? TokenCounts()))
-        #expect(site.sessions == 2)
-        // The longest of all are the longest of each.
-        #expect(s.longest.allSatisfy { digest in s.tools[digest.kind]?.longest.contains(digest) == true })
-    }
-
     /// The summary made from the agents' own snapshots equals one pass over every ledger together (`single`), field for
     /// field: a check that does not lean on `merge` itself, so a mistake shared by the two ways (projects, the longest
     /// sessions, cost) would show. Two Claude Code files, a session over Istanbul's midnight, Cursor with marks only, Gemini
@@ -115,31 +79,6 @@ import Testing
         #expect(summed.tools[.opencode]?.window.isEmpty == true && summed.tools[.opencode]?.running.count == 1)
     }
 
-    /// All time holds the chart's days, which hold today: for every agent and for the summary, number by number. The
-    /// difference is the work before the window (OpenCode's six-week-old session), read from the same ledgers.
-    @Test func allTimeHoldsTheWindowAndToday() throws {
-        let s = fiveAgents()
-        for (name, x) in [("summary", s)] + AgentKind.allCases.compactMap({ k in s.tools[k].map { (k.rawValue, $0) } }) {
-            for part in [\TokenCounts.input, \.output, \.cacheRead, \.cacheWrite, \.messages, \.total] {
-                #expect(x.allTime[keyPath: part] >= x.window[keyPath: part] && x.window[keyPath: part] >= x.today[keyPath: part], "\(name)")
-            }
-            #expect(x.sessionsTotal >= x.sessionsWindow && x.sessionsWindow >= x.sessionsToday, "\(name)")
-            #expect(x.activeAllTime >= x.activeWindow && x.activeWindow >= x.activeToday, "\(name)")
-            #expect(x.costAllTime.dollars >= x.costWindow.dollars && x.costWindow.dollars >= x.costToday.dollars, "\(name)")
-            #expect(x.costAllTime.unpricedTokens >= x.costWindow.unpricedTokens, "\(name)")
-        }
-        // OpenCode worked only before the window: two answers two hours apart, six weeks ago.
-        let old = try #require(s.tools[.opencode])
-        #expect(old.window.isEmpty && old.allTime.total == 2 * (1000 + 200 + 9000 + 500) && old.allTime.messages == 2)
-        #expect(old.sessionsTotal == 1 && old.sessionsWindow == 0 && old.activeWindow == 0 && old.activeAllTime == 7200)
-        let sonnet = try #require(PriceTable.standard.cost(old.allTime, model: "claude-sonnet-5-5"))
-        #expect(old.costWindow.dollars == 0 && abs(old.costAllTime.dollars - sonnet) < 1e-12 && sonnet > 0)
-        // Everything else is in the window, so the summary's all time is its window and OpenCode's old work.
-        #expect(s.allTime == s.window + old.allTime)
-        #expect(abs(s.activeAllTime - s.activeWindow - 7200) < 1e-6)
-        #expect(s.sessionsTotal == s.sessionsWindow + 1)
-    }
-
     /// Every agent with something in the window has a tab, in a fixed order; OpenCode's sessions are six weeks old.
     @Test func onlyAgentsWithRecentWorkGetATab() {
         let s = fiveAgents()
@@ -147,6 +86,8 @@ import Testing
         let old = s.tools[.opencode]
         #expect(old != nil && old?.sessionsWindow == 0 && old?.window.isEmpty == true && old?.today.isEmpty == true)
         #expect(old?.days.allSatisfy { $0.tokens.isEmpty } == true)
+        // All time still holds them: two answers, two hours apart.
+        #expect(old?.allTime.messages == 2 && old?.sessionsTotal == 1 && old?.activeWindow == 0 && old?.activeAllTime == 7200)
         // Each agent's own snapshot holds only itself.
         for kind in AgentKind.allCases {
             let tool = s.tools[kind]

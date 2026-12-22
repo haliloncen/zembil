@@ -4,7 +4,7 @@ import Foundation
 import Testing
 @testable import AccountViewKit
 
-/// Light theme from the first frame, the empty-state drawing, notes and buttons that fit, live accessibility settings.
+/// Light theme from the first frame, notes and buttons that fit, live accessibility settings.
 @Suite("Accounts view: layout and look", .serialized)
 @MainActor
 struct LayoutTests {
@@ -26,31 +26,6 @@ struct LayoutTests {
         #expect(dark.whiteComponentOrBrightness > 0.7)
     }
 
-    /// The drawing is two people (a head over solid shoulders), not two faces; the arrow's head lies along the curve.
-    @Test func theEmptyMarkDrawsPeopleAndATrueArrow() throws {
-        let mark = EmptyMark(style: AccountStyle(theme: .light, increasedContrast: false, reducedTransparency: false, reducedMotion: true))
-        mark.frame = NSRect(x: 0, y: 0, width: 64, height: 48)
-        let g = EmptyMark.geometry(in: mark.bounds)
-        // The arrow lands just above the second disc, pointing down into it.
-        #expect(g.end.y < g.right.minY && g.direction.dy > 0.5)
-        let (a, b) = EmptyMark.head(g)
-        func angle(_ p: CGPoint) -> CGFloat {
-            let v = CGVector(dx: g.end.x - p.x, dy: g.end.y - p.y), len = hypot(v.dx, v.dy)
-            return acos((v.dx * g.direction.dx + v.dy * g.direction.dy) / len)
-        }
-        #expect(abs(angle(a) - angle(b)) < 0.01, "wings symmetric around the tangent")
-        #expect(angle(a) > 0.3 && angle(a) < 0.8)
-        // Pixels: the middle of the shoulders is filled (a frown left it empty), the gap between head and shoulders is not.
-        let rep = try #require(mark.bitmapImageRepForCachingDisplay(in: mark.bounds))
-        mark.cacheDisplay(in: mark.bounds, to: rep)
-        let scale = CGFloat(rep.pixelsWide) / mark.bounds.width
-        func alpha(_ x: CGFloat, _ y: CGFloat) -> CGFloat { rep.colorAt(x: Int(x * scale), y: Int(y * scale))?.alphaComponent ?? 0 }
-        let disc = g.left
-        #expect(alpha(disc.midX, disc.minY + 23) > 0.6)
-        #expect(alpha(disc.midX, disc.minY + 10) > 0.6)
-        #expect(alpha(disc.midX, disc.minY + 16) < alpha(disc.midX, disc.minY + 23) - 0.3)
-    }
-
     /// At every width a card can have, in the narrowest case of each state, nothing in the footer overlaps, nothing
     /// leaves the card, and a note is never cut: it moves to lines of its own and the card grows.
     @Test func notesAndButtonsFitAtEveryWidth() throws {
@@ -61,8 +36,9 @@ struct LayoutTests {
         var signedOut = b
         signedOut.needsSignIn = true
         for width: CGFloat in [300, 320, 335, 380, 520] {
-            for (account, remove) in [(b, false), (signedOut, false), (b, true)] {
-                let model = AccountCardModel.make(account, activeID: work, activity: .idle, canSwitch: true, settings: service.settings, now: t0)
+            // Signed out while it is the active one too: its card has the "active" mark beside the note and the button.
+            for (account, remove, active) in [(b, false, work), (signedOut, false, work), (signedOut, false, personal), (b, true, work)] {
+                let model = AccountCardModel.make(account, activeID: active, activity: .idle, canSwitch: true, settings: service.settings, now: t0)
                 let card = AccountCardView(model: model, theme: .dark)
                 if remove { card.askRemoveForTesting() }
                 card.frame = NSRect(x: 0, y: 0, width: width, height: card.preferredHeight(width: width))
@@ -180,14 +156,6 @@ struct LayoutTests {
         #expect(section.preferredHeight(width: 680) < 240)
         let (add, signIn) = section.bottomButtonFramesForTesting
         #expect(abs((add.minX + signIn.maxX) / 2 - 340) < 2, "centred under the text")
-    }
-
-    @Test func newWordsSpeakTurkish() throws {
-        let tr = try #require(Bundle.module.path(forResource: "tr", ofType: "lproj").flatMap(Bundle.init(path:)))
-        #expect(tr.localizedString(forKey: "In auto-switch", value: nil, table: nil) == "Otomatik geçişe dahil")
-        #expect(tr.localizedString(forKey: "Keep", value: nil, table: nil) == "Vazgeç")
-        #expect(tr.localizedString(forKey: "Signed out", value: nil, table: nil) == "Oturum kapandı")
-        #expect(String(localized: "Switches at \("90%") of the 5-hour or \("95%") of the weekly limit", bundle: tr) == "Geçiş sınırı: 5 saatte 90%, haftada 95%")
     }
 }
 

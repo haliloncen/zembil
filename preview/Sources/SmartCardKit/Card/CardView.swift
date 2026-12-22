@@ -67,7 +67,9 @@ final class CardCapsule: NSView {
         super.layout()
         surface.frame = bounds
         let lh = label.attributedStringValue.size().height
-        let lw = ceil(label.attributedStringValue.size().width) + 6
+        // In a card narrower than the note the words give way, never the buttons.
+        let words = buttons.isEmpty ? 28 : 14 + 8 + buttons.reduce(0) { $0 + $1.intrinsicContentSize.width + 6 }
+        let lw = min(ceil(label.attributedStringValue.size().width) + 6, max(0, bounds.width - words))
         label.frame = CGRect(x: buttons.isEmpty ? (bounds.width - lw) / 2 : 14, y: (bounds.height - lh) / 2, width: lw, height: lh)
         var x = label.frame.maxX + 8
         for b in buttons {
@@ -196,14 +198,30 @@ final class CardHeader: NSView {
     }
 
     /// The narrowest this header lays out without the name going under its buttons (`layout`): the icon, the name's least
-    /// 40 points, room for the unsaved dot, the buttons and their gaps. The line badge, the folder and the keys pill give way.
+    /// 40 points, room for the unsaved dot, the buttons as symbols and their gaps. The line badge, the folder and the keys
+    /// pill give way.
     var leastWidth: CGFloat {
-        let buttons = actions.reduce(CGFloat(0)) { $0 + $1.intrinsicContentSize.width + 6 }
+        let buttons = actions.reduce(CGFloat(0)) { $0 + (($1 as? any Shortening)?.shortWidth ?? $1.intrinsicContentSize.width) + 6 }
         return 15 + 18 + 10 + 40 + 15 + 4 + buttons + 10
+    }
+
+    /// The name is worth more than the words on the buttons: with less than this for it (or for all of it, when it is
+    /// shorter), buttons shorten to their symbols, the last one first. The card never grows for them.
+    static let nameRoom: CGFloat = 96
+
+    /// True: at least one button is a symbol now.
+    private func shorten() -> Bool {
+        let words = actions.compactMap { $0 as? any Shortening }
+        words.forEach { $0.isShort = false }
+        let wanted = min(Self.nameRoom, ceil(name.intrinsicContentSize.width) + 6) + (isDirty ? 15 : 0)
+        func room() -> CGFloat { bounds.width - 10 - actions.reduce(CGFloat(4)) { $0 + $1.intrinsicContentSize.width + 6 } - 43 }
+        for b in words.reversed() where room() < wanted { b.isShort = true }
+        return words.contains(where: \.isShort)
     }
 
     override func layout() {
         super.layout()
+        let short = shorten()
         let h = bounds.height
         var right = bounds.width - 10
         for a in actions.reversed() {
@@ -219,9 +237,10 @@ final class CardHeader: NSView {
         let nameWant = ceil(nameSize.width) + 6
         let dotW: CGFloat = isDirty ? 15 : 0
         let badgeW: CGFloat = badge.isHidden ? 0 : badge.intrinsicContentSize.width + 8
-        // What gives way first when the header is narrow: the keys pill, then the folder, then the line, then the name.
+        // What gives way first when the header is narrow: the keys pill, then the folder, then the buttons' words
+        // (`shorten`), then the line, then the name.
         let pillW: CGFloat = status == nil ? 0 : pill.intrinsicContentSize.width + 10
-        let showPill = status != nil && right - x - nameWant - 8 - dotW - badgeW - pillW >= 72
+        let showPill = status != nil && !short && right - x - nameWant - 8 - dotW - badgeW - pillW >= 72
         pill.isHidden = !showPill
         if showPill {
             let w = pill.intrinsicContentSize.width
@@ -313,6 +332,7 @@ final class SmartCardView: NSView {
         // The grips draw nothing and the ring takes no pointer: the grips go just under the ring, which stays last, above
         // the glass, the body and the note.
         addSubview(grips)
+        grips.onMove = { [weak self] in self?.body?.pointerMoved() }
         // Last, so it stays above the glass, the body and the note.
         addSubview(ring)
         setAccessibilityElement(true)

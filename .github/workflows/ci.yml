@@ -19,13 +19,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  swift:
-    name: Swift package
+  # The package on two machines at once (docs/ci.md, "How long it takes"): one runs the tests, one builds the app. `swift`
+  # below is the check the branch rules ask for.
+  swift-parts:
+    name: Swift (${{ matrix.part }})
+    strategy:
+      # The other part's answer is worth having when one fails.
+      fail-fast: false
+      matrix:
+        part: [tests, app]
     # GitHub's hosted Xcode 27 image, fixed here on purpose (docs/ci.md, "Runner"): this job runs pull-request code, so
     # it must never land on a self-hosted machine. A larger hosted image (xcode-27-xlarge) is a reviewed change of this
     # line. XCODE_DEVELOPER_DIR picks the Xcode on the image.
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
@@ -55,6 +62,7 @@ jobs:
       # into a folder the test process registers for itself (ZEMBIL_TEST_FONTS, process scope): a font copied into
       # ~/Library/Fonts reached no test process on the first hosted run (docs/ci.md, Fira Code).
       - name: Fira Code 6.2 (the font the engine's symbol tests draw)
+        if: matrix.part == 'tests'
         env:
           FIRA_CODE_VERSION: '6.2'
           FIRA_CODE_SHA256: 0949915ba8eb24d89fd93d10a7ff623f42830d7c5ffc3ecbf960e4ecad3e3e79
@@ -79,6 +87,7 @@ jobs:
           key: spm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('preview/Package.resolved') }}
 
       - name: Build (debug, with the tests)
+        if: matrix.part == 'tests'
         # --force-resolved-versions: exactly Package.resolved; a manifest that no longer matches it fails here.
         run: swift build --build-tests --force-resolved-versions
 
@@ -86,6 +95,7 @@ jobs:
       # run failed on exactly these facts (legacy scrollers, Reduce Motion and Reduce Transparency on, a small main
       # display without a notch, no user fonts in test processes). Never fails the job.
       - name: Runner facts (displays, scrollers, accessibility, fonts)
+        if: matrix.part == 'tests'
         continue-on-error: true
         run: |
           cat > "$RUNNER_TEMP/facts.swift" <<'SWIFT'
@@ -105,38 +115,33 @@ jobs:
           swift "$RUNNER_TEMP/facts.swift"
 
       - name: Tests
-        # Everything but a short skip list, so that a test target added later runs here without anyone listing it.
-        # Skipped, because they need the owner's Mac, not just macOS:
-        # - The four baseline suites of SmartBenchTests (TodayTests, FolderBenchTests, HoverBenchTests, SmartViewTests):
-        #   the real terminal engine against live htop (Homebrew), vim and less, compared byte for byte with baselines
-        #   recorded on the owner's Mac; a different htop, terminal size or GPU changes the bytes, not the code. Run them
-        #   locally: swift test --filter SmartBenchTests. The target's other suites (ImagePasteTests, HoverHintTests,
-        #   PaneChromeClaimTests, PopupBenchTests) replay recorded bytes with no outside program and run here.
-        # - AccountKitTests.RealKeychainTests: writes test items into the real login keychain; on a runner that keychain
-        #   may be locked or ask for a password. The same code paths run against MemoryKeychain in the other suites.
+        if: matrix.part == 'tests'
+        # The same command as on a Mac: every test target as a process of its own, several at a time. It finds the targets
+        # itself, so one added later runs here without anyone listing it, and a target that runs no test fails.
+        # Not run here, because they need the owner's Mac and not just macOS (scripts/test.sh, docs/ci.md):
+        # - what measures speed: here it would measure this machine;
+        # - three suites of SmartBenchTests: live vim, less and htop compared byte for byte with a recording from that Mac;
+        # - AccountKitTests.RealKeychainTests: writes test items into the login keychain, which may be locked here.
         # The rest is logic, AppKit off screen or the real engine off screen: the windows stay at x -30000 or are never
         # ordered in, events go to the test's own windows (never CGEvent posting), sounds go to a fake player, pasteboards
-        # are private named ones. The engine draws with Metal; the hosted arm64 image is a VM on Apple's Virtualization
-        # framework, whose paravirtual GPU offers Metal (not MPS). The hosted image logs its user in to a GUI session
-        # (runner-images configure-autologin.sh). Both are proven only by the first hosted run (docs/ci.md).
-        # Picture suites (ZEMBIL_*_PICTURES, UPDATE_PICTURES, GLYPH_PICTURES, …) skip themselves unless their variable is
-        # set. A test that fails only here is reported and fixed, or added to this list in a reviewed pull request with
-        # its reason; never loosened (docs/ci.md).
+        # are private named ones. No test waits a time for what it expects: it waits until it is there (Tests/TestWaits).
         env:
           ZEMBIL_TEST_FONTS: ${{ runner.temp }}/test-fonts
-          SWIFT_TEST_SKIP: '^(SmartBenchTests\.(TodayTests|FolderBenchTests|HoverBenchTests|SmartViewTests)/|AccountKitTests\.RealKeychainTests/)'
-        run: swift test --skip-build --skip "$SWIFT_TEST_SKIP"
+        run: scripts/test.sh --no-build
 
       - name: Script tests (l10n export, merge, pseudo)
+        if: matrix.part == 'app'
         run: python3 -m unittest discover -s scripts/tests -v
 
       - name: Bundle (release build, signed ad hoc, no updater)
+        if: matrix.part == 'app'
         run: |
           OUT="$RUNNER_TEMP/bundle" CHANNEL=none SIGN_IDENTITY=- scripts/bundle.sh
           codesign --verify --strict --deep "$RUNNER_TEMP/bundle/Zembil.app"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$RUNNER_TEMP/bundle/Zembil.app/Contents/Info.plist"
 
       - name: Release scripts (dry runs, no secrets)
+        if: matrix.part == 'app'
         run: |
           ditto -c -k --keepParent "$RUNNER_TEMP/bundle/Zembil.app" "$RUNNER_TEMP/Zembil.zip"
           scripts/ci/notarize.sh "$RUNNER_TEMP/Zembil.zip" --staple "$RUNNER_TEMP/bundle/Zembil.app" --dry-run
@@ -144,6 +149,22 @@ jobs:
           scripts/ci/keychain.sh cleanup --dry-run
           scripts/ci/release-notes.sh 0.0 --placeholder --dry-run
           scripts/ci/fetch-appcast.sh --repo "$GITHUB_REPOSITORY" --out "$RUNNER_TEMP/appcast.xml" --dry-run
+
+  swift:
+    name: Swift package
+    needs: swift-parts
+    # Always: a check that is skipped counts as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Both parts passed
+        env:
+          RESULT: ${{ needs.swift-parts.result }}
+        run: |
+          echo "Swift parts: $RESULT"
+          [ "$RESULT" = success ]
 
   l10n:
     name: Language scan

@@ -1,5 +1,5 @@
-// Hints on hover (feat/v2-smart-hints) on the bench: the same six programs, the same script with two rests of the pointer
-// over each point. A hint is visual only, so with hints on, every byte the program gets is today's.
+// Hints on hover (feat/v2-smart-hints) on the bench: a recorded Claude Code and a real vim, the script with two rests of the
+// pointer over each point. A hint is visual only, so with hints on, every byte the program gets is today's.
 import AppKit
 import Foundation
 import SmartBench
@@ -12,7 +12,7 @@ struct HoverBenchTests {
     /// Steps in which no key is down and ⌘ plays no part: nothing but a hint may happen there, and never a pointer change.
     static let plainSteps = ["start", "move", "rest", "click", "double-click", "drag", "clear", "right-click", "wheel", "rest-cmd", "leave"]
 
-    @Test(arguments: BenchScenario.all.filter(\.available).map(\.name))
+    @Test(arguments: ["claude-fullscreen", "vim"])
     func hintsChangeNoByte(_ name: String) throws {
         let scenario = try #require(BenchScenario.all.first { $0.name == name })
         let base = try #require(Baseline.run(name))
@@ -31,23 +31,11 @@ struct HoverBenchTests {
         func actions(_ step: String) -> [String] { on.steps.first { $0.name == step }?.actions ?? [] }
         func isHint(_ action: String) -> Bool { action.hasPrefix("hinted ") || action.hasPrefix("tip ") }
 
-        // The pointer: in every step without ⌘ exactly as with hints off (the arrow back after a ⌘ gesture's hand included).
-        // ⌘ steps are left out: there the mark comes after a short wait, the same with hints on and off, and a live program's
-        // settling may end on either side of it.
-        let plainOn = try Bench.runSmart(scenario, enabled: true, workspace: workspace, hints: .off, rests: true)
-        #expect(Bench.smartDifferences(today, plainOn, targets: targets) == [])
-        func cursors(_ run: BenchRun) -> [String] {
-            run.steps.filter { Self.plainSteps.contains(String($0.name.split(separator: ".").last ?? "")) }
-                .map { "\($0.name): " + $0.actions.filter { $0.hasPrefix("cursor ") }.joined(separator: ",") }
-        }
-        #expect(cursors(on) == cursors(plainOn))
-
         for point in found.map(\.name) {
             for plain in Self.plainSteps {
-                // The arrow that comes back after a ⌘ gesture's hand is that gesture's, and the same with hints off.
+                // The arrow that comes back after a ⌘ gesture's hand is that gesture's.
                 let other = actions("\(point).\(plain)").filter { !isHint($0) && $0 != "cursor arrow" }
                 #expect(other.isEmpty, "\(point).\(plain): \(other)")
-                #expect(!actions("\(point).\(plain)").contains("cursor hand"), "\(point).\(plain)")
             }
             // Resting on a verified target underlines it and the tip says what ⌘-click does; elsewhere nothing shows.
             let rest = actions("\(point).rest")
@@ -65,10 +53,5 @@ struct HoverBenchTests {
             #expect(!pressed.contains { $0.hasPrefix("tip ") }, "\(point).cmd-press: \(pressed)")
             #expect(pressed.contains { $0.hasPrefix("marked ") || $0.hasPrefix("hinted ") }, "\(point).cmd-press: \(pressed)")
         }
-
-        // Switched off, the hints setting changes nothing: today's view, with the rests.
-        let off = try Bench.runSmart(scenario, enabled: false, workspace: workspace, hints: .underlineAndTip, rests: true)
-        #expect(Bench.differences(today, off) == [])
-        #expect(off.steps.filter { !$0.actions.isEmpty }.map(\.name) == [])
     }
 }

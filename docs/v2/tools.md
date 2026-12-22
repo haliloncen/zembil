@@ -135,7 +135,8 @@ pictures put a plate of the glass's tint in its place.
 - Not seen on a real screen (the Mac was locked); the pictures are off-screen renders with glass stand-ins.
 - No real agent was run. Titles, signs and notifications come from public descriptions; a live run used a fake `claude` shell
   function that prints a spinner title, "✳ Fix login" and a permission notification: the island said "Claude Code is working",
-  "Claude Code is done", "Claude Code is waiting for you" with the question. Gemini, Codex, OpenCode, Cursor, Aider, Amp and Crush title
+  "Claude Code is done", "Claude Code is waiting for you" with the question. In a later run (the bundled app, 2026-12-22) the title
+  "✳ Fix the login form" made the tab "Fix the login form" with Claude Code's mark. Gemini, Codex, OpenCode, Cursor, Aider, Amp and Crush title
   formats may differ from what we expect; unknown titles leave the tool idle with its mark (it is still known by its command line).
 - `pytest`, `git`, `top` (by command line and by process) were seen live; the others only in tests.
 - The tool mark replaces the prompt only when the tab's status is idle; a busy agent with OSC 7501 shows the busy ring as before.

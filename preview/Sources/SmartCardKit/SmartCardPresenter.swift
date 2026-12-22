@@ -18,7 +18,9 @@ public enum UnsavedReason: Sendable, Equatable { case closePane, closeTab, hideP
 /// The card and the ⌘Y list. Views inside the panel (never windows), on top of the terminal, which they never resize.
 ///
 /// Keys: without a click into the card (or a keyboard opening) every key stays with the program. With the keys, Space
-/// and Esc close the card, Return and letters close it and go to the program, ⌘W closes the card first, ↑ ↓ scroll.
+/// and Esc close the card, Return and letters close it and go to the program, ⌘W closes the card first, ↑ ↓ scroll. On a
+/// film or a sound Space plays and pauses (`MediaBody`). After a click into a web page every key but Esc and the card's ⌘
+/// keys is the page's (`CardBody.takesTyping`). ⌥⌘R shows the file in Finder.
 /// A plain click outside closes it and is swallowed whole; a ⌘-click is left to SmartKit (`switchTo`).
 @MainActor
 public final class SmartCardPresenter: NSObject, SmartPresenter {
@@ -51,7 +53,10 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     /// (`CardHeader.leastWidth`).
     public static let smallest = CGSize(width: 360, height: 200)
     /// Pictures made without a screen: drawn stand-ins for the glass and for Quick Look.
-    public var stillGlass = false { didSet { card?.still = stillGlass; list?.still = stillGlass; (card?.body as? QuickLookBody)?.showStill(stillGlass) } }
+    public var stillGlass = false { didSet { card?.still = stillGlass; list?.still = stillGlass; card?.body?.showStill(stillGlass) } }
+    /// For tests: another player and another clock for films and sounds.
+    var mediaPlayer: @MainActor (MediaFile) -> any MediaPlaying = { SystemMediaPlayer($0) }
+    var mediaClock = MediaClock.system
 
     public private(set) weak var host: NSView?
     private(set) var card: SmartCardView?
@@ -74,6 +79,12 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     /// after the card and the list are gone. The program never saw the press begin and gets none of its tail.
     private var escapeHeld = false
     private var showSource = false
+    /// "Load" was pressed on this card's page: it may use the network, until the card shows something else.
+    private var pageIsOnline = false
+    /// The part of the page a link named (`#…`).
+    private var pageAnchor: String?
+    /// Edit was asked for before the text was read: the line, once it is.
+    private var editWhenReady: Int??
     private var focusObservation: NSKeyValueObservation?
     private var opened = CACurrentMediaTime()
     /// What the unsaved note is asking for. `confirm` is the app's question (`confirmUnsaved`): every caller gets an answer.
@@ -147,7 +158,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         host = view
         mention = rect
         self.target = target
-        showSource = false
+        startOver(for: target)
         placed = nil
         let card = SmartCardView(style: style)
         card.still = stillGlass
@@ -176,7 +187,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         switchTo(target: target, rect: rect)
     }
 
-    private func switchTo(target new: SmartTarget, rect: CGRect?) {
+    private func switchTo(target new: SmartTarget, rect: CGRect?, anchor: String? = nil) {
         guard let card else { return }
         if isShowingUnsaved {
             askUnsaved(for: .switchTo(new))
@@ -185,7 +196,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         let old = card.frame
         target = new
         mention = rect ?? mention
-        showSource = false
+        startOver(for: new)
+        pageAnchor = anchor
         build(card, for: new)
         card.frame = frame(for: card)
         card.layoutSubtreeIfNeeded()
@@ -193,6 +205,13 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         CardMotion.crossFade(card.bodyHost)
         refreshKeys()
         log?("card: switched to \(new.url.lastPathComponent)")
+    }
+
+    /// Another file: rendered, not as source, except a page that was named with a line; and the network closed again.
+    private func startOver(for target: SmartTarget) {
+        showSource = target.line != nil && FileFacts.look(target.url).kind == .page
+        pageIsOnline = false
+        pageAnchor = nil
     }
 
     public func showList(targets: [SmartTarget]) {
@@ -261,6 +280,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         opened = CACurrentMediaTime()
         card.hideNote()
         contentWidth = nil
+        editWhenReady = nil
+        let hadKeys = cardHasKeys
         switch facts.kind {
         case .web:
             body = WebBody(url: target.url, style: s)
@@ -288,17 +309,25 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
                 table.show(target.url)
                 body = table
             }
-        case .image, .pdf, .media, .other, .package:
+        case .page:
+            if showSource { body = codeBody(target, big: facts.size > TextFile.editLimit) } else { body = page(target) }
+        case .media:
+            body = media(target)
+        case .pdf:
+            body = pdf(target)
+        case .image, .other, .package:
             body = quickLook(target)
         }
         card.set(body: body)
+        // They were in the body that went (a click in a page, the text while editing): they stay the card's.
+        if hadKeys, !cardHasKeys { window?.makeFirstResponder(card) }
         if body is CodeBody {
             let font = s.codeFont
             contentWidth = CodeWidth.measure(target.url, size: facts.size, font: font).map { CodeWidth.cardWidth(text: $0.width, lastLine: $0.lastLine, font: font) }
         }
         card.setAccessibilityLabel(Strings.preview(of: target.isWeb ? target.url.absoluteString : target.url.lastPathComponent))
         fillHeader(card)
-        if !(body is CodeBody) { onReady?("\(facts.kind)", (CACurrentMediaTime() - opened) * 1000) }
+        if !body.opensLater { onReady?("\(facts.kind)", (CACurrentMediaTime() - opened) * 1000) }
     }
 
     private func codeBody(_ target: SmartTarget, big: Bool) -> CodeBody {
@@ -316,6 +345,128 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         if stillGlass { body.showStill(true) }
         return body
     }
+
+    private func media(_ target: SmartTarget) -> MediaBody {
+        let body = MediaBody(url: target.url, style: style, clock: mediaClock, makePlayer: mediaPlayer)
+        if stillGlass { body.showStill(true) }
+        // The file is read off the main thread; the card opens with the usual shape and takes the film's own then.
+        body.onLoaded = { [weak self, weak body] in
+            guard let self, let body, let card = self.card, card.body === body else { return }
+            self.settleFrame(card)
+            self.bodyReady()
+        }
+        body.onUnplayable = { [weak self, weak body] in
+            guard let self, let body, let card = self.card, card.body === body else { return }
+            self.quickLookInstead(card, for: target) { await MediaFile.load(target.url) != nil }
+        }
+        return body
+    }
+
+    private func pdf(_ target: SmartTarget) -> PDFBody {
+        let body = PDFBody(url: target.url, style: style)
+        if stillGlass { body.showStill(true) }
+        body.onReady = { [weak self, weak body] in if let body, self?.card?.body === body { self?.bodyReady() } }
+        body.onBrowser = { [weak self] in self?.browse($0) }
+        body.onUnreadable = { [weak self, weak body] in
+            guard let self, let body, let card = self.card, card.body === body else { return }
+            self.quickLookInstead(card, for: target) { await PDFBody.read(target.url) != nil }
+        }
+        body.onUnlocked = { [weak self, weak body] in
+            // The field went with the keys: they fell to the window, or are still in what is left of it.
+            guard let self, let body, let card = self.card, card.body === body, self.window?.firstResponder === self.window || body.takesTyping else { return }
+            self.window?.makeFirstResponder(card)
+            self.refreshKeys()
+        }
+        return body
+    }
+
+    private func page(_ target: SmartTarget) -> PageBody {
+        let body = PageBody(url: target.url, anchor: pageAnchor, networkIsOpen: pageIsOnline, style: style)
+        if stillGlass { body.showStill(true) }
+        let mine = { [weak self] (body: PageBody?) -> SmartCardView? in
+            guard let body, let card = self?.card, card.body === body else { return nil }
+            return card
+        }
+        body.onReady = { [weak self, weak body] in if mine(body) != nil { self?.bodyReady() } }
+        body.onInternet = { [weak self, weak body] refers in
+            guard let self, let body, let card = mine(body) else { return }
+            self.offerInternet(refers, body, card)
+        }
+        body.onFile = { [weak self, weak body] url, anchor in
+            guard let self, let target = self.target, mine(body) != nil else { return }
+            self.switchTo(target: SmartTarget(url: url, screenRect: .zero, sourcePaneID: target.sourcePaneID), rect: nil, anchor: anchor)
+        }
+        body.onBrowser = { [weak self] in self?.browse($0) }
+        body.onGone = { [weak body] in mine(body)?.note(Strings.gone) }
+        body.onFailure = { [weak self, weak body] in if mine(body) != nil { self?.setSource(true) } }
+        body.onStuck = { [weak self, weak body] in
+            guard let self, let card = mine(body), let target = self.target else { return }
+            self.build(card, for: target)
+        }
+        return body
+    }
+
+    /// The note of a page that wants the network, over a strip the page leaves free for it.
+    private func offerInternet(_ refers: Bool, _ body: PageBody, _ card: SmartCardView) {
+        guard refers else {
+            if body.footRoom > 0 { card.hideNote() }
+            body.footRoom = 0
+            return
+        }
+        let load = PillButton("load", title: Strings.load, primary: true)
+        load.style = style
+        load.action = { [weak self, weak body, weak card] in
+            self?.pageIsOnline = true
+            card?.hideNote()
+            body?.footRoom = 0
+            body?.openNetwork()
+        }
+        body.footRoom = 50
+        card.note(Strings.internet, buttons: [load])
+    }
+
+    /// A web link that was clicked inside the card.
+    private func browse(_ url: URL) {
+        act(.openInBrowser, SmartTarget(url: url, screenRect: .zero, sourcePaneID: target?.sourcePaneID ?? ""))
+    }
+
+    /// What AVFoundation cannot play or PDFKit cannot read is Quick Look's, as every kind it knows. A file still being
+    /// written is tried again at each change (`isWhole`).
+    private func quickLookInstead(_ card: SmartCardView, for target: SmartTarget, until isWhole: @escaping @Sendable () async -> Bool) {
+        let body = quickLook(target)
+        var trying: Task<Void, Never>?
+        body.onRefresh = { [weak self, weak body] in
+            trying?.cancel()
+            trying = Task {
+                guard await isWhole(), !Task.isCancelled, let self, let body, let card = self.card, card.body === body else { return }
+                self.build(card, for: target)
+            }
+        }
+        card.set(body: body)
+        CardMotion.crossFade(card.bodyHost)
+        fillHeader(card)
+        settleFrame(card)
+        log?("card: this \(target.url.pathExtension) is Quick Look's")
+        bodyReady()
+    }
+
+    private func bodyReady() {
+        onReady?(facts.map { "\($0.kind)" } ?? "media", (CACurrentMediaTime() - opened) * 1000)
+    }
+
+    /// The body knows its shape now: the card glides to it, unless the pointer holds it.
+    private func settleFrame(_ card: SmartCardView) {
+        guard dragStart == nil else { return }
+        let old = card.frame, new = frame(for: card)
+        guard new != old else { return }
+        card.frame = new
+        card.layoutSubtreeIfNeeded()
+        CardMotion.glide(card, from: old)
+    }
+
+    /// Before the app takes the card out of sight without closing it (the panel hides, another tab comes): a film or a
+    /// sound stops where it is and waits, paused.
+    public func stopPlaying() { card?.body?.stopPlaying() }
 
     private func fillHeader(_ card: SmartCardView) {
         guard let target, let facts else { return }
@@ -337,12 +488,13 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         } else if editing {
             h.status = nil
         } else {
-            h.status = cardHasKeys ? Strings.spaceEscCloses : Strings.keysInTerminal
+            h.status = keysLine
         }
         h.pill.setAccessibilityLabel(h.status)
         let s = style
-        func pill(_ name: String, _ title: String, key: String? = nil, primary: Bool = false, _ act: @escaping () -> Void) -> PillButton {
+        func pill(_ name: String, _ title: String, _ symbol: String, key: String? = nil, primary: Bool = false, _ act: @escaping () -> Void) -> PillButton {
             let b = PillButton(name, title: title, key: key, primary: primary)
+            b.symbol = symbol
             b.style = s
             b.action = act
             return b
@@ -350,33 +502,41 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         let close = IconButton("close", symbol: "xmark", label: Strings.close)
         close.style = s
         close.action = { [weak self] in self?.attemptClose() }
-        let editor = pill("editor", Strings.vsCode, key: "⌘O") { [weak self] in self?.perform(.openInEditor) }
+        func editor(primary: Bool = false) -> PillButton {
+            pill("editor", Strings.vsCode, "chevron.left.forwardslash.chevron.right", key: "⌘O", primary: primary) { [weak self] in self?.perform(.openInEditor) }
+        }
         var actions: [NSView] = []
         if editing {
-            let save = pill("save", Strings.save, key: "⌘S", primary: true) { [weak self] in self?.codeBody?.save() }
+            let save = pill("save", Strings.save, "square.and.arrow.down", key: "⌘S", primary: true) { [weak self] in self?.codeBody?.save() }
             save.isEnabled = isShowingUnsaved
-            actions = [save, editor]
+            actions = [save, editor()]
         } else {
             switch facts.kind {
             case .code:
-                actions = [pill("edit", Strings.edit, primary: true) { [weak self] in self?.edit(atLine: nil) }, editor]
-            case .markdown, .table:
-                let seg = SegmentPill("mode", titles: [Strings.view, Strings.source])
+                actions = [pill("edit", Strings.edit, "pencil", primary: true) { [weak self] in self?.edit(atLine: nil) }, editor()]
+            case .markdown, .table, .page:
+                let seg = SegmentPill("mode", titles: [Strings.view, Strings.source], symbols: ["eye", "curlybraces"])
                 seg.selected = showSource ? 1 : 0
                 seg.style = s
                 seg.onChange = { [weak self] i in self?.setSource(i == 1) }
                 actions = [seg]
-                if facts.size <= TextFile.editLimit { actions.append(pill("edit", Strings.edit, primary: true) { [weak self] in self?.edit(atLine: nil) }) }
-                actions.append(editor)
+                if facts.kind == .page, !showSource {
+                    actions.append(pill("browser", Strings.openInBrowser, "safari", primary: true) { [weak self] in self?.perform(.openInBrowser) })
+                    break
+                }
+                if facts.size <= TextFile.editLimit { actions.append(pill("edit", Strings.edit, "pencil", primary: true) { [weak self] in self?.edit(atLine: nil) }) }
+                actions.append(editor())
             case .bigText:
-                actions = [pill("editor", Strings.vsCode, key: "⌘O", primary: true) { [weak self] in self?.perform(.openInEditor) }]
+                actions = [editor(primary: true)]
             case .image, .pdf:
-                actions = [pill("preview", Strings.openInPreview, primary: true) { [weak self] in self?.perform(.openInPreview) }]
-            case .folder, .package, .media, .other:
-                actions = [pill("finder", Strings.showInFinder, primary: true) { [weak self] in self?.perform(.revealInFinder) }]
+                actions = [pill("preview", Strings.openInPreview, "photo", primary: true) { [weak self] in self?.perform(.openInPreview) }]
+            case .folder, .package, .media, .other, .unreadable:
+                let finder = pill("finder", Strings.showInFinder, "folder", primary: true) { [weak self] in self?.perform(.revealInFinder) }
+                finder.tipKey = Self.finderKey
+                actions = [finder]
             case .web:
-                actions = [pill("browser", Strings.openInBrowser, primary: true) { [weak self] in self?.perform(.openInBrowser) }]
-            case .missing, .unreadable:
+                actions = [pill("browser", Strings.openInBrowser, "safari", primary: true) { [weak self] in self?.perform(.openInBrowser) }]
+            case .missing:
                 actions = []
             }
         }
@@ -388,12 +548,29 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             paintWrap(wrap)
             actions.append(wrap)
         }
+        // Every file on this Mac can be shown in Finder: the kinds whose bright pill does something else get a round button.
+        if showsInFinder, !actions.contains(where: { ($0 as? PillButton)?.name == "finder" }) {
+            let finder = IconButton("finder", symbol: "folder", label: Strings.showInFinder)
+            finder.set(label: Strings.showInFinder, key: Self.finderKey)
+            finder.style = s
+            finder.action = { [weak self] in self?.perform(.revealInFinder) }
+            actions.append(finder)
+        }
         h.set(actions: actions + [close])
         card.needsLayout = true
         // A card made narrow by its edges grows back to what its header needs now (Save, the Source segment), so the name
         // never goes under the buttons.
         if case .resized? = placed, dragStart == nil, self.card === card, card.frame.width < min(room.width, leastSize(card).width) {
             card.frame = frame(for: card)
+        }
+    }
+
+    /// The key of "Reveal in Finder" in VS Code: Option-Command-R.
+    static let finderKey = "⌥⌘R"
+    private var showsInFinder: Bool {
+        switch facts?.kind {
+        case .web, .missing, nil: false
+        default: true
         }
     }
 
@@ -470,6 +647,10 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             case .web: min(full, 250)
             case .missing, .unreadable: min(full, 220)
             case .image: imageHeight(width: w).map { min(full, $0) } ?? full
+            case .media:
+                (card.body as? MediaBody).map {
+                    min(full, max(200, SmartCardView.headerHeight + $0.wantedHeight(width: w - 2 * SmartCardView.inset) + SmartCardView.inset))
+                } ?? full
             case .table where card.body is TableBody:
                 min(full, max(200, SmartCardView.headerHeight + ((card.body as? TableBody)?.preferredHeight ?? 300) + SmartCardView.inset))
             default: full
@@ -612,9 +793,13 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
 
     // MARK: editing and the other kinds
 
-    private func edit(atLine line: Int?) {
+    /// From the rendered view the source comes first; its text is read off the main thread, and editing starts with it.
+    func edit(atLine line: Int?) {
         guard let card, let facts else { return }
-        if facts.kind.hasSource, !showSource { setSource(true) }
+        if facts.kind.hasSource, !showSource {
+            setSource(true)
+            editWhenReady = .some(line)
+        }
         guard let body = codeBody, body.canEdit else { return }
         if card.window?.firstResponder.map({ inside($0, card) }) != true { rememberFocus() }
         body.beginEditing(atLine: line ?? target?.line)
@@ -646,6 +831,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         case let .ready(ms):
             onReady?(facts.map { "\($0.kind)" } ?? "code", (CACurrentMediaTime() - opened) * 1000)
             lastLoadMs = codeBody?.loadMs ?? 0
+            if let line = editWhenReady { editWhenReady = nil; edit(atLine: line) }
             log?("card: ready in \(String(format: "%.1f", ms)) ms; read and colour off the main thread, \(String(format: "%.1f", lastLoadMs)) ms on it")
         case .dirty, .editing:
             fillHeader(card)
@@ -748,7 +934,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         case .web: .openInBrowser
         case .image, .pdf: .openInPreview
         case .folder, .package, .media, .other, .missing, .unreadable: .revealInFinder
-        case .code, .bigText, .markdown, .table: .openInEditor
+        case .code, .bigText, .markdown, .table, .page: .openInEditor
         }
     }
 
@@ -835,6 +1021,9 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         returnFocus = nil
     }
 
+    /// Who has the keys, for the header's pill.
+    private var keysLine: String { cardHasKeys ? card?.body?.keysHint ?? Strings.spaceEscCloses : Strings.keysInTerminal }
+
     private func refreshKeys() {
         let c = cardHasKeys, l = listHasKeys
         if card?.hasKeys != c || list?.hasKeys != l {
@@ -842,7 +1031,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             list?.hasKeys = l
         }
         if let card, !isEditing, list == nil {
-            let status = c ? Strings.spaceEscCloses : Strings.keysInTerminal
+            let status = keysLine
             if card.header.status != status { card.header.status = status }
         }
     }
@@ -988,11 +1177,17 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
 
     /// ⌥Z: Z by its letter, or by its key (`kVK_ANSI_Z`) where the layout has no ASCII letter there (Russian and Ukrainian
     /// я, Greek ζ), so the shortcut the tooltip names works in every language the app speaks.
-    static func isOptionZ(_ e: NSEvent) -> Bool {
-        guard e.modifierFlags.intersection([.command, .shift, .option, .control]) == .option else { return false }
+    static func isOptionZ(_ e: NSEvent) -> Bool { isKey(e, "z", code: 6, .option) }
+
+    /// ⌥⌘R (`kVK_ANSI_R`), in the same way.
+    static func isFinderKey(_ e: NSEvent) -> Bool { isKey(e, "r", code: 15, [.option, .command]) }
+
+    /// A shortcut by its letter, or by its key where the layout has no ASCII letter there.
+    static func isKey(_ e: NSEvent, _ letter: String, code: UInt16, _ flags: NSEvent.ModifierFlags) -> Bool {
+        guard e.modifierFlags.intersection([.command, .shift, .option, .control]) == flags else { return false }
         let base = e.charactersIgnoringModifiers?.lowercased() ?? ""
-        if base == "z" { return true }
-        return e.keyCode == 6 && !base.isEmpty && !base.unicodeScalars.allSatisfy(\.isASCII)
+        if base == letter { return true }
+        return e.keyCode == code && !base.isEmpty && !base.unicodeScalars.allSatisfy(\.isASCII)
     }
 
     /// ⌥Z types a letter a language writes with on this layout (Polish Pro ż, French Â, a Cyrillic letter), not the Ω of
@@ -1016,6 +1211,11 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
                 return true
             }
         }
+        // ⌥⌘R, as in VS Code: Finder shows the file, also while editing. Held, it does so once.
+        if showsInFinder, Self.isFinderKey(e) {
+            if !e.isARepeat { perform(.revealInFinder) }
+            return true
+        }
         if let body = codeBody, body.isEditing {
             let fr = window.firstResponder
             let inFind = fr !== body.code && inside(fr, card)
@@ -1037,7 +1237,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
                 if card.noteText != nil, !card.noteButtons.isEmpty { cancelIntent(); return true }
                 if inFind { return false }
                 if body.endEditing() {
-                    fillHeader(card)
+                    // A page: what the edits made of it.
+                    if facts?.kind == .page { setSource(false) } else { fillHeader(card) }
                     takeKeys(card)
                 } else {
                     askUnsaved(for: .leaveEditing)
@@ -1045,6 +1246,20 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
                 return true
             }
             return false
+        }
+        // Something in the body takes typing (a page that was clicked, a password field): Esc and the card's ⌘ keys stay here.
+        if card.body?.takesTyping == true {
+            if let (flags, c) = command(e) {
+                switch (flags, c) {
+                case (.command, "w"): attemptClose()
+                case (.command, "o"): perform(.openInEditor)
+                default: return StandardEditKeys.handle(e, in: window)
+                }
+                return true
+            }
+            guard k == .escape, plain else { return false }
+            attemptClose()
+            return true
         }
         // The find field (⌘F while reading) types its own letters and takes Return and Esc, as while editing; ⌘ keys stay
         // the card's. Before 2026-12-19 a letter there closed the card and went to the terminal.
@@ -1060,11 +1275,12 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             }
             return true
         }
-        // A note with buttons (unsaved): Return saves, Esc cancels.
-        if card.noteText != nil, !card.noteButtons.isEmpty {
+        // The question about unsaved edits: Return saves, Esc cancels. Other notes with a button leave the keys alone.
+        if intent != nil, card.noteText != nil, !card.noteButtons.isEmpty {
             if k == .escape { cancelIntent(); return true }
             if k == .enter { card.noteButtons.first?.fire(); return true }
         }
+        if card.body?.take(key: e) == true { return true }
         let quickLookFocused = card.body is QuickLookBody && window.firstResponder !== card
         switch k {
         case .space where plain, .escape where plain:
@@ -1093,6 +1309,11 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     private func listKey(_ e: NSEvent) -> Bool {
         guard let list else { return false }
         let plain = e.modifierFlags.intersection([.command, .shift, .option, .control]).isEmpty
+        // ⌥⌘R: Finder shows the selected row's file.
+        if Self.isFinderKey(e), let item = list.selectedItem, !item.target.isWeb, item.facts.kind != .missing {
+            if !e.isARepeat { act(.revealInFinder, item.target) }
+            return true
+        }
         if let (flags, c) = command(e) {
             switch (flags, c) {
             case (.command, "w"): closeList()
@@ -1139,7 +1360,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             if isShowingUnsaved { askUnsaved(for: .follow); return }
             target = item.target
             let old = card.frame
-            showSource = false
+            startOver(for: item.target)
             build(card, for: item.target)
             card.frame = frame(for: card)
             CardMotion.glide(card, from: old)
@@ -1158,7 +1379,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     // MARK: for the demo and tests
 
     /// Presses a button of the card's header or note by its name (edit, save, editor, preview, finder, browser, close,
-    /// reload, discard, cancel) or a segment ("view", "source").
+    /// reload, load, discard, cancel), a segment ("view", "source") or one under a film ("play", "mute").
     public func press(_ name: String) -> Bool {
         guard let card else { return false }
         if name == "view" || name == "source", let seg = card.header.actions.compactMap({ $0 as? SegmentPill }).first {
@@ -1167,7 +1388,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         }
         let buttons = card.noteButtons + card.header.actions.compactMap { $0 as? PillButton }
         if let b = buttons.first(where: { $0.name == name }), b.isEnabled { b.fire(); return true }
-        if let c = card.header.actions.compactMap({ $0 as? IconButton }).first(where: { $0.name == name }) { c.action?(); return true }
+        let bar = (card.body as? MediaBody)?.bar
+        if let c = (card.header.actions + [bar?.play, bar?.mute].compactMap(\.self)).compactMap({ $0 as? IconButton }).first(where: { $0.name == name }) { c.action?(); return true }
         return false
     }
 
@@ -1175,6 +1397,24 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     public var codeView: NSTextView? { codeBody?.code }
     public var cardView: NSView? { card }
     public var listView: NSView? { list }
+
+    /// What a film, a page or a PDF in the card is doing, for ctl and tests: figures only, no name.
+    public var bodyState: String? {
+        // l10n-scan: off
+        switch card?.body {
+        case let media as MediaBody:
+            guard let c = media.controls else { return "media loading" }
+            return "media playing=\(c.isPlaying) time=\(String(format: "%.2f", c.time)) of \(String(format: "%.2f", c.duration)) muted=\(c.isMuted) bar=\(c.barShown) size=\(media.file?.size.map { "\(Int($0.width))x\(Int($0.height))" } ?? "-")"
+        case let page as PageBody:
+            return "page shown=\(page.told) network=\(page.networkIsOpen ? "open" : "closed") typing=\(page.takesTyping)"
+        case let body as PDFBody:
+            let document = body.pdf.document
+            return "pdf pages=\(document?.pageCount ?? 0) page=\(body.pdf.currentPage.flatMap { document?.index(for: $0) }.map { $0 + 1 } ?? 0) locked=\(document?.isLocked ?? false)"
+        default:
+            return nil
+        }
+        // l10n-scan: on
+    }
 
     public var describe: String {
         var parts: [String] = []
@@ -1188,6 +1428,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             if let body = codeBody {
                 parts.append("code lines=\(body.code.lineCount) offset=\(body.code.lineOffset) caret=\(body.code.caretLine):\(body.code.caretColumn) visible=\(body.code.visibleLines.map { "\($0.lowerBound + 1 + body.code.lineOffset)-\($0.upperBound + body.code.lineOffset)" } ?? "-") stale=\(body.isStale) undo=\(body.code.undoManager.map { "\($0.groupingLevel)/\($0.canUndo)/\($0.canRedo)" } ?? "-")")
             }
+            if let state = bodyState { parts.append(state) }
             if let folder = card.body as? FolderBody { parts.append("folder entries=\(folder.entries.map(\.name)) total=\(folder.total)") }
         } else {
             parts.append("card=none")

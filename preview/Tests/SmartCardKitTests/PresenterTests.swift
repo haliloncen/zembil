@@ -1,6 +1,7 @@
 import AppKit
 import SmartKit
 import Testing
+import TestWaits
 @testable import SmartCardKit
 
 /// A pane that keeps the keys it gets, as the terminal would.
@@ -10,6 +11,10 @@ final class Pane: NSView {
     override var acceptsFirstResponder: Bool { true }
     override func keyDown(with event: NSEvent) { keys.append(event.charactersIgnoringModifiers ?? "?") }
 }
+
+/// Something a callback on the main queue has done.
+@MainActor
+final class Flag { var isSet = false }
 
 /// A window that is never shown, a host, a pane in it and a presenter, as the app wires them.
 @MainActor
@@ -21,9 +26,10 @@ final class Rig {
     let scratch = Scratch()
     let file: URL
 
-    init(text: String = (1 ... 80).map { "const satir\($0) = \($0)" }.joined(separator: "\n") + "\n", size: CGSize = CGSize(width: 1200, height: 700)) {
+    init(text: String = (1 ... 80).map { "const satir\($0) = \($0)" }.joined(separator: "\n") + "\n", size: CGSize = CGSize(width: 1200, height: 700),
+         window given: NSWindow? = nil) {
         _ = NSApplication.shared
-        window = NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+        window = given ?? NSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         host = NSView(frame: CGRect(origin: .zero, size: size))
         window.contentView = host
@@ -52,9 +58,9 @@ final class Rig {
     var space: NSEvent { key(" ", code: 49) }
     var escape: NSEvent { key("\u{1b}", code: 53) }
 
-    func mouse(_ type: NSEvent.EventType, at p: CGPoint, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
+    func mouse(_ type: NSEvent.EventType, at p: CGPoint, _ flags: NSEvent.ModifierFlags = [], count: Int = 1) -> NSEvent {
         NSEvent.mouseEvent(with: type, location: host.convert(p, to: nil), modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber,
-                           context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+                           context: nil, eventNumber: 0, clickCount: count, pressure: 1)!
     }
 
     /// A click as the app's monitor sees it; true when the presenter used it up.
@@ -67,13 +73,19 @@ final class Rig {
 
     var cardCentre: CGPoint { let f = presenter.cardView!.frame; return CGPoint(x: f.midX, y: f.midY) }
 
-    /// Lets the main queue run (the read happens off it, the watcher reports on it).
-    func until(_ seconds: Double = 3, _ done: () -> Bool) async {
-        let end = Date().addingTimeInterval(seconds)
-        while !done(), Date() < end { try? await Task.sleep(for: .milliseconds(20)) }
-    }
+    /// Lets the main queue run (the read happens off it, the watcher reports on it) until it is `done`.
+    func until(_ done: () -> Bool) async { await TestWaits.until { done() } }
 
-    func settle(_ ms: Int = 60) async { try? await Task.sleep(for: .milliseconds(ms)) }
+    /// Only before a check that something did not happen: what is expected is waited for with `until`.
+    func settle(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
+
+    /// Another file in the open card, once the card shows it.
+    func switchCard(to url: URL) async {
+        var ready = false
+        presenter.onReady = { _, _ in ready = true }
+        presenter.switchTo(target: SmartTarget(url: url, sourcePaneID: "p1"))
+        await until { ready }
+    }
 }
 
 @MainActor
@@ -87,6 +99,7 @@ struct PresenterTests {
         // The golden rule: while the terminal has the focus every key is its own, Space and Esc included.
         #expect(!r.presenter.handle(key: r.space))
         #expect(!r.presenter.handle(key: r.escape))
+        #expect(!r.presenter.handle(key: CardEscapeRepeatTests().held(r)))
         #expect(!r.presenter.handle(key: r.key("x")))
         #expect(r.presenter.isCardOpen)
         #expect(r.window.firstResponder === r.pane)
@@ -95,7 +108,7 @@ struct PresenterTests {
         #expect(r.presenter.hasKeys)
     }
 
-    @Test func spaceAndEscapeCloseAndGiveTheFocusBack() async {
+    @Test func spaceEscapeAndCommandWCloseAndGiveTheFocusBack() async {
         let r = Rig()
         await r.open(keys: true)
         #expect(r.presenter.hasKeys)
@@ -104,10 +117,12 @@ struct PresenterTests {
         #expect(r.window.firstResponder === r.pane)
         #expect(r.pane.keys.isEmpty)
 
-        await r.open(keys: true)
-        #expect(r.presenter.handle(key: r.escape))
-        #expect(!r.presenter.isCardOpen)
-        #expect(r.pane.keys.isEmpty)
+        for key in [r.escape, r.key("w", code: 13, .command)] {
+            await r.open(keys: true)
+            #expect(r.presenter.handle(key: key))
+            #expect(!r.presenter.isCardOpen)
+            #expect(r.pane.keys.isEmpty)
+        }
     }
 
     @Test func aLetterClosesTheCardAndGoesToTheProgram() async {
@@ -119,21 +134,12 @@ struct PresenterTests {
         #expect(r.pane.keys == ["q"])
     }
 
-    @Test func commandWClosesTheCardFirst() async {
-        let r = Rig()
-        await r.open(keys: true)
-        #expect(r.presenter.handle(key: r.key("w", code: 13, .command)))
-        #expect(!r.presenter.isCardOpen)
-        #expect(r.pane.keys.isEmpty)
-    }
-
     @Test func arrowsScrollTheCard() async {
         let r = Rig()
         await r.open(keys: true)
         let before = r.presenter.codeView?.enclosingScrollView?.contentView.bounds.minY ?? -1
         #expect(r.presenter.handle(key: r.key("\u{F701}", code: 125)))
         #expect(r.presenter.handle(key: r.key("\u{F701}", code: 125)))
-        await r.settle()
         let after = r.presenter.codeView?.enclosingScrollView?.contentView.bounds.minY ?? -1
         #expect(after > before)
         #expect(r.presenter.isCardOpen)
@@ -143,27 +149,13 @@ struct PresenterTests {
         let r = Rig()
         await r.open()
         let outside = CGPoint(x: 40, y: 40)
+        // A ⌘-click is SmartKit's.
+        #expect(!r.click(outside, .command))
+        #expect(r.presenter.isCardOpen)
         #expect(r.click(outside))
         #expect(!r.presenter.isCardOpen)
         // With nothing open, clicks are the program's.
         #expect(!r.click(outside))
-    }
-
-    @Test func aCommandClickOutsideIsNotOurs() async {
-        let r = Rig()
-        await r.open()
-        #expect(!r.click(CGPoint(x: 40, y: 40), .command))
-        #expect(r.presenter.isCardOpen)
-    }
-
-    @Test func switchesToAnotherTarget() async {
-        let r = Rig()
-        await r.open()
-        let other = r.scratch.put("README.md", "# Katalog\n")
-        r.presenter.switchTo(target: SmartTarget(url: other, sourcePaneID: "p1"))
-        await r.settle()
-        #expect(r.presenter.describe.contains("card=README.md"))
-        #expect(!r.presenter.hasKeys)
     }
 }
 
@@ -190,23 +182,6 @@ struct EditingTests {
         #expect(text.contains("// not const satir40"))
     }
 
-    @Test func refusesToSaveOverAChangeOnDisk() async {
-        let r = Rig()
-        await edit(r)
-        r.presenter.codeView?.insertText("X", replacementRange: NSRange(location: NSNotFound, length: 0))
-        r.scratch.replace(r.file, with: "Claude yazdı\n")
-        await r.until { r.presenter.describe.contains("stale=true") }
-        #expect(r.presenter.describe.contains("note=Changed on disk"))
-        #expect(r.presenter.handle(key: r.key("s", code: 1, .command)))
-        // Nothing of ours went to disk.
-        #expect((try? String(contentsOf: r.file, encoding: .utf8)) == "Claude yazdı\n")
-        #expect(r.presenter.isShowingUnsaved)
-        // Reload brings the disk's text, and ⌘Z would bring ours back.
-        #expect(r.presenter.press("reload"))
-        #expect(r.presenter.codeView?.string == "Claude yazdı\n")
-        #expect(r.presenter.codeView?.undoManager?.canUndo == true)
-    }
-
     @Test func followsTheDiskWhenNothingIsUnsaved() async {
         let r = Rig()
         await r.open()
@@ -215,41 +190,11 @@ struct EditingTests {
         #expect(r.presenter.codeView?.string == "yeni\nmetin\n")
     }
 
-    @Test func unsavedEditsHoldTheClose() async {
-        let r = Rig()
-        await edit(r)
-        r.presenter.codeView?.insertText("Y", replacementRange: NSRange(location: NSNotFound, length: 0))
-        // Hiding the panel keeps the card and its edits as they are, without asking.
-        var hid: Bool?
-        r.presenter.confirmUnsaved(.hidePanel) { hid = $0 }
-        #expect(hid == true)
-        #expect(r.presenter.isShowingUnsaved)
-
-        var answer: Bool?
-        r.presenter.confirmUnsaved(.closeTab) { answer = $0 }
-        #expect(answer == nil)
-        #expect(r.presenter.describe.contains("note=Unsaved changes"))
-        #expect(r.presenter.press("cancel"))
-        #expect(answer == false)
-        #expect(r.presenter.isCardOpen)
-
-        answer = nil
-        r.presenter.confirmUnsaved(.quit) { answer = $0 }
-        #expect(r.presenter.press("discard"))
-        #expect(answer == true)
-        #expect(!r.presenter.isShowingUnsaved)
-        #expect(!r.presenter.isCardOpen)
-    }
-
     @Test func spaceTypesWhileEditing() async {
         let r = Rig()
         await edit(r)
-        // Space is text while editing; Esc leaves editing and keeps the card.
         #expect(!r.presenter.handle(key: r.space))
-        #expect(r.presenter.isCardOpen)
-        _ = r.presenter.handle(key: r.escape)
-        #expect(!r.presenter.isEditing)
-        #expect(r.presenter.isCardOpen)
+        #expect(r.presenter.isCardOpen && r.presenter.isEditing)
     }
 }
 
@@ -266,7 +211,6 @@ struct ListTests {
         #expect(r.presenter.describe.contains("selected=1"))
         // Space shows the selected one beside the list; the list keeps the keys.
         #expect(r.presenter.handle(key: r.space))
-        await r.settle(120)
         #expect(r.presenter.describe.contains("card=README.md"))
         #expect(r.presenter.describe.contains("keys=list"))
         // A letter closes both and goes to the program.

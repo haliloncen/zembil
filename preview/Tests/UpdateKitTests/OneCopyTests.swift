@@ -20,13 +20,7 @@ import Testing
         let second = OneCopy.take(at: url)
         #expect(second == .heldByAnother)
         #expect(!second.runs)
-        OneCopy.release(first)
-        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
-    }
-
-    @Test func theLockIsFreeOnceTheFirstCopyEnds() {
-        let url = scratch()
-        let first = OneCopy.take(at: url)
+        // Once the first copy ends the lock is free: a relaunch gets it.
         OneCopy.release(first)
         let next = OneCopy.take(at: url)
         guard case .taken = next else { Issue.record("a relaunch found the lock held: \(next)"); return }
@@ -43,13 +37,11 @@ import Testing
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
-    /// The lock is Zembil's, not a bundle identifier's: a copy under the earlier id (`works.halil.terminal.preview`) and one
-    /// under `works.halil.zembil` take the same file, so they never run side by side. Only the URL is asked for here.
-    @Test func theLockDoesNotDependOnTheBundleIdentifier() throws {
+    /// The versions already installed lock this very file: at another path an update and the copy it replaces, or two copies
+    /// under different bundle identifiers, would run side by side on the same files. Only the URL is asked for here.
+    @Test func everyVersionTakesTheSameLock() throws {
         let lock = try #require(OneCopy.defaultLock)
-        let support = try #require(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
-        #expect(lock == support.appendingPathComponent("Zembil", isDirectory: true).appendingPathComponent("running.lock"))
-        #expect(!lock.path.contains("works.halil"))
+        #expect(lock.path.hasSuffix("/Library/Application Support/Zembil/running.lock"), "\(lock.path)")
     }
 
     @Test func aLockFileThatCannotBeMadeLetsTheCopyRun() {

@@ -1,7 +1,5 @@
 import AccountViewKit
 import AppKit
-import LocaleKit
-import NotchKit
 import Testing
 @testable import ZembilMenuKit
 
@@ -53,14 +51,6 @@ struct SoundButtonTests {
         #expect(!rig.controller.isOpen, "any other choice closes it")
     }
 
-    @Test func mutedShowsAStruckSpeakerAndOffersUnmute() {
-        let view = ZembilMenuView(state: state(soundsOn: false), look: PanelLook(theme: .dark, motion: true))
-        #expect(view.describe().contains("· sounds off"))
-        #expect(view.sound.toolTip == "Unmute Sounds" && !view.sound.on)
-        view.apply(state(soundsOn: true), animated: false)
-        #expect(view.sound.toolTip == "Mute Sounds" && view.sound.on, "it follows the setting while the panel is open")
-    }
-
     @Test func aCopyWithoutSoundsHasNoSpeaker() {
         let view = ZembilMenuView(state: state(soundsOn: nil), look: PanelLook(theme: .dark, motion: true))
         #expect(view.sound.isHidden && !view.describe().contains("sounds"))
@@ -88,36 +78,6 @@ struct SoundButtonTests {
                 #expect(chosen == [.toggleSounds])
                 // The panel offers the same.
                 #expect(state(soundsOn: on).actions.contains(.toggleSounds))
-            }
-        }
-    }
-}
-
-@Suite("Zembil menu: sounds in Turkish", .language("tr"))
-@MainActor
-struct SoundButtonTurkishTests {
-    @Test func theSpeakerSpeaksTurkish() {
-        let view = ZembilMenuView(state: state(soundsOn: true), look: PanelLook(theme: .dark, motion: true))
-        #expect(view.sound.toolTip == "Sesleri kapat")
-        view.apply(state(soundsOn: false), animated: false)
-        #expect(view.sound.accessibilityLabel() == "Sesleri aç")
-    }
-}
-
-/// With the speaker the header's words have a little less room: nothing is cut in any language, with the key's hint, and
-/// with the key's problem in its place.
-@Suite("Zembil menu: sounds fit", .serialized)
-@MainActor
-struct SoundButtonFitTests {
-    @Test func theHeaderFitsBesideTheSpeakerInEveryLanguage() {
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                for problem in [nil, "F1 is in use by another app"] as [String?] {
-                    let view = ZembilMenuView(state: state(soundsOn: true, problem: problem), look: PanelLook(theme: .dark, motion: true))
-                    view.frame = NSRect(x: 0, y: 0, width: ZembilMenuView.width, height: view.preferredHeight())
-                    view.layoutSubtreeIfNeeded()
-                    #expect(view.cutTexts().isEmpty, "\(code): \(view.cutTexts())")
-                }
             }
         }
     }

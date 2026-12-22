@@ -89,12 +89,14 @@ order: 4
 
 | Клавиши | Что делают |
 |---|---|
-| <kbd>Space</kbd> или <kbd>Esc</kbd> | Закрыть карточку |
+| <kbd>Space</kbd> или <kbd>Esc</kbd> | Закрыть карточку (у видео и аудио <kbd>Space</kbd> включает воспроизведение и паузу) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | У видео и аудио: воспроизведение и пауза, перемотка на 5 секунд, отключение звука |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Прокрутка |
 | <kbd>⌘</kbd><kbd>F</kbd> | Поиск |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Переносить длинные строки или нет |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Скопировать, выбрать все |
 | <kbd>⌘</kbd><kbd>O</kbd> | Открыть файл в редакторе |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Показать файл в Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Закрыть карточку (раньше всего остального) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Сохранить, во время редактирования |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Отменить, повторить, во время редактирования |

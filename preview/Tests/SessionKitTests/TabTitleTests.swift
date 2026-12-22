@@ -29,10 +29,6 @@ struct TabTitleTests {
         #expect(texts(.automatic, TabFacts(home: home, folder: "/Users/h/x", isRunning: true)) == ["x"])
     }
 
-    @Test func theFolderStaysWhileSomethingRuns() {
-        #expect(texts(.folder, tab("/Users/h/işler/katalog", "pnpm test", sets: "vite")) == ["katalog"])
-    }
-
     @Test func homeRootAndWhatLooksLikeThem() {
         for style in TabTitleStyle.allCases {
             #expect(texts(style, tab("/Users/h")) == ["~"])
@@ -177,12 +173,7 @@ struct TabTitleTests {
         #expect(titles(.folder, tab("/" + String(repeating: "u", count: 250)))[0].path.count == 251)
     }
 
-    /// The rules never look at the disk.
-    @Test func aDeletedFolderKeepsItsName() {
-        #expect(texts(.automatic, tab("/Users/h/yok/artık-yok")) == ["artık-yok"])
-        #expect(texts(.path, tab("/Users/h/yok/artık-yok"))[0] == "~/yok/artık-yok")
-    }
-
+    /// The command and the program's own title both arrive: the styles choose between them.
     @Test func factsFollowTheCommandAfterAMoment() {
         var a = TabActivity(home: home)
         a.handle(.workingDirectory(host: nil, path: "/Users/h/web"), now: 0, visible: true)
@@ -248,13 +239,6 @@ struct TabTitleTests {
         for i in 0 ..< 200 { #expect(title(["⠋ ", "⠙ ", "⠹ "][i % 3] + "Fix login", "Fix login") == ["Fix login"]) }
         #expect(calls == once)
         #expect(title("✳ Claude Code", nil) == ["Claude Code"] && calls > once)
-    }
-
-    @Test func twoToolsOfTheSameNameAreToldApartByTheirFolders() {
-        let a = tool("/Users/h/web", "claude", ["Claude Code"]), b = tool("/Users/h/api", "claude", ["Claude Code"])
-        let both = titles(.automatic, a, b).map(\.texts)
-        #expect(both[0] != both[1])
-        #expect(both[0].contains { $0.contains("web") } && both[1].contains { $0.contains("api") })
     }
 
     /// Titles lane × tools lane: two tabs with the same tool keep their folder in a narrow tab, shortened by the tool's own

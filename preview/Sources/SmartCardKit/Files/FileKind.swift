@@ -8,10 +8,14 @@ enum CardKind: Equatable, Sendable {
     case code
     /// Text above `TextFile.editLimit`: a part of it, read-only.
     case bigText
-    /// Quick Look: pictures, PDF, film and sound, and whatever else the system can show.
-    case image, pdf, media, other
-    /// Quick Look by default, our code view as "Source".
+    /// Quick Look: pictures, and whatever else the system can show.
+    case image, other
+    /// PDFKit (`PDFBody`), AVFoundation (`MediaBody`): their controls work in the card.
+    case pdf, media
+    /// Rendered by default (Quick Look, our table), our code view as "Source".
     case markdown, table
+    /// HTML: the page itself (`PageBody`), our code view as "Source".
+    case page
     case folder
     /// An app or another bundle: shown, never opened.
     case package
@@ -19,10 +23,9 @@ enum CardKind: Equatable, Sendable {
     case missing
     case unreadable
 
-    var isText: Bool { self == .code || self == .markdown || self == .table }
+    var isText: Bool { self == .code || hasSource }
     /// Has a rendered view and a source view.
-    var hasSource: Bool { self == .markdown || self == .table }
-    var usesQuickLook: Bool { [.image, .pdf, .media, .other, .markdown, .table, .package].contains(self) }
+    var hasSource: Bool { self == .markdown || self == .table || self == .page }
 }
 
 /// The facts about a target the card's header and the list need.
@@ -34,6 +37,7 @@ struct FileFacts: Equatable, Sendable {
 
     /// Modified within this many seconds: "Just changed" in the list.
     static let recentSeconds: TimeInterval = 600
+    static let pageExtensions: Set<String> = ["html", "htm", "xhtml"]
 
     static func look(_ url: URL, now: Date = Date()) -> FileFacts {
         if url.scheme == "http" || url.scheme == "https" { return FileFacts(kind: .web, size: 0, modified: nil, isRecent: false) }
@@ -60,7 +64,10 @@ struct FileFacts: Equatable, Sendable {
             if type.conforms(to: .commaSeparatedText) || type.conforms(to: .tabSeparatedText) { return facts(.table) }
         }
         // .ts is also the type of MPEG transport streams: the bytes decide what is text.
-        if looksLikeText(url) { return facts(size > TextFile.editLimit ? .bigText : .code) }
+        if looksLikeText(url) {
+            if pageExtensions.contains(url.pathExtension.lowercased()) { return facts(.page) }
+            return facts(size > TextFile.editLimit ? .bigText : .code)
+        }
         if let type, type.conforms(to: .audiovisualContent) { return facts(.media) }
         return facts(.other)
     }

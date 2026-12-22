@@ -1,10 +1,11 @@
 import Foundation
+import TestWaits
 import Testing
 @testable import AccountKit
 
 /// The background loop when the feature is turned off and on quickly, and switches while Claude works.
 @MainActor
-@Suite("Accounts: loop and turns", .serialized)
+@Suite("Accounts: loop and turns")
 struct LoopAndTurnTests {
     let start = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -36,11 +37,6 @@ struct LoopAndTurnTests {
         return (s, work, home)
     }
 
-    func until(_ seconds: Double = 5, _ condition: () -> Bool) async throws {
-        let end = Date().addingTimeInterval(seconds)
-        while !condition(), Date() < end { try await Task.sleep(for: .milliseconds(20)) }
-    }
-
     func usageRequests(_ f: Fixture) -> Int { f.transport.sent.filter { $0.path == "/api/oauth/usage" }.count }
 
     /// Off and on again while a request is on its way: the stopped loop's cancelled request is not an error, the
@@ -53,11 +49,11 @@ struct LoopAndTurnTests {
         f.transport.setDelay(.milliseconds(300))
         let before = usageRequests(f)
         s.start()
-        try await until { usageRequests(f) > before }
+        await until { usageRequests(f) > before }
         #expect(usageRequests(f) > before)
         s.setEnabled(false)
         s.setEnabled(true)
-        try await until { s.sleepingLoopsForTesting == 1 && s.state.account(home)?.usage != nil }
+        await until { s.sleepingLoopsForTesting == 1 && s.state.account(home)?.usage != nil }
         #expect(s.sleepingLoopsForTesting == 1)
         for id in [work, home] {
             #expect(s.state.account(id)?.fetch.lastError == nil)
@@ -68,7 +64,7 @@ struct LoopAndTurnTests {
         clock.advance(400)
         let asked = usageRequests(f)
         s.poke()
-        try await until { usageRequests(f) > asked }
+        await until { usageRequests(f) > asked }
         #expect(usageRequests(f) > asked)
         s.stop()
         #expect(s.sleepingLoopsForTesting == 0)

@@ -168,6 +168,18 @@ final class GridView: NSView {
         }
     }
 
+    /// Points inside `reach` where two answers about places can differ: just inside and just outside every edge of the
+    /// rectangles, and a coarse grid for all the rest. 0.75 pt from the edge, because a divider takes a press up to half a
+    /// point beyond its ends (`dividers(at:)`), where no rectangle is: a quarter would land there, above the grid's top.
+    static func probes(_ rects: [CGRect], in reach: CGRect) -> [CGPoint] {
+        func line(_ from: CGFloat, _ to: CGFloat, _ edges: [CGFloat]) -> [CGFloat] {
+            let near = edges.flatMap { [$0 - 0.75, $0 + 0.75] }.filter { $0 > from && $0 < to }
+            return Set(Array(stride(from: from + 0.25, to: to, by: 16)) + near).sorted()
+        }
+        let ys = line(reach.minY, reach.maxY, rects.flatMap { [$0.minY, $0.maxY] })
+        return line(reach.minX, reach.maxX, rects.flatMap { [$0.minX, $0.maxX] }).flatMap { x in ys.map { CGPoint(x: x, y: $0) } }
+    }
+
     func chrome(_ pane: PaneID) -> (handle: CGFloat, close: CGFloat) { host.controls.chromeAlpha(of: pane) }
 
     /// Moves the keyboard's pane as a click there would.

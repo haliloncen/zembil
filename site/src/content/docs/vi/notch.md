@@ -46,7 +46,7 @@ Khi [Tài khoản Claude](/docs/claude-accounts/) đang bật, một dòng ở c
 
 ## Khi không có tai thỏ
 
-Trên màn hình không có tai thỏ, Zembil đặt một **viên nang** nhỏ bằng kính ở giữa thanh menu. Nó hiện linh vật, thứ đang chạy (ví dụ "Claude Code" hoặc lệnh), thư mục khi đủ chỗ, và thời gian đã chạy hoặc phần trăm. Các thẻ và danh sách mọc ra từ viên nang y như từ tai thỏ.
+Trên màn hình không có tai thỏ, Zembil đặt một **viên nang** nhỏ bằng kính ở giữa thanh menu. Nó hiện linh vật, thứ đang chạy (ví dụ "Claude Code" hoặc lệnh), chủ đề của tác nhân hoặc thư mục khi đủ chỗ, và thời gian đã chạy hoặc phần trăm. Các thẻ và danh sách mọc ra từ viên nang y như từ tai thỏ.
 
 ![Một viên nang trên thanh menu: chú dơi, pnpm test đang chạy trong thư mục web được 42 phút, và vòng tròn xoay](/img/docs/capsules.webp "Viên nang trên màn hình không có tai thỏ")
 

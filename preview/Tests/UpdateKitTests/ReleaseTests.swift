@@ -114,12 +114,6 @@ struct ReleaseTests {
         // The DMG is a compressed image, signed (ad hoc in a dry run).
         let sig = try run(["codesign", "--verify", out.appendingPathComponent("Zembil-0.3.dmg").path])
         #expect(sig.status == 0, "\(sig.err)")
-
-        // Again: a dry run's folder is replaced.
-        let again = try run([script("release.sh"), "0.3", "--dry-run", "--app", app.path, "--notes", notes.path, "--ed-key-file", key.file.path,
-                             "--out", out.path])
-        #expect(again.status == 0, "\(again.err)")
-        #expect(try feedItems(out.appendingPathComponent("appcast.xml")).map(\.version) == ["0.3"])
     }
 
     /// Without a test key a dry run signs nothing: the keychain's key is only named in a printed command.

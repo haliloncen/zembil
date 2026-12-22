@@ -61,6 +61,7 @@ public final class BenchRig {
         if hints != .off { view.hoverAllowed = { true } }
         // The bench's keys are its synthetic events; whatever the real keyboard holds must not reach it.
         view.currentModifiers = { [] }
+        view.lookSeconds = 5
         view.scope = { SmartScope(program: program, folders: [workspace]) }
         // Every pointer change is an action too: without ⌘ there must be none, as in today's view.
         view.setCursor = { [weak self] cursor in

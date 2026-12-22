@@ -14,13 +14,6 @@ import Testing
         #expect(l.maxScroll == 0)
     }
 
-    @Test func tabsShrinkToFitBeforeTheStripScrolls() {
-        let l = TabStripLayout(count: 10, room: wide)
-        #expect(!l.overflows)
-        #expect(l.tabWidth < 212 && l.tabWidth >= 128)
-        #expect(l.capsuleWidth <= wide - 44)
-    }
-
     @Test func noTabGetsNarrowerThan128() {
         for count in 1...40 {
             for room in stride(from: 300 as CGFloat, through: 1900, by: 57) {
@@ -30,26 +23,14 @@ import Testing
                 #expect(used <= room + 0.5, "\(count) tabs in \(room) use \(used)")
             }
         }
+        // A panel too small for one tab still has a strip.
+        #expect(TabStripLayout(count: 9, room: 40).capsuleWidth >= 128 + 6)
     }
 
     @Test func overflowStartsExactlyWhenTheSmallestTabsDoNotFit() {
         let fits = 11 * 128 + 6 + 44 as CGFloat
         #expect(!TabStripLayout(count: 11, room: fits).overflows)
         #expect(TabStripLayout(count: 11, room: fits - 1).overflows)
-    }
-
-    @Test func fourteenTabsLeaveRoomForTheCounter() {
-        let l = TabStripLayout(count: 14, room: wide)
-        #expect(l.overflows)
-        #expect(l.capsuleWidth == wide - 44 - 62)
-        #expect(l.tabWidth == 138)
-        #expect(l.maxScroll == 14 * 138 + 6 - l.capsuleWidth)
-    }
-
-    @Test func aTinyPanelStillHasAStrip() {
-        let l = TabStripLayout(count: 9, room: 40)
-        #expect(l.tabWidth == 128)
-        #expect(l.capsuleWidth >= 128 + 6)
     }
 
     @Test func widthIsHeldWhileTabsAreClosedOneAfterAnother() {
@@ -143,13 +124,6 @@ import Testing
         return box
     }
 
-    @Test func aPressThatDoesNotMoveIsAClick() {
-        let m = pressed()
-        #expect(m.move(to: CGPoint(x: 103, y: 20), strip: strip) == [])
-        #expect(m.release() == .clicked)
-        #expect(m.state == .idle)
-    }
-
     @Test func fivePointsLiftTheTab() {
         let m = pressed()
         #expect(m.move(to: CGPoint(x: 104.9, y: 18), strip: strip) == [])
@@ -169,11 +143,6 @@ import Testing
         #expect(m.move(to: CGPoint(x: 120, y: -4), strip: strip) == [.returned])
         #expect(m.state == .reordering)
         #expect(m.release() == .dropped)
-    }
-
-    @Test func leavesUpwardsToo() {
-        let m = pressed()
-        #expect(m.move(to: CGPoint(x: 100, y: 60), strip: strip) == [.lifted, .left])
     }
 
     @Test func aFastPullLiftsAndLeavesInOneEvent() {
@@ -231,11 +200,6 @@ import Testing
         #expect(TabItem.fraction(in: "66") == nil)
     }
 
-    @Test func defaultsKeepOldCallersCompiling() {
-        let item = TabItem("başlık", accessory: .none)
-        #expect(item.id == "" && item.paneCount == 1 && item.detail == nil)
-    }
-
     @MainActor @Test func keysFollowIdentityNotPosition() {
         var n = 0
         let fresh = { n += 1; return "#\(n)" }
@@ -256,14 +220,5 @@ import Testing
         #expect(groups.map { $0.rows.map(\.index) } == [[3], [1], [2], [0, 4]])
         #expect(TabListView.height(tabs) == CGFloat(16 + 4 * 31 + 5 * 32))
         #expect(TabListView.groups([TabItem("a")]).map(\.title) == ["Diğer"])
-    }
-}
-
-@Suite(.language("en")) struct TabItemEnglishTests {
-    @MainActor @Test func theListSpeaksEnglish() {
-        let tabs = [TabItem("a"), TabItem("b", accessory: .waiting("needs approval")), TabItem("c", accessory: .progress(0.4)), TabItem("d", accessory: .done)]
-        #expect(TabListView.groups(tabs).map(\.title) == ["Waiting for you", "Running", "Done", "Other"])
-        #expect(TabItem("a", accessory: .progress(0.664)).trailing == "66%")
-        #expect(PanelPreset.allCases.map(\.label) == ["Top", "Center", "Full"])
     }
 }

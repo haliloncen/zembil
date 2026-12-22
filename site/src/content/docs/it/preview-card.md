@@ -32,10 +32,29 @@ Come vengono trovati e controllati i percorsi, e i suggerimenti che vedi quando 
 | Markdown, CSV e TSV | **Vista** lo mostra formattato (CSV e TSV come tabella fino a 1.000 righe). **Sorgente** mostra il testo. |
 | File oltre 12 MB | Le ultime 5.000 righe, oppure le 5.000 righe intorno alla riga indicata. In sola lettura. |
 | Immagini | L’immagine, alla larghezza dell’anteprima. |
-| PDF, audio, video e altri file | Un’anteprima di Quick Look di macOS. |
+| Video e audio | Un lettore con il pulsante di riproduzione, il tempo, una barra per spostarsi con un clic o trascinando, e il pulsante per togliere l’audio. Non parte nulla finché non avvii tu la riproduzione. |
+| PDF | Le pagine, da scorrere e ingrandire, con il testo selezionabile. I link web si aprono nel browser. Un PDF protetto chiede la sua password. |
+| Pagine web (HTML) | **Vista** mostra la pagina, con pulsanti, moduli e script funzionanti. **Sorgente** mostra il testo. |
+| Documenti Office e altri file | Un’anteprima di Quick Look di macOS. |
 | Cartelle | Le 12 voci più recenti con dimensione ed età, poi quante altre ce ne sono. I file nascosti vengono esclusi. Fai doppio clic su una voce per aprirla nella stessa anteprima. |
 
 L’anteprima usa il tema e il font del tuo terminale.
+
+## Video e audio
+
+Fai clic sul pulsante di riproduzione o sull’immagine per avviare la riproduzione, e di nuovo per metterla in pausa. Quando l’anteprima ha i tasti, <kbd>Space</kbd> avvia e mette in pausa, <kbd>←</kbd> e <kbd>→</kbd> vanno indietro e avanti di 5 secondi e <kbd>M</kbd> toglie l’audio.
+
+Un video non va mai avanti quando non lo vedi. Quando nascondi il pannello si mette in pausa, e lo ritrovi allo stesso punto quando il pannello torna. Se chiudi l’anteprima si ferma, e così anche se passi a un’altra scheda.
+
+I formati che macOS non sa riprodurre, come WebM e MKV, mostrano invece un’anteprima di Quick Look.
+
+## Pagine web
+
+Un file HTML sul tuo disco funziona nell’anteprima come in un browser: puoi premere i suoi pulsanti, compilare i suoi moduli e riprodurre i suoi video. Quando il comando indicava una riga (`index.html:42`), l’anteprima si apre a quella riga in **Sorgente**.
+
+- **Niente da internet senza il tuo consenso.** Quando una pagina rimanda a internet, l’anteprima dice **Questa pagina carica contenuti da internet** e non carica nulla finché non fai clic su **Carica**. Una pagina può leggere solo i file della propria cartella.
+- **I link** a indirizzi web si aprono nel browser. Un link a un altro file sul tuo disco si apre nell’anteprima.
+- **Tasti**: fai clic nella pagina e i tasti passano a lei, così puoi scrivere nei suoi campi. <kbd>Esc</kbd> chiude l’anteprima.
 
 ## Dimensione, a capo e posizione
 
@@ -48,7 +67,7 @@ L’anteprima usa il tema e il font del tuo terminale.
 
 L’anteprima non riceve tasti finché non ci fai clic. Fino ad allora tutto ciò che digiti va al programma nel terminale, come prima, e l’intestazione dell’anteprima dice **Tasti al terminale**. Così un’anteprima non prende mai un tasto che Claude Code o la tua shell stavano aspettando.
 
-Fai clic sull’anteprima e la sua intestazione dice **Spazio · Esc chiude**. (Un’anteprima stretta non ha spazio per queste parole.) Ora i tasti sono dell’anteprima. Finché non stai modificando, fanno questo:
+Fai clic sull’anteprima e la sua intestazione dice **Spazio · Esc chiude**, oppure **Spazio riproduce · Esc chiude** con un video o un audio. (Un’anteprima stretta non ha spazio per queste parole.) Ora i tasti sono dell’anteprima. Finché non stai modificando, fanno questo:
 
 | Tasti | Cosa fanno |
 |---|---|
@@ -57,7 +76,8 @@ Fai clic sull’anteprima e la sua intestazione dice **Spazio · Esc chiude**. (
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Copia, seleziona tutto |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Mandare a capo le righe lunghe o no |
 | <kbd>⌘</kbd><kbd>O</kbd> | Apri il file nel tuo editor |
-| <kbd>Space</kbd> o <kbd>Esc</kbd> | Chiudi l’anteprima |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Mostra il file nel Finder |
+| <kbd>Space</kbd> o <kbd>Esc</kbd> | Chiudi l’anteprima (con un video o un audio, <kbd>Space</kbd> avvia e mette in pausa) |
 | <kbd>Return</kbd> o una lettera | Chiudi l’anteprima e passa il tasto al programma |
 | <kbd>⌘</kbd><kbd>W</kbd> | Chiudi l’anteprima (non la scheda) |
 
@@ -67,8 +87,11 @@ I pulsanti nell’intestazione dell’anteprima dipendono dal file:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) apre il file nel tuo editor, alla riga. Il pulsante mantiene questo nome, ma apre l’editor scelto in **Editor per ⌘O** in Impostazioni → **Link intelligenti**.
 - **Apri in Anteprima** per immagini e PDF.
-- **Mostra nel Finder** per cartelle, audio, video e altri file che non sono testo.
+- **Apri nel browser** per le pagine web.
+- **Mostra nel Finder** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>) per tutti i file e le cartelle: un pulsante con queste parole, oppure il pulsante tondo con la cartella accanto a **✕**.
 - **✕** chiude l’anteprima.
+
+In un’anteprima stretta i pulsanti mostrano simboli al posto delle parole. Tieni il puntatore su un pulsante per leggere cosa fa.
 
 ## Modifica e salva
 
@@ -91,14 +114,16 @@ Gli agenti scrivono spesso nel file che stai guardando. L’anteprima tiene il p
 - **Premi comunque Salva:** Zembil non sovrascrive il file più recente. L’anteprima dice **Non salvato: sul disco c’è una versione più recente**. Ricarica, poi rifai la tua modifica.
 - **Il file è stato eliminato o spostato:** l’anteprima dice **Il file non c’è più**.
 
+Una pagina web, un PDF o un video che è cambiato viene ricaricato e resta allo stesso punto.
+
 I file oltre 12 MB non vengono seguiti. Riapri l’anteprima per vedere le nuove righe.
 
 ## Chiudi l’anteprima
 
-- Quando l’anteprima ha i tasti, premi <kbd>Space</kbd>, <kbd>Esc</kbd> o <kbd>⌘</kbd><kbd>W</kbd>. (Prima che tu faccia clic sull’anteprima, <kbd>⌘</kbd><kbd>W</kbd> chiude il riquadro, come al solito.)
+- Quando l’anteprima ha i tasti, premi <kbd>Esc</kbd> o <kbd>⌘</kbd><kbd>W</kbd>. (Prima che tu faccia clic sull’anteprima, <kbd>⌘</kbd><kbd>W</kbd> chiude il riquadro, come al solito.)
 - Fai clic su **✕**.
 - Fai clic in qualsiasi punto del terminale fuori dall’anteprima. Quel clic chiude solo l’anteprima; il programma non lo riceve.
 
 Se hai modifiche non salvate, l’anteprima prima chiede: **Modifiche non salvate**, con **Salva**, **Scarta** e **Annulla**. <kbd>Return</kbd> salva, <kbd>Esc</kbd> annulla. Zembil chiede lo stesso prima che tu chiuda il riquadro o la scheda da cui veniva il file, e prima di uscire.
 
-Nascondere il pannello mantiene l’anteprima e le tue modifiche. Tornano quando il pannello scende.
+Nascondere il pannello mantiene l’anteprima e le tue modifiche. Tornano quando il pannello scende, e un video che era in riproduzione è in pausa.

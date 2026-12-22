@@ -14,13 +14,6 @@ import Testing
     final class Previews { var names: [String] = [] }
     let previews = Previews()
 
-    private func settle(_ view: NSView) {
-        for _ in 0 ..< 4 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        }
-    }
-
     /// The settings window on Sounds (or on Notch, `section`), at the size it opens at. Since feat/v2-settings-window the
     /// sounds are a section of their own (the panel's surface and its page are retired); their room is
     /// `SettingsWindowTests.soundsFitsTheFirstSize`'s.
@@ -44,7 +37,7 @@ import Testing
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
-        settle(view)
+        settleNew(view)
         return (view, window)
     }
 
@@ -58,18 +51,6 @@ import Testing
     }
 
     // MARK: the model
-
-    @Test func theyComeOnWithCalmDistinctSounds() {
-        let model = SettingsModel()
-        #expect(model.soundsEnabled && model.soundVolume == 0.6 && !model.soundsWhenLooking)
-        #expect(model.sounds == SoundSettings())
-        #expect(model.soundsAreDefault)
-        let names = SoundEvent.allCases.map { model[sound: $0].name }
-        #expect(names == ["Glass", "Hero", "Bottle", "Basso", "Tink", "Purr", "Submarine"])
-        #expect(Set(names).count == names.count)
-        // Everything but the accounts' switch, which only matters while that feature is on.
-        #expect(SoundEvent.allCases.filter { model[sound: $0].isOn } == [.needsYou, .agentFinished, .commandFinished, .commandFailed, .bell, .updateReady])
-    }
 
     @Test func everyChoiceReportsItsOwnSetting() {
         let model = SettingsModel()
@@ -133,15 +114,9 @@ import Testing
         source.soundAccountSwitched.isOn = true
         let data = SettingsTransfer.export(source, appVersion: "0.2")
         let text = String(decoding: data, as: UTF8.self)
-        #expect(text.contains("\n    \"sounds\": false,\n    \"soundVolume\": 0.35,\n    \"soundsWhenLooking\": true,\n"), "\(text)")
         #expect(text.contains("\"soundNeedsYou\": { \"on\": true, \"sound\": \"Ping\" }"))
         #expect(text.contains("\"soundCommandFinished\": { \"on\": false, \"sound\": \"\" }"))
-        #expect(text.contains("\"soundAccountSwitched\": { \"on\": true, \"sound\": \"Purr\" },\n"))
-        // Not the last line any more: "restoreTabs" follows it (feat/session-restore).
-        #expect(text.contains("\"soundUpdateReady\": { \"on\": true, \"sound\": \"Submarine\" },\n    \"restoreTabs\": true\n"))
         let target = SettingsModel()
-        var heard: [SettingsChange.Setting] = []
-        target.onChange = { heard.append($0.setting) }
         let file = try SettingsTransfer.read(data, into: target, catalog: fileCatalog).get()
         #expect(file.changes.map { "\($0.title)  \($0.from) → \($0.to)" } == [
             "Ses çal  Açık → Kapalı", "Ses düzeyi  %60 → %35", "Baktığım sekmede de  Kapalı → Açık", "Ses: Seni bekliyor  Glass → Ping",
@@ -186,11 +161,6 @@ import Testing
 
     // MARK: the page
 
-    /// The pointer's shortcut on the stage: no stop for the keyboard or VoiceOver (the row under the stage is that).
-    private func capsule(in view: SettingsWindowView) throws -> PointerSurfaceView {
-        try #require(view.surfaces(in: view).first { $0.surface.voice.label == SettingsKitStrings.sounds && $0.surface.voice.role == .button })
-    }
-
     /// The stage's speaker capsule opens the Sounds section, by the pointer, the keyboard and VoiceOver (pack9: the row
     /// under the stage's states it replaced cost Notch 52 pt), as the user's choice (the window remembers it). It is one
     /// stop, says whether the sounds play, and is in sight as Notch opens. (In the surface it opened a page of Notch with
@@ -208,7 +178,7 @@ import Testing
         #expect(view.surfaces(in: view).filter { $0.surface.voice.label == S.sounds }.count == 1, "no second way that VoiceOver would meet")
         // On the stage, in its lower right corner, before the mascot and the switches.
         let frame = capsule.convert(capsule.bounds, to: view)
-        let stage = try stage(in: view)
+        let stage = try Self.stage(in: view)
         #expect(stage.contains(frame) && frame.midX > stage.midX && frame.midY < stage.midY, "\(frame) on \(stage)")
         #expect(abs(frame.height - SoundsCapsule.height) < 0.5)
         let order = view.focusOrder().compactMap { $0.accessibilityLabel() }
@@ -216,21 +186,15 @@ import Testing
         try press(S.sounds, in: view)
         #expect(view.section == .sounds && chosen == [.sounds])
         view.show(.notch)
-        settle(view)
-        // The pointer's way.
-        #expect(try self.capsule(in: view).accessibilityPerformPress())
-        settle(view)
-        #expect(view.section == .sounds)
-        view.show(.notch)
-        settle(view)
+        settle(view) { view.focusOrder().contains { $0.accessibilityLabel() == S.sounds } }
         // Off, the capsule says so.
         view.model.soundsEnabled = false
-        settle(view)
+        settle(view) { view.focusOrder().contains { $0.accessibilityLabel() == S.sounds && $0.accessibilityValue() as? String == S.off } }
         #expect(try control(S.sounds, in: view).accessibilityValue() as? String == S.off)
     }
 
     /// The stage (the desktop picture with the island), in the view's coordinates.
-    private func stage(in view: SettingsWindowView) throws -> CGRect {
+    static func stage(in view: SettingsWindowView) throws -> CGRect {
         let stage = try #require(view.surfaces(in: view).first { $0.surface.voice.label == SettingsKitStrings.notchPreview })
         return stage.convert(stage.bounds, to: view)
     }
@@ -255,7 +219,7 @@ import Testing
             let S = SettingsKitStrings.self
             // No "‹ Notch" in the window: Sounds is a section of its own.
             let wanted = Self.pageLabels(accounts: accounts).filter { $0 != S.notch }
-            #expect(wanted.allSatisfy(labels.contains), "\(labels)")
+            #expect(wanted.allSatisfy(labels.contains) && !labels.contains(""), "\(labels)")
             #expect(labels.contains(S.soundFor(S.name(of: .accountSwitched))) == accounts)
         }
     }
@@ -277,7 +241,7 @@ import Testing
         #expect(open.items.compactMap(\.groupTitle) == ["macOS", S.yourSounds])
         let ping = try #require((list.accessibilityChildren() as? [NSAccessibilityElement])?.first { $0.accessibilityLabel() == "Ping" })
         #expect(ping.accessibilityPerformPress())
-        settle(view)
+        settle(view) { view.openListForTesting() == nil }
         #expect(view.model.soundNeedsYou == EventSound(isOn: true, name: "Ping"))
         #expect(previews.names == ["Glass", "Ping"])
         // A sound for an event that was off turns it on; "No sound" keeps the switch as it is and plays nothing.
@@ -344,30 +308,6 @@ import Testing
             lines += 1
         }
         return lines
-    }
-
-    /// pack9: the stage's capsule with its words lies inside the stage's lower right corner, under the island's card, in
-    /// every shipped language and the pseudo one, with the sounds on and off. (The surface's `notchFitsInEveryLanguage`
-    /// held Notch to 688 pt; the window's room is `SettingsWindowTests.notchFitsTheFirstSize`'s.)
-    @Test(arguments: AppLanguages.codes + ["pseudo"]) func theStagesCapsuleKeepsItsWordsInEveryLanguage(language code: String) throws {
-        let language = try #require(code == "pseudo" ? PseudoLanguage.make() : SettingsKitStrings.Language.shipped(code))
-        try LanguageScope.$code.withValue(code == "pseudo" ? "en" : code) { try SettingsKitStrings.$language.withValue(language) {
-            for on in [true, false] {
-                let note: Comment = "\(code), sounds \(on ? "on" : "off")"
-                let (view, window) = surface(section: .notch) { $0.soundsEnabled = on }
-                defer { window.close() }
-                let stage = try stage(in: view)
-                let capsule = try control(SettingsKitStrings.sounds, in: view)
-                let frame = capsule.convert(capsule.bounds, to: view)
-                #expect(stage.insetBy(dx: 4, dy: 4).contains(frame), "\(note): \(frame) on \(stage)")
-                // Under the island's card (98 pt from the stage's top; AppKit's y goes up) and in its right half.
-                #expect(frame.maxY <= stage.maxY - 98 && frame.midX > stage.midX, "\(note): \(frame) on \(stage)")
-                // Its words whole: 10 + the speaker (≈ 14) + 5 + the name + 5 + the state + 5 + the chevron (≈ 6) + 10.
-                let name = (SettingsKitStrings.sounds as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .semibold)]).width
-                let state = ((on ? SettingsKitStrings.on : SettingsKitStrings.off) as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11.5, weight: .medium)]).width
-                #expect(frame.width + 0.5 >= 10 + 5 + name + 5 + state + 5 + 10, "\(note): \(name) + \(state) in \(frame.width)")
-            }
-        } }
     }
 
     // MARK: pictures

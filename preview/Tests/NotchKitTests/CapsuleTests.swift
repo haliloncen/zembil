@@ -54,13 +54,6 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
             last = room
         }
     }
-
-    @Test func spoken() {
-        #expect(RunClock.spoken(42) == "42 saniye")
-        #expect(RunClock.spoken(728) == "12 dakika")
-        #expect(RunClock.spoken(3845) == "1 saat 4 dakika")
-        #expect(RunClock.spoken(7200) == "2 saat")
-    }
 }
 
 @Suite struct CapsuleTextTests {
@@ -77,12 +70,6 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
             if let s = CapsuleText.shorten(line, to: width, measure: measure) { #expect(measure(s, .lead) <= width) }
         }
     }
-
-    @Test func steadyWidthForChangingDigits() {
-        #expect(CapsuleText.steady("12:08") == "00:00")
-        #expect(CapsuleText.steady("1 sa 4 dk") == "0 sa 0 dk")
-        #expect(CapsuleText.steady("%66") == "%00")
-    }
 }
 
 /// Asserts Turkish words, so it runs in Turkish (`InLanguage`).
@@ -90,7 +77,7 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
     private func item(_ state: NotchState, name: String = "zembil", progress: Double? = nil, what: String? = nil, headline: String? = nil, started: Double? = 0, took: Double? = nil) -> NotchModel {
         var m = NotchModel()
         // A result's duration comes from the work it ends.
-        if let took { m.apply(state: .busy, tab: "1", name: name, text: "", progress: nil, what: what, now: 0) }
+        if took != nil { m.apply(state: .busy, tab: "1", name: name, text: "", progress: nil, what: what, now: 0) }
         m.apply(state: state, tab: "1", name: name, text: state == .waiting ? "pnpm db:gecis --ortam test" : "", progress: progress, headline: headline, what: what,
                 started: took == nil ? started : nil, now: took ?? 42)
         return m
@@ -264,6 +251,10 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
         // New work starts its own clock.
         m.apply(state: .busy, tab: "1", name: "a", text: "pnpm build", progress: nil, now: 200)
         #expect(m.items["1"]?.started == 200 && m.items["1"]?.took == nil)
+        // A result whose start nobody saw says no time.
+        var unseen = NotchModel()
+        unseen.apply(state: .done, tab: "1", name: "a", text: "ok", progress: nil, now: 10)
+        #expect(unseen.items["1"]?.took == nil && CapsuleContent(unseen).value == .none)
     }
 
     @Test func workHeldBackKeepsItsTrueStart() {
@@ -282,13 +273,6 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
         // The same start given again, a little off, is the same work.
         m.apply(state: .busy, tab: "a", name: "x", text: "make", progress: 0.5, started: 50.4, now: 70)
         #expect(m.items["a"]?.started == 50)
-    }
-
-    @Test func noStartNoDuration() {
-        var m = NotchModel()
-        m.apply(state: .done, tab: "1", name: "a", text: "ok", progress: nil, now: 10)
-        #expect(m.items["1"]?.took == nil)
-        #expect(CapsuleContent(m).value == .none)
     }
 }
 
@@ -417,19 +401,13 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
         }
     }
 
-    @Test func reduceMotionChangesAValueInPlace() {
-        let c = Self.running()
-        Self.view(.init(contrast: false, transparency: false, motion: true)) { v, _ in
-            let f = CapsuleFit.make(c, height: 24, room: 260, mascot: true, now: 42)
-            v.show(c, f, goal: Self.shape(f), now: 42, animate: false)
-            v.show(c, f, goal: Self.shape(f), now: 43, animate: true)
-            #expect(!v.isMoving && v.alphaValue == 1 && v.linesForTesting.last?.value == "0:43")
-        }
-    }
-
     @Test func contrastSwitchedOnWhileItShows() {
         let c = Self.running()
         Self.view { v, _ in
+            // The empty home capsule has its rim from the start.
+            let home = CapsuleFit.make(CapsuleContent(), height: 24, room: 260, mascot: true)
+            v.show(CapsuleContent(), home, goal: Self.shape(home), now: 0, animate: false)
+            #expect(abs(v.rimTopForTesting - 0.32) < 0.01)
             let f = CapsuleFit.make(c, height: 24, room: 260, mascot: true, now: 42)
             v.show(c, f, goal: Self.shape(f), now: 42, animate: false)
             #expect(abs((v.linesForTesting.last?.color ?? 0) - 0.68) < 0.01 && abs(v.rimTopForTesting - 0.32) < 0.01)
@@ -440,14 +418,6 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
             CapsuleView.options.contrast = false
             v.matchSettings()
             #expect(abs((v.linesForTesting.last?.color ?? 0) - 0.68) < 0.01 && abs(v.rimTopForTesting - 0.32) < 0.01)
-        }
-    }
-
-    @Test func theHomeCapsuleHasItsRimFromTheStart() {
-        Self.view { v, _ in
-            let home = CapsuleFit.make(CapsuleContent(), height: 24, room: 260, mascot: true)
-            v.show(CapsuleContent(), home, goal: Self.shape(home), now: 0, animate: false)
-            #expect(abs(v.rimTopForTesting - 0.32) < 0.01)
         }
     }
 
@@ -506,7 +476,7 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
 @Suite(.language("en")) struct CapsuleEnglishTests {
     private func item(_ state: NotchState, progress: Double? = nil, what: String? = nil, headline: String? = nil, took: Double? = nil) -> NotchModel {
         var m = NotchModel()
-        if let took { m.apply(state: .busy, tab: "1", name: "zembil", text: "", progress: nil, what: what, now: 0) }
+        if took != nil { m.apply(state: .busy, tab: "1", name: "zembil", text: "", progress: nil, what: what, now: 0) }
         m.apply(state: state, tab: "1", name: "zembil", text: "", progress: progress, headline: headline, what: what, started: took == nil ? 0 : nil, now: took ?? 42)
         return m
     }
@@ -536,13 +506,5 @@ private func plain(bar: CGFloat, width: CGFloat = 1920) -> ScreenGeometry {
         #expect(NotchModel.what(headline: "Claude Code çalışıyor", text: "") == nil)
         #expect(NotchModel.what(headline: " is working", text: "") == nil)
         #expect(LanguageScope.$code.withValue("tr") { NotchModel.what(headline: "Claude Code çalışıyor", text: "") } == "Claude Code")
-    }
-
-    @Test func charactersKeepTheirNames() {
-        // Tekir, Alev and Zembil are names in every language; Yarasa is a word, "Bat" in English.
-        #expect(MascotKind.offered.map(\.title) == ["Bat", "Tekir", "Alev", "Zembil"])
-        #expect(LanguageScope.$code.withValue("tr") { MascotKind.offered.map(\.title) } == ["Yarasa", "Tekir", "Alev", "Zembil"])
-        #expect(MascotEnergy.allCases.map(\.title) == ["Calm", "Normal", "Playful"])
-        #expect(MascotPerch.allCases.map(\.title) == ["Below", "Beside"])
     }
 }

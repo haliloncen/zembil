@@ -47,7 +47,7 @@ Agen selalu berada dalam salah satu keadaan ini:
 
 Kamu melihat keadaannya di tiga tempat:
 
-- **Di tab.** Dengan judul tab diatur ke **Otomatis** (Pengaturan → **Tampilan**), tab dinamai menurut agennya, misalnya "Claude Code · Fix login".
+- **Di tab.** Dengan judul tab diatur ke **Otomatis** (Pengaturan → **Tampilan**), tab menampilkan topik sesinya, misalnya "Fix the login form", di samping tanda agen. Claude Code menemukan topik ini sendiri dari percakapanmu; nama yang kamu berikan pada sesi dengan `/rename` menggantikannya. Selama belum ada topik, tab bertuliskan "Claude Code".
 - **Di notch**, selama panel tersembunyi. Pulau menampilkan tanda agen dan apa yang sedang dikerjakannya. Arahkan penunjuk ke pulau untuk melihat setiap tab yang sedang ada kegiatan. Selengkapnya di [Notch dan maskot](/id/docs/notch/).
 - **Di bar menu.** Item bar menu Zembil memakai tanda tab yang paling membutuhkanmu. Klik untuk melihat setiap tab dengan keadaannya di sampingnya, seperti **berjalan**, **menunggu Anda**, atau **selesai**.
 

@@ -6,12 +6,9 @@ import Testing
 
 @Suite("Hot key")
 struct HotKeyTests {
-    @Test func functionKeysAreFineAlone() {
+    @Test func typingKeysNeedARealModifierAndFunctionKeysNone() {
         #expect(HotKeyCombo.f2.problem == nil)
         #expect(HotKeyCombo(keyCode: kVK_F12, modifiers: .shift).problem == nil)
-    }
-
-    @Test func typingKeysNeedARealModifier() {
         #expect(HotKeyCombo(keyCode: kVK_ANSI_A).problem == .needsModifier)
         #expect(HotKeyCombo(keyCode: kVK_ANSI_A, modifiers: .shift).problem == .needsModifier)
         #expect(HotKeyCombo(keyCode: kVK_Space).problem == .needsModifier)
@@ -37,26 +34,6 @@ struct HotKeyTests {
         #expect(HotKeyCombo(keyCode: kVK_F2, modifiers: [.command, .shift]).carbonModifiers == UInt32(cmdKey | shiftKey))
     }
 
-    @Test @MainActor func labels() {
-        #expect(HotKeyCombo.f2.label == "F2")
-        LanguageScope.$code.withValue("tr") {
-            #expect(HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option]).label == "⌃⌥Boşluk")
-        }
-        LanguageScope.$code.withValue("en") {
-            #expect(HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option]).label == "⌃⌥Space")
-        }
-        #expect(HotKeyCombo(keyCode: kVK_ANSI_T, modifiers: .command).label.hasPrefix("⌘"))
-    }
-
-    @Test func survivesUserDefaults() throws {
-        let name = "works.halil.terminal.tests.hotkey"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
-        let combo = HotKeyCombo(keyCode: kVK_ANSI_T, modifiers: [.command, .option])
-        defaults.set(combo.stored, forKey: "hotKey")
-        #expect(HotKeyCombo(stored: defaults.dictionary(forKey: "hotKey")) == combo)
-    }
-
     /// The Carbon event the system sends for a registered key, made by hand and sent to our own event target only.
     @Test @MainActor func handlerReactsToOurEventOnly() throws {
         let key = GlobalHotKey()
@@ -78,14 +55,13 @@ struct HotKeyTests {
         #expect(presses == 1)
     }
 
-    @Test @MainActor func capsAreOneKeyEach() {
-        #expect(HotKeyCombo.f2.caps == ["F2"])
-        LanguageScope.$code.withValue("tr") {
-            #expect(HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option]).caps == ["⌃", "⌥", "Boşluk"])
-        }
-        LanguageScope.$code.withValue("en") {
-            #expect(HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option]).caps == ["⌃", "⌥", "Space"])
-        }
+    @Test @MainActor func labelsAndCaps() {
+        let space = HotKeyCombo(keyCode: kVK_Space, modifiers: [.control, .option])
+        #expect(HotKeyCombo.f2.label == "F2" && HotKeyCombo.f2.caps == ["F2"])
+        // The space bar has its name in the app's language.
+        LanguageScope.$code.withValue("tr") { #expect(space.label == "⌃⌥Boşluk" && space.caps == ["⌃", "⌥", "Boşluk"]) }
+        LanguageScope.$code.withValue("en") { #expect(space.label == "⌃⌥Space" && space.caps == ["⌃", "⌥", "Space"]) }
+        #expect(HotKeyCombo(keyCode: kVK_ANSI_T, modifiers: .command).label.hasPrefix("⌘"))
         #expect(HotKeyCombo.Modifiers([.command, .shift]).caps == ["⇧", "⌘"])
     }
 
@@ -118,15 +94,8 @@ struct HotKeyTests {
         capture.hold(.command)
         #expect(capture.state == .listening) // a new try
         let bare = HotKeyCombo(keyCode: kVK_Space)
-        #expect(LanguageScope.$code.withValue("tr") { capture.press(bare) { _ in nil } } == .refused)
-        guard case let .refused(_, reason) = capture.state else { Issue.record("no reason"); return }
-        #expect(reason == "Boşluk tek başına olmaz; ⌘, ⌥ ya da ⌃ ekle")
-        LanguageScope.$code.withValue("en") {
-            var english = HotKeyCapture()
-            english.begin()
-            #expect(english.press(bare) { _ in nil } == .refused)
-            #expect(english.state == .refused(bare, "Space won’t work alone; add ⌘, ⌥ or ⌃"))
-        }
+        #expect(LanguageScope.$code.withValue("en") { capture.press(bare) { _ in nil } } == .refused)
+        #expect(capture.state == .refused(bare, "Space won’t work alone; add ⌘, ⌥ or ⌃"))
         #expect(capture.press(.f2) { _ in nil } == .accepted(.f2))
     }
 

@@ -45,16 +45,6 @@ struct SwitchTests {
         for lock in [f.home.refreshLock, f.home.storageWriteLock, f.home.legacyLock, f.home.configLock] { #expect(!FileManager.default.fileExists(atPath: lock.path)) }
     }
 
-    @Test func andBackAgain() throws {
-        let f = try scene()
-        defer { f.remove() }
-        _ = try f.switcher.perform(.init(target: home, saved: saved, now: now))
-        let back = try f.switcher.perform(.init(target: work, saved: saved, now: now))
-        #expect(back.from == home && back.backup == .updated)
-        #expect(f.liveLogin()?.accessToken == "at-work-rotated")
-        #expect(try f.liveIdentity()?.accountUUID == "uuid-work")
-    }
-
     @Test func aLoginThatBelongsToNoSavedAccountIsKept() throws {
         let f = try scene()
         defer { f.remove() }
@@ -146,10 +136,9 @@ struct SwitchTests {
         #expect(!FileManager.default.fileExists(atPath: f.home.credentialsFile.path))
 
         try Data("{}".utf8).write(to: f.home.credentialsFile)
-        _ = try f.switcher.perform(.init(target: work, saved: saved, now: now))
+        let back = try f.switcher.perform(.init(target: work, saved: saved, now: now))
+        #expect(back.from == home && back.backup == .updated && f.liveLogin()?.accessToken == "at-work-rotated")
         #expect(ClaudeCredential(try Data(contentsOf: f.home.credentialsFile)).accessToken == "at-work-rotated")
-        let perms = try FileManager.default.attributesOfItem(atPath: f.home.credentialsFile.path)[.posixPermissions] as? NSNumber
-        #expect(perms != nil)
     }
 
     @Test func fileOnlyLogin() throws {

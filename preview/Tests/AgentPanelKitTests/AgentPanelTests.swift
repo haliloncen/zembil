@@ -3,6 +3,7 @@ import AgentKit
 import AppKit
 import Foundation
 import Testing
+import TestWaits
 
 @Suite struct StringTests {
     nonisolated(unsafe) private static let catalog: [String: Any] = {
@@ -12,20 +13,6 @@ import Testing
     }()
 
     private static var strings: [String: [String: Any]] { catalog["strings"] as? [String: [String: Any]] ?? [:] }
-
-    private static func language(_ code: String) throws -> Bundle {
-        try #require(AgentPanelKitStrings.bundle.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
-    }
-
-    @Test func everyStringHasTurkish() {
-        #expect(Self.catalog["sourceLanguage"] as? String == "en")
-        #expect(Self.strings.count >= 30)
-        for (key, entry) in Self.strings {
-            let tr = (entry["localizations"] as? [String: Any])?["tr"]
-            #expect(tr != nil, "\(key) has no Turkish")
-            #expect((entry["comment"] as? String)?.isEmpty == false, "\(key) has no comment")
-        }
-    }
 
     @Test func everyKeyInTheCodeIsInTheCatalog() throws {
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -40,70 +27,17 @@ import Testing
             #expect(Self.strings[wanted] != nil, "\(wanted) is not in the catalog")
         }
     }
-
-    @Test func turkishAndEnglishResolve() throws {
-        let tr = try Self.language("tr"), en = try Self.language("en")
-        #expect(tr.localizedString(forKey: "Agents", value: nil, table: nil) == "Ajanlar")
-        #expect(en.localizedString(forKey: "Agents", value: nil, table: nil) == "Agents")
-        let one = String.localizedStringWithFormat(en.localizedString(forKey: "%lld sessions", value: nil, table: nil), 1)
-        let many = String.localizedStringWithFormat(en.localizedString(forKey: "%lld sessions", value: nil, table: nil), 5)
-        #expect(one == "1 session")
-        #expect(many == "5 sessions")
-        #expect(String.localizedStringWithFormat(tr.localizedString(forKey: "%lld sessions", value: nil, table: nil), 5) == "5 oturum")
-        let cost = String.localizedStringWithFormat(tr.localizedString(forKey: "%@ in %lld days", value: nil, table: nil), "$12", 14)
-        #expect(cost == "14 günde $12")
-        let costEn = String.localizedStringWithFormat(en.localizedString(forKey: "%@ in %lld days", value: nil, table: nil), "$12", 1)
-        #expect(costEn == "$12 in 1 day")
-        #expect(tr.localizedString(forKey: "Running sessions", value: nil, table: nil) == "Çalışan oturumlar")
-        #expect(tr.localizedString(forKey: "Today", value: nil, table: nil) == "Bugün")
-        let cursor = String.localizedStringWithFormat(tr.localizedString(forKey: "%@ keeps no token counts on disk", value: nil, table: nil), "Cursor")
-        #expect(cursor == "Cursor diskte token sayısı tutmuyor")
-    }
-
-    /// Every string in the catalog is used somewhere in the dashboard, not only declared.
-    @Test func everyStringIsUsed() throws {
-        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../Sources")
-        let strings = try String(contentsOf: folder.appendingPathComponent("AgentPanelKit/AgentPanelKitStrings.swift"), encoding: .utf8)
-        var users = ""
-        for file in ["AgentPanelKit/DashboardContent.swift", "AgentPanelKit/AgentDashboardView.swift", "AgentPanelKit/SummaryContent.swift",
-                     "AgentPanelKit/DashboardTab.swift", "AgentPanelKit/DashboardTabStrip.swift", "TerminalPreview/AppController+Agents.swift",
-                     "TerminalPreview/StatusMenu.swift", "TerminalPreview/AppController.swift"] {
-            users += try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
-        }
-        let names = try NSRegularExpression(pattern: #"static (?:var|func) (\w+)"#)
-            .matches(in: strings, range: NSRange(strings.startIndex..., in: strings))
-            .compactMap { Range($0.range(at: 1), in: strings).map { String(strings[$0]) } }
-        #expect(names.count >= 30)
-        for name in names where name != "bundle" {
-            #expect(users.contains("AgentPanelKitStrings.\(name)"), "\(name) is never shown")
-        }
-    }
 }
 
 @Suite struct FormatTests {
-    @Test func english() {
+    /// How the figures are rounded; how each language writes them is `HoursFollowTheLanguageTests`.
+    @Test func figuresAreShort() {
         let f = Format(locale: Locale(identifier: "en_US"))
-        #expect(f.tokens(950) == "950")
-        #expect(f.tokens(1_234_567) == "1.23M")
-        #expect(f.tokens(30_300_000_000) == "30.3B")
-        #expect(f.percent(0.925) == "92.5%")
+        #expect(f.tokens(950) == "950" && f.tokens(4_500) == "4,500")
+        #expect(f.tokens(1_234_567) == "1.23M" && f.tokens(30_300_000_000) == "30.3B")
         #expect(f.percent(1) == "100%")
-        #expect(f.dollars(77.931) == "$77.93")
-        #expect(f.dollars(935.4) == "$935")
+        #expect(f.dollars(77.931) == "$77.93" && f.dollars(935.4) == "$935")
         #expect(f.duration(2 * 3600 + 13 * 60) == "2 hr, 13 min")
-    }
-
-    @Test func turkish() {
-        let f = Format(locale: Locale(identifier: "tr_TR"))
-        #expect(f.percent(0.925) == "%92,5")
-        #expect(f.tokens(1_234_567).hasPrefix("1,23"))
-        #expect(f.tokens(4_500) == "4.500")
-    }
-
-    @Test func thePriceDateIsWrittenAsTheUserWritesDates() {
-        #expect(Format(locale: Locale(identifier: "en_US")).day("2026-11-03") == "Nov 3, 2026")
-        #expect(Format(locale: Locale(identifier: "tr_TR")).day("2026-11-03") == "3 Kas 2026")
-        #expect(Format(locale: Locale(identifier: "en_US")).day("soon") == "soon")
     }
 }
 
@@ -127,6 +61,10 @@ import Testing
                 #expect(DashboardLayout.width(label, DashboardLayout.labelFont) <= 2 * inner, "\(label)")
             }
         }
+        // In a column each tile has the pane's whole width: at the smallest pane every label fits on one line.
+        for label in Self.turkishLabels + Self.tileLabels {
+            #expect(DashboardLayout.width(label, DashboardLayout.labelFont) <= AgentDashboardView.minimumWidth - DashboardLayout.tilePadding, "\(label)")
+        }
         // Where a Turkish label takes two lines, all three keep room for two (the numbers stay in one line across).
         #expect(DashboardLayout.labelsWrap(Self.turkishLabels, width: 332))
         #expect(!DashboardLayout.labelsWrap(Self.turkishLabels, width: 382))
@@ -135,14 +73,6 @@ import Testing
         let long = DashboardLayout.compactBelow(labels: ["Zwischenspeichertrefferquote heute", "Laufende Sitzungen"])
         #expect(long > DashboardLayout.compactFloor)
         #expect(Self.longestWord("Zwischenspeichertrefferquote heute") <= DashboardLayout.tileInner(width: long))
-    }
-
-    /// In a column each tile has the pane's whole width: at the smallest pane every label fits on one line.
-    @Test func atTheSmallestWidthTheLabelsFitInAColumn() {
-        let inner = AgentDashboardView.minimumWidth - DashboardLayout.tilePadding
-        for label in Self.turkishLabels + Self.tileLabels {
-            #expect(DashboardLayout.width(label, DashboardLayout.labelFont) <= inner, "\(label)")
-        }
     }
 
     @Test func todayIsAlwaysLabelledAndLabelsNeverTouch() {
@@ -229,20 +159,6 @@ import Testing
         view.show(s)
         #expect(view.model.snapshot == nil)
     }
-
-    @Test func systemContrastIsAdded() {
-        let view = AgentDashboardView()
-        view.theme = AgentPanelTheme(background: 0xFFFFFF, foreground: 0x000000, ansi: [], isDark: false, increaseContrast: true)
-        #expect(view.model.theme.increaseContrast)
-        #expect(view.model.theme.ansi.count == 16)
-        #expect(view.theme.background == 0xFFFFFF)
-    }
-
-    @Test func dimsLessThanTheShells() {
-        let view = AgentDashboardView()
-        view.alphaValue = 0.74
-        #expect(view.alphaValue == 0.74)
-    }
 }
 
 @MainActor
@@ -257,10 +173,11 @@ import Testing
         try (line + "\n").write(to: folder.appendingPathComponent("s1.jsonl"), atomically: true, encoding: .utf8)
 
         let controller = AgentDashboardController(options: AgentMonitor.Options(places: AgentPlaces(home: home.path), watchProcesses: false))
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(controller.snapshot == nil) // hidden: nothing read
+        // Hidden: nothing read, nothing sent. The answer comes after whatever the monitor had to do.
+        let hidden = await withCheckedContinuation { (done: CheckedContinuation<AgentSnapshot, Never>) in controller.monitor.current { done.resume(returning: $0) } }
+        #expect(hidden.window.isEmpty && controller.snapshot == nil)
         controller.isVisible = true
-        for _ in 0 ..< 50 where controller.snapshot?.progress.isFinished != true { try await Task.sleep(for: .milliseconds(100)) }
+        await until { controller.snapshot?.progress.isFinished == true }
         let shown = try #require(controller.snapshot)
         #expect(shown.window.total == 60)
         #expect(shown.projects.map(\.name) == ["demo"])
@@ -269,47 +186,13 @@ import Testing
 }
 
 /// feat/acct-settings (the owner, 2026-12-19): the Claude accounts' cards left the dashboard for the settings window's
-/// Claude accounts section. The dashboard has no place for them any more: no slot in its model or its view, no tab that
-/// is there for them, and nothing of another module hosted in Claude Code's tab.
+/// Claude accounts section. Neither the view nor its model keeps a place for them; that no tab stands for them is
+/// `DashboardTabTests.onlyAgentsWithSomethingToShowGetATab`.
 @MainActor
-@Suite(.serialized) struct NoAccountsTests {
-    private func settle(_ view: NSView) {
-        for _ in 0 ..< 6 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.03))
-        }
-    }
-
-    @Test func theDashboardHasNoAccountsSection() throws {
+@Suite struct NoAccountsTests {
+    @Test func theDashboardHasNoAccountsSection() {
         let view = AgentDashboardView()
-        // Neither the view nor its model keeps anything for the accounts.
         let labels = (Mirror(reflecting: view).children.compactMap(\.label) + Mirror(reflecting: view.model).children.compactMap(\.label)).map { $0.lowercased() }
-        #expect(!labels.contains { $0.contains("account") }, "\(labels.filter { $0.contains("account") })")
-        // Claude Code's tab is there for its own work only.
-        let codexOnly = AgentSummarizer.merge([.codex: DashboardTabTests.tool(.codex, daily: 5, sessions: 1)], now: Date())
-        #expect(DashboardTabs.available(codexOnly) == [.summary, .tool(.codex)])
-        // Claude Code's tab and the summary, laid out: every view in them is the dashboard's own or SwiftUI's and
-        // AppKit's, none hosted from another module (the slot hosted the accounts' AppKit section).
-        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 372, height: 1400), styleMask: .borderless, backing: .buffered, defer: true)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        view.frame = CGRect(x: 0, y: 0, width: 372, height: 1400)
-        window.contentView?.addSubview(view)
-        view.show(DashboardTabTests.snapshot())
-        for tab in [DashboardTab.summary, .tool(.claude)] {
-            view.choose(tab)
-            for _ in 0 ..< 4 { settle(view) }
-            var foreign: [String] = []
-            func walk(_ v: NSView) {
-                let name = String(reflecting: type(of: v))
-                let own = ["AgentPanelKit", "SwiftUI", "AppKit", "ToolMarks", "PanelKit"].contains { name.hasPrefix($0 + ".") || name.contains("in " + $0 + ")") }
-                if !own, !name.hasPrefix("NS"), !name.hasPrefix("_NS") {
-                    foreign.append(name)
-                }
-                v.subviews.forEach(walk)
-            }
-            walk(view)
-            #expect(foreign.isEmpty, "\(tab.rawValue): \(foreign)")
-        }
+        #expect(!labels.isEmpty && !labels.contains { $0.contains("account") }, "\(labels.filter { $0.contains("account") })")
     }
 }

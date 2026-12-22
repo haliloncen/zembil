@@ -3,6 +3,7 @@ import SQLite3
 import Synchronization
 @testable import AgentKit
 import Testing
+import TestWaits
 
 /// Reads a unit fresh, as the index does.
 private func read(_ reader: any AgentReader, _ path: String, into ledger: FileLedger? = nil) throws -> FileLedger {
@@ -371,7 +372,7 @@ private func total(_ ledger: FileLedger) -> TokenCounts { ledger.buckets.values.
         }
         #expect(first.today.messages == 1)
         monitor.setActive(false)
-        try await Task.sleep(for: .milliseconds(200))
+        await until { FileManager.default.fileExists(atPath: indexURL.path) } // written in one step, so there means whole
         #expect(FileManager.default.fileExists(atPath: indexURL.path))
 
         // A new monitor starts from the index and reads only the appended line.

@@ -64,7 +64,7 @@ A sinistra di ogni scheda c’è un piccolo segno:
 
 Un punto a destra significa che un programma ha suonato il campanello o inviato un avviso mentre non guardavi la scheda. Una scheda che contiene una divisione mostra un piccolo segno di riquadro accanto al titolo, e i suoi segni parlano per il riquadro più urgente: prima quello che ti aspetta, poi quello con un errore, poi quello al lavoro.
 
-Tieni il puntatore su una scheda per vedere il titolo completo, la cartella e il comando che ci gira.
+Tieni il puntatore su una scheda per vedere il titolo completo, la cartella e il comando che ci gira. Quando nella scheda gira un agente, la prima riga ne dice anche il nome.
 
 ## Risorse
 

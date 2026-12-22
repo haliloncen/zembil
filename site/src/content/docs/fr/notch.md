@@ -46,7 +46,7 @@ Quand les [comptes Claude](/docs/claude-accounts/) sont activés, une ligne en b
 
 ## Sans encoche
 
-Sur un écran sans encoche, Zembil place à la place une petite **capsule** de verre au milieu de la barre des menus. Elle montre la mascotte, ce qui tourne (par exemple « Claude Code » ou la commande), le dossier quand il y a la place, et depuis combien de temps cela tourne ou le pourcentage. Les cartes et la liste en sortent comme de l’encoche.
+Sur un écran sans encoche, Zembil place à la place une petite **capsule** de verre au milieu de la barre des menus. Elle montre la mascotte, ce qui tourne (par exemple « Claude Code » ou la commande), le sujet de l’agent ou le dossier quand il y a la place, et depuis combien de temps cela tourne ou le pourcentage. Les cartes et la liste en sortent comme de l’encoche.
 
 ![Une capsule dans la barre des menus : la chauve-souris, pnpm test en cours dans le dossier web depuis 42 minutes, et l’anneau qui tourne](/img/docs/capsules.webp "La capsule sur un écran sans encoche")
 

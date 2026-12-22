@@ -64,7 +64,7 @@ Her sekmenin solunda küçük bir işaret vardır:
 
 Sağdaki bir nokta, siz sekmeye bakmıyorken bir programın zil çaldığını ya da bir bildirim gönderdiğini gösterir. Bölmeli bir sekme, başlığının yanında küçük bir bölme işareti gösterir; işaretleri en acil bölmesini anlatır: önce sizi bekleyen, sonra hata veren, sonra çalışan.
 
-Bir sekmenin tam başlığını, klasörünü ve içinde çalışan komutu görmek için imleci üzerinde bekletin.
+Bir sekmenin tam başlığını, klasörünü ve içinde çalışan komutu görmek için imleci üzerinde bekletin. Sekmede bir ajan çalışıyorsa ilk satırda ajanın adı da yazar.
 
 ## Kaynaklar
 

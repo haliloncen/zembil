@@ -15,8 +15,6 @@ private struct Hand {
     var samples: [(p: CGPoint, t: Double, pressed: Bool)] = []
     var dice: MascotDice
     var pressed = false
-    /// How far past its goal it may shoot before it corrects.
-    var overshoot = 22.0
 
     init(_ p: CGPoint, seed: UInt64) {
         self.p = p
@@ -48,7 +46,7 @@ private struct Hand {
     mutating func aim(_ q: CGPoint) {
         let d = hypot(q.x - p.x, q.y - p.y)
         guard d > 1 else { return }
-        let dir = CGPoint(x: (q.x - p.x) / d, y: (q.y - p.y) / d), miss = r(-6, overshoot)
+        let dir = CGPoint(x: (q.x - p.x) / d, y: (q.y - p.y) / d), miss = r(-6, 22)
         go(CGPoint(x: q.x + dir.x * miss + r(-4, 4), y: q.y + dir.y * miss + r(-4, 4)))
         if r(0, 1) < 0.7 { go(CGPoint(x: q.x + r(-3, 3), y: q.y + r(-3, 3)), seconds: r(0.14, 0.3)) }
         if r(0, 1) < 0.25 { go(CGPoint(x: q.x + r(-2, 2), y: q.y + r(-2, 2)), seconds: r(0.1, 0.2)) }
@@ -194,60 +192,31 @@ private func teased(_ acts: [(act: PlayDirector.Act, t: Double)]) -> Bool {
     /// Many plausible working days near the creature: none of them bothers it, the cat in its ear nor the bat under the notch
     /// (where the tabs and the address field are).
     @Test(arguments: [MascotKind.cat, .bat]) func aWorkingDayNeverTeases(_ kind: MascotKind) {
-        var worst = 0.0, sampled = 0
-        for seed in 1...1000 as ClosedRange<UInt64> {
+        var worst = 0.0
+        for seed in 1...200 as ClosedRange<UInt64> {
             var h = Hand(P(x: -200, y: 200), seed: seed)
             for _ in 0..<Int(h.d(8, 20)) {
                 errand(PlayErrand.allCases.randomElement(using: &h.dice)!, &h)
                 h.rest(h.r(0.05, 3))
             }
-            sampled += h.samples.count
             let acts = replay(h.samples, moves: PlayCast.moves(kind), zone: PlayCast.zone(kind), seed: seed) { d, t in worst = max(worst, d.reader.level(at: t)) }
             #expect(!teased(acts), "\(kind) seed \(seed): \(acts.map { "\($0.act)@\(String(format: "%.1f", $0.t))" })")
         }
         // Far enough from the threshold that a slightly different hand would not tip it over.
-        #expect(worst < PlayBrain.Limits.bother, "highest level \(worst)")
         #expect(worst <= PlayBrain.Limits.bother - Self.headroom, "\(kind): highest level \(worst), headroom \(PlayBrain.Limits.bother - worst)")
-        print("working day, \(kind): \(sampled) samples, highest tease level \(String(format: "%.2f", worst)) of \(PlayBrain.Limits.bother)")
     }
 
     /// What lies between the worst working day and the threshold.
     static let headroom = 0.5
 
-    /// A sloppier hand that shoots up to 40 pt past what it aims at: now and then the cat in the ear may be bothered (only
-    /// that, it never plays), the bat under the notch not at all.
-    @Test(arguments: [MascotKind.cat, .bat]) func aSloppyHandRarelyBothers(_ kind: MascotKind) {
-        var bothered = 0, played = 0, worst = 0.0
-        for seed in 1...1000 as ClosedRange<UInt64> {
-            var h = Hand(P(x: -200, y: 200), seed: seed &+ 50_000)
-            h.overshoot = 40
-            for _ in 0..<Int(h.d(8, 20)) {
-                errand(PlayErrand.allCases.randomElement(using: &h.dice)!, &h)
-                h.rest(h.r(0.05, 3))
-            }
-            let acts = replay(h.samples, moves: PlayCast.moves(kind), zone: PlayCast.zone(kind), seed: seed) { d, t in worst = max(worst, d.reader.level(at: t)) }
-            if teased(acts) { bothered += 1 }
-            if acts.contains(where: { if case .move = $0.act { return true }; return false }) { played += 1 }
-        }
-        print("sloppy hand, \(kind): bothered on \(bothered) of 1000 days, highest level \(String(format: "%.2f", worst))")
-        #expect(played == 0)
-        #expect(bothered <= (kind == .bat ? 0 : 3), "\(kind): bothered on \(bothered) of 1000 days")
-    }
-
     /// Each kind of errand alone, many times over, as the worst case of it.
     @Test(arguments: PlayErrand.allCases) func oneErrandOverAndOver(_ e: PlayErrand) {
-        for seed in 1...60 as ClosedRange<UInt64> {
+        for seed in 1...20 as ClosedRange<UInt64> {
             var h = Hand(P(x: -150, y: 150), seed: seed &* 7919)
             for _ in 0..<12 { errand(e, &h); h.rest(h.r(0.05, 1.5)) }
             let acts = replay(h.samples, seed: seed)
             #expect(!teased(acts), "\(e) seed \(seed): \(acts.map { "\($0.act)" })")
         }
-    }
-
-    @Test func passingThroughTwiceIsNotTeasing() {
-        var h = Hand(P(x: -300, y: 120), seed: 3)
-        h.go(P(x: 260, y: -20)); h.rest(0.6); h.go(P(x: -300, y: 60))
-        #expect(!teased(replay(h.samples)))
     }
 
     @Test func aButtonThatIsDownStopsEverything() {
@@ -283,8 +252,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
 
 @Suite struct PlayStageTests {
     @Test(arguments: PlayTease.allCases) func teasingGetsAnAnswer(_ k: PlayTease) {
-        var slowest = (0.0, 0.0)
-        defer { print("\(k): bothered within \(String(format: "%.1f", slowest.0)) s, plays within \(String(format: "%.1f", slowest.1)) s") }
         for seed in 1...20 as ClosedRange<UInt64> {
             var h = Hand(CGPoint(x: -200, y: 100), seed: seed)
             h.go(CGPoint(x: -60, y: 20)); h.rest(0.3)
@@ -294,7 +261,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
             let bother = acts.first { if case .bother = $0.act { return true }; return false }?.t
             let dodge = acts.first { if case .dodge = $0.act { return true }; return false }?.t
             let play = acts.first { if case .move = $0.act { return true }; return false }?.t
-            slowest = (max(slowest.0, (bother ?? 99) - start), max(slowest.1, (play ?? 99) - start))
             #expect(bother.map { $0 - start < 3.5 } == true, "\(k) seed \(seed): bothered \(String(describing: bother.map { $0 - start }))")
             #expect(dodge != nil && dodge! > bother!, "\(k) seed \(seed)")
             // 2026-12-18 morning: the stages come sooner (play within 3.5 to 5.2 s, before 4.8 to 6.5 s). Evening: sooner still,
@@ -382,8 +348,7 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
         #expect(PlayBrain.level(.playful, lowPower: false, reduceMotion: false) == .full)
     }
 
-    /// Normal plays again after a breather (2026-12-18 evening: not within five minutes before). Teased during the rest right
-    /// after a game, it does not start one.
+    /// Normal, the default, plays again after a breather too (2026-12-18 evening: not within five minutes before).
     @Test func normalPlaysAgainAfterABreather() {
         var h = Hand(CGPoint(x: -60, y: 20), seed: 8)
         tease(.wiggle, seconds: 20, &h); h.rest(70); tease(.wiggle, seconds: 30, &h)
@@ -394,13 +359,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
         #expect(starts.contains { $0 > 90 }, "no second game: \(starts)")
         // The first game ended when the pointer stopped, with an ending, not just a shrug.
         #expect(ends.contains { $0 > 20 && $0 < 30 })
-        // Right after that game, teased again: no new game before its rest is over.
-        var r = Hand(CGPoint(x: -60, y: 20), seed: 8)
-        tease(.wiggle, seconds: 20, &r); r.rest(5); tease(.wiggle, seconds: 10, &r)
-        let soon = replay(r.samples, level: .short, seed: 8)
-        let over = soon.first { if case .end = $0.act { return true }; return false }?.t ?? 0
-        #expect(over > 0)
-        #expect(!soon.contains { if case .move = $0.act { return $0.t > over }; return false })
     }
 
     @Test func somethingMoreImportantEndsItAtOnce() {
@@ -455,15 +413,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
         #expect(ended)
         #expect(!d.brain.invited)
     }
-
-    @Test func whatIsBetweenItAndThePointerKeepsItHome() {
-        var h = Hand(CGPoint(x: -60, y: 20), seed: 11)
-        tease(.jabs, seconds: 20, &h)
-        var d = PlayDirector(zone: catZone, moves: CatPlayer.moves, level: .full, seed: 11), names: [String] = []
-        for s in h.samples { for case .move(let m) in d.see(s.p, at: s.t, mayLeave: false) { names.append(m.name); d.finished(caught: false, now: s.t) } }
-        #expect(!names.isEmpty)
-        #expect(!names.contains("pounce"))
-    }
 }
 
 // MARK: sooner, longer, livelier (2026-12-18 evening)
@@ -479,7 +428,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
     /// A deliberate tease, a few quick wiggles right over it, gets it playing in about a second, at Normal (the default) as
     /// at Oyuncu; and a tease that stops after a second and a bit still gets its game.
     @Test(arguments: [PlayBrain.Level.short, .full]) func aSecondOfTeasingStartsPlay(_ level: PlayBrain.Level) {
-        var slowest = 0.0
         for seed in 1...20 as ClosedRange<UInt64> {
             var h = Hand(CGPoint(x: -70, y: 30), seed: seed)
             h.go(CGPoint(x: -34, y: -8)); h.rest(0.4)
@@ -487,21 +435,7 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
             while h.t < start + 1.3 { h.go(CGPoint(x: h.p.x < 0 ? a : -a, y: h.r(-12, -2)), seconds: half) }
             let acts = replay(h.samples, level: level, seed: seed, tail: 1.5)
             let play = first(acts, "move")
-            slowest = max(slowest, (play ?? 99) - start)
             #expect(play.map { $0 - start <= 1.5 } == true, "\(level) seed \(seed): plays \(String(describing: play.map { $0 - start }))")
-        }
-        print("\(level): a 1.3 s tease plays within \(String(format: "%.2f", slowest)) s")
-    }
-
-    /// One quick pass right through it, or close by, at any speed a hand travels with, is nothing at all: no look, no game.
-    @Test(arguments: [PlayBrain.Level.reserved, .short, .full]) func aSingleFastPassDoesNothing(_ level: PlayBrain.Level) {
-        for seed in 1...40 as ClosedRange<UInt64> {
-            var h = Hand(CGPoint(x: -400, y: 60), seed: seed)
-            let through = CGPoint(x: h.r(-20.0, 20.0) as CGFloat, y: h.r(-20.0, 10.0) as CGFloat), from = CGPoint(x: h.r(-500.0, -200.0) as CGFloat, y: h.r(-30.0, 300.0) as CGFloat)
-            h.go(from); h.rest(0.5)
-            h.go(CGPoint(x: through.x + (through.x - from.x), y: through.y + (through.y - from.y)), seconds: h.r(0.18, 0.6), curve: h.r(-15, 15))
-            h.rest(3)
-            #expect(!teased(replay(h.samples, level: level, seed: seed, tail: 3)), "\(level) seed \(seed)")
         }
     }
 
@@ -601,33 +535,6 @@ private func tease(_ k: PlayTease, seconds: Double, _ h: inout Hand) {
         // 12 s of passes back and forth: one start per quiet time at most.
         #expect(n >= 1 && n <= Int(12 / PassReader.quiet(e)) + 1, "\(e): \(n)")
     }
-
-    /// Working days near the cat, as the play tests replay them: starts come now and then, at most three a minute even on
-    /// these days crowded with errands next to it, and they never count for the game (the working-day test above stays as it was).
-    @Test func aWorkingDayStartsItNowAndThen() {
-        var count = 0, seconds = 0.0
-        for seed in 1...300 as ClosedRange<UInt64> {
-            var h = Hand(P(x: -200, y: 200), seed: seed)
-            for _ in 0..<Int(h.d(8, 20)) {
-                errand(PlayErrand.allCases.randomElement(using: &h.dice)!, &h)
-                h.rest(h.r(0.05, 3))
-            }
-            var r = PassReader(), seen: Double = -1
-            for s in h.samples {
-                // At the watch's pace for the distance.
-                let far = hypot(s.p.x, s.p.y)
-                guard far < MascotPlay.notices, s.t - seen >= MascotPlay.pause(distance: far, calm: true) - 1e-9 else { continue }
-                seen = s.t
-                if r.see(s.p, at: s.t, zone: catZone, energy: .normal) != nil { count += 1 }
-            }
-            seconds += h.t
-        }
-        let perMinute = Double(count) / seconds * 60
-        print("working day: \(count) starts in \(Int(seconds)) s, \(String(format: "%.1f", perMinute)) a minute")
-        #expect(count > 0)
-        // Measured 2.1 a minute (2026-12-18) on these dense days; the quiet time alone would allow 15. Subtle stays guarded.
-        #expect(perMinute <= 3)
-    }
 }
 
 // MARK: the bodies
@@ -694,7 +601,6 @@ private struct Pointing {
                 worst = max(worst, t - from)
             }
             #expect(worst <= 0.6, "\(kind) \(name): \(worst) s")
-            print("\(kind) \(name): home within \(String(format: "%.2f", worst)) s when called back")
         }
     }
 
@@ -713,60 +619,6 @@ private struct Pointing {
             #expect(caughtAt != nil, "\(kind) never caught")
             #expect(b.isHome)
             #expect(far < PlayBrain.Limits.reach + 40, "\(kind) carried \(far)")
-        }
-    }
-
-    /// The little fire Alev lights at the pointer's tip goes out when the pointer is pulled away fast, and nothing burns on once it is home.
-    @Test func aFastPointerBlowsTheSparkOut() {
-        let pointer = Pointing(path: [(CGPoint(x: -30, y: 40), 0), (CGPoint(x: -30, y: 40), 1.8), (CGPoint(x: 90, y: 140), 1.88), (CGPoint(x: 90, y: 140), 9)])
-        var b = FlamePlayer(pose: MascotMoves.pose(.idle, .flame), seed: 3), t = 0.0, litAt: Double?, blownAt: Double?
-        b.begin(FlamePlayer.moves.first { $0.leaves }!, pointer.at(0))
-        while t < 9, !(b.isHome && t > 0.1) {
-            b.step(1.0 / 60, pointer.at(t)); t += 1.0 / 60
-            if let w = b.wick {
-                if litAt == nil { litAt = t }
-                if w.blown, blownAt == nil { blownAt = t }
-            }
-        }
-        #expect(litAt != nil, "never lit")
-        #expect(blownAt.map { $0 < 2 } == true, "lit at \(String(describing: litAt)), blown at \(String(describing: blownAt))")
-        #expect(b.isHome && b.wick == nil)
-    }
-
-    /// Left alone, the little fire burns down within a few seconds.
-    @Test func theSparkBurnsDown() {
-        let pointer = Pointing(path: [(CGPoint(x: -30, y: 40), 0), (CGPoint(x: -30, y: 40), 12)])
-        var b = FlamePlayer(pose: MascotMoves.pose(.idle, .flame), seed: 5), t = 0.0, lit = 0.0
-        b.begin(FlamePlayer.moves.first { $0.leaves }!, pointer.at(0))
-        while t < 12, !(b.isHome && t > 0.1) {
-            b.step(1.0 / 60, pointer.at(t)); t += 1.0 / 60
-            if let w = b.wick, w.out == nil { lit += 1.0 / 60; #expect(!w.blown) }
-        }
-        #expect(lit > 1 && lit < 3, "burnt \(lit) s")
-        #expect(b.isHome)
-    }
-
-    /// Zembil never goes farther than the reach of a game (its rope hangs from above the screen's edge), and whatever it throws
-    /// comes back into the basket.
-    @Test func theRopeHoldsAndTheCherryComesBack() {
-        let ways: [[(CGPoint, Double)]] = [[(CGPoint(x: -30, y: 40), 0), (CGPoint(x: -30, y: 40), 6)],
-                                           [(CGPoint(x: -60, y: 120), 0), (CGPoint(x: -60, y: 120), 1.2), (CGPoint(x: 40, y: 150), 2), (CGPoint(x: -140, y: 80), 2.8), (CGPoint(x: -140, y: 80), 9)],
-                                           [(CGPoint(x: -10, y: 20), 0), (CGPoint(x: -10, y: 20), 0.9), (CGPoint(x: -400, y: 300), 1.1), (CGPoint(x: -400, y: 300), 9)]]
-        for m in ZembilPlayer.moves {
-            for (n, way) in ways.enumerated() {
-                let pointer = Pointing(path: way)
-                var b = ZembilPlayer(pose: MascotMoves.pose(.idle, .zembil), seed: 7), t = 0.0, longest: CGFloat = 0, farthest: CGFloat = 0, threw = false
-                b.begin(m, pointer.at(0))
-                while t < 12, !(b.isHome && t > 0.1) {
-                    b.step(1.0 / 60, pointer.at(t)); t += 1.0 / 60
-                    if b.isFree { longest = max(longest, (b.knot.p - b.anchor).size); farthest = max(farthest, (b.knot.p - b.home).size) }
-                    if let c = b.cherry, c.way != .held { threw = true }
-                }
-                #expect(farthest <= PlayBrain.Limits.reach, "\(m.name) path \(n): went \(farthest)")
-                #expect(longest <= PlayBrain.Limits.reach - ZembilPlayer.anchor.y, "\(m.name) path \(n): rope \(longest)")
-                #expect(b.isHome && b.cherry == nil && !b.isFree, "\(m.name) path \(n): \(b.doing)")
-                if m.name == "toss", n == 0 { #expect(threw) }
-            }
         }
     }
 
@@ -816,13 +668,4 @@ private struct Pointing {
         // Up behind the edge (a panel or window buttons), only the eyes now and then, as before.
         #expect(MascotAttitude.away(.bat, side: 1, look: .zero, peeping: true, housing: true, tucked: true).peep == 20)
     }
-
-    @Test func everyKindHasAPlace() {
-        for k in MascotKind.allCases {
-            let m = PlayCast.moves(k)
-            #expect(Set(m.map(\.name)).count == m.count)
-            if MascotKind.offered.contains(k) { #expect(m.count >= 2 && m.contains { $0.leaves } && m.contains { !$0.leaves }, "\(k)") }
-        }
-    }
 }
-

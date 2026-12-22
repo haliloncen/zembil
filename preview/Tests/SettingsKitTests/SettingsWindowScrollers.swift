@@ -17,17 +17,14 @@ extension SettingsWindowView {
         view.subviews.flatMap { ($0 as? NSScrollView).map { [$0] + scrollViews(in: $0) } ?? scrollViews(in: $0) }
     }
 
-    /// Gives every scroll view in the window `style`, and has the page laid out again in the clip that leaves: SwiftUI
-    /// asks its page again when the window's width changes, not when the scroller's style does (the page would keep the
-    /// width it had under the machine's scrollers).
+    /// Gives every scroll view in the window `style` for good, and has the page laid out again in the clip that leaves:
+    /// SwiftUI asks its page again when the window's width changes, not when the scroller's style does (the page would keep
+    /// the width it had under the machine's scrollers).
     func pinScrollers(_ style: NSScroller.Style) {
         layoutSubtreeIfNeeded()
-        var changed = false
-        for scroll in scrollViewsForTesting where scroll.scrollerStyle != style {
-            scroll.scrollerStyle = style
-            changed = true
-        }
-        guard changed else { return }
+        let views = scrollViewsForTesting, others = views.contains { $0.scrollerStyle != style }
+        views.forEach { PinnedScrollers.pin($0, to: style) }
+        guard others else { return }
         let size = frame.size
         setFrameSize(CGSize(width: size.width + 1, height: size.height))
         layoutSubtreeIfNeeded()
@@ -41,6 +38,29 @@ extension SettingsWindowView {
         guard let scroll = paneScrollViewForTesting, scroll.scrollerStyle == .legacy, let scroller = scroll.verticalScroller,
               !scroller.isHidden, scroll.contentView.frame.width < scroll.frame.width else { return nil }
         return scroller.convert(scroller.bounds, to: host)
+    }
+}
+
+/// Scroll views that keep the style a test gave them. SwiftUI sets the Mac's own on its scroll view whenever the view's
+/// properties change, also after the test has set another; and a hosted runner says "overlay" until the first window of a
+/// process is up, then "legacy" (no trackpad). So `setScrollerStyle` gives a pinned view its own style, whoever calls it.
+@MainActor private enum PinnedScrollers {
+    private static var key: UInt8 = 0
+
+    private static let setter: Void = {
+        let selector = #selector(setter: NSScrollView.scrollerStyle)
+        guard let method = class_getInstanceMethod(NSScrollView.self, selector) else { return }
+        let set = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (NSScrollView, Selector, Int) -> Void).self)
+        let pinned: @convention(block) (NSScrollView, Int) -> Void = { view, style in
+            set(view, selector, objc_getAssociatedObject(view, &key) as? Int ?? style)
+        }
+        method_setImplementation(method, imp_implementationWithBlock(pinned))
+    }()
+
+    static func pin(_ view: NSScrollView, to style: NSScroller.Style) {
+        _ = setter
+        objc_setAssociatedObject(view, &key, style.rawValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        view.scrollerStyle = style
     }
 }
 

@@ -2,6 +2,7 @@ import Foundation
 import LocaleKit
 import Sparkle
 import Testing
+import TestWaits
 @testable import UpdateKit
 
 private let zero3 = UpdateItem(version: "0.3", build: "202612181430")
@@ -10,11 +11,7 @@ private let zero3Notes = UpdateItem(version: "0.3", build: "202612181430", notes
 
 @Suite("Updates: gentle reminders go to the island")
 struct UpdateRouterTests {
-    /// A scheduled check never brings Sparkle's window by itself.
-    @Test func scheduledFindsAreNotShownInSparklesWindow() {
-        #expect(UpdateRouter.windowShowsScheduledUpdates == false)
-    }
-
+    /// Found, or downloaded but not yet handed to Sparkle's installer (a quit does not install it): "available", no more.
     @Test func aScheduledFindBecomesTheIslandsNotice() {
         var router = UpdateRouter()
         router.willShow(zero3, handledByWindow: false, installing: false)
@@ -41,13 +38,6 @@ struct UpdateRouterTests {
         var other = UpdateRouter()
         other.willShow(zero3, handledByWindow: false, installing: true)
         #expect(other.notice?.kind == .readyOnQuit)
-    }
-
-    /// Downloaded but not yet handed to Sparkle's installer: a quit does not install it, so the notice does not say so.
-    @Test func aDownloadedUpdateThatIsNotInstallingIsOnlyAvailable() {
-        var router = UpdateRouter()
-        router.willShow(zero3, handledByWindow: false, installing: false)
-        #expect(router.notice == UpdateNotice(.available, zero3))
     }
 
     /// Sparkle calls these by their Objective-C names; a Swift name that only nearly matches would be silently ignored.
@@ -103,21 +93,8 @@ struct UpdateCoordinatorTests {
         }
     }
 
-    @Test func theNoticeInTurkish() {
-        LanguageScope.$code.withValue("tr") {
-            let words = UpdateIslandWords(UpdateNotice(.readyOnQuit, zero3Notes))
-            #expect(words.headline == "Zembil 0.3 hazır")
-            #expect(words.line == "Zembil’den çıkınca kurulur.")
-            #expect(words.actions.map(\.title) == ["Yeniden Başlat", "Sürüm Notları"])
-            let available = UpdateIslandWords(UpdateNotice(.available, zero3))
-            #expect(available.headline == "Zembil 0.3 çıktı")
-            #expect(available.actions.map(\.id) == [.view, .later])
-            #expect(UpdateIslandWords(UpdateNotice(.readyOnQuit, zero3), channel: .development, newerFollows: true).line == "Ardından daha yenisi gelecek.")
-        }
-    }
-
     /// No notes page: a Release Notes pill would do nothing (Sparkle's window cannot open while the update waits), so the
-    /// second pill is Later.
+    /// second pill is Later. An update that is only available offers a look at it.
     @Test func withoutANotesPageTheSecondPillIsLater() {
         LanguageScope.$code.withValue("en") {
             let words = UpdateIslandWords(UpdateNotice(.readyOnQuit, zero3), channel: .development)
@@ -125,6 +102,7 @@ struct UpdateCoordinatorTests {
             #expect(words.actions.map(\.title) == ["Restart Now", "Later"])
             let file = UpdateItem(version: "0.2", build: "202612181430", notesPage: URL(fileURLWithPath: "/tmp/notes-202612181430.html"))
             #expect(UpdateIslandWords(UpdateNotice(.readyOnQuit, file), channel: .development).actions.map(\.id) == [.restart, .notes])
+            #expect(UpdateIslandWords(UpdateNotice(.available, zero3)).actions.map(\.id) == [.view, .later])
         }
     }
 
@@ -156,7 +134,8 @@ struct UpdateCoordinatorTests {
         #expect(rig.coordinator.relaunchConfirmed)
     }
 
-    /// A relaunch ends the shells: with commands running Zembil asks first, and "Cancel" leaves everything as it was.
+    /// A relaunch ends the shells: with commands running Zembil asks first, and "Cancel" leaves everything as it was. The
+    /// installer's own quit is not asked about a second time; one cancelled on the way (unsaved edits in the card) is.
     @Test func restartNowAsksWhenCommandsRun() {
         let rig = Rig()
         rig.updater.session(true, canInstallNow: true)
@@ -166,40 +145,22 @@ struct UpdateCoordinatorTests {
         rig.coordinator.perform(.restart)
         #expect(rig.asked == [2])
         #expect(!rig.updater.calls.contains("installNow"))
-        #expect(!rig.coordinator.relaunchConfirmed)
+        #expect(rig.coordinator.quitAsks(running: 2))
 
         rig.answer = true
         rig.coordinator.restartNow()
         #expect(rig.asked == [2, 2])
         #expect(rig.updater.calls.last == "installNow")
         // The quit that follows does not ask a second time.
-        #expect(rig.coordinator.relaunchConfirmed)
+        #expect(!rig.coordinator.quitAsks(running: 2))
         rig.coordinator.quitCancelled()
-        #expect(!rig.coordinator.relaunchConfirmed)
+        #expect(rig.coordinator.quitAsks(running: 2) && !rig.coordinator.quitAsks(running: 0))
         // A confirmation does not outlive a minute.
         rig.coordinator.restartNow()
         #expect(rig.coordinator.relaunchConfirmed)
         let later = Date().addingTimeInterval(61)
         rig.coordinator.now = { later }
         #expect(!rig.coordinator.relaunchConfirmed)
-    }
-
-    /// The quit question after Restart Now: skipped only for the installer's own quit, and asked again once a quit was
-    /// cancelled on the way (unsaved edits in the card) or when no installer was started at all.
-    @Test func theQuitAsksAgainAfterACancelledQuit() {
-        let rig = Rig()
-        rig.running = 1
-        #expect(rig.coordinator.quitAsks(running: 1))
-        #expect(!rig.coordinator.quitAsks(running: 0))
-        rig.updater.session(true, canInstallNow: true)
-        rig.updater.announce(UpdateNotice(.readyOnQuit, zero3))
-        rig.coordinator.restartNow()
-        #expect(rig.asked == [1])
-        // The installer's quit: not asked a second time.
-        #expect(!rig.coordinator.quitAsks(running: 1))
-        // The card's note was cancelled: the quit did not happen, the next one asks.
-        rig.coordinator.quitCancelled()
-        #expect(rig.coordinator.quitAsks(running: 1))
     }
 
     /// The immediate-installation block did not start anything: no quit is waved through.
@@ -319,11 +280,11 @@ struct UpdateCoordinatorTests {
         #expect(rig.coordinator.shown == UpdateNotice(.readyOnQuit, zero3))
     }
 
-    @Test func theNoticeLeavesTheIslandAfterAWhile() async throws {
+    @Test func theNoticeLeavesTheIslandAfterAWhile() async {
         let rig = Rig()
         rig.coordinator.islandSeconds = 0.05
         rig.updater.announce(UpdateNotice(.readyOnQuit, zero3))
-        try await Task.sleep(for: .milliseconds(300))
+        await until { rig.island.last == "clear" }
         #expect(rig.island.last == "clear")
         // It is still the updater's state, for the menu and About.
         #expect(rig.coordinator.state.notice == UpdateNotice(.readyOnQuit, zero3))

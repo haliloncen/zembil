@@ -57,7 +57,7 @@ Under **Fliktitel** väljer du vad en flik ska heta när du inte har namngett de
 
 | Val | Fliken visar |
 |---|---|
-| **Automatiskt** (standard) | Det som körs i den, med dess egen titel eller dess kommando, och mappen när inget körs |
+| **Automatiskt** (standard) | Vad en agents session handlar om, eller vad som annars körs i den, med dess egen titel eller dess kommando; mappen när inget körs |
 | **Mapp** | Mappens namn |
 | **Sökväg** | Mappens sökväg, förkortad från vänster när det är ont om plats |
 | **Program** | Kommandot och mappen, till exempel `pnpm dev · web`; bara mappen när inget körs |

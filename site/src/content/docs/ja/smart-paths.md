@@ -54,6 +54,7 @@ Zembil が知っているのは、Visual Studio Code、Cursor、Zed、Sublime Te
 
 - <kbd>↑</kbd> と <kbd>↓</kbd> で一覧を移動します。
 - <kbd>Space</kbd> で、選んだファイルのプレビューを一覧の横に表示／非表示にします。
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> で、選んだファイルを Finder に表示します。
 - <kbd>Return</kbd> で、そのものに応じた主な動作をします。コードやテキストのファイルはエディタで、画像と PDF は“プレビュー”で、リンクはブラウザで開き、フォルダとそのほかのファイルは Finder に表示します。
 - <kbd>Esc</kbd> か、もう一度 <kbd>⌘</kbd><kbd>Y</kbd> で一覧を閉じます。文字を入力しても閉じ、その文字はプログラムに届きます。
 

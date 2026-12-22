@@ -15,7 +15,8 @@ import ZembilMenuKit
 /// Restoring:      session state | session text [TAB [PANE]] (the session as it would be kept; a pane's text, plain) |
 ///                 session alert quit|restart [LANG] | session alert close (the warning ordered in for a picture, agent runs)
 /// Panes:          split right|bottom|left|top | closepane | pane EDGE | nudge EDGE | zoom | equalize | agents open|close|toggle|menu|state
-/// Smart:          smart state | smart click TEXT (a synthetic ⌘-click on TEXT in the focused pane) | smart open PATH | smart list | smart close
+/// Smart:          smart state | smart click TEXT (a synthetic ⌘-click on TEXT in the focused pane) | smart open PATH |
+///                 smart press NAME (a button of the card: play, mute, source, load, …) | smart list | smart close
 /// Settings:       settings [index 0-4: görünüm, panel, kısayol, çentik, genel] | closesettings | set theme|backdrop|opacity|font|size|line|corner|tabtitle|width|height|mascot|energy V
 /// Settings files: exportsettings PATH | importsettings PATH | importapply | importcancel | importundo | transfer
 /// Open at login:  loginitem state | system STATUS | registersas STATUS | fail | refresh | turn on|off (the login item in memory)

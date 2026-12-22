@@ -12,18 +12,11 @@ import Testing
 /// or dark, not the terminal's; at the size the window opens at, the switch, three cards in two columns and the ways to
 /// add an account are in sight without scrolling. The window is never shown; the service is in memory.
 @MainActor @Suite(.english, .serialized) struct SettingsAccountCardsTests {
-    private func settle(_ view: NSView) {
-        for _ in 0 ..< 5 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
-        }
-    }
-
     private func window(size: CGSize = SettingsWindowMetrics.defaultSize, service: AccountService?, section: SettingsWindowSection = .accounts,
                         model configure: (SettingsModel) -> Void = { $0.claudeAccounts = true }) -> (SettingsWindowView, NSWindow) {
-        var context = SettingsContext(fontFamilies: ["Menlo"], mascots: SettingsWindowSectionsBTests.mascots)
+        var context = SettingsContext(fontFamilies: ["Menlo"], mascots: SettingsRig.mascots)
         context.showTour = {}
-        context.screen = { SettingsWindowSectionsBTests.screen }
+        context.screen = { SettingsRig.screen }
         context.accountService = service
         context.signInAccount = { _ in }
         context.openAccountsPanel = { _ in }
@@ -36,7 +29,7 @@ import Testing
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
-        settle(view)
+        settleNew(view)
         return (view, window)
     }
 
@@ -61,7 +54,7 @@ import Testing
         #expect(cards.cardFramesForTesting.count == 3)
         #expect(cards.window === holder)
         view.model.claudeAccounts = false
-        settle(view)
+        settle(view) { view.accountCards == nil }
         #expect(view.accountCards == nil, "the switch off")
         let (none, h2) = window(service: nil)
         defer { h2.close() }
@@ -102,14 +95,14 @@ import Testing
         // The section follows the service on the main queue's next turn, which a test on the main actor does not give
         // (AccountViewKit's own tests refresh it the same way); what is tested here is the slot following the section.
         cards.refresh(animated: false)
-        settle(view)
+        settle(view) { cards.frame.height > before + 100 && abs(cards.frame.height - cards.preferredHeight(width: width)) < 1 }
         #expect(cards.frame.height > before + 100, "a fourth account: \(before) → \(cards.frame.height)")
         #expect(abs(cards.frame.height - cards.preferredHeight(width: width)) < 1)
         #expect(menuBar.convert(menuBar.bounds, to: view.host).minY > frame().maxY, "the rows below moved down")
         let four = cards.frame.height
         service.setSwapToolForTesting(true)
         cards.refresh(animated: false)
-        settle(view)
+        settle(view) { cards.frame.height > four && abs(cards.frame.height - cards.preferredHeight(width: width)) < 1 }
         #expect(cards.frame.height > four, "the banner: \(four) → \(cards.frame.height)")
         #expect(abs(cards.frame.height - cards.preferredHeight(width: width)) < 1)
     }
@@ -290,12 +283,12 @@ import Testing
         let (view, holder) = window(service: service)
         defer { holder.close() }
         holder.appearance = NSAppearance(named: .darkAqua)
-        settle(view)
+        settle(view) { view.accountCards?.theme.isDark == true }
         let cards = try #require(view.accountCards)
         #expect(cards.theme.isDark && cards.theme.surface == .settingsWindow)
         #expect(cards.superview?.appearance?.name == .darkAqua)
         holder.appearance = NSAppearance(named: .aqua)
-        settle(view)
+        settle(view) { view.accountCards?.theme.isDark == false }
         let light = try #require(view.accountCards)
         #expect(light === cards, "the same cards, restyled")
         #expect(!light.theme.isDark)

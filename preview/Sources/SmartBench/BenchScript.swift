@@ -231,6 +231,7 @@ public final class BenchDriver {
         mouse(.mouseMoved, p, [])
         for delta in [-3, 3] {
             guard let cg = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: Int32(delta), wheel2: 0, wheel3: 0) else { continue }
+            cg.flags = [] // without this it carries the keys held on the real keyboard, and Shift turns the wheel sideways
             cg.location = window.convertPoint(toScreen: host.view.convert(p, to: nil))
             if let event = NSEvent(cgEvent: cg) { host.view.scrollWheel(with: event) } // made, never posted
             host.pump(0.01)

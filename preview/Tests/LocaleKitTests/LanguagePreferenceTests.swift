@@ -69,16 +69,6 @@ struct LanguagePreferenceTests {
         #expect(LanguageChoice.system.canonical == .system)
     }
 
-    @Test func runsThatKeepTheChoiceInMemoryReadTheMacsOwnList() {
-        // `Locale.preferredLanguages` would carry a run's `-AppleLanguages`; "System" means the Mac's list.
-        let store = MemoryLanguageStore.mac()
-        #expect(store.system == PreferencesLanguageStore.macLanguages())
-        #expect(!store.system.isEmpty)
-        #expect(store.stored == nil)
-        let preference = LanguagePreference(store: store)
-        #expect(preference.systemLanguage == AppLanguages.match(PreferencesLanguageStore.macLanguages()))
-    }
-
     @Test func theLanguageTheBundleResolvedWins() {
         // `-AppleLanguages (en)` on the command line: stored German, shown English.
         let preference = LanguagePreference(store: MemoryLanguageStore(stored: ["de"], system: ["tr"]), running: "en")

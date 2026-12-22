@@ -8,6 +8,7 @@ import GhosttyTerminalFixed
 import SmartBench
 @testable import SmartKit
 import Testing
+import TestWaits
 
 @Suite("The pane chrome owns the pointer over the handle", .serialized)
 @MainActor
@@ -58,6 +59,16 @@ struct PaneChromeClaimTests {
             _ = host.toProgram.take()
         }
 
+        /// What the program got, waited for: the engine writes on a thread of its own. One move is one report.
+        func written() -> [UInt8] {
+            var bytes: [UInt8] = []
+            runLoopUntil {
+                bytes += host.toProgram.take()
+                return bytes.last == UInt8(ascii: "M")
+            }
+            return bytes
+        }
+
         func close() { host.close() }
     }
 
@@ -68,16 +79,15 @@ struct PaneChromeClaimTests {
         s.programTakesTheMouse()
         let other = NSPoint(x: s.beside.x + 40, y: s.beside.y + 30)
         s.move(s.beside)
-        #expect(!s.host.toProgram.take().isEmpty, "the program has the mouse")
+        #expect(!s.written().isEmpty, "the program has the mouse")
         s.move(s.onHandle)
-        #expect(s.host.toProgram.take().isEmpty, "a move over the handle reached the program")
         s.move(other)
-        let afterHandle = s.host.toProgram.take()
+        let afterHandle = s.written()
         s.move(s.beside)
-        _ = s.host.toProgram.take()
+        _ = s.written()
         s.move(other)
-        let direct = s.host.toProgram.take()
-        #expect(!direct.isEmpty && afterHandle == direct)
+        let direct = s.written()
+        #expect(!direct.isEmpty && afterHandle == direct, "a move over the handle reached the program")
     }
 
     /// The hand over a ⌘ target goes when the pointer moves onto the handle, without the arrow: the handle's open hand stays.

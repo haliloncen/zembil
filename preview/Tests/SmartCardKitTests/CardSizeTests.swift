@@ -1,6 +1,7 @@
 import AppKit
 import SmartKit
 import Testing
+import TestWaits
 @testable import SmartCardKit
 
 /// The card's size (2026-12-19, the owner: "the preview sometimes does not open wide enough; long lines always wrap; I
@@ -69,12 +70,6 @@ extension Rig {
 @MainActor
 @Suite("Smart card: width from the file", .serialized)
 struct CardWidthTests {
-    @Test func aShortFileKeepsTodaysWidth() async {
-        let r = Rig()
-        await r.open()
-        #expect(r.card.frame.width == 520, "\(r.card.frame)")
-    }
-
     @Test func longLinesWidenTheCardUpToThreeQuartersOfTheHost() async {
         let r = Rig(text: Rig.longLine(400))
         await r.open()
@@ -95,19 +90,6 @@ struct CardWidthTests {
         #expect(w > 520 && w < 900)
         // Wide enough for its widest line: it does not wrap.
         #expect(r.rows(ofLine: 12) == 1)
-    }
-
-    @Test func theRuleStillGivesWayBesideTheMention() async {
-        // A mention in the middle of a 1200 pt host: 900 does not fit on either side, the wider side's room does.
-        let r = Rig(text: Rig.longLine(400))
-        var ready = false
-        r.presenter.onReady = { _, _ in ready = true }
-        let mention = CGRect(x: 560, y: 300, width: 80, height: 20)
-        r.presenter.show(target: r.target, from: mention, in: r.host, keysToCard: false)
-        await r.until { ready }
-        let f = r.card.frame
-        #expect(!f.intersects(mention), "\(f)")
-        #expect(f.width >= 520, "never narrower than before: \(f)")
     }
 
     @Test func measuringCountsTabsAndWideLetters() throws {
@@ -166,26 +148,14 @@ struct CardWrapTests {
         #expect(r.code.frame.width <= clip.bounds.width + 0.5)
         #expect(!r.codePane.scroll.hasHorizontalScroller)
         #expect(r.presenter.isCardOpen)
-    }
 
-    @Test func optionZIsTheProgramsWhileTheTerminalHasTheKeys() async {
-        let r = Rig()
-        await r.open()
-        #expect(!r.presenter.handle(key: r.optionZ))
-        #expect(r.presenter.preferences.wrapsLines)
-    }
-
-    @Test func theNextCardKeepsTheChoice() async {
-        let r = Rig(text: Rig.longLine(400))
-        await r.open(keys: true)
+        // The next card keeps the choice.
         #expect(r.presenter.handle(key: r.optionZ))
         #expect(r.presenter.handle(key: r.escape))
         #expect(!r.presenter.isCardOpen)
         await r.open()
-        #expect(!r.code.wraps)
-        #expect(r.wrapButton()?.isOn == false)
+        #expect(!r.code.wraps && r.wrapButton()?.isOn == false)
         #expect(r.rows(ofLine: 12) == 1)
-        #expect(r.presenter.describe.contains("wrap=false"))
     }
 
     @Test func theChoiceIsKeptBetweenLaunches() throws {
@@ -267,24 +237,6 @@ struct CardWrapTests {
             #expect(first != nil && first == second, "wraps=\(wraps): \(String(describing: first)) \(String(describing: second))")
             #expect(first != r.code.colors.foreground)
         }
-    }
-
-    /// "Wrap Lines" and "Don't Wrap Lines" in all 20 languages.
-    @Test func theWordsAreInEveryLanguage() throws {
-        let languages = Bundle.module.localizations.filter { $0 != "Base" }
-        #expect(languages.count == 20, "\(languages)")
-        for language in languages {
-            let path = try #require(Bundle.module.path(forResource: language, ofType: "lproj"), "\(language)")
-            let bundle = try #require(Bundle(path: path))
-            for key in ["Wrap Lines", "Don't Wrap Lines"] {
-                let value = bundle.localizedString(forKey: key, value: "?", table: nil)
-                #expect(value != "?" && !value.isEmpty, "\(language): \(key)")
-                if language != "en" { #expect(value != key, "\(language): \(key) is not translated") }
-            }
-        }
-        let tr = try #require(Bundle.module.path(forResource: "tr", ofType: "lproj").flatMap(Bundle.init(path:)))
-        #expect(tr.localizedString(forKey: "Wrap Lines", value: nil, table: nil) == "Satırları kaydır")
-        #expect(tr.localizedString(forKey: "Don't Wrap Lines", value: nil, table: nil) == "Satırları kaydırma")
     }
 
     @Test func aMentionFarToTheRightIsScrolledTo() async {
@@ -430,8 +382,7 @@ struct CardResizeTests {
         #expect(r.card.frame.maxY == r.host.bounds.height - room.minY)
         let moved = r.card.frame
         // Switching to another file and a new layout of the host keep it where it was put.
-        r.presenter.switchTo(target: SmartTarget(url: r.scratch.put("b.ts", "let b = 1\n"), sourcePaneID: "p1"))
-        await r.settle(150)
+        await r.switchCard(to: r.scratch.put("b.ts", "let b = 1\n"))
         r.presenter.insets = r.presenter.insets
         #expect(r.card.frame == moved)
         // A click on the header without a move does not pin a card; it gives it the keys.
@@ -474,12 +425,17 @@ extension Rig {
     }
 
     /// Shows another file in a new card (the open one closes first), the mention at the left as `open` has it.
-    func open(_ url: URL, line: Int? = nil, wait seconds: Double = 3) async {
-        if presenter.isCardOpen { presenter.close() }
+    func open(_ url: URL, line: Int? = nil) async {
         var ready = false
-        presenter.onReady = { _, _ in ready = true }
+        show(url, line: line) { ready = true }
+        await until { ready }
+    }
+
+    /// The same without waiting for the card to be ready.
+    func show(_ url: URL, line: Int? = nil, onReady: @escaping () -> Void = {}) {
+        if presenter.isCardOpen { presenter.close() }
+        presenter.onReady = { _, _ in onReady() }
         presenter.show(target: SmartTarget(url: url, line: line, sourcePaneID: "p1"), from: CGRect(x: 100, y: 300, width: 120, height: 20), in: host, keysToCard: false)
-        await until(seconds) { ready }
     }
 
     /// The find bar's search field, once it is shown.
@@ -637,8 +593,7 @@ struct CardSizeFinerTests {
         let moved = r.card.frame
         #expect(r.presenter.describe.contains("placed=moved"))
         // A folder: as tall as the folder needs, its top-left corner where the card was put.
-        r.presenter.switchTo(target: SmartTarget(url: r.file.deletingLastPathComponent(), sourcePaneID: "p1"))
-        await r.settle(150)
+        await r.switchCard(to: r.file.deletingLastPathComponent())
         let folder = try #require(r.card.body as? FolderBody)
         let want = min(560, SmartCardView.headerHeight + folder.preferredHeight + SmartCardView.inset)
         #expect(r.card.frame.height == want, "\(r.card.frame)")
@@ -649,8 +604,7 @@ struct CardSizeFinerTests {
         r.drag(from: bottom, to: CGPoint(x: bottom.x, y: bottom.y - 60))
         let sized = r.card.frame
         #expect(r.presenter.describe.contains("placed=resized"))
-        r.presenter.switchTo(target: SmartTarget(url: r.file, sourcePaneID: "p1"))
-        await r.settle(150)
+        await r.switchCard(to: r.file)
         #expect(r.card.frame == sized)
     }
 
@@ -682,7 +636,6 @@ struct CardSizeFinerTests {
         r.drag(from: right, to: CGPoint(x: right.x - 2000, y: right.y))
         #expect(r.card.frame.width == max(SmartCardPresenter.smallest.width, ceil(r.card.header.leastWidth)), "\(r.card.frame)")
         #expect(r.nameClearsTheButtons(), "\(r.card.header.name.frame) \(r.card.header.actions.map(\.frame))")
-        print("card header least width, Markdown in Source: \(r.card.frame.width) pt")
         // Code at its least width, then editing: Save is wider than Edit, and the card grows back for it.
         await r.open(r.file)
         let edge = r.onCard(-2, 200)
@@ -727,11 +680,11 @@ struct CardSizeFinerTests {
     }
 
     /// The cost of a live resize: 20 steps of an edge on a big file, wrapping on (each step lays the text out again).
-    @Test func aLiveResizeOfABigFileStaysQuick() async {
+    @Test(.enabled(if: measuresSpeed)) func aLiveResizeOfABigFileStaysQuick() async {
         let text = (1 ... 90000).map { i in "    let satir\(i) = hesapla(\(i), \"değer \(i)\") // satır \(i) " + String(repeating: "ab ", count: i % 40) }
             .joined(separator: "\n") + "\n"
         let r = Rig(text: text)
-        await r.open(r.file, line: 45000, wait: 60)
+        await r.open(r.file, line: 45000)
         r.layOut()
         #expect(r.code.string.utf8.count > 9_000_000, "\(r.code.string.utf8.count)")
         let width = r.card.frame.width

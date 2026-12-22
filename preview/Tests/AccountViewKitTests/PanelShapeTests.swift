@@ -1,6 +1,7 @@
 import AccountKit
 import AppKit
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 // The menu bar panels' rounded shape (fix/v2-menubar-real-clicks, the owner's "grey sharp corners"): `HangingPanel` clips
@@ -21,8 +22,8 @@ struct PanelShapeTests {
         return p
     }
 
-    /// Lets the main queue run (the refresh is coalesced to one per turn).
-    private func settle(_ ms: Int = 40) async throws { try await Task.sleep(for: .milliseconds(ms)) }
+    /// Room for a refresh too many: what must not come.
+    private func quiet(_ ms: Int = 40) async throws { try await Task.sleep(for: .milliseconds(ms)) }
 
     @Test func theContentIsClippedToTheRadiusWhicheverComesFirst() {
         let p = panel()
@@ -50,7 +51,7 @@ struct PanelShapeTests {
         let p = panel()
         p.contentView = NSView()
         p.cornerRadius = 22
-        try await settle()
+        await until { p.shadowRefreshes > 0 }
         let before = p.shadowRefreshes
         switch how {
         case "orderFrontRegardless": p.orderFrontRegardless()
@@ -59,24 +60,23 @@ struct PanelShapeTests {
         }
         defer { p.orderOut(nil) }
         #expect(!p.isKeyWindow)
-        // Once it is on screen, and again after the fade-in (0.3 s later; other suites share the main thread, so it is
-        // waited for rather than timed).
-        for _ in 0 ..< 100 where p.shadowRefreshes < before + 2 { try await settle(30) }
+        // Once it is on screen, and again after the fade-in (0.3 s later).
+        await until { p.shadowRefreshes >= before + 2 }
         #expect(p.shadowRefreshes >= before + 2, "on screen and after the fade-in (\(how))")
-        try await settle(400)
+        try await quiet(400)
         let settled = p.shadowRefreshes
         // The fit as the content grows.
         p.setFrame(NSRect(x: -30000, y: 400, width: 300, height: 260), display: true, animate: false)
-        try await settle()
+        await until { p.shadowRefreshes > settled }
         #expect(p.shadowRefreshes == settled + 1, "after a resize by the fit")
         // The opening's own frame.
         p.setFrame(NSRect(x: -30000, y: 400, width: 300, height: 220), display: false)
-        try await settle()
+        await until { p.shadowRefreshes > settled + 1 }
         #expect(p.shadowRefreshes == settled + 2, "after a resize as it opens")
         // A move alone keeps the cut, either way.
         p.setFrame(NSRect(x: -29900, y: 400, width: 300, height: 220), display: false)
         p.setFrame(NSRect(x: -29800, y: 400, width: 300, height: 220), display: true, animate: false)
-        try await settle()
+        try await quiet()
         #expect(p.shadowRefreshes == settled + 2)
     }
 
@@ -103,6 +103,8 @@ struct PanelShapeTests {
     @Test func theCompactCardsSitInsideTheClipAndTheShadowFollowsAnOpenCard() async throws {
         let rig = PanelToggleTests.Rig()
         defer { rig.close() }
+        // No reading changes the page meanwhile.
+        rig.service.stop()
         rig.panel.visibleFrame = { _ in NSRect(x: -31000, y: -2000, width: 4000, height: 4000) }
         rig.clickItem()
         let view = rig.panel.view
@@ -113,19 +115,17 @@ struct PanelShapeTests {
         for id in ids { expectInside(try #require(view.rowView(id)), of: view, "the closed card \(id)") }
         expectInside(view.addButton, of: view, "the add button")
 
-        // The service's first reading changes the page just after it opens (the panel waits for the springs to get shorter):
-        // wait until the panel is at rest at the page's height.
+        // At rest at the page's height, the opening's two refreshes done (on screen, after the fade-in).
         func atRest() -> Bool { !rig.panel.isWaitingToShrink && view.secondsUntilStill == 0 && abs(window.frame.height - view.preferredHeight()) < 0.5 }
-        try await settle(400)
-        for _ in 0 ..< 150 where !atRest() { try await settle(20) }
+        await until { atRest() && window.shadowRefreshes >= 2 }
         #expect(atRest())
         let before = window.shadowRefreshes, height = window.frame.height
         view.toggleExpanded(AccountID("personal"))
         #expect(window.frame.height > height + 30 && abs(window.frame.height - view.preferredHeight()) < 0.5, "taller at once (\(height) → \(window.frame.height))")
-        for _ in 0 ..< 100 where window.shadowRefreshes == before { try await settle(20) }
+        await until { window.shadowRefreshes > before }
         #expect(window.shadowRefreshes > before, "the shadow follows the open card")
         // At rest after the open card's spring.
-        try await settle(700)
+        await until { atRest() }
         view.layoutSubtreeIfNeeded()
         for id in ids { expectInside(try #require(view.rowView(id)), of: view, "card \(id) with Personal open") }
         expectInside(view.addButton, of: view, "the add button under the open card")
@@ -133,18 +133,19 @@ struct PanelShapeTests {
         // Closed again: shorter once the springs rest, and the shadow is cut again then.
         let tall = window.shadowRefreshes, open = window.frame.height
         view.toggleExpanded(AccountID("personal"))
-        for _ in 0 ..< 100 where window.frame.height > open - 30 { try await settle(20) }
+        await until { window.frame.height < open - 30 }
         #expect(window.frame.height < open - 30 && abs(window.frame.height - view.preferredHeight()) < 0.5, "\(open) → \(window.frame.height)")
-        for _ in 0 ..< 100 where window.shadowRefreshes == tall { try await settle(20) }
+        await until { window.shadowRefreshes > tall }
         #expect(window.shadowRefreshes > tall, "the shadow follows the shorter panel")
     }
 
     @Test func refreshesInOneTurnAreOne() async throws {
         let p = panel()
-        try await settle()
+        try await quiet()
         let before = p.shadowRefreshes
         for _ in 0 ..< 5 { p.refreshShadow() }
-        try await settle()
+        await until { p.shadowRefreshes > before }
+        try await quiet()
         #expect(p.shadowRefreshes == before + 1)
     }
 
@@ -154,10 +155,10 @@ struct PanelShapeTests {
         p.contentView = NSView()
         p.cornerRadius = 22
         p.orderBack(nil)
-        try await settle()
         p.orderOut(nil)
-        let gone = p.shadowRefreshes
-        try await settle(400)
-        #expect(p.shadowRefreshes == gone)
+        // The one asked for while it stood there; the fade-in's, 0.3 s later, never.
+        await until { p.shadowRefreshes > 0 }
+        try await quiet(400)
+        #expect(p.shadowRefreshes == 1)
     }
 }

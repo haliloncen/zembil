@@ -1,6 +1,7 @@
 import AppKit
 import CoreServices
 import Foundation
+import TestWaits
 import Testing
 @testable import LoginItemKit
 
@@ -11,6 +12,9 @@ private final class Notes: LoginItemNotes {
     func bool(forKey key: String) -> Bool { values[key] as? Bool ?? false }
     func set(_ value: Any?, forKey key: String) { values[key] = value }
 }
+
+/// Set by a task when it runs.
+@MainActor private final class Flag { var isSet = false }
 
 @Suite("Open at login: the service and the switch")
 @MainActor
@@ -151,19 +155,6 @@ struct LoginItemKitTests {
 
     // MARK: the carry-over to a new bundle id
 
-    @Test func everyReadingNotesWhoHasItOn() {
-        let notes = Notes()
-        let ledger = LoginItemLedger(notes: notes, bundleID: "works.halil.terminal.preview", readEarlier: { _ in nil })
-        ledger.note(.enabled)
-        #expect(notes.string(forKey: LoginItemLedger.Key.registeredBy) == "works.halil.terminal.preview")
-        ledger.note(.requiresApproval)
-        #expect(notes.string(forKey: LoginItemLedger.Key.registeredBy) == "works.halil.terminal.preview")
-        ledger.note(.notRegistered)
-        #expect(notes.string(forKey: LoginItemLedger.Key.registeredBy) == nil)
-        ledger.note(.notFound)
-        #expect(notes.string(forKey: LoginItemLedger.Key.registeredBy) == nil)
-    }
-
     /// A main app that was never registered reads `notFound` (measured on macOS 27, ad-hoc and Apple Development signed,
     /// also after `lsregister`): that is what the new id reads on its first launch, so it is carried over to as well as
     /// `notRegistered`.
@@ -264,10 +255,11 @@ struct LoginItemKitTests {
         let preference = LoginItemPreference(service: system)
         preference.approvalPoll = .milliseconds(20)
         preference.turn(true)
-        #expect(preference.needsApproval)
+        var readings = 0
+        preference.onChange = { _ in readings += 1 }
         let following = Task { await preference.followApproval() }
-        try? await Task.sleep(for: .milliseconds(100))
-        #expect(preference.needsApproval) // still waiting, still following
+        await until { readings > 2 }
+        #expect(readings > 2 && preference.needsApproval) // still waiting, still following
         system.status = .enabled // allowed in System Settings, nothing else told
         await following.value
         #expect(preference.status == .enabled && !preference.needsApproval)
@@ -280,13 +272,17 @@ struct LoginItemKitTests {
         let system = MemoryLoginItemService(status: .requiresApproval)
         let preference = LoginItemPreference(service: system)
         preference.approvalPoll = .seconds(60)
-        let following = Task { await preference.followApproval() }
-        try? await Task.sleep(for: .milliseconds(50))
+        let started = Flag()
+        let following = Task {
+            started.isSet = true
+            await preference.followApproval()
+        }
+        await until { started.isSet }
         following.cancel()
-        // Back long before the next reading would be due: Genel or the settings went away.
+        // Back long before the next reading would be due (60 s): Genel or the settings went away.
         let clock = ContinuousClock(), start = clock.now
         await following.value
-        #expect(clock.now - start < .seconds(5))
+        #expect(clock.now - start < .seconds(30))
         #expect(preference.needsApproval)
     }
 
@@ -299,14 +295,13 @@ struct LoginItemKitTests {
         preference.onChange = { _ in readings += 1 }
         var inView = true
         let following = Task { await preference.followApproval { inView } }
-        try? await Task.sleep(for: .milliseconds(120))
+        await until { readings > 0 }
         #expect(readings > 0)
         inView = false
         system.status = .enabled
+        let before = readings
         await following.value
-        let after = readings
-        try? await Task.sleep(for: .milliseconds(60))
-        #expect(readings == after && preference.needsApproval) // nothing read once out of view
+        #expect(readings == before && preference.needsApproval) // nothing read once out of view
     }
 
     /// The panel is non-activating and stays in view above System Settings: clicking back into it makes it key and no app

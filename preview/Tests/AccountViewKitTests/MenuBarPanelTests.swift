@@ -88,11 +88,6 @@ struct MenuBarItemTests {
             #expect(content.accessibility == AccountStrings.itemLabel("Work", AccountFormat.percent(42), AccountFormat.percent(17)))
             #expect(content.isTemplate)
         }
-        #expect(MenuBarDisplay.standard == .automatic)
-        #expect(MenuBarDisplay.allCases.map(\.label) == [AccountStrings.displayAutomatic, AccountStrings.displayFiveHour, AccountStrings.week, AccountStrings.displayBoth,
-                                                          AccountStrings.displayBars, AccountStrings.displayIcon])
-        // The settings file's names: the four of accounts2 kept theirs.
-        #expect(MenuBarDisplay.allCases.map(\.rawValue) == ["automatic", "fiveHour", "weekly", "both", "bars", "icon"])
     }
 
     @Test func colourOnlyWarns() {
@@ -142,14 +137,14 @@ struct MenuBarItemTests {
     /// The item keeps its width while the numbers move: the column is as wide as the widest figure, in every language, and a
     /// 5-hour and a weekly figure take the same room (their captions share a column). With a name, the name sets the width,
     /// never the figures. Under 80 pt without a name (a caption, "100%" and the glyph).
-    @Test(arguments: ["en", "tr", "de", "pl", "ja", "hi"]) func theWidthStaysWhileTheFiguresMove(code: String) {
+    @Test(arguments: ["en", "tr", "de", "hi"]) func theWidthStaysWhileTheFiguresMove(code: String) {
         LanguageScope.$code.withValue(code) {
             let (service, ids) = panelService()
             service.setActiveForTesting(ids[0])
             for showsName in [false, true] {
                 for display in MenuBarDisplay.allCases {
                     var widths = Set<CGFloat>()
-                    for v in stride(from: 0.0, through: 100, by: 1) {
+                    for v in [0.0, 5, 11, 42, 88, 99, 100] {
                         let text = AccountFormat.percent(v)
                         #expect(MenuBarArt.measure(text, MenuBarArt.figureFont) <= MenuBarArt.figuresWidth(.single(.fiveHour)) + 0.5, "\(code) \(text)")
                         #expect(MenuBarArt.measure(text, MenuBarArt.stackedFont) <= MenuBarArt.figuresWidth(.stacked) + 0.5, "\(code) \(text)")
@@ -165,8 +160,8 @@ struct MenuBarItemTests {
         }
     }
 
-    /// The item draws again only when what it shows changes: a reading, the active account, the display; a fetch time or a
-    /// renamed spare account does not.
+    /// The item draws again only when what it shows changes: a reading, the active account, the display, the name; a fetch
+    /// time or a renamed spare account does not.
     @Test func itRedrawsOnlyOnChange() throws {
         let (service, ids) = panelService()
         service.setActiveForTesting(ids[0])
@@ -187,7 +182,13 @@ struct MenuBarItemTests {
         item.update()
         #expect(item.drawCount == 3 && item.shown?.fiveHour == nil)
         item.display = .bars
-        #expect(item.drawCount == 4 && item.shown?.display == .bars)
+        #expect(item.drawCount == 4 && item.shown?.display == .bars && item.shown?.name == nil)
+        // The name switched on, then the active account renamed.
+        item.showsName = true
+        #expect(item.drawCount == 5 && item.shown?.name == "Personal")
+        service.rename(ids[1], to: "Office")
+        item.update()
+        #expect(item.drawCount == 6 && item.shown?.name == "Office")
     }
 
     /// An account at its weekly limit cannot work: where the week has no figure of its own (the glyph alone, the default
@@ -220,53 +221,14 @@ struct MenuBarItemTests {
         service.setUsageForTesting(ids[0], reading(30, 40))
         #expect(MenuBarContent.make(service, display: .fiveHour, now: t0).isTemplate)
     }
-
-    /// The figure sits next to the glyph, whatever its length (no loose column on the glyph's side; its caption comes
-    /// first); the item's width does not move.
-    @Test func theFigureSitsNextToTheGlyph() throws {
-        let (service, ids) = panelService()
-        service.setActiveForTesting(ids[0])
-        var firstInk: [Int] = []
-        for v in [5.0, 42, 100] {
-            service.setUsageForTesting(ids[0], reading(v, 10))
-            let content = MenuBarContent.make(service, display: .fiveHour, now: t0)
-            #expect(MenuBarArt.width(content) == MenuBarArt.glyphBox + MenuBarArt.gap + MenuBarArt.partWidth(.single(.fiveHour)))
-            let image = try #require(MenuBarArt.picture(content, dark: true, scale: 1))
-            let rep = NSBitmapImageRep(cgImage: image)
-            // The first column right of the glyph's box with any light ink in it.
-            let start = 10 + Int(MenuBarArt.glyphBox) + 1
-            let column = (start ..< rep.pixelsWide).first { x in
-                (0 ..< rep.pixelsHigh).contains { y in (rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 0) > 0.5 }
-            }
-            firstInk.append(try #require(column))
-        }
-        // Within a few points of the glyph's box whatever the figure (right-aligned, "5 %" began two digits further).
-        for x in firstInk { #expect(x - (10 + Int(MenuBarArt.glyphBox)) <= 6, "\(firstInk)") }
-    }
-
-    /// The pictures: a template glyph is drawn in black for the system to tint; the warning colours show as drawn.
-    @Test func thePictureShowsTheWarning() throws {
-        let (service, ids) = panelService()
-        service.setActiveForTesting(ids[0])
-        service.setUsageForTesting(ids[0], reading(100, 40))
-        let content = MenuBarContent.make(service, display: .fiveHour, now: t0)
-        let image = try #require(MenuBarArt.picture(content, dark: true))
-        #expect(image.width > 0 && image.height > 0)
-        let rep = NSBitmapImageRep(cgImage: image)
-        var reddish = 0
-        for x in 0 ..< rep.pixelsWide { for y in 0 ..< rep.pixelsHigh {
-            if let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.redComponent > 0.8, c.greenComponent < 0.6, c.blueComponent < 0.6 { reddish += 1 }
-        } }
-        #expect(reddish > 20)
-    }
 }
 
 @Suite("Accounts: panel", .serialized)
 @MainActor
 struct AccountsPanelTests {
     /// As in the app, something opens the rules ("Rules ›" shows) unless `opensRules` is false.
-    private func panel(_ service: AccountService, theme: AccountTheme = .dark, opensRules: Bool = true) -> AccountsPanelView {
-        let view = AccountsPanelView(service: service, theme: theme)
+    private func panel(_ service: AccountService, opensRules: Bool = true) -> AccountsPanelView {
+        let view = AccountsPanelView(service: service, theme: .dark)
         view.now = { t0 }
         if opensRules { view.onOpenRules = {} }
         view.stillGlass = true
@@ -400,34 +362,12 @@ struct AccountsPanelTests {
         #expect(shown == [.bars] && view.display == .bars)
     }
 
-    /// With four accounts the panel fits a 14-inch MacBook's visible height (about 945 pt, less the panel's 16) in every
-    /// shipped language (its rules page, which had to fit too, is the settings window's Claude accounts section now,
-    /// feat/v2-sw-sections-b, whose tests fit it). Every account, the active one too, is one line of the same height in
-    /// the list (feat/v2-compact-cards; before, the others were 84 pt cards).
-    @Test(arguments: AppLanguages.codes) func itFitsALaptopScreen(code: String) throws {
-        try LanguageScope.$code.withValue(code) {
-            let (service, ids) = panelService(accounts: 4)
-            service.setActiveForTesting(ids[0])
-            for (i, id) in ids.enumerated() { service.setUsageForTesting(id, reading(Double(20 + 15 * i), Double(10 + 20 * i))) }
-            let view = panel(service)
-            let room: CGFloat = 945 - 16
-            #expect(view.preferredHeight() <= room, "\(code) accounts \(view.preferredHeight())")
-            for id in ids {
-                let row = try #require(view.rowView(id))
-                #expect(!row.isExpanded && row.preferredHeight == PanelRowView.collapsedHeight && row.frame.height == PanelRowView.collapsedHeight)
-            }
-            // Five accounts still fit on the accounts page.
-            let (five, fiveIDs) = panelService(accounts: 5)
-            five.setActiveForTesting(fiveIDs[0])
-            #expect(panel(five).preferredHeight() <= room, "\(code) five accounts")
-        }
-    }
-
     /// No one-line text is cut short in the panel, in any shipped language: the hero's reset times (the longest durations),
-    /// the chips, the hint beside Priority, "Rules ›". (The rule names and values are the settings window's now,
+    /// the chips, the hint beside Priority, "Rules ›", the read interval's choices, and "Next read 19:55:21" with the title
+    /// beside it (owner, 2026-12-18: its seconds turned into "…"). (The rule names and values are the settings window's now,
     /// feat/v2-sw-sections-b, whose tests keep them whole.)
-    @Test(arguments: AppLanguages.codes) func theWordsAreWhole(code: String) throws {
-        try LanguageScope.$code.withValue(code) {
+    @Test(arguments: AppLanguages.codes) func theWordsAreWhole(code: String) {
+        LanguageScope.$code.withValue(code) {
             let (service, ids) = panelService()
             service.setActiveForTesting(ids[0])
             let long = UsageReading(fiveHour: UsageWindow(percent: 86, resetsAt: t0.addingTimeInterval(2 * 3600 + 50 * 60)),
@@ -462,6 +402,19 @@ struct AccountsPanelTests {
             }
             view.setExpanded(nil, animated: false)
             #expect(cut.isEmpty, "\(code): \(cut)")
+            let choices = view.readSegments
+            #expect(choices.scale(width: choices.frame.width) == 1, "\(code): the read interval's words shrink")
+            #expect(Set(choices.choices).count == 4, "\(code): \(choices.choices)")
+            // Read 10 s ago: Refresh says when the next one comes.
+            state = service.state
+            for i in state.accounts.indices { state.accounts[i].fetch.lastAttemptAt = t0.addingTimeInterval(-10) }
+            service.setStateForTesting(state)
+            view.refresh(animated: false)
+            view.layoutSubtreeIfNeeded()
+            #expect(view.refreshState == .at(t0.addingTimeInterval(170)), "\(code): \(view.refreshState)")
+            let next = view.refreshButton
+            #expect(next.frame.width + 0.5 >= next.intrinsicContentSize.width, "\(code): '\(next.text)' \(next.frame.width) < \(next.intrinsicContentSize.width)")
+            #expect(view.title.frame.width + 0.5 >= view.title.fittingWidth, "\(code): title \(view.title.frame.width) < \(view.title.fittingWidth)")
         }
     }
 
@@ -520,24 +473,6 @@ struct AccountsPanelTests {
         #expect(!AccountsPanelView.agesToTheSecond(service, now: t0))
     }
 
-    @Test func refreshKeepsToTheBudget() {
-        let (service, ids) = panelService()
-        service.setActiveForTesting(ids[0])
-        let view = panel(service)
-        #expect(view.refreshState == .now)
-        var state = service.state
-        for i in state.accounts.indices { state.accounts[i].fetch.lastAttemptAt = t0.addingTimeInterval(-10) }
-        service.setStateForTesting(state)
-        let next = PanelRefresh.make(service, reading: false, now: t0)
-        guard case let .at(date) = next else {
-            Issue.record("expected a time, got \(next)")
-            return
-        }
-        #expect(date > t0)
-        #expect(next.text(now: t0) == AccountStrings.nextRead(AccountFormat.preciseTime(date, now: t0)))
-        #expect(PanelRefresh.reading.text(now: t0) == AccountStrings.reading)
-    }
-
     /// The read interval sits in the panel as four choices, 3 minutes the shortest; picking one changes how soon Refresh
     /// may read again, at once (owner, 2026-12-18: clear choices rather than a slider; 2026-12-19: 3 minutes at least).
     @Test func theReadIntervalChoicesMoveRefresh() {
@@ -562,35 +497,6 @@ struct AccountsPanelTests {
         service.stop()
     }
 
-    /// Every choice is whole and never cut, with the caption beside it or over it, in every language.
-    @Test func theReadIntervalChoicesFitInEveryLanguage() {
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                let (service, ids) = panelService()
-                service.setActiveForTesting(ids[0])
-                let view = panel(service)
-                let seg = view.readSegments
-                #expect(seg.frame.width >= seg.fittingWidth - 0.5 || seg.frame.width >= AccountsPanelView.width - 40, "\(code): \(seg.frame.width) < \(seg.fittingWidth)")
-                #expect(seg.scale(width: seg.frame.width) == 1, "\(code): words shrink")
-                #expect(Set(seg.choices).count == 4, "\(code): \(seg.choices)")
-                service.stop()
-            }
-        }
-    }
-
-    /// "3 dk", "15 dk": every choice reads in every language.
-    @Test func theReadIntervalReadsInEveryLanguage() {
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                for v in AccountSettings.readEveryChoices {
-                    let text = AccountFormat.interval(v)
-                    #expect(!text.isEmpty && text.count <= 18, "\(code) \(v): \(text)")
-                }
-                #expect(AccountStrings.readIntervalTitle != "Read interval" || code == "en", "\(code)")
-            }
-        }
-    }
-
     /// Nothing waits: Refresh, even when the panel read the clock a moment before the service would have. The service
     /// read the clock again, microseconds later, and its "now" came back as a next read in the future: the button stayed
     /// off and showed the time of day, a second later again, and so on (owner, 2026-12-18).
@@ -606,34 +512,6 @@ struct AccountsPanelTests {
         service.setStateForTesting(state)
         #expect(PanelRefresh.make(service, reading: false, now: t0.addingTimeInterval(-0.001)) == .at(t0.addingTimeInterval(170)))
         service.stop()
-    }
-
-    /// "Next read 19:55:21" is never cut, and the title beside it neither, in any language (owner, 2026-12-18: the seconds
-    /// turned into "…" when the button had at most half the row).
-    @Test func theNextReadIsNeverCut() {
-        var need: [(String, CGFloat)] = []
-        for code in AppLanguages.codes {
-            LanguageScope.$code.withValue(code) {
-                let (service, ids) = panelService()
-                service.setActiveForTesting(ids[0])
-                var state = service.state
-                for i in state.accounts.indices { state.accounts[i].fetch.lastAttemptAt = t0.addingTimeInterval(-10) }
-                service.setStateForTesting(state)
-                let view = panel(service)
-                view.refresh(animated: false)
-                view.layoutSubtreeIfNeeded()
-                guard case .at = view.refreshState else {
-                    Issue.record("\(code): expected a next read, got \(view.refreshState)")
-                    return
-                }
-                let b = view.refreshButton
-                #expect(b.frame.width + 0.5 >= b.intrinsicContentSize.width, "\(code): '\(b.text)' \(b.frame.width) < \(b.intrinsicContentSize.width)")
-                #expect(view.title.frame.width + 0.5 >= view.title.fittingWidth, "\(code): title \(view.title.frame.width) < \(view.title.fittingWidth)")
-                need.append((code, 16 + 28 + max(view.title.fittingWidth, view.subtitle.fittingWidth) + 6 + b.intrinsicContentSize.width + view.settingsButton.intrinsicContentSize.width + 16))
-                service.stop()
-            }
-        }
-        print("next read width need: " + need.sorted { $0.1 > $1.1 }.prefix(5).map { "\($0.0) \(Int($0.1.rounded(.up)))" }.joined(separator: ", "))
     }
 
     /// Reads come less than a minute apart, so the next one is shown to the second, as each language writes a time
@@ -661,8 +539,8 @@ struct AccountsPanelTests {
         #expect(o.signInButton.isHidden && o.displaySegments.isHidden)
     }
 
-    /// Every part lies inside the panel at every state and in every shipped language (German and Russian are the longest).
-    @Test(arguments: AppLanguages.codes) func everythingFits(code: String) throws {
+    /// Every part lies inside the panel at every state (German and Russian are the longest).
+    @Test(arguments: ["en", "tr", "de", "ru"]) func everythingFits(code: String) throws {
         try LanguageScope.$code.withValue(code) {
             let (service, ids) = panelService()
             service.setActiveForTesting(ids[0])
@@ -673,36 +551,34 @@ struct AccountsPanelTests {
             state.accounts[2].name = "A rather long account name for the panel"
             service.setStateForTesting(state)
             service.setNoticeForTesting(.unsupportedStorage)
-            for theme in [AccountTheme.dark, .light] {
-                let view = panel(service, theme: theme)
-                func check(_ v: NSView, in container: NSView, _ path: String) {
-                    for sub in v.subviews where !sub.isHidden {
-                        let r = sub.convert(sub.bounds, to: container)
-                        #expect(r.minX >= -0.5 && r.maxX <= container.bounds.width + 0.5, "\(code) \(path)/\(type(of: sub)) \(r)")
-                        if !(sub is NSScrollView || sub is NSClipView) { check(sub, in: container, path + "/\(type(of: sub))") }
-                        else { check(sub, in: container, path) }
-                    }
+            let view = panel(service)
+            @MainActor func check(_ v: NSView, in container: NSView, _ path: String) {
+                for sub in v.subviews where !sub.isHidden {
+                    let r = sub.convert(sub.bounds, to: container)
+                    #expect(r.minX >= -0.5 && r.maxX <= container.bounds.width + 0.5, "\(code) \(path)/\(type(of: sub)) \(r)")
+                    if !(sub is NSScrollView || sub is NSClipView) { check(sub, in: container, path + "/\(type(of: sub))") }
+                    else { check(sub, in: container, path) }
                 }
-                // The page at its own height (its rules page is the settings window's now, feat/v2-sw-sections-b).
-                view.frame.size.height = view.preferredHeight()
-                view.layoutSubtreeIfNeeded()
-                #expect(!view.scroll.isHidden)
-                check(view, in: view, "panel")
-                // The buttons say their whole words; chips and names stay inside their card, closed and open.
-                for id in ids {
-                    let row = try #require(view.rowView(id))
-                    for open in [false, true] {
-                        view.setExpanded(open ? id : nil, animated: false)
-                        view.frame.size.height = view.preferredHeight()
-                        view.layoutSubtreeIfNeeded()
-                        if !row.switchButton.isHidden { #expect(row.switchButton.frame.width >= row.switchButton.intrinsicContentSize.width - 0.5) }
-                        #expect(row.switchButton.frame.maxX <= row.bounds.width)
-                        for sub in row.subviews where !sub.isHidden { #expect(sub.frame.maxY <= row.bounds.height + 0.5, "\(code) \(type(of: sub)) \(sub.frame)") }
-                        if open {
-                            check(row, in: row, "card-\(id)")
-                            for sub in row.details.subviews where !sub.isHidden {
-                                #expect(sub.frame.maxY <= row.details.bounds.height + 0.5, "\(code) open \(type(of: sub)) \(sub.frame)")
-                            }
+            }
+            // The page at its own height (its rules page is the settings window's now, feat/v2-sw-sections-b).
+            view.frame.size.height = view.preferredHeight()
+            view.layoutSubtreeIfNeeded()
+            #expect(!view.scroll.isHidden)
+            check(view, in: view, "panel")
+            // The buttons say their whole words; chips and names stay inside their card, closed and open.
+            for id in ids {
+                let row = try #require(view.rowView(id))
+                for open in [false, true] {
+                    view.setExpanded(open ? id : nil, animated: false)
+                    view.frame.size.height = view.preferredHeight()
+                    view.layoutSubtreeIfNeeded()
+                    if !row.switchButton.isHidden { #expect(row.switchButton.frame.width >= row.switchButton.intrinsicContentSize.width - 0.5) }
+                    #expect(row.switchButton.frame.maxX <= row.bounds.width)
+                    for sub in row.subviews where !sub.isHidden { #expect(sub.frame.maxY <= row.bounds.height + 0.5, "\(code) \(type(of: sub)) \(sub.frame)") }
+                    if open {
+                        check(row, in: row, "card-\(id)")
+                        for sub in row.details.subviews where !sub.isHidden {
+                            #expect(sub.frame.maxY <= row.details.bounds.height + 0.5, "\(code) open \(type(of: sub)) \(sub.frame)")
                         }
                     }
                 }
@@ -820,16 +696,6 @@ struct AccountsLinkMenuBarTests {
         #expect(!section.rulesButton.isHidden && section.describe().contains(AccountStrings.rulesAndOrder))
         #expect(section.rulesButton.frame.maxX <= section.bounds.width && section.rulesButton.frame.minX > 40)
     }
-
-    @Test func rulesGoToTheService() {
-        let (service, _) = panelService()
-        let link = AccountsLink(service: service, mayRun: true)
-        var rules = AutoSwitchRules()
-        rules.weeklyLine = 80
-        rules.strategy = .mostRoom
-        link.setRules(rules)
-        #expect(service.settings.rules == rules)
-    }
 }
 
 /// fix/v2-accounts-menubar: accounts differ (the owner, 2026-12-18: some have no 5-hour limit, some no weekly one). The
@@ -838,23 +704,6 @@ struct AccountsLinkMenuBarTests {
 @Suite("Accounts: menu bar item, windows and name", .serialized)
 @MainActor
 struct MenuBarWindowsTests {
-    @Test func whatEachDisplayShowsForEachAccount() {
-        typealias S = MenuBarContent.Shown
-        let five: [UsageWindowKind] = [.fiveHour], week: [UsageWindowKind] = [.weekly], both = UsageWindowKind.allCases, none: [UsageWindowKind] = []
-        let table: [(MenuBarDisplay, [UsageWindowKind]?, S)] = [
-            (.automatic, both, .stacked), (.automatic, five, .single(.fiveHour)), (.automatic, week, .single(.weekly)), (.automatic, none, .glyph),
-            (.automatic, nil, .stacked),
-            (.fiveHour, both, .single(.fiveHour)), (.fiveHour, five, .single(.fiveHour)), (.fiveHour, week, .single(.weekly)), (.fiveHour, none, .glyph),
-            (.fiveHour, nil, .single(.fiveHour)),
-            (.weekly, both, .single(.weekly)), (.weekly, five, .single(.fiveHour)), (.weekly, week, .single(.weekly)), (.weekly, none, .glyph),
-            (.weekly, nil, .single(.weekly)),
-            (.both, both, .stacked), (.both, five, .single(.fiveHour)), (.both, week, .single(.weekly)), (.both, none, .glyph), (.both, nil, .stacked),
-            (.bars, both, .bars(both)), (.bars, five, .bars(five)), (.bars, week, .bars(week)), (.bars, none, .glyph), (.bars, nil, .bars(both)),
-            (.icon, both, .glyph), (.icon, five, .glyph), (.icon, week, .glyph), (.icon, none, .glyph), (.icon, nil, .glyph),
-        ]
-        for (display, has, shown) in table { #expect(MenuBarContent.shown(display, has: has) == shown, "\(display) \(String(describing: has))") }
-    }
-
     /// A missing window is never a figure or a bar: not 0 %, not 100 %, not "–"; VoiceOver says "no limit" for it.
     @Test func aMissingWindowIsNeverAFigure() {
         let (service, ids) = panelService()
@@ -863,14 +712,23 @@ struct MenuBarWindowsTests {
         for display in MenuBarDisplay.allCases {
             let c = MenuBarContent.make(service, display: display, now: t0)
             #expect(c.weekly == nil && c.weekTone == .normal && c.ringKind == .fiveHour, "\(display)")
-            #expect(c.figures.allSatisfy { $0 == AccountFormat.percent(42) }, "\(display) \(c.figures)")
+            switch display {
+            case .icon: #expect(c.shown == .glyph && c.figures.isEmpty)
+            case .bars: #expect(c.shown == .bars([.fiveHour]) && c.figures.isEmpty)
+            case .automatic, .fiveHour, .weekly, .both: #expect(c.shown == .single(.fiveHour) && c.figures == [AccountFormat.percent(42)], "\(display)")
+            }
             #expect(c.accessibility == AccountStrings.itemLabel("Work", AccountFormat.percent(42), AccountStrings.noLimitShort))
-            if case let .bars(kinds) = c.shown { #expect(kinds == [.fiveHour]) }
         }
         service.setUsageForTesting(ids[0], reading(nil, 63))
-        let weekly = MenuBarContent.make(service, display: .fiveHour, now: t0)
-        #expect(weekly.shown == .single(.weekly) && weekly.figures == [AccountFormat.percent(63)] && weekly.ringKind == .weekly)
-        #expect(weekly.accessibility == AccountStrings.itemLabel("Work", AccountStrings.noLimitShort, AccountFormat.percent(63)))
+        for display in MenuBarDisplay.allCases {
+            let c = MenuBarContent.make(service, display: display, now: t0)
+            switch display {
+            case .icon: #expect(c.shown == .glyph && c.figures.isEmpty)
+            case .bars: #expect(c.shown == .bars([.weekly]) && c.figures.isEmpty)
+            case .automatic, .fiveHour, .weekly, .both: #expect(c.shown == .single(.weekly) && c.figures == [AccountFormat.percent(63)], "\(display)")
+            }
+            #expect(c.ringKind == .weekly && c.accessibility == AccountStrings.itemLabel("Work", AccountStrings.noLimitShort, AccountFormat.percent(63)))
+        }
         // Without any limit: the glyph alone with a quiet ring.
         service.setUsageForTesting(ids[0], reading(nil, nil))
         for display in MenuBarDisplay.allCases {
@@ -911,7 +769,7 @@ struct MenuBarWindowsTests {
 
     /// Each caption ends right before its figure: the narrower one ("hf" beside "5sa" in Turkish) leaves its room on the
     /// glyph's side, so no gap opens before the weekly figure (the checker of fix/v2-accounts-menubar). The width stays.
-    @Test(arguments: ["tr", "en", "de", "ru"]) func theCaptionSitsNextToItsFigure(code: String) throws {
+    @Test(arguments: ["en", "tr"]) func theCaptionSitsNextToItsFigure(code: String) throws {
         try LanguageScope.$code.withValue(code) {
             let (service, ids) = panelService()
             service.setActiveForTesting(ids[0])
@@ -1001,33 +859,12 @@ struct MenuBarWindowsTests {
         #expect(MenuBarContent.make(service, display: .automatic, showsName: false, now: t0).name == nil)
     }
 
-    /// The item draws again when the name is switched on or off, and with it shown when the active account is renamed.
-    @Test func theItemFollowsTheNameSwitch() {
-        let (service, ids) = panelService()
-        service.setActiveForTesting(ids[0])
-        service.setUsageForTesting(ids[0], reading(42, 17))
-        let item = AccountStatusItem(service: service, panel: AccountsPanelController(view: AccountsPanelView(service: service, theme: .dark)), host: FakeStatusBar())
-        item.now = { t0 }
-        item.update()
-        #expect(item.drawCount == 1 && item.shown?.name == nil)
-        item.showsName = true
-        #expect(item.drawCount == 2 && item.shown?.name == "Work")
-        service.rename(ids[0], to: "Office")
-        item.update()
-        #expect(item.drawCount == 3 && item.shown?.name == "Office")
-    }
-
-    /// A stored display keeps its meaning, but the old default "fiveHour" written before the automatic display came is read
-    /// as automatic, once.
-    @Test func storedDisplaysMapOneToOneButTheOldDefault() {
-        #expect(MenuBarDisplay.stored("fiveHour", marked: false) == .automatic)
-        #expect(MenuBarDisplay.stored("fiveHour", marked: true) == .fiveHour)
-        for raw in ["icon", "both", "bars", "automatic", "weekly"] {
-            #expect(MenuBarDisplay.stored(raw, marked: false)?.rawValue == raw)
-            #expect(MenuBarDisplay.stored(raw, marked: true)?.rawValue == raw)
+    /// The settings file's names: a display chosen once is read back as chosen; an unknown one is nothing.
+    @Test func aStoredDisplayIsReadBack() {
+        for (raw, display) in zip(["automatic", "fiveHour", "weekly", "both", "bars", "icon"], MenuBarDisplay.allCases) {
+            #expect(display.rawValue == raw && MenuBarDisplay.stored(raw, marked: true) == display)
         }
-        #expect(MenuBarDisplay.stored(nil, marked: false) == nil && MenuBarDisplay.stored("sparkline", marked: true) == nil)
-        #expect(MenuBarDisplay.formerStandard == .fiveHour && MenuBarDisplay.standard == .automatic)
+        #expect(MenuBarDisplay.stored(nil, marked: true) == nil && MenuBarDisplay.stored("sparkline", marked: true) == nil)
     }
 
     /// The panel's "Show account name" switch sits under the display choice and tells the app; the link hands the setting

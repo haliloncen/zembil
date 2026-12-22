@@ -6,6 +6,7 @@ import RestoreKit
 import SettingsKit
 import SplitKit
 import Testing
+import TestWaits
 @testable import TerminalPreview
 
 /// Restoring tabs, the app's side (docs/v2/tabs.md, "Restoring tabs"): where the session lives, what the app keeps of its
@@ -48,11 +49,6 @@ import Testing
             return Pane(id: PaneID(id), engine: engine, opened: 0)
         }
 
-        @MainActor func pump(_ seconds: Double) {
-            let end = Date(timeIntervalSinceNow: seconds)
-            while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date(timeIntervalSinceNow: 0.002))) }
-        }
-
         @MainActor func close() {
             panels.forEach {
                 $0.contentView = nil
@@ -84,7 +80,7 @@ import Testing
         second.tree = try #require(SplitTree(restoring: .split(.stacked, ratio: 0.6, first: .pane(three.id), second: .pane(AgentPane.id)), focused: three.id))
         app.tabs = [first, second]
         app.selected = 1
-        shells.pump(0.3)
+        await until { [one, two, three].allSatisfy { $0.engine.grid != nil } }
 
         let expected = SavedLayout(tabs: [
             SavedTab(name: "build", layout: .split(.sideBySide, ratio: 0.35, first: .shell(SavedShell(folder: work.path)), second: .shell(SavedShell(folder: "/tmp"))),
@@ -93,10 +89,10 @@ import Testing
         ], selected: 1)
         #expect(app.savedLayout == expected)
 
-        // A change is written a moment later (waited for up to 5 s: other suites may hold the main actor meanwhile).
+        // A change is written a moment later.
         app.sessionMayHaveChanged()
         #expect(app.restore.writes == 0)
-        for _ in 0..<100 where app.restore.writes == 0 { try await Task.sleep(for: .milliseconds(50)) }
+        await until { app.restore.writes > 0 }
         #expect(app.restore.writes == 1)
 
         // What the shells show, as a program would have printed it; the third shows nothing.
@@ -104,7 +100,9 @@ import Testing
         two.engine.session.receive(Data("second plain marker\r\n\u{1B}[?1049h\u{1B}[Hfull screen".utf8))
         _ = one.engine.session.waitForPendingOutput()
         _ = two.engine.session.waitForPendingOutput()
-        shells.pump(0.1)
+        await until {
+            one.engine.screenText()?.contains("green marker") == true && two.engine.screenText()?.contains("full screen") == true
+        }
 
         app.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
         #expect(app.restore.hasQuit)
@@ -192,11 +190,10 @@ import Testing
         let tab = Tab(id: "t1", pane: pane)
         var folder = ""
         // The scanner's events come on the main queue: the test lets go of the main actor while it waits.
-        for _ in 0 ..< 60 {
-            try await Task.sleep(for: .milliseconds(50))
-            guard case let .shell(shell) = AppController.saved(tab).layout else { break }
+        await until {
+            guard case let .shell(shell) = AppController.saved(tab).layout else { return false }
             folder = shell.folder
-            if engine.workingDirectory != nil, folder != engine.workingDirectory { break }
+            return engine.workingDirectory != nil && AppController.realPath(folder) == AppController.realPath(there.path)
         }
         #expect(engine.workingDirectory.map(AppController.realPath) == AppController.realPath(start.path))
         #expect(AppController.realPath(folder) == AppController.realPath(there.path), "\(folder)")

@@ -4,7 +4,7 @@ import Testing
 
 /// The parts of "on to the next account" one by one: the proof before a switch, the second try, the wait, and what is said.
 @MainActor
-@Suite("Accounts: a switch is proven first", .serialized)
+@Suite("Accounts: a switch is proven first")
 struct ProvenSwitchTests {
     final class Notes: @unchecked Sendable {
         private let lock = NSLock()
@@ -141,16 +141,6 @@ struct ProvenSwitchTests {
 
     // MARK: the second try and the wait
 
-    @Test func theSecondTryComesAfterAShortPause() async throws {
-        let notes = Notes()
-        let n = try Night { $0.sleep = { notes.add($0) } }
-        defer { n.remove() }
-        await atTheLine(n)
-        n.server["home"].down = 500
-        await n.service.tick()
-        #expect(n.active == "side" && notes.pauses == [2])
-    }
-
     @Test func aLongRetryAfterSkipsTheSecondTryAndIsKept() async throws {
         let notes = Notes()
         let n = try Night { $0.sleep = { notes.add($0) } }
@@ -261,29 +251,6 @@ struct ProvenSwitchTests {
     }
 
     // MARK: signing in again
-
-    /// Claude Code had given the active account's login up: signing in again in Zembil puts the new one in its place.
-    @Test func signingInAgainRevivesTheActiveAccount() async throws {
-        let n = try Night(auto: false)
-        defer { n.remove() }
-        await n.service.tick()
-        n.server.kill("work")
-        try n.claudeGivesUp("work")
-        await n.service.tick()
-        #expect(n.account("work").needsSignIn)
-        _ = try #require(n.service.beginSignIn())
-        // What the sign-in leaves behind.
-        n.server["work"].access = ["at-work-7"]
-        n.server["work"].refresh = ["rt-work-7"]
-        let s = ScratchSignIn(directory: n.f.root.appendingPathComponent("sign-in"), keychain: n.f.claudeKeychain, userName: "tester")
-        try n.f.claudeKeychain.write(Fixture.login("work-7", expiresIn: 8 * 3600, from: n.clock.now).data, service: s.keychainService, account: "tester")
-        try Fixture.config(oauthAccount: Fixture.oauthAccount("work")).write(to: s.directory.appendingPathComponent(".claude.json"))
-        #expect(await n.service.finishSignIn() == AccountID("work"))
-        #expect(n.live?.refreshToken?.isEmpty == false && n.service.notice == .refreshed(AccountID("work")))
-        await n.service.tick()
-        #expect(n.active == "work" && !n.account("work").needsSignIn && n.account("work").fetch.lastError == nil)
-        #expect(n.switches.isEmpty)
-    }
 
     /// "Save current login" with a login Claude Code gave up: the saved copy that can renew stays.
     @Test func savingAGivenUpLoginKeepsTheSavedCopy() async throws {

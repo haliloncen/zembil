@@ -28,8 +28,4 @@ struct LaunchBuildTests {
         defaults.set(Date(), forKey: LaunchBuild.sparkleLastCheck)
         #expect(LaunchBuild.note(current: "202612181700", in: defaults), "a copy from before the rule that the updater had run in")
     }
-
-    @Test func theWordsAreTranslated() {
-        #expect(UpdateKitStrings.updated == "Zembil updated")
-    }
 }

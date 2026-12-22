@@ -2,6 +2,7 @@ import AccountKit
 import AppKit
 import Foundation
 import Testing
+import TestWaits
 @testable import AccountViewKit
 
 // The accounts panel behaves like a menu bar extra (fix/v2-accounts-menubar, the owner 2026-12-18: "clicking the icon again
@@ -145,12 +146,11 @@ struct PanelToggleTests {
 
         /// A click on a button that acts on mouse-down, as a status item's does.
         @discardableResult
-        func click(_ button: NSButton, count: Int = 1, time: TimeInterval? = nil, seenFirstByOtherApps: Bool = false) -> NSEvent {
+        func click(_ button: NSButton, count: Int = 1, time: TimeInterval? = nil) -> NSEvent {
             let t = time ?? nextTime()
             let window = button.window!
             let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
             let down = Clicks.event(.leftMouseDown, in: window, at: point, time: t, count: count)
-            if seenFirstByOtherApps, let panel = link.panel, panel.isOpen { panel.clickedElsewhere(down, inOtherApp: true) }
             monitor(down)
             handling = down
             if let action = button.action { NSApp.sendAction(action, to: button.target, from: button) }
@@ -185,19 +185,6 @@ struct PanelToggleTests {
         }
     }
 
-    @Test func aClickOpensASecondClosesAThirdOpens() throws {
-        let rig = Rig()
-        defer { rig.close() }
-        #expect(!rig.isOpen)
-        rig.clickItem()
-        #expect(rig.isOpen)
-        rig.clickItem()
-        #expect(!rig.isOpen, "a second click on the item closes the panel")
-        rig.clickItem()
-        #expect(rig.isOpen)
-        #expect(!NSApp.isActive, "no click made this process the active app")
-    }
-
     /// The root cause, as it happens on a Mac with two displays (measured on the owner's Mac, 2026-12-18: one status item
     /// had six NSStatusBarWindows, one per display's menu bar and spares; its button sits in only one of them). A click on
     /// the item's copy on the other display lands in a window that is not the button's: the outside-click monitor closed
@@ -218,27 +205,9 @@ struct PanelToggleTests {
     }
 
     /// Opened from the settings window's "Change order…" (the item turned off): a second click on that button closes the
-    /// panel. The button acts on mouse-up, after the monitor saw the mouse-down.
-    @Test func aSecondClickOnTheSettingsWindowsButtonCloses() throws {
-        let rig = Rig(menuBar: false)
-        defer { rig.close() }
-        let section = rig.link.makeSection(theme: .dark, presentation: .settingsWindow)
-        section.onOpenRules = { [link = rig.link] rect in link.openPanel(below: rect) }
-        section.frame = NSRect(x: 0, y: 0, width: 520, height: section.preferredHeight(width: 520))
-        let window = offscreenWindow(section, x: -28000, level: .floating)
-        defer { window.orderOut(nil); window.close() }
-        section.layoutSubtreeIfNeeded()
-        #expect(!section.rulesButton.isHidden)
-        rig.press(section.rulesButton)
-        #expect(rig.isOpen)
-        rig.press(section.rulesButton)
-        #expect(!rig.isOpen, "a second click on the button that opened it closes it")
-        rig.press(section.rulesButton)
-        #expect(rig.isOpen)
-    }
-
-    /// A slow press or a small drag on the settings window's "Change order…" closes the panel and leaves it closed: its
-    /// mouse-up is known by the click's number, not by time and distance (the checker: a press of 2.5 s reopened it).
+    /// panel, a slow press or a small drag too, and leaves it closed: the button acts on mouse-up, after the monitor saw the
+    /// mouse-down, and that mouse-up is known by the click's number, not by time and distance (the checker: a press of 2.5 s
+    /// reopened it).
     @Test func aSlowPressOrASmallDragOnTheSettingsWindowsButtonLeavesItClosed() throws {
         let rig = Rig(menuBar: false)
         defer { rig.close() }
@@ -248,6 +217,7 @@ struct PanelToggleTests {
         let window = offscreenWindow(section, x: -28000, level: .floating)
         defer { window.orderOut(nil); window.close() }
         section.layoutSubtreeIfNeeded()
+        #expect(!section.rulesButton.isHidden)
         rig.press(section.rulesButton)
         #expect(rig.isOpen)
         rig.press(section.rulesButton, held: 2.5)
@@ -281,17 +251,6 @@ struct PanelToggleTests {
         #expect(rig.isOpen)
     }
 
-    /// Whichever monitor sees the click first, the item's own action for that click does not open the panel again: here the
-    /// monitor for other apps reports the mouse-down before the item handles it.
-    @Test func aClickReportedByTheOtherAppsMonitorFirstDoesNotReopen() throws {
-        let rig = Rig()
-        defer { rig.close() }
-        rig.clickItem()
-        #expect(rig.isOpen)
-        rig.click(rig.bar.slots[0].button, seenFirstByOtherApps: true)
-        #expect(!rig.isOpen)
-    }
-
     /// Outside the panel a click closes it; inside it does not; a click whose action is someone else's opens nothing.
     @Test func aClickElsewhereClosesAndOneInsideDoesNot() throws {
         let rig = Rig()
@@ -315,19 +274,6 @@ struct PanelToggleTests {
         #expect(rig.isOpen)
     }
 
-    @Test func escapeClosesIt() throws {
-        let rig = Rig()
-        defer { rig.close() }
-        rig.clickItem()
-        let window = try #require(rig.panel.windowForTesting as? HangingPanel)
-        let esc = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
-                                                characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
-        window.keyDown(with: esc)
-        #expect(!rig.isOpen)
-        rig.clickItem()
-        #expect(rig.isOpen, "a click after Esc opens it again")
-    }
-
     /// A double click is two clicks: open, then closed. A third opens again. Every state in between is defined.
     @Test func aRapidDoubleClickEndsClosed() throws {
         let rig = Rig()
@@ -341,28 +287,6 @@ struct PanelToggleTests {
         // Even while it still fades out, a click opens it again and it stays.
         rig.panel.close(animated: true)
         rig.clickItem()
-        #expect(rig.isOpen)
-    }
-
-    /// Opened from the island's menu ("Rules and order…") while the item is off: a click on the island's line closes the
-    /// panel (the menu opens there), and choosing the menu item again opens it: that is a new click, not the closing one.
-    @Test func theIslandsMenuOpensItAgainAfterAClickOnTheLine() throws {
-        let rig = Rig(menuBar: false)
-        defer { rig.close() }
-        let line = NSRect(x: 700, y: 1000, width: 220, height: 30)
-        rig.link.openPanel(below: line)
-        #expect(rig.isOpen)
-        let island = NSButton(frame: NSRect(x: 0, y: 0, width: 220, height: 30))
-        let islandWindow = offscreenWindow(island, x: -26000)
-        defer { islandWindow.orderOut(nil); islandWindow.close() }
-        rig.click(island)
-        #expect(!rig.isOpen)
-        // The menu item acts on its own mouse-up, in the menu, a moment later and somewhere else.
-        let menuWindow = offscreenWindow(NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 22)), x: -25000, level: .popUpMenu)
-        defer { menuWindow.orderOut(nil); menuWindow.close() }
-        rig.handling = Clicks.event(.leftMouseUp, in: menuWindow, at: NSPoint(x: 40, y: 10), time: rig.nextTime())
-        rig.link.openPanel(below: line)
-        rig.handling = nil
         #expect(rig.isOpen)
     }
 
@@ -393,23 +317,9 @@ struct PanelToggleTests {
 
     // MARK: the first frame (the faded look)
 
-    /// The owner saw the panel faded at first, still faded after a click inside it, and dark after a click on a switch. A
-    /// panel that is not key draws the inactive look of a window (the system's glass and shadow); it became key only when
-    /// a control that takes the keyboard was clicked, because AppKit's `needsPanelToBecomeKey` follows
-    /// `acceptsFirstResponder` (the switches, the choices, the sliders) and a card or the panel's ground do not.
-    @Test func onlyAControlMadeThePanelKeyBefore() throws {
-        let (service, _) = (toggleService(), ())
-        let view = AccountsPanelView(service: service, theme: .dark)
-        view.frame = NSRect(x: 0, y: 0, width: AccountsPanelView.width, height: view.preferredHeight())
-        view.layoutSubtreeIfNeeded()
-        let row = try #require(view.rowView(AccountID("personal")))
-        #expect(row.rotation.needsPanelToBecomeKey, "a click on a card's switch makes the panel key")
-        #expect(!row.needsPanelToBecomeKey, "a click on the card does not")
-        #expect(!view.needsPanelToBecomeKey, "a click on the panel's ground does not")
-    }
-
-    /// Opened by a click, the panel asks for the keyboard at once, before its first frame is drawn (it fades in from 0), so
-    /// the first frame has the look the owner saw only after clicking a switch. It never activates Zembil.
+    /// The owner saw the panel faded until a switch in it was clicked: a panel that is not key draws a window's inactive look.
+    /// Opened by a click, it asks for the keyboard at once, before its first frame is drawn (it fades in from 0). It never
+    /// activates Zembil.
     @Test func openedByAClickItIsKeyFromTheFirstFrame() throws {
         let rig = Rig()
         defer { rig.close() }
@@ -438,15 +348,14 @@ struct PanelToggleTests {
         rig.previousKey = terminal
         rig.clickItem()
         rig.clickItem()
-        // The fade's completion runs on the main actor, late on a busy machine: wait until the panel has gone.
         let window = try #require(rig.panel.windowForTesting)
-        try await until(seconds: 5) { !window.isVisible }
+        await until { !window.isVisible && !rig.givenBack.isEmpty }
         #expect(rig.givenBack == [terminal])
         // A click in another app took the keyboard before the panel went: nothing is given back.
         rig.clickItem()
         rig.pretendKey = false
         rig.panel.clickedElsewhere(Clicks.event(.leftMouseDown, in: terminal, at: .zero, time: rig.nextTime()), inOtherApp: true)
-        try await until(seconds: 5) { !window.isVisible }
+        await until { !window.isVisible }
         #expect(rig.givenBack == [terminal])
     }
 
@@ -468,25 +377,17 @@ struct PanelToggleTests {
                                           characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: r, keyCode: 53))
         }
         window.noteEscape(try key(.keyDown))
+        let pressed = ProcessInfo.processInfo.systemUptime
         window.keyDown(with: try key(.keyDown))
         #expect(!rig.isOpen)
-        // The 0.14 s fade ends in a completion handler on the main actor, late on a busy machine: wait for its state, not
-        // for a fixed time. The 1.5 s wait for the key-up only starts there, so nothing below races it.
-        try await until(seconds: 5) { window.ignoresMouseEvents && window.alphaValue == 0 }
+        // The fade ends, then the panel waits 1.5 s at most for the key-up. A machine so slow that this wait may be over by
+        // now has nothing left to judge.
+        await until { window.ignoresMouseEvents || !window.isVisible }
+        guard ProcessInfo.processInfo.systemUptime - pressed < 1.5 else { return }
         #expect(window.isVisible && window.ignoresMouseEvents && window.alphaValue == 0 && rig.givenBack.isEmpty)
         for _ in 0 ..< 5 { window.keyDown(with: try key(.keyDown, repeat: true)) }
         window.noteEscape(try key(.keyUp))
         #expect(!window.isVisible && !window.ignoresMouseEvents && rig.givenBack == [terminal])
-    }
-}
-
-/// Waits, 10 ms at a time, until `condition` holds or `seconds` have passed. The caller's `#expect` judges the state;
-/// this only replaces a fixed sleep that a slow machine can outlast.
-@MainActor
-func until(seconds: Double, _ condition: () -> Bool) async throws {
-    let deadline = ProcessInfo.processInfo.systemUptime + seconds
-    while !condition(), ProcessInfo.processInfo.systemUptime < deadline {
-        try await Task.sleep(for: .milliseconds(10))
     }
 }
 

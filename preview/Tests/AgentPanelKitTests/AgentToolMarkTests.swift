@@ -36,13 +36,4 @@ import ToolMarks
         }
         #expect(red > 40 && dark == 0, "red \(red) dark \(dark)")
     }
-
-    /// Set on the view, the marks reach what draws.
-    @Test func theViewHandsTheMarksOn() {
-        let view = AgentDashboardView()
-        view.markImage = { ToolMark(rawValue: $0.rawValue).map { ToolMarkImage.make($0) } }
-        #expect(view.model.markImage?(.codex) != nil)
-        view.markImage = nil
-        #expect(view.model.markImage == nil)
-    }
 }

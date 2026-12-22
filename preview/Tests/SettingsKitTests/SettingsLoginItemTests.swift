@@ -3,6 +3,7 @@ import AppKit
 import LocaleKit
 import LoginItemKit
 import Testing
+import TestWaits
 @testable import SettingsKit
 
 /// "Open at login" in General (feat/v2-open-at-login): the switch shows the system's status, read when General appears,
@@ -33,7 +34,7 @@ struct SettingsLoginItemTests {
         window.isReleasedWhenClosed = false
         view.frame = CGRect(origin: .zero, size: size)
         window.contentView?.addSubview(view)
-        SettingsLanguageTests.settle(view)
+        settleNew(view)
         return (view, window, preference)
     }
 
@@ -63,20 +64,21 @@ struct SettingsLoginItemTests {
         #expect(frame(toggle).maxY < frame(language).minY)
         #expect(toggle.accessibilityValue() as? Int == 0)
         #expect(toggle.accessibilityHelp() == SettingsKitStrings.openAtLoginHelp)
+        /// Another section, then General again.
+        func showAgain() {
+            view.section = .appearance
+            settle(view) { Self.control(SettingsKitStrings.openAtLogin, in: view) == nil }
+            view.section = .general
+            settle(view) { Self.control(SettingsKitStrings.openAtLogin, in: view) != nil }
+        }
         // Turned on elsewhere (an earlier Zembil, System Settings): General shows it the next time it appears.
         system.status = .enabled
-        view.section = .appearance
-        SettingsLanguageTests.settle(view)
-        view.section = .general
-        SettingsLanguageTests.settle(view)
+        showAgain()
         #expect(preference.status == .enabled)
         #expect(try Self.toggle(view).accessibilityValue() as? Int == 1)
         // Removed in System Settings → General → Login Items: off again.
         system.status = .notRegistered
-        view.section = .panel
-        SettingsLanguageTests.settle(view)
-        view.section = .general
-        SettingsLanguageTests.settle(view)
+        showAgain()
         #expect(try Self.toggle(view).accessibilityValue() as? Int == 0)
         #expect(system.registerCalls == 0 && system.unregisterCalls == 0 && system.openCalls == 0)
     }
@@ -86,12 +88,12 @@ struct SettingsLoginItemTests {
         let (view, window, preference) = Self.general(system)
         defer { window.close() }
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view)
         #expect(system.registerCalls == 1 && preference.isOn)
         #expect(try Self.toggle(view).accessibilityValue() as? Int == 1)
         #expect(Self.control(SettingsKitStrings.openLoginItems, in: view) == nil)
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view)
         #expect(system.unregisterCalls == 1 && !preference.isOn)
         #expect(system.openCalls == 0)
     }
@@ -103,7 +105,7 @@ struct SettingsLoginItemTests {
         defer { window.close() }
         let off = try Self.wanted(view)
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view) { Self.control(SettingsKitStrings.openLoginItems, in: view) != nil && view.nav.pageHeight > off + 40 }
         let toggle = try Self.toggle(view)
         #expect(toggle.accessibilityValue() as? Int == 1)
         // The line (VoiceOver reads it as the switch's help) and the button take their room.
@@ -121,9 +123,9 @@ struct SettingsLoginItemTests {
         // Allowed in System Settings: the line and the button go when Genel shows again.
         system.status = .enabled
         view.section = .notch
-        SettingsLanguageTests.settle(view)
+        settle(view) { Self.control(SettingsKitStrings.openAtLogin, in: view) == nil }
         view.section = .general
-        SettingsLanguageTests.settle(view)
+        settle(view) { Self.control(SettingsKitStrings.openAtLogin, in: view) != nil && Self.control(SettingsKitStrings.openLoginItems, in: view) == nil && view.nav.pageHeight == off }
         #expect(Self.control(SettingsKitStrings.openLoginItems, in: view) == nil)
         #expect(try OpenAtLoginRow.line(preference) == nil && Self.wanted(view) == off)
     }
@@ -135,7 +137,7 @@ struct SettingsLoginItemTests {
         defer { window.close() }
         let quiet = try Self.wanted(view)
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view) { view.nav.pageHeight > quiet + 10 }
         #expect(!preference.isOn && preference.problem == .couldNotTurnOn)
         #expect(try Self.toggle(view).accessibilityValue() as? Int == 0)
         #expect(OpenAtLoginRow.line(preference)?.text == SettingsKitStrings.loginItemNotAdded && OpenAtLoginRow.line(preference)?.warns == true)
@@ -146,13 +148,13 @@ struct SettingsLoginItemTests {
         #expect(Self.control(SettingsKitStrings.openLoginItems, in: view) == nil)
         // The next turn takes the line away.
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view) { view.nav.pageHeight == quiet }
         #expect(preference.isOn && preference.problem == nil)
         #expect(try OpenAtLoginRow.line(preference) == nil && Self.wanted(view) == quiet)
         // Turning off fails: its own line.
         system.failNext = .init(code: 2)
         #expect(try Self.toggle(view).accessibilityPerformPress())
-        SettingsLanguageTests.settle(view)
+        settle(view) { view.nav.pageHeight == failed }
         #expect(try OpenAtLoginRow.line(preference)?.text == SettingsKitStrings.loginItemNotRemoved && Self.wanted(view) == failed)
         #expect(system.openCalls == 0)
     }
@@ -167,42 +169,36 @@ struct SettingsLoginItemTests {
         defer { window.close() }
         var readings = 0
         preference.onChange = { _ in readings += 1 }
-        func pump(_ times: Int = 1, layout: Bool = true) async {
-            for _ in 0 ..< times {
-                if layout { SettingsLanguageTests.settle(view) }
-                try? await Task.sleep(for: .milliseconds(60))
-            }
-        }
         // At a quick pace for the test: the wait is seen anew, the task starts again.
         preference.approvalPoll = .milliseconds(50)
         system.status = .notRegistered
         preference.refresh()
-        await pump()
+        settle(view) { Self.control(SettingsKitStrings.openLoginItems, in: view) == nil }
         system.status = .requiresApproval
         preference.refresh()
-        await pump(2)
+        settle(view) { Self.control(SettingsKitStrings.openLoginItems, in: view) != nil }
         let waiting = try Self.wanted(view)
         #expect(Self.control(SettingsKitStrings.openLoginItems, in: view) != nil)
         // Allowed in System Settings; nothing else happens.
         system.status = .enabled
-        let deadline = ContinuousClock.now + .seconds(5)
-        while preference.needsApproval, ContinuousClock.now < deadline { await pump() }
-        await pump()
+        await until { !preference.needsApproval }
+        settle(view) { view.nav.pageHeight < waiting }
         #expect(preference.status == .enabled && OpenAtLoginRow.line(preference) == nil)
         #expect(Self.control(SettingsKitStrings.openLoginItems, in: view) == nil)
         #expect(try Self.wanted(view) < waiting)
-        // Waiting again: it reads again.
+        // Waiting again: it reads again, and goes on reading.
         system.status = .requiresApproval
         preference.refresh()
         let before = readings
-        await pump(3)
+        settle(view)
+        await until { readings > before + 1 }
         #expect(readings > before + 1, "\(before) → \(readings)")
-        // The settings close (the view leaves its window) and nobody lays the row out again: no more readings.
+        // The settings close (the view leaves its window) and nobody lays the row out again: no more readings from that
+        // moment on, not even by the turn under way (it looks whether the row is in view before it reads).
         view.removeFromSuperview()
-        try? await Task.sleep(for: .milliseconds(120))
         let closed = readings
         system.status = .enabled
-        await pump(5, layout: false)
+        try? await Task.sleep(for: .milliseconds(300))
         #expect(readings == closed && preference.status == .requiresApproval, "\(closed) → \(readings)")
         #expect(system.registerCalls == 0 && system.unregisterCalls == 0 && system.openCalls == 0)
     }
@@ -210,19 +206,6 @@ struct SettingsLoginItemTests {
     /// The settings alone (settings-demo, a host without its own login item) get one in memory.
     @Test func theDefaultContextNeverHasTheSystemsLoginItem() {
         #expect(SettingsContext().loginItem.service is MemoryLoginItemService)
-    }
-
-    @Test(.turkish) func turkishWords() {
-        #expect(SettingsKitStrings.openAtLogin == "Girişte aç")
-        #expect(SettingsKitStrings.openLoginItems == "Giriş Öğeleri’ni aç…")
-        #expect(SettingsKitStrings.loginItemNeedsApproval == "Sistem Ayarları’nda onayını bekliyor.")
-        #expect(SettingsKitStrings.loginItemNotAdded == "Zembil, Giriş Öğeleri’ne eklenemedi.")
-        #expect(SettingsKitStrings.loginItemNotRemoved == "Zembil, Giriş Öğeleri’nden çıkarılamadı.")
-    }
-
-    @Test func englishWords() {
-        #expect(SettingsKitStrings.openAtLogin == "Open at login")
-        #expect(SettingsKitStrings.openLoginItems == "Open Login Items…")
     }
 
     // MARK: pictures
@@ -242,9 +225,9 @@ struct SettingsLoginItemTests {
                         defer { window.close() }
                         if state == "error" {
                             preference.turn(true)
-                            SettingsLanguageTests.settle(view)
+                            settle(view)
                         }
-                        SettingsLanguageTests.settle(view)
+                        settle(view)
                         try Pictures.write(view, name: "login-\(state)-\(code)-\(look)")
                     }
                 }

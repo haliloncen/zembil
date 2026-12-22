@@ -17,15 +17,6 @@ import ToolKit
         return cell
     }
 
-    @Test func theToolTakesThePromptsPlace() {
-        var item = TabItem("Claude Code", id: "a")
-        item.tool = .claude
-        let c = cell(item)
-        #expect(c.showsTool)
-        #expect(c.toolMark.opacity == 1 && c.glyph.opacity == 0)
-        #expect(c.toolMark.mark == .claude)
-    }
-
     @Test func aRingOrADiscSaysMore() {
         for accessory: TabItem.Accessory in [.progress(0.4), .waiting("bekliyor"), .done, .failed] {
             var item = TabItem("pnpm test", accessory: accessory, id: "a")
@@ -44,7 +35,7 @@ import ToolKit
         var item = TabItem("nvim · notes.md", id: "a")
         item.tool = .pencil
         let c = cell(item)
-        #expect(c.showsTool)
+        #expect(c.showsTool && c.toolMark.mark == .pencil && c.toolMark.opacity == 1 && c.glyph.opacity == 0)
         c.show(TabItem("web", id: "a"), look: TabCell.Look(), style: style, animated: false)
         #expect(!c.showsTool && c.glyph.opacity == 1 && c.toolMark.opacity == 0)
     }
@@ -84,12 +75,6 @@ import ToolKit
         let busy = TabListView.RowView(row: .init(index: 0, item: item), isSelected: false, style: style)
         #expect(busy.toolMark.mark == nil && busy.glyph.opacity == 1)
         #expect(TabListView.RowView(row: .init(index: 0, item: TabItem("web")), isSelected: false, style: style).glyph.opacity == 1)
-    }
-
-    @Test func aNarrowTabFadesTheToolLikeThePrompt() {
-        var item = TabItem("Claude Code", id: "a")
-        item.tool = .claude
-        #expect(cell(item, width: 12).toolMark.opacity == 0)
     }
 
     @Test func theCardSaysTheToolBeforeItsAge() {

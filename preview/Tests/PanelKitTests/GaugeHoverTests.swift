@@ -2,6 +2,7 @@ import AppKit
 @testable import PanelKit
 import ResourceKit
 import Testing
+import TestWaits
 import ToolKit
 
 /// The pointer on a tab's resource dial, with the events the window server sends for the tracking areas (`TrackingPointer`)
@@ -22,18 +23,22 @@ import ToolKit
         var testDescription: String { name }
     }
 
+    /// Where the dial or its card stands somewhere else.
+    nonisolated static let places: [Setup] = [
+        Setup(name: "one tab", count: 1, tab: 0),
+        Setup(name: "twelve roomy tabs, the last", count: 12, width: 2600, tab: 11),
+        Setup(name: "narrow strip", count: 4, width: 760, tab: 2),
+        Setup(name: "just roomy enough", count: 4, width: 864, tab: 3),
+    ]
+    /// Every look, for the pictures (`GaugeHoverArt`).
     nonisolated static let setups: [Setup] = [
         Setup(name: "four tabs"),
         Setup(name: "tool mark", tool: true),
         Setup(name: "renamed tab", renamed: true),
         Setup(name: "light theme", dark: false),
         Setup(name: "agents dashboard open", agents: true),
-        Setup(name: "one tab", count: 1, tab: 0),
-        Setup(name: "twelve roomy tabs, the last", count: 12, width: 2600, tab: 11),
         Setup(name: "twelve tabs, scrolling strip", count: 12, tab: 3),
-        Setup(name: "narrow strip", count: 4, width: 760, tab: 2),
-        Setup(name: "just roomy enough", count: 4, width: 864, tab: 3),
-    ]
+    ] + places
 
     @MainActor final class Rig {
         let window: NSWindow
@@ -102,11 +107,10 @@ import ToolKit
             pointer.settle()
         }
 
-        /// Rests on `p` frame by frame until `done`, at most `limit` seconds. A point this way or that each frame.
-        func rest(at p: CGPoint, until done: () -> Bool, limit: Double = 3) async {
-            let end = ContinuousClock.now.advanced(by: .seconds(limit))
-            var i = 0
-            while ContinuousClock.now < end, !done() {
+        /// Rests on `p` frame by frame until `done`, at most as long as `Patience`. A point this way or that each frame.
+        func rest(at p: CGPoint, until done: () -> Bool) async {
+            var limit = Patience(), i = 0
+            while !done(), !limit.isOver() {
                 jiggle(p, i)
                 frame()
                 try? await Task.sleep(for: .milliseconds(16))
@@ -169,7 +173,7 @@ import ToolKit
     }
 
     /// The same rest with Reduce Motion: nothing grows, the card stands at its place below the strip at once, the pointer
-    /// on the dial is never in it, and it stays.
+    /// on the dial is never in it, and it stays. A click lands on the dial and pins the card all the same.
     @Test(arguments: clips) func withReduceMotionACardOpenedByRestingStaysToo(clip: TrackingPointer.Clip) async throws {
         let r = Rig(clip: clip, reduceMotion: true)
         let dial = try r.dial(1)
@@ -183,6 +187,12 @@ import ToolKit
         #expect(r.cards == ["t1"], "\(r.pointer.log)")
         #expect(r.tip == "-")
         #expect(r.cardExits == 0, "\(r.pointer.log)")
+        r.pointer.click()
+        #expect(r.isOpen && r.isPinned && r.selected.isEmpty, "\(r.pointer.log)")
+        let away = CGPoint(x: dial.x, y: 120)
+        r.sweep(from: dial, to: away, step: 12)
+        await r.rest(at: away, frames: 40, seconds: CardIntent.closeDelay + 0.2)
+        #expect(r.isOpen && r.isPinned)
     }
 
     @Test(arguments: clips) func fromTheDialIntoTheCardAndOutOfBoth(clip: TrackingPointer.Clip) async throws {
@@ -195,8 +205,8 @@ import ToolKit
         #expect(r.isOpen && r.cards == ["t1"], "\(r.pointer.log)")
         // Out through its lower edge, onto the terminal.
         let below = CGPoint(x: inCard.x, y: r.card.minY - 30)
+        let left = ContinuousClock.now // before the way out: the card counts from the moment the pointer leaves it
         r.sweep(from: inCard, to: below)
-        let left = ContinuousClock.now
         await r.rest(at: below, until: { !r.isOpen })
         #expect(!r.isOpen && r.cards == ["t1", "-"])
         #expect(ContinuousClock.now - left >= .seconds(CardIntent.closeDelay))
@@ -209,8 +219,8 @@ import ToolKit
         await r.openByResting(on: dial)
         let offDial = CGPoint(x: dial.x, y: dial.y - GaugePlace.targetHalfHeight - 2)
         let inGap = CGPoint(x: dial.x, y: r.card.maxY + 3)
-        r.sweep(from: dial, to: offDial)
         let left = ContinuousClock.now
+        r.sweep(from: dial, to: offDial)
         try await Task.sleep(for: .milliseconds(60))
         r.sweep(from: offDial, to: inGap, step: 2)
         try await Task.sleep(for: .milliseconds(60))
@@ -267,22 +277,6 @@ import ToolKit
         await r.rest(at: dial, until: { r.isOpen })
         r.frame()
         #expect(r.card.contains(dial))
-        r.pointer.click()
-        #expect(r.isOpen && r.isPinned && r.selected.isEmpty, "\(r.pointer.log)")
-        let away = CGPoint(x: dial.x, y: 120)
-        r.sweep(from: dial, to: away, step: 12)
-        await r.rest(at: away, frames: 40, seconds: CardIntent.closeDelay + 0.2)
-        #expect(r.isOpen && r.isPinned)
-    }
-
-    /// With Reduce Motion nothing grows over the dial: a click right after the card opened lands on the dial, and pins the
-    /// card all the same.
-    @Test func withReduceMotionAClickOnTheDialPinsIt() async throws {
-        let r = Rig(reduceMotion: true)
-        let dial = try r.dial(1)
-        await r.rest(at: dial, until: { r.isOpen })
-        r.frame()
-        #expect(!r.card.contains(dial) && abs(r.card.width - CardPlan.width) < 1, "\(r.card)")
         r.pointer.click()
         #expect(r.isOpen && r.isPinned && r.selected.isEmpty, "\(r.pointer.log)")
         let away = CGPoint(x: dial.x, y: 120)
@@ -352,7 +346,7 @@ import ToolKit
         #expect(r.pointerSeen == "-")
     }
 
-    @Test(arguments: setups) func everywhere(_ s: Setup) async throws {
+    @Test(arguments: places) func everywhere(_ s: Setup) async throws {
         let r = Rig(s)
         let dial = try r.dial(s.tab)
         guard r.roomy else {

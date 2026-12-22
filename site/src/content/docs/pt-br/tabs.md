@@ -52,7 +52,7 @@ O que o título automático mostra (o programa, a pasta, o caminho) é escolha s
 
 Um ponto à direita significa que um programa tocou o sino ou enviou um aviso enquanto você não olhava a aba. Uma aba com divisão mostra uma pequena marca de painel ao lado do título, e as marcas dela falam pelo painel mais urgente: primeiro o que espera por você, depois o que falhou, depois o que está trabalhando.
 
-Deixe o ponteiro sobre uma aba para ver o título inteiro, a pasta e o comando que roda nela.
+Deixe o ponteiro sobre uma aba para ver o título inteiro, a pasta e o comando que roda nela. Quando um agente roda na aba, a primeira linha também diz qual é.
 
 ## Recursos
 

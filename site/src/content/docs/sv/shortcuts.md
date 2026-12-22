@@ -100,12 +100,14 @@ I förhandsvisningskortet, när du har klickat i det:
 
 | Tangenter | Det här gör de |
 |---|---|
-| <kbd>Space</kbd> eller <kbd>Esc</kbd> | Stäng kortet |
+| <kbd>Space</kbd> eller <kbd>Esc</kbd> | Stäng kortet (för video och ljud: <kbd>Space</kbd> spelar och pausar) |
+| <kbd>Space</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>M</kbd> | För video och ljud: spela och pausa, hoppa 5 sekunder, stänga av ljudet |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd> | Rulla |
 | <kbd>⌘</kbd><kbd>F</kbd> | Sök |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Bryt långa rader eller inte |
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopiera, markera allt |
 | <kbd>⌘</kbd><kbd>O</kbd> | Öppna filen i din redigerare |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Visa filen i Finder |
 | <kbd>⌘</kbd><kbd>W</kbd> | Stäng kortet (före allt annat) |
 | <kbd>⌘</kbd><kbd>S</kbd> | Spara, medan du redigerar |
 | <kbd>⌘</kbd><kbd>Z</kbd>, <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> | Ångra, gör om, medan du redigerar |

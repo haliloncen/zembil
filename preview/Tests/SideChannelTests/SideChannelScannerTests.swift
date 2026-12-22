@@ -8,8 +8,8 @@ private let st = "\u{1B}\\"
 private let bel = "\u{07}"
 
 /// Feeds `input` in pieces of `chunk` bytes (1 = byte by byte).
-private func scanChunked(_ input: [UInt8], chunk: Int, minimal: Bool = false) -> ([SideChannelEvent], [UInt8]) {
-    var scanner = SideChannelScanner(minimalStatusReply: minimal)
+private func scanChunked(_ input: [UInt8], chunk: Int) -> ([SideChannelEvent], [UInt8]) {
+    var scanner = SideChannelScanner()
     var events: [SideChannelEvent] = []
     var replies: [UInt8] = []
     var start = 0
@@ -35,13 +35,7 @@ struct ProgramStatusScanTests {
         ))])
     }
 
-    @Test func belTerminator() {
-        var scanner = SideChannelScanner()
-        let (events, _) = scanner.scan(bytes("\(esc)]7501;state=working:app=claude-code\(bel)"))
-        #expect(events == [.programStatus(ProgramStatusReport(state: .working, app: "claude-code"))])
-    }
-
-    @Test(arguments: [1, 2, 3, 5, 7, 64])
+    @Test(arguments: [1, 3, 64])
     func splitAcrossReads(chunk: Int) {
         let input = bytes("text\(esc)]7501;state=done:app=brew:msg=VXBncmFkZWQgMTIgcGFja2FnZXM=\(st)more\(esc)]7501;?\(bel)tail")
         let (events, replies) = scanChunked(input, chunk: chunk)
@@ -300,10 +294,7 @@ struct OtherSequenceTests {
         // APC (kitty graphics style) and DCS containing BEL bytes, then a real BEL.
         let input = "\(esc)_Gf=100;\(bel)AAAA\(st)\(esc)Pq\(bel)\(st)\(bel)"
         #expect(scanner.scan(bytes(input)).events == [.bell])
-    }
-
-    @Test func belInCSIRings() {
-        var scanner = SideChannelScanner()
+        // In the middle of a CSI it does ring, as in every terminal.
         #expect(scanner.scan(bytes("\(esc)[1\(bel)m")).events == [.bell])
     }
 

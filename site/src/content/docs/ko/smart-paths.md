@@ -54,6 +54,7 @@ Zembil은 Visual Studio Code, Cursor, Zed, Sublime Text, Nova, BBEdit, Xcode, Te
 
 - <kbd>↑</kbd>와 <kbd>↓</kbd>로 목록을 이동합니다.
 - <kbd>Space</kbd>는 고른 파일의 미리보기를 목록 옆에 보이거나 가립니다.
+- <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>은 고른 파일을 Finder에서 보여 줍니다.
 - <kbd>Return</kbd>은 그 항목의 기본 동작을 합니다. 코드와 텍스트 파일은 편집기에서, 그림과 PDF는 미리보기에서, 링크는 브라우저에서 열리고, 폴더와 그 밖의 파일은 Finder에서 보여 줍니다.
 - <kbd>Esc</kbd>를 누르거나 <kbd>⌘</kbd><kbd>Y</kbd>를 다시 누르면 목록이 닫힙니다. 문자를 입력해도 닫히며, 그 문자는 프로그램으로 전달됩니다.
 

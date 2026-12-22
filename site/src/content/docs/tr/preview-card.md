@@ -32,10 +32,29 @@ Yolların nasıl bulunup denetlendiği ve birinin üzerine geldiğinizde gördü
 | Markdown, CSV ve TSV | **Görünüm** onu işlenmiş olarak gösterir (CSV ve TSV, en fazla 1.000 satırlık bir tablo olarak). **Kaynak** metni gösterir. |
 | 12 MB'tan büyük dosyalar | Son 5.000 satır ya da söylenen satırın çevresindeki 5.000 satır. Salt okunur. |
 | Resimler | Resim, kartın genişliğinde. |
-| PDF, ses, video ve diğer dosyalar | macOS Hızlı Bakış'tan bir önizleme. |
+| Video ve ses | Oynat düğmesi, süre, tıklayabileceğiniz ya da sürükleyebileceğiniz bir zaman çubuğu ve sessize alma düğmesi olan bir oynatıcı. Siz oynat düğmesine basana kadar hiçbir şey oynamaz. |
+| PDF | Sayfalar; kaydırabilir, yakınlaştırabilir ve metin seçebilirsiniz. Web bağlantıları tarayıcınızda açılır. PDF kilitliyse kart parolasını sorar. |
+| Web sayfaları (HTML) | **Görünüm** sayfayı gösterir; düğmeleri, formları ve betikleri çalışır. **Kaynak** metni gösterir. |
+| Office belgeleri ve diğer dosyalar | macOS Hızlı Bakış'tan bir önizleme. |
 | Klasörler | Boyutları ve yaşlarıyla en yeni 12 öğe, ardından kaç öğe daha olduğu. Gizli dosyalar gösterilmez. Bir öğeyi aynı kartta açmak için ona çift tıklayın. |
 
 Kart, terminalinizin temasını ve yazı tipini kullanır.
+
+## Video ve ses
+
+Oynatmak için oynat düğmesine ya da görüntüye tıklayın, duraklatmak için yeniden tıklayın. Tuşlar karta geçince <kbd>Space</kbd> oynatır ve duraklatır, <kbd>←</kbd> ve <kbd>→</kbd> 5 saniye geri ve ileri sarar, <kbd>M</kbd> sesi kapatır.
+
+Bir video siz görmezken asla oynamaz. Paneli gizlediğinizde duraklar, panel geri geldiğinde kaldığı yerdedir. Kartı kapatmak ya da başka bir sekmeye geçmek videoyu durdurur.
+
+WebM ve MKV gibi macOS'un oynatamadığı biçimlerde bunun yerine bir Hızlı Bakış önizlemesi görünür.
+
+## Web sayfaları
+
+Diskinizdeki bir HTML dosyası kartta tarayıcıdaki gibi çalışır: düğmelerine basabilir, formlarını doldurabilir, videolarını oynatabilirsiniz. Komut bir satır söylediyse (`index.html:42`) kart **Kaynak** görünümünde o satırda açılır.
+
+- **İnternetten kendiliğinden hiçbir şey yüklenmez.** Sayfa internetten bir şey istiyorsa kart **Bu sayfa internetten içerik yüklüyor** der ve siz **Yükle**'ye tıklayana kadar hiçbir şey yüklemez. Bir sayfa yalnız kendi klasöründeki dosyaları okuyabilir.
+- Web adreslerine giden **bağlantılar** tarayıcınızda açılır. Diskinizdeki başka bir dosyaya giden bağlantı kartta açılır.
+- **Tuşlar**: sayfanın içine tıklayınca tuşlar sayfaya geçer; böylece alanlarına yazabilirsiniz. <kbd>Esc</kbd> kartı kapatır.
 
 ## Boyut, satır kaydırma ve konum
 
@@ -48,7 +67,7 @@ Kart, terminalinizin temasını ve yazı tipini kullanır.
 
 Siz tıklayana kadar kart hiçbir tuşu almaz. O zamana kadar yazdığınız her şey eskisi gibi terminaldeki programa gider ve kartın başlığında **Tuşlar terminalde** yazar. Bu yüzden kart, Claude Code'un ya da kabuğunuzun beklediği bir tuşu asla almaz.
 
-Karta tıklayınca başlığında **Space · Esc kapatır** yazar. (Dar bir kartta bu sözcüklere yer yoktur.) Artık tuşlar kartındır. Düzenleme yapmıyorken tuşlar şunu yapar:
+Karta tıklayınca başlığında **Space · Esc kapatır**, video ya da seste ise **Space oynatır · Esc kapatır** yazar. (Dar bir kartta bu sözcüklere yer yoktur.) Artık tuşlar kartındır. Düzenleme yapmıyorken tuşlar şunu yapar:
 
 | Tuşlar | Ne yapar |
 |---|---|
@@ -57,7 +76,8 @@ Karta tıklayınca başlığında **Space · Esc kapatır** yazar. (Dar bir kart
 | <kbd>⌘</kbd><kbd>C</kbd>, <kbd>⌘</kbd><kbd>A</kbd> | Kopyalar, tümünü seçer |
 | <kbd>⌥</kbd><kbd>Z</kbd> | Uzun satırları kaydır ya da kaydırma |
 | <kbd>⌘</kbd><kbd>O</kbd> | Dosyayı editörünüzde açar |
-| <kbd>Space</kbd> ya da <kbd>Esc</kbd> | Kartı kapatır |
+| <kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> | Dosyayı Finder'da gösterir |
+| <kbd>Space</kbd> ya da <kbd>Esc</kbd> | Kartı kapatır (video ya da seste <kbd>Space</kbd> oynatır ve duraklatır) |
 | <kbd>Return</kbd> ya da bir harf | Kartı kapatır ve tuşu programa iletir |
 | <kbd>⌘</kbd><kbd>W</kbd> | Kartı kapatır (sekmeyi değil) |
 
@@ -67,8 +87,11 @@ Kartın başlığındaki düğmeler dosyaya göre değişir:
 
 - **VS Code** (<kbd>⌘</kbd><kbd>O</kbd>) dosyayı editörünüzde, ilgili satırda açar. Düğme bu adı korur, ama Ayarlar → **Akıllı bağlantılar** bölümündeki **⌘O için editör** altında seçilen editörü açar.
 - Resimler ve PDF'ler için **Önizleme’de aç**.
-- Klasörler, ses, video ve metin olmayan diğer dosyalar için **Finder’da göster**.
+- Web sayfaları için **Tarayıcıda aç**.
+- Her dosya ve klasör için **Finder’da göster** (<kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>): bu sözcüklerin yazdığı bir düğme ya da **✕** işaretinin yanındaki yuvarlak klasör düğmesi.
 - **✕** kartı kapatır.
+
+Dar bir kartta düğmelerde sözcükler yerine simgeler görünür. Bir düğmenin ne yaptığını okumak için imleci üzerinde bekletin.
 
 ## Düzenleyin ve kaydedin
 
@@ -91,14 +114,16 @@ Ajanlar çoğu zaman baktığınız dosyaya yazar. Kart buna ayak uydurur:
 - **Yine de Kaydet'e basarsanız:** Zembil daha yeni dosyanın üzerine yazmaz. Kart **Kaydedilmedi: diskte daha yeni sürüm var** der. Yeniden yükleyin, sonra değişikliğinizi yeniden yapın.
 - **Dosya silindiyse ya da taşındıysa:** kart **Dosya artık yok** der.
 
+Değişen bir web sayfası, PDF ya da video yeniden yüklenir ve aynı yerde kalır.
+
 12 MB'tan büyük dosyalar izlenmez. Yeni satırları görmek için kartı yeniden açın.
 
 ## Kartı kapatın
 
-- Tuşlar karttayken <kbd>Space</kbd>, <kbd>Esc</kbd> ya da <kbd>⌘</kbd><kbd>W</kbd>'ye basın. (Karta tıklamadan önce <kbd>⌘</kbd><kbd>W</kbd> her zamanki gibi bölmeyi kapatır.)
+- Tuşlar karttayken <kbd>Esc</kbd> ya da <kbd>⌘</kbd><kbd>W</kbd>'ye basın. (Karta tıklamadan önce <kbd>⌘</kbd><kbd>W</kbd> her zamanki gibi bölmeyi kapatır.)
 - **✕**'e tıklayın.
 - Terminalde kartın dışında herhangi bir yere tıklayın. Bu tıklama yalnız kartı kapatır; program onu almaz.
 
 Kaydedilmemiş değişiklikleriniz varsa kart önce sorar: **Kaydedilmemiş değişiklikler**, yanında **Kaydet**, **Değişikliği at** ve **Vazgeç** düğmeleriyle. <kbd>Return</kbd> kaydeder, <kbd>Esc</kbd> vazgeçer. Zembil, dosyanın geldiği bölmeyi ya da sekmeyi kapatmadan önce ve uygulamadan çıkmadan önce de aynı şeyi sorar.
 
-Paneli gizlemek kartı ve düzenlemelerinizi korur. Panel aşağı inince yerlerindedirler.
+Paneli gizlemek kartı ve düzenlemelerinizi korur. Panel aşağı inince yerlerindedirler; oynayan bir video ise duraklatılmış olur.

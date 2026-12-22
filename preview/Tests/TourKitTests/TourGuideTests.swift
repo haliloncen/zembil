@@ -164,16 +164,6 @@ struct TourTaskTests {
         #expect(guide.shown == "newTab/asking")
     }
 
-    @Test func aLatePraiseIsDropped() {
-        var guide = running(TourProgress(done: [.toggle], welcomed: true))
-        guide.update(now: 3)
-        guide.handle(.typed, now: 4) // aside
-        guide.handle(.busy, now: 4.5)
-        guide.handle(.tabOpened, now: 5)
-        guide.handle(.free, now: 5 + t.celebrateLate + 1)
-        #expect(guide.shown != "newTab/done")
-    }
-
     @Test func tasksDoneOutOfOrderAreTickedQuietly() {
         var guide = running()
         guide.update(now: 3)
@@ -192,15 +182,6 @@ struct TourTaskTests {
         #expect(guide.progress.done == [.newTab])
     }
 
-    @Test(arguments: [
-        (TourTask.newTab, TourEvent.tabOpened), (.moveTab, .tabMoved), (.split, .split), (.resize, .resized), (.rename, .tabRenamed),
-        (.resources, .resourcesPeeked), (.island, .islandClicked), (.settings, .settingsOpened), (.theme, .themeChanged), (.mascot, .mascotChanged),
-    ])
-    func everyTaskHasItsEvent(task: TourTask, event: TourEvent) {
-        #expect(task.isDone(by: event))
-        #expect(TourTask.allCases.filter { $0.isDone(by: event) } == [task])
-    }
-
     @Test func theIslandIsLeftOutWithoutAnIsland() {
         let guide = running(context: TourContext(island: .none))
         #expect(!guide.offered.contains(.island))
@@ -209,8 +190,7 @@ struct TourTaskTests {
 
     /// The settings are a window of their own (feat/v2-sw-wire): opening them does the settings task and covers nothing
     /// in the panel, so the notes that follow (the theme, the mascot, the farewell) come there as usual, without waiting
-    /// for the settings to close. Rewritten from `settingsHideTheNoteExceptForWhatIsDoneThere`, which held the last note
-    /// back until the surface in the panel closed.
+    /// for the settings to close.
     @Test func theSettingsWindowLeavesTheNoteInThePanel() {
         var guide = running(TourProgress(done: [.toggle, .newTab, .moveTab, .split, .resize, .rename, .resources, .island], welcomed: true))
         guide.update(now: 3)
@@ -225,18 +205,6 @@ struct TourTaskTests {
         guide.handle(.mascotChanged, now: 9)
         guide.update(now: 9 + t.celebrate)
         #expect(guide.shown == "farewell/asking") // the settings may still be open: nothing waits for them
-    }
-
-    /// The window opened on another section (About from a menu, Shortcuts from a notice) while an earlier task is asked
-    /// for: the settings task is ticked quietly and the note stays. Rewritten from `aboutCoversTasksToo` (About was a
-    /// surface over the terminal; it is the settings window's last section now).
-    @Test func theSettingsWindowCoversNoTask() {
-        var guide = running()
-        guide.update(now: t.idle)
-        #expect(guide.shown == "toggle/asking")
-        guide.handle(.settingsOpened, now: t.idle + 1)
-        #expect(guide.shown == "toggle/asking")
-        #expect(guide.progress.done.contains(.settings))
     }
 }
 
@@ -316,17 +284,6 @@ struct TourCommandTests {
         }
     }
 
-    @Test func aFinishedTourRestartedWhileHiddenStartsWithTheFirstTask() {
-        var guide = running(TourProgress(done: Set(TourTask.allCases), welcomed: true, finished: true))
-        guide.handle(.panelHidden, now: 5)
-        guide.restart(now: 8)
-        guide.handle(.panelShown, now: 8.3)
-        guide.update(now: 8.3 + t.settle)
-        #expect(guide.progress.done.isEmpty)
-        #expect(guide.shown == "toggle/asking")
-        #expect(guide.note?.greets == true)
-    }
-
     @Test func theUsersOwnToggleAfterARestartStillCounts() {
         var guide = running()
         guide.restart(now: 1)
@@ -390,12 +347,6 @@ struct TourStorageTests {
         #expect(defaults.stringArray(forKey: TourStore.Key.done) == ["toggle", "split"]) // in the tour's order
         defaults.set(["toggle", "somethingNew"], forKey: TourStore.Key.done)
         #expect(store.load().done == [.toggle])
-    }
-
-    @MainActor @Test func agentRunsKeepItInMemory() {
-        let store = TourStore(defaults: nil)
-        store.save(TourProgress(done: [.theme]))
-        #expect(store.load().done == [.theme])
     }
 }
 

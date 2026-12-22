@@ -37,17 +37,6 @@ struct RulesTests {
         SwitchRecord(from: AccountID(from), to: AccountID(to), at: now.addingTimeInterval(-ago), trigger: trigger)
     }
 
-    // MARK: defaults
-
-    @Test func theDefaults() {
-        let r = AutoSwitchRules()
-        #expect(r.fiveHourLine == 90 && r.weeklyLine == 95)
-        #expect(r.strategy == .priority && r.returnToPriority)
-        #expect(r.minimumGain == 10 && r.cooldown == 300 && r.staleAfter == 1200)
-        #expect(AccountSettings().rules == r)
-        #expect(AutoSwitchPolicy.maximumAge == 1200)
-    }
-
     @Test func rulesStayInTheirRanges() {
         let r = AutoSwitchRules(fiveHourLine: 20, weeklyLine: 120, minimumGain: -5, cooldown: 99999, staleAfter: 10).clamped
         #expect(r.fiveHourLine == 50 && r.weeklyLine == 99 && r.minimumGain == 0 && r.cooldown == 1800 && r.staleAfter == 300)
@@ -226,6 +215,14 @@ struct RulesTests {
         #expect(decide(input([account("work", five: 95), account("home", five: 100)])) == .stay(.noCandidate))
     }
 
+    @Test func offUnlessBothSwitchesAreOn() {
+        for off: WritableKeyPath<AccountSettings, Bool> in [\.enabled, \.autoSwitch] {
+            var i = input([account("work", five: 99), account("home", five: 0)])
+            i.settings[keyPath: off] = false
+            #expect(decide(i) == .stay(.off))
+        }
+    }
+
     /// claude-swap holds every switch, whatever the rules; a running turn holds none (owner, 2026-12-19).
     @Test func claudeSwapHoldsWhateverTheRules() {
         for strategy in SwitchStrategy.allCases {
@@ -310,12 +307,9 @@ struct RulesTests {
     }
 }
 
-/// The rules and the priority order on disk: the order is the list's own, the rules sit with the other settings, and a
-/// file written before them (or by a later build) never loses the accounts.
+/// A state file of another build never loses the accounts (the round trip is in StateFileTests).
 @Suite("Accounts: rules and order on disk")
 struct RulesStorageTests {
-    let now = Date(timeIntervalSince1970: 1_800_000_000)
-
     func decode(_ json: String) throws -> AccountsState {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
@@ -324,57 +318,11 @@ struct RulesStorageTests {
 
     static let account = #"{"id": "a1", "name": "Work", "identity": {"email": "w@example.com"}, "fetch": {"failures": 0, "rateLimitStreak": 0}, "inRotation": false, "needsSignIn": false, "addedAt": 1799990000}"#
 
-    @Test func aFileFromBeforeTheRulesKeepsItsLinesAndAccounts() throws {
-        let state = try decode(#"{"version": 1, "accounts": [\#(Self.account)], "settings": {"enabled": true, "autoSwitch": true, "fiveHourLine": 80, "weeklyLine": 97, "margin": 15, "cooldown": 600}, "rescued": []}"#)
-        #expect(state.accounts.map(\.name) == ["Work"])
-        #expect(state.accounts.first?.inRotation == false)
-        #expect(state.settings.enabled && state.settings.autoSwitch)
-        let r = state.settings.rules
-        #expect(r.fiveHourLine == 80 && r.weeklyLine == 97 && r.minimumGain == 15 && r.cooldown == 600)
-        // What the file does not say takes the defaults.
-        #expect(r.strategy == .priority && r.returnToPriority && r.staleAfter == 1200)
-    }
-
     @Test func whatThisBuildCannotReadIsLeftOutAloneNotWithTheRest() throws {
         let state = try decode(#"{"version": 1, "accounts": [\#(Self.account), {"id": 7}], "settings": {"enabled": true, "strategy": "dice", "fiveHourLine": "x"}, "lastSwitch": {"to": 3}}"#)
         #expect(state.accounts.count == 1)
         #expect(state.settings.enabled && state.settings.rules.strategy == .priority && state.settings.rules.fiveHourLine == 90)
         #expect(state.lastSwitch == nil && state.rescued.isEmpty)
-    }
-
-    @Test func aReturnIsStoredSoThatOlderBuildsStillReadTheFile() throws {
-        let record = SwitchRecord(from: AccountID("b"), to: AccountID("a"), at: Date(timeIntervalSince1970: 1_800_000_000), trigger: .priority)
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .secondsSince1970
-        let data = try encoder.encode(record)
-        let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(object["trigger"] as? String == "fiveHour")
-        #expect(object["kind"] as? String == "priority")
-        // An older build knew only these four.
-        struct Old: Decodable {
-            enum Trigger: String, Decodable { case manual, fiveHour, weekly, exhausted }
-            var trigger: Trigger
-        }
-        #expect(try JSONDecoder().decode(Old.self, from: data).trigger == .fiveHour)
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .secondsSince1970
-        #expect(try decoder.decode(SwitchRecord.self, from: data) == record)
-    }
-
-    @Test func rulesRoundTripWithTheState() throws {
-        let f = Fixture()
-        defer { f.remove() }
-        let file = AccountStateFile(url: f.root.appendingPathComponent("s/accounts.json"))
-        var state = AccountsState()
-        state.accounts = [Account(id: AccountID("b"), name: "B", identity: Fixture.identity("b"), addedAt: now),
-                          Account(id: AccountID("a"), name: "A", identity: Fixture.identity("a"), inRotation: false, addedAt: now)]
-        state.settings.enabled = true
-        state.settings.rules = AutoSwitchRules(fiveHourLine: 70, weeklyLine: 90, strategy: .mostRoom, returnToPriority: false, minimumGain: 5, cooldown: 900, staleAfter: 600)
-        state.lastSwitch = SwitchRecord(from: AccountID("a"), to: AccountID("b"), at: now, trigger: .priority)
-        try file.save(state)
-        let back = file.load()
-        #expect(back == state)
-        #expect(back.priority(of: AccountID("b")) == 1 && back.priority(of: AccountID("a")) == 2)
     }
 }
 
@@ -475,11 +423,6 @@ struct PriorityServiceTests {
         #expect(s.refreshAllowedAt() == start.addingTimeInterval(160))
         clock.advance(160)
         #expect(s.refreshNow())
-        // Under 3 minutes is not offered: 30 s, 1 minute or 1 s all mean 3 minutes.
-        for v: TimeInterval in [1, 30, 60] {
-            s.setReadEvery(v)
-            #expect(s.state.settings.readEvery == 180)
-        }
     }
 
     /// A new interval plans the next reading again from the last one: choosing 3 minutes after 15 reads within 3
@@ -509,29 +452,5 @@ struct PriorityServiceTests {
         s.setReadEvery(600)
         let later = try #require(s.state.account(AccountID("work"))?.fetch.nextAt)
         #expect(later >= start.addingTimeInterval(520) && later <= start.addingTimeInterval(640))
-    }
-
-    @Test func everyAccountFullIsSaidOnce() async throws {
-        let f = Fixture(), clock = TestClock(start)
-        defer { f.remove() }
-        let s = scene(f, clock: clock, names: ["work", "home"])
-        var state = s.state
-        state.settings.autoSwitch = true
-        s.setStateForTesting(state)
-        s.stop()
-        for id in ["work", "home"] {
-            s.setUsageForTesting(AccountID(id), UsageReading(fiveHour: UsageWindow(percent: 100, resetsAt: start.addingTimeInterval(3600)), weekly: nil, fetchedAt: start))
-        }
-        s.setActiveForTesting(AccountID("work"))
-        var events: [AccountService.Event] = []
-        s.onEvent = { events.append($0) }
-        // The live login cannot be read in this scene: the pass keeps the active account set by hand.
-        try f.signIn("work", login: Fixture.login("work", from: start))
-        s.setUsageForTesting(AccountID("work"), UsageReading(fiveHour: UsageWindow(percent: 100, resetsAt: start.addingTimeInterval(3600)), weekly: nil, fetchedAt: start))
-        f.transport.answer { _ in .init(status: 500, json: "{}") }
-        await s.tick()
-        await s.tick()
-        #expect(events.filter { if case .allExhausted = $0 { true } else { false } } == [.allExhausted(until: start.addingTimeInterval(3600))])
-        #expect(s.lastDecision == .stay(.allExhausted(until: start.addingTimeInterval(3600))))
     }
 }

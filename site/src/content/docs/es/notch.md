@@ -46,7 +46,7 @@ Cuando las [cuentas de Claude](/es/docs/claude-accounts/) están activadas, una 
 
 ## Sin muesca
 
-En una pantalla sin muesca, Zembil coloca en su lugar una pequeña **cápsula** de cristal en el centro de la barra de menús. Muestra la mascota, lo que se ejecuta (por ejemplo «Claude Code» o el comando), la carpeta si hay espacio y cuánto tiempo lleva en marcha o su porcentaje. Las tarjetas y la lista salen de ella igual que de la muesca.
+En una pantalla sin muesca, Zembil coloca en su lugar una pequeña **cápsula** de cristal en el centro de la barra de menús. Muestra la mascota, lo que se ejecuta (por ejemplo «Claude Code» o el comando), el tema del agente o la carpeta si hay espacio, y cuánto tiempo lleva en marcha o su porcentaje. Las tarjetas y la lista salen de ella igual que de la muesca.
 
 ![Una cápsula en la barra de menús: el murciélago, pnpm test ejecutándose en la carpeta web desde hace 42 minutos y el anillo que gira](/img/docs/capsules.webp "La cápsula en una pantalla sin muesca")
 

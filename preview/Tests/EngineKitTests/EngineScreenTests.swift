@@ -5,6 +5,7 @@ import GhosttyTerminalFixed
 import PtyKit
 import RestoreKit
 import Testing
+import TestWaits
 
 /// Restoring tabs at the engine (docs/v2/tabs.md, "Restoring tabs"): the screen read at the quit keeps its colours and
 /// styles and leaves out a full-screen program's screen, the engine's file goes at once, and a restored pane's saved text
@@ -33,7 +34,7 @@ import Testing
             tab.wantsOutputNotice = true
             tab.onOutput = { [unowned self] in outputs += 1 }
             window.contentView = tab.view
-            pump(0.3)
+            runLoopUntil { tab.grid != nil }
         }
 
         @MainActor func pump(_ seconds: Double) {
@@ -89,6 +90,8 @@ import Testing
         let history = SavedOutput.prepare(Data(raw.utf8)) + SavedOutput.banner("Restored from 14:02")
         let rig = try Rig(history: history)
         defer { rig.close() }
+        // First the text, then a moment for what must not come of it.
+        runLoopUntil { rig.tab.screenText()?.contains("Restored from 14:02 —") == true }
         rig.pump(0.2)
         let text = try #require(rig.tab.screenText())
         #expect(text.contains("green saved line") && text.contains("second saved line") && text.contains("— Restored from 14:02 —"))
@@ -98,6 +101,8 @@ import Testing
 
         let rawRig = try Rig(history: Data(raw.utf8))
         defer { rawRig.close() }
+        // Read, not seen: a raw prompt mark lets the engine clear these lines when it hears the pane's width.
+        _ = rawRig.tab.session.waitForPendingOutput()
         rawRig.pump(0.2)
         #expect(rawRig.events.isEmpty, "\(rawRig.events)")
         #expect(rawRig.outputs == 0)
@@ -108,7 +113,13 @@ import Testing
         // spaces: the engine dumps the gap as a move; kept, the gap is spaces and the padding is gone.
         let rig = try Rig()
         defer { rig.close() }
-        rig.show("> $ cd x\u{1B}[50G\u{1B}[1mclock\u{1B}[0m\r\npadded" + String(repeating: " ", count: 30) + "\r\n\u{1B}[44m\u{1B}[K\u{1B}[0mafter")
+        // The engine's own thread starts with a width of its own and hears the pane's a moment later.
+        let columns = try #require(rig.tab.grid?.columns)
+        runLoopUntil {
+            rig.show("\r\u{1B}[2K\u{1B}[999G|")
+            return rig.tab.screenText()?.components(separatedBy: "\n").contains { $0.count == columns && $0.hasSuffix("|") } == true
+        }
+        rig.show("\r\u{1B}[2K> $ cd x\u{1B}[50G\u{1B}[1mclock\u{1B}[0m\r\npadded" + String(repeating: " ", count: 30) + "\r\n\u{1B}[44m\u{1B}[K\u{1B}[0mafter")
         let screen = try #require(rig.tab.takeScreen())
         let rows = String(decoding: SavedOutput.prepare(screen.bytes), as: UTF8.self).components(separatedBy: "\r\n")
         let plain = rows.map { $0.replacingOccurrences(of: "\u{1B}\\[[0-9;:]*m", with: "", options: .regularExpression) }
