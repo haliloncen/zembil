@@ -7,8 +7,9 @@ import WebKit
 /// although Zembil is never active.
 ///
 /// The page is not trusted. It reads its own folder and nothing else, keeps nothing, and the network is closed until the
-/// person asks for it (`openNetwork`). It has no camera, place, windows, downloads, file pickers or dialogs, takes the
-/// keyboard only by a click (`CardWebView`), and never leaves by itself (`PageStep`).
+/// person asks for it (`openNetwork`); until then it runs in WebKit's Lockdown Mode, which has no WebRTC. It has no camera,
+/// place, windows, downloads, file pickers or dialogs, takes the keyboard only by a click (`CardWebView`), and never leaves
+/// by itself (`PageStep`).
 @MainActor
 final class PageBody: NSView, CardBody {
     let url: URL
@@ -28,6 +29,8 @@ final class PageBody: NSView, CardBody {
     private var crashes = 0
     /// The WebKit process at work has taken in the file itself: it may read the folder from then on, and it runs.
     private var hasLoaded = false
+    /// That process is a closed page's. The open page gets another one, with the right to the folder still to come.
+    private var runsClosed = false
     /// The first of two steps (`show`): the file itself, for the right to its folder, and the text that follows it.
     private var opening: (navigation: WKNavigation?, then: String?)?
     /// The address of the link under the last real click or Return, and when.
@@ -102,7 +105,7 @@ final class PageBody: NSView, CardBody {
         if self.place == nil, told, case let .at(point) = place { self.place = point }
         guard let web = web ?? makeWeb(rules) else { onFailure?(); return false }
         opening = nil
-        if let fixed, hasLoaded {
+        if let fixed, hasLoaded, !runsClosed {
             simulate(fixed, web)
         } else {
             let navigation = web.loadFileURL(address, allowingReadAccessTo: url.deletingLastPathComponent())
@@ -130,6 +133,8 @@ final class PageBody: NSView, CardBody {
     private func makeWeb(_ rules: WKContentRuleList?) -> CardWebView? {
         guard rules != nil || networkIsOpen else { return nil }
         let c = WKWebViewConfiguration()
+        // Said before the first page: WebKit would start a process that it then has to change.
+        c.defaultWebpagePreferences.isLockdownModeEnabled = isLockedDown(networkIsOpen)
         c.websiteDataStore = .nonPersistent()
         c.preferences.javaScriptCanOpenWindowsAutomatically = false
         c.preferences.isElementFullscreenEnabled = false
@@ -151,6 +156,10 @@ final class PageBody: NSView, CardBody {
         needsLayout = true
         return web
     }
+
+    /// WebRTC goes past the rule list and the dead end. A script of ours can take it out of a page, but not out of the window
+    /// a new frame has before its content comes; WebKit has no other public switch for it. Open: as the Mac's owner has it.
+    private func isLockedDown(_ open: Bool) -> Bool { !open || WKWebpagePreferences().isLockdownModeEnabled }
 
     private func fence(_ web: WKWebView, _ rules: WKContentRuleList?) {
         let controller = web.configuration.userContentController
@@ -312,6 +321,7 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
         if opening?.then != nil { preferences.allowsContentJavaScript = false }
+        preferences.isLockdownModeEnabled = isLockedDown(networkIsOpen)
         return (policy(action), preferences)
     }
 
@@ -352,6 +362,7 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ web: WKWebView, didCommit navigation: WKNavigation!) {
         hasLoaded = true
+        runsClosed = !networkIsOpen
         guard isOpening(navigation), let text = opening?.then else { web.isHidden = false; return }
         opening?.then = nil
         simulate(text, web)

@@ -420,6 +420,87 @@ struct PageTests {
         #expect(datagrams.count > 0)
     }
 
+    /// WebRTC knows neither the block list nor the dead end, and the window a new frame has before its content comes is one
+    /// no script of ours has been in: a page could take the constructor from there. In Lockdown Mode there is none.
+    @Test func noFrameOfAClosedPageReachesAnybody() async throws {
+        let server = try await Loopback(), datagrams = try await LoopbackDatagrams(), p = PageRig(), r = p.r
+        r.scratch.put("yan.html", "<p>yan")
+        await p.open("""
+        <iframe id=m src="javascript:1"></iframe><iframe src="javascript:parent.call(window, 'itself')"></iframe><script>
+        const found = {}, kept = []
+        function call(w, name) {
+          let C
+          try { C = w.RTCPeerConnection || w.webkitRTCPeerConnection } catch (e) { return }
+          found[name] = typeof C
+          if (!C) return
+          const c = new C({ iceServers: [{ urls: 'stun:127.0.0.1:\(datagrams.port)' }, { urls: 'turn:127.0.0.1:\(server.port)?transport=tcp', username: 'a', credential: 'b' }] })
+          kept.push(c)
+          c.createDataChannel('x')
+          c.createOffer().then(o => c.setLocalDescription(o))
+        }
+        function frame(name, set) {
+          const f = document.createElement('iframe')
+          set(f)
+          f.onload = () => call(f.contentWindow, name + ' later')
+          document.body.append(f)
+          call(f.contentWindow, name)
+        }
+        call(window, 'top')
+        call(m.contentWindow, 'markup')
+        frame('empty', f => 0)
+        frame('script', f => { f.src = 'javascript:1' })
+        frame('file', f => { f.src = 'yan.html' })
+        frame('srcdoc', f => { f.srcdoc = '<p>x' })
+        frame('blob', f => { f.src = URL.createObjectURL(new Blob(['<p>x'], { type: 'text/html' })) })
+        </script>
+        """)
+        let ways = "['top', 'markup', 'empty', 'script', 'file', 'srcdoc', 'blob'].filter(n => found[n] === 'undefined').length"
+        #expect(await p.until("found.itself", is: "undefined"))
+        await r.settle(1500)
+        let none = await p.js(ways), found = await p.js("JSON.stringify(found)")
+        #expect(none == "7", "\(found)")
+        #expect(server.connections == 0 && datagrams.count == 0, "\(server.connections) \(datagrams.count)")
+        // The open page is a page like in a browser: there the same way leads out, and the counters count.
+        r.presenter.close()
+        await p.open("<script src='http://127.0.0.1:\(server.port)/a.js'></script><script>\(Self.stun(datagrams.port))</script>", "acik.html")
+        await r.until(10) { r.card.noteText != nil }
+        #expect(await p.js("way") == "undefined")
+        r.card.noteButtons.first?.fire()
+        #expect(await p.until("way", is: "function", 10))
+        // A virtual machine may have no network interface WebRTC would use.
+        guard ProcessInfo.processInfo.environment["CI"] == nil else { return }
+        await r.until(15) { datagrams.count > 0 }
+        #expect(datagrams.count > 0)
+    }
+
+    /// The open page runs in another process than the closed one, without Lockdown Mode, and that process has to be given the
+    /// page's folder again.
+    @Test func loadGivesThePageEverythingWhereItIs() async throws {
+        let server = try await Loopback(), p = PageRig()
+        p.r.scratch.put("kod.js", "window.ran = (window.ran || 0) + 1")
+        await p.open("<script src='http://127.0.0.1:\(server.port)/a.js'></script><script src=kod.js></script><body style='height:6000px'>")
+        #expect(await p.js("typeof AudioContext + typeof WebAssembly") == "undefinedundefined")
+        _ = await p.js("scrollTo(0, 2500)")
+        #expect(await p.until("scrollY", is: "2500"))
+        await p.r.until(10) { p.r.card.noteText != nil }
+        p.r.card.noteButtons.first?.fire()
+        #expect(await p.until("typeof AudioContext + typeof WebAssembly", is: "functionobject", 10))
+        #expect(await p.until("fromNet", is: "1"))
+        #expect(await p.until("scrollY", is: "2500", 5))
+        #expect(await p.js("ran") == "1")
+    }
+
+    static func stun(_ port: UInt16) -> String {
+        """
+        const way = typeof RTCPeerConnection
+        if (way === 'function') {
+          window.c = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:\(port)' }] })
+          c.createDataChannel('x')
+          c.createOffer().then(o => c.setLocalDescription(o))
+        }
+        """
+    }
+
     @Test func aPageOfThisMacAloneSaysNothing() async {
         let p = PageRig()
         p.r.scratch.put("stil.css", "p { color: rgb(4, 5, 6) }")
