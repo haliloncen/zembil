@@ -12,6 +12,10 @@ public struct FocusAway: Equatable, Sendable {
     /// Whose an app in front is. `helper`: no regular app (an agent, a prompt, the lock screen).
     public enum Front: Equatable, Sendable { case zembil, regular(pid_t), helper }
 
+    /// Whose window lies under the pointer. `helper`: a window of something that is no regular app. `other`: the menu bar, the
+    /// Dock, a widget on the desktop, nothing at all.
+    public enum Spot: Equatable, Sendable { case zembil, regularApp, helper, other }
+
     /// What stands over the other windows after the keyboard went and nobody clicked or came to the front.
     public enum Standing: Equatable, Sendable {
         /// Spotlight, a launcher, a password prompt, the emoji picker …: it has the keyboard for a moment.
@@ -32,10 +36,10 @@ public struct FocusAway: Equatable, Sendable {
         case keyboardTaken
         /// None of them has it any more. `closed`: the window that had it is gone, so nobody took it away.
         case keyboardLost(closed: Bool)
-        /// A mouse button went down: on a window of a regular app, or anywhere else (Zembil itself, the menu bar, the Dock).
-        case pressed(onRegularApp: Bool)
-        /// All buttons are up again.
-        case released(overZembil: Bool)
+        /// A mouse button went down.
+        case pressed(on: Spot)
+        /// All buttons are up again. `intoZembil`: after a drag that ended over one of its windows.
+        case released(intoZembil: Bool)
         case activated(Front)
         /// The answer to `Action.look`.
         case looked(Standing)
@@ -63,6 +67,9 @@ public struct FocusAway: Equatable, Sendable {
     static let settle: TimeInterval = 0.15
     /// Between two looks while somebody is still choosing.
     static let again: TimeInterval = 0.25
+    /// Nobody holds ⌘-Tab this long; a stack of the Dock or Mission Control may be open for a while. After it the Dock is taken
+    /// to be there for good, shown after the panel was.
+    static let choosing: TimeInterval = 20
     /// After a drop into the panel the app it came from may still come to the front.
     static let afterDrop: TimeInterval = 0.5
     /// The hotkey pressed this soon after the panel began to go meant the same: it does not bring it back.
@@ -70,7 +77,7 @@ public struct FocusAway: Equatable, Sendable {
 
     private enum Phase { case away, comingDown, out }
     /// `tookKeyboard`: the keyboard went while the button was down, or just before macOS told of the press.
-    private struct Press: Equatable { var onRegularApp: Bool, at: TimeInterval, tookKeyboard: Bool }
+    private struct Press: Equatable { var on: Spot, at: TimeInterval, tookKeyboard: Bool }
 
     private var phase = Phase.away
     /// One of Zembil's windows has the keyboard, as far as it was told.
@@ -81,7 +88,10 @@ public struct FocusAway: Equatable, Sendable {
     private var press: Press?
     /// When the person went to another app: clicked there, or it came to the front.
     private var wentAt: TimeInterval?
-    private var isLooking = false
+    /// When a click in a helper's window was over.
+    private var helpedAt: TimeInterval?
+    /// The keyboard went and nothing has told where to: the windows are looked at since then, or will be once the panel stands.
+    private var askedAt: TimeInterval?
     private var sparedUntil: TimeInterval = -.infinity
     private var leftAt: TimeInterval = -.infinity
     /// The panel went by this rule while the settings window was open: it comes back with that window.
@@ -108,40 +118,52 @@ public struct FocusAway: Equatable, Sendable {
         case .rests:
             guard phase == .comingDown else { break }
             phase = .out
-            // A click beside the panel while it came down counts. An app that came to the front meanwhile does not: it was on
-            // its way before the hotkey, and the panel would come and go in one breath.
-            if !hasKeyboard, press == nil, wentAt != nil { return leave(at: time) }
+            // A click beside the panel while it came down counts. An app that came to the front meanwhile does not by itself: it
+            // was on its way before the hotkey.
+            guard !hasKeyboard, press == nil else { break }
+            if wentAt != nil { return leave(at: time) }
+            // But the keyboard was here and is still gone: that is not the show's own to and fro.
+            if askedAt != nil { return ask(at: time) }
         case .willHide:
             // By this rule: `leave` has noted it.
             guard phase != .away else { break }
             self = FocusAway()
         case .keyboardTaken:
             hasKeyboard = true
-            isLooking = false
+            askedAt = nil
             wentAt = nil
+            helpedAt = nil
         case let .keyboardLost(closed):
             guard hasKeyboard else { break }
             hasKeyboard = false
             if !closed { press?.tookKeyboard = true }
-            guard phase == .out, press == nil, time >= sparedUntil else { break }
-            if let wentAt, time - wentAt < Self.together { return leave(at: time) }
-            if !closed { return look(after: Self.settle) }
-        case let .pressed(onRegularApp):
-            press = Press(onRegularApp: onRegularApp, at: time, tookKeyboard: isLooking)
-            isLooking = false
-        case let .released(overZembil):
+            guard press == nil, time >= sparedUntil else { break }
+            if phase == .out, let wentAt, time - wentAt < Self.together { return leave(at: time) }
+            if let helpedAt, time - helpedAt < Self.together { break }
+            if !closed { return ask(at: time) }
+        case let .pressed(spot):
+            press = Press(on: spot, at: time, tookKeyboard: askedAt != nil)
+            // Whatever the keyboard does next belongs to this press.
+            askedAt = nil
+            wentAt = nil
+            helpedAt = nil
+        case let .released(intoZembil):
             guard let press else { break }
             self.press = nil
-            if press.onRegularApp, overZembil {
-                // Something was dragged into the panel. The keyboard stays where the drag left it.
+            if press.on != .zembil, intoZembil {
+                // Something was dragged into the panel: from Finder, a stack of the Dock, a helper's shelf. The keyboard stays
+                // where the drag left it.
                 wentAt = nil
                 sparedUntil = time + Self.afterDrop
                 break
             }
-            if press.onRegularApp { wentAt = time }
-            guard phase == .out, !hasKeyboard else { break }
-            if let wentAt, wentAt >= press.at { return leave(at: time) }
-            if press.tookKeyboard { return look(after: Self.settle) }
+            if press.on == .regularApp { wentAt = time }
+            if press.on == .helper { helpedAt = time }
+            guard !hasKeyboard else { break }
+            if phase == .out, wentAt != nil { return leave(at: time) }
+            // A helper that was clicked has it: a banner's reply field, the character viewer, a launcher. No look: its window
+            // may have been there all along.
+            if press.tookKeyboard, press.on != .helper { return ask(at: time) }
         case let .activated(app):
             let before = front, home = under
             see(app)
@@ -151,13 +173,15 @@ public struct FocusAway: Equatable, Sendable {
             wentAt = time
             if !hasKeyboard, press == nil { return leave(at: time) }
         case let .looked(standing):
-            guard isLooking else { break }
-            isLooking = false
-            guard phase == .out, !hasKeyboard, front != .helper else { break }
+            guard phase == .out, let since = askedAt else { break }
+            askedAt = nil
+            guard !hasKeyboard, front != .helper else { break }
             switch standing {
             case .helper: break
-            case .switching: return look(after: Self.again)
-            case .nothing: return leave(at: time)
+            case .switching where time - since < Self.choosing:
+                askedAt = since
+                return .look(after: Self.again)
+            case .switching, .nothing: return leave(at: time)
             }
         case let .left(settingsOpen):
             comesBack = phase == .away && settingsOpen
@@ -176,9 +200,10 @@ public struct FocusAway: Equatable, Sendable {
         if case let .regular(pid) = app { under = pid }
     }
 
-    private mutating func look(after delay: TimeInterval) -> Action {
-        isLooking = true
-        return .look(after: delay)
+    /// While the panel comes down nothing is decided: `rests` asks then.
+    private mutating func ask(at time: TimeInterval) -> Action {
+        askedAt = time
+        return phase == .out ? .look(after: Self.settle) : .nothing
     }
 
     private mutating func leave(at time: TimeInterval) -> Action {

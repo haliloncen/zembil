@@ -9,7 +9,8 @@ import Testing
         var front = FocusAway.Front.regular(10)
         var hasKeyboard = true
         var isPressed = false
-        var spot = FocusWatch.Spot.regularApp
+        var spot = FocusAway.Spot.regularApp
+        var pointer = CGPoint.zero
         var windows: [FocusWatch.Window] = []
         var now: TimeInterval = 100
         private var later: [(at: TimeInterval, body: @MainActor () -> Void)] = []
@@ -27,7 +28,7 @@ import Testing
             }
             watch = FocusWatch(panel: panel, system: .init(
                 front: { [unowned self] in front }, hasKeyboard: { [unowned self] in hasKeyboard }, isPressed: { [unowned self] in isPressed },
-                spot: { [unowned self] in spot }, numbers: { [unowned self] in Set(windows.map(\.number)) },
+                pointer: { [unowned self] in pointer }, spot: { [unowned self] _, _ in spot }, numbers: { [unowned self] in Set(windows.map(\.number)) },
                 windows: { [unowned self] without in windows.filter { !without.contains($0.number) } }, now: { [unowned self] in now },
                 after: { [unowned self] delay, body in later.append((now + delay, body)) }))
             panel.onWillShow = { [unowned self] in watch.panelWillShow() }
@@ -58,6 +59,21 @@ import Testing
             hasKeyboard = false
             NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: panel.panel)
             pass(0.01)
+        }
+
+        /// A button goes down there and takes the keyboard; with `drag` it comes up over the panel.
+        func press(_ on: FocusAway.Spot, dragIntoPanel drag: Bool = false) {
+            spot = on
+            isPressed = true
+            hasKeyboard ? loseKeyboard() : watch.pressed()
+            pass(0.1)
+            if drag {
+                pointer.x += 300
+                spot = .zembil
+                pass(1)
+            }
+            isPressed = false
+            pass(2)
         }
 
         func close() {
@@ -108,6 +124,74 @@ import Testing
             mac.pass(1)
             #expect(mac.panel.wantShown != hides, "\(before.map(\.owner)) → \(after.map(\.owner))")
         }
+    }
+
+    /// A helper's window that somebody clicked has the keyboard, however long it was there and however quiet it is otherwise.
+    @Test func aHelpersWindowIsClicked() {
+        let banner = FocusWatch.Window(number: 8, owner: "com.apple.notificationcenterui", isRegular: false)
+        let viewer = FocusWatch.Window(number: 9, owner: "com.apple.CharacterPaletteIM", isRegular: false)
+        for (before, after) in [([], [banner]), ([viewer], [viewer])] as [([FocusWatch.Window], [FocusWatch.Window])] {
+            let mac = Mac()
+            defer { mac.close() }
+            mac.watch.isOn = true
+            mac.windows = before
+            mac.show()
+            mac.windows = after
+            mac.press(.helper)
+            #expect(mac.panel.wantShown, "\(after.map(\.owner))")
+            mac.press(.regularApp)
+            #expect(!mac.panel.wantShown)
+        }
+    }
+
+    /// Finder is a regular app. Nobody types into the Dock, the menu bar's items or the desktop's widgets. The rest is a helper.
+    @Test func whoseWindowWasHit() {
+        let desktop = Int(CGWindowLevelForKey(.desktopWindow))
+        for (owner, isRegular, layer, spot) in [("com.apple.finder", true, desktop, .regularApp), ("com.apple.notificationcenterui", false, 23, .helper),
+                                                ("com.apple.notificationcenterui", false, desktop, .other), ("com.apple.CharacterPaletteIM", false, 3, .helper),
+                                                ("com.apple.dock", false, 20, .other), ("com.apple.controlcenter", false, 25, .other),
+                                                ("Window Server", false, 24, nil)] as [(String, Bool, Int, FocusAway.Spot?)] {
+            #expect(FocusWatch.spot(owner: owner, isRegular: isRegular, layer: layer) == spot, "\(owner) \(layer)")
+        }
+    }
+
+    /// Something dragged into the panel leaves it out, wherever it comes from. A click is no drag: on ⌘-Tab's row or in
+    /// Mission Control, which lie over the panel, it goes to another app, and the panel is under the pointer when they are gone.
+    @Test func draggedOrClicked() {
+        for (from, drags) in [(.regularApp, true), (.helper, true), (.other, true), (.other, false)] as [(FocusAway.Spot, Bool)] {
+            let mac = Mac()
+            defer { mac.close() }
+            mac.watch.isOn = true
+            mac.show()
+            if drags {
+                mac.press(from, dragIntoPanel: true)
+            } else {
+                mac.isPressed = true
+                mac.spot = from
+                mac.loseKeyboard()
+                mac.spot = .zembil
+                mac.isPressed = false
+                mac.pass(0.1)
+                mac.front = .regular(20)
+                mac.watch.activated(.regular(20))
+                mac.pass(2)
+            }
+            #expect(mac.panel.wantShown == drags, "\(from), drag: \(drags)")
+        }
+    }
+
+    /// The Dock shown for good after the panel looks like ⌘-Tab's row: the windows are not asked about for ever.
+    @Test func theDockThatStays() {
+        let mac = Mac()
+        defer { mac.close() }
+        mac.watch.isOn = true
+        mac.show()
+        mac.windows = [.init(number: 12, owner: "com.apple.dock", isRegular: false)]
+        mac.loseKeyboard()
+        mac.pass(5)
+        #expect(mac.panel.wantShown, "somebody may still be choosing")
+        mac.pass(60)
+        #expect(!mac.panel.wantShown)
     }
 
     @Test func offItWatchesNothing() {

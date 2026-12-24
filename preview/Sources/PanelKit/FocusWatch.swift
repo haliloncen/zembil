@@ -8,9 +8,6 @@ import AppKit
 /// screen, whose they are and which one a click would hit.
 @MainActor
 public final class FocusWatch {
-    /// Whose window lies under the pointer.
-    public enum Spot: Equatable, Sendable { case zembil, regularApp, other }
-
     /// Another process's window. `owner`: its bundle id, or the process's name.
     struct Window: Equatable, Sendable {
         var number: Int
@@ -24,7 +21,9 @@ public final class FocusWatch {
         /// One of our windows is key, or we are the app in front without one (on the way from one of our windows to another).
         var hasKeyboard: @MainActor () -> Bool
         var isPressed: @MainActor () -> Bool
-        var spot: @MainActor () -> Spot
+        var pointer: @MainActor () -> CGPoint
+        /// Whose window lies there. `isDrag`: something may be dragged, and its picture lies in between.
+        var spot: @MainActor (_ at: CGPoint, _ isDrag: Bool) -> FocusAway.Spot
         /// The numbers of the windows on the screen.
         var numbers: @MainActor () -> Set<Int>
         /// Other processes' windows on the screen without these.
@@ -56,6 +55,8 @@ public final class FocusWatch {
     private let system: System
     /// Every observer, with the way to be rid of it.
     private var watchers: [() -> Void] = []
+    /// Where the button went down.
+    private var pressedAt = CGPoint.zero
     /// Our window that let the keyboard go last.
     private weak var lastKey: NSWindow?
     private var isMenuOpen = false
@@ -158,9 +159,14 @@ public final class FocusWatch {
 
     func pressed() {
         guard rule.isOut, !rule.isPressed else { return }
-        tell(.pressed(onRegularApp: system.spot() == .regularApp))
+        pressedAt = system.pointer()
+        tell(.pressed(on: system.spot(pressedAt, false)))
         followPress()
     }
+
+    /// Further than a hand moves in a click. A click does not drag anything into the panel, though the panel may be under the
+    /// pointer once it is over: ⌘-Tab's row and Mission Control lie above it and go.
+    private static let drag: CGFloat = 10
 
     /// Asked for, not only heard: a drag from one app to another may swallow the button's way up.
     private func followPress() {
@@ -174,7 +180,8 @@ public final class FocusWatch {
     func released() {
         guard rule.isPressed, !system.isPressed() else { return }
         check()
-        tell(.released(overZembil: system.spot() == .zembil))
+        let at = system.pointer(), isDrag = hypot(at.x - pressedAt.x, at.y - pressedAt.y) >= Self.drag
+        tell(.released(intoZembil: isDrag && system.spot(at, true) == .zembil))
     }
 
     func activated(_ app: FocusAway.Front) {
@@ -190,14 +197,25 @@ public final class FocusWatch {
     /// They draw ⌘-Tab's row and Mission Control.
     private static let switchers: Set<String> = ["com.apple.dock", "com.apple.WindowManager"]
 
-    /// They come and go while somebody types and never take the keyboard: banners, the volume, what an input method shows.
+    /// They come and go while somebody types and do not take the keyboard by themselves: banners, the volume, what an input
+    /// method shows. (A click in one does, for a banner's reply: `FocusAway.Spot.helper`.)
     private static func isQuiet(_ owner: String) -> Bool {
         ["com.apple.notificationcenterui", "com.apple.OSDUIHelper"].contains(owner)
             || ["com.apple.TextInput", "com.apple.inputmethod."].contains { owner.hasPrefix($0) }
     }
     /// The menu bar and the pointer's own pictures are its windows.
     fileprivate static let windowServer = "Window Server"
+    /// The menu bar's items, where they are windows. What opens under one is a new window.
+    private static let menuBar: Set<String> = ["com.apple.controlcenter", "com.apple.systemuiserver"]
     // l10n-scan: on
+
+    /// What a click in another process's window means. `nil`: the window server's own, which says nothing about it.
+    /// The widgets on the desktop are Notification Center's, as the banners are, but lie below every window.
+    static func spot(owner: String, isRegular: Bool, layer: Int) -> FocusAway.Spot? {
+        if isRegular { return .regularApp }
+        if owner == windowServer { return nil }
+        return layer < 0 || switchers.contains(owner) || menuBar.contains(owner) ? .other : .helper
+    }
 
     private var standing: FocusAway.Standing {
         let new = system.windows(usual).filter { !$0.isRegular && !Self.isQuiet($0.owner) }
@@ -250,7 +268,7 @@ public final class FocusWatch {
     /// For `ctl`.
     public var state: [String: Any] {
         ["on": isOn, "watching": watching.rawValue, "out": rule.isOut, "hasKeyboard": rule.hasKeyboard, "comesBack": rule.comesBack,
-         "front": "\(system.front())", "spot": "\(system.spot())", "standing": "\(standing)"]
+         "front": "\(system.front())", "spot": "\(system.spot(system.pointer(), false))", "standing": "\(standing)"]
     }
 }
 
@@ -261,14 +279,20 @@ extension FocusWatch.System {
             // Not `NSApp.isActive`: it is true for as long as the panel is key, whatever app is in front (docs/m0/panel.md).
             hasKeyboard: { NSApp.keyWindow != nil || front(NSWorkspace.shared.frontmostApplication) == .zembil },
             isPressed: { NSEvent.pressedMouseButtons != 0 || panel.isHeld },
-            spot: {
-                let at = NSEvent.mouseLocation, number = NSWindow.windowNumber(at: at, belowWindowWithWindowNumber: 0)
+            pointer: { NSEvent.mouseLocation },
+            spot: { at, isDrag in
+                let number = NSWindow.windowNumber(at: at, belowWindowWithWindowNumber: 0)
                 if NSApp.window(withWindowNumber: number) != nil { return .zembil }
                 let window = number > 0 ? list([.optionIncludingWindow], CGWindowID(number)).first : nil
                 // The picture of what is dragged may lie between the pointer and the panel, and be its app's window.
-                let isPicture = (window?[kCGWindowLayer as String] as? Int ?? 0) >= Int(CGWindowLevelForKey(.draggingWindow))
-                if !isPicture, let pid = window?[kCGWindowOwnerPID as String] as? pid_t,
-                   NSRunningApplication(processIdentifier: pid)?.activationPolicy == .regular { return .regularApp }
+                let layer = window?[kCGWindowLayer as String] as? Int ?? 0, isPicture = isDrag && layer >= Int(CGWindowLevelForKey(.draggingWindow))
+                if !isPicture, let window, let pid = window[kCGWindowOwnerPID as String] as? pid_t {
+                    // A menu of ours.
+                    if pid == getpid() { return .zembil }
+                    let app = NSRunningApplication(processIdentifier: pid)
+                    let owner = app?.bundleIdentifier ?? window[kCGWindowOwnerName as String] as? String ?? FocusWatch.windowServer
+                    if let spot = FocusWatch.spot(owner: owner, isRegular: app?.activationPolicy == .regular, layer: layer) { return spot }
+                }
                 return panel.isVisible && panel.restingRect.contains(at) ? .zembil : .other
             },
             numbers: { Set(list(onScreen).compactMap { $0[kCGWindowNumber as String] as? Int }) },

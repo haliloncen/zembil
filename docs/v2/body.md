@@ -75,24 +75,30 @@ went down in another app, and the list of windows on the screen with their owner
 | The keyboard goes, and … | The panel |
 |---|---|
 | a button went down in a regular app's window (the desktop too) | goes when the button is up |
+| a button went down in a helper's window: a banner's reply field, the character viewer, a launcher that was open already | stays, until the next click or app |
 | a regular app comes to the front (⌘-Tab, the Dock, a Space) | goes |
 | neither within 0.15 s, and a new window of something that is no regular app stands there (Spotlight, a launcher, a password prompt) | stays, until the next click or app |
-| neither, and the Dock's own windows stand there (⌘-Tab's row, Mission Control) | is asked again every 0.25 s until they are gone |
+| neither, and the Dock's own windows stand there (⌘-Tab's row, Mission Control, a stack) | is asked again every 0.25 s until they are gone; goes after 20 s, when they are there for good (the Dock or Stage Manager's strip shown after the panel) |
 | neither, and nothing stands there (⌘-Tab to the app in front) | goes |
 | another window or a menu of Zembil has it | stays; it goes when the keyboard goes on from there |
 | the screen is locked, a helper is in front | stays; the same app in front again afterwards changes nothing |
 
 - **Dragging a file in.** The press in Finder takes the keyboard at once, but nothing is decided before the button is up: over the
-  panel it stays, for the drop, anywhere else it goes. The same holds for a hand on the panel or on a tab. The button is asked
-  for every 50 ms while it is down, because a drag may swallow its way up.
-- **Coming down.** An app that comes to the front meanwhile was on its way before the hotkey and does not send the panel back
-  up. A click beside the panel does, once the panel stands.
+  panel it stays, for the drop, anywhere else it goes. A stack of the Dock and a helper's shelf are no different from Finder. A
+  drag is 10 pt or more: a click on ⌘-Tab's row or in Mission Control, which lie over the panel, is none. While a hand has the
+  panel or a tab, nothing is decided either. The button is asked for every 50 ms while it is down, because a drag may swallow
+  its way up.
+- **Coming down.** An app that comes to the front meanwhile was on its way before the hotkey and does not by itself send the
+  panel back up. A click beside the panel does, once the panel stands. If the keyboard was with the panel and is gone when it
+  stands, the windows are looked at as in the table.
 - **The hotkey at that moment** (also the island and the menu, `AppController.togglePanel`) does nothing for 0.3 s after the
   panel began to go by itself: it meant the same.
 - **Coming back** is the hotkey's, the menu's and the island's, as ever. Only when the panel went by itself while the settings
   window was open does it come back with that window, behind it and without the keyboard, so that a setting is seen at work.
 - **What stands there** are windows that came since the panel got the keyboard. Banners, the volume and an input method's
-  windows never count.
+  windows do not count: they come and go without taking the keyboard. A click says more than the look, so after a click in a
+  helper's window nobody looks. The menu bar, Control Center's items in it, the Dock and the desktop's widgets are no helpers
+  (`FocusWatch.spot`).
 
 Measured with two processes and no key window (macOS 27.3): a helper's new window is in the list 18 ms after it was ordered
 in, with its owner's policy; `NSWindow.windowNumber(at:)` finds another process's window and looks through one that ignores the
@@ -104,9 +110,9 @@ Finder. Where macOS leaves the keyboard with the panel, the panel stays.
 What it cannot tell apart: an app in front already that is opened again through Spotlight looks like Spotlight closed with Esc,
 and the panel stays until the next click. The same goes for ⌘-Tab from a menu bar app's own window back to the app from before.
 
-In an agent run: `ctl … focus on`, `show nokey`, then `focus taken`, `focus lost`, `focus pressed`, `focus released [here]`,
-`focus front PID`; each answers with the state. Tests: `FocusAwayTests` (the rule as a table), `FocusWatchTests` (a made-up
-Mac), `SettingsWindowSectionsTests.theLeavingRowIsTheSetting`.
+In an agent run: `ctl … focus on`, `show nokey`, then `focus taken`, `focus lost`, `focus pressed [helper]`,
+`focus released [here]`, `focus front PID`; each answers with the state. Tests: `FocusAwayTests` (the rule as a table),
+`FocusWatchTests` (a made-up Mac), `SettingsWindowSectionsTests.theLeavingRowIsTheSetting`.
 
 ## How the window moves
 

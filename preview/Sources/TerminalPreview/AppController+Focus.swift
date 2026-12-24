@@ -50,8 +50,8 @@ extension AppController {
         case "off": settings.model.hideOnFocusLoss = false
         case "taken": focusWatch.tell(.keyboardTaken)
         case "lost": focusWatch.tell(.keyboardLost(closed: false))
-        case "pressed": focusWatch.tell(.pressed(onRegularApp: true))
-        case "released": focusWatch.tell(.released(overZembil: words.last == "here"))
+        case "pressed": focusWatch.tell(.pressed(on: words.last == "helper" ? .helper : .regularApp))
+        case "released": focusWatch.tell(.released(intoZembil: words.last == "here"))
         case "front": focusWatch.tell(.activated(pid.map(FocusAway.Front.regular) ?? .helper))
         case "settings": focusWatch.tell(.settingsTaken)
         default: break
