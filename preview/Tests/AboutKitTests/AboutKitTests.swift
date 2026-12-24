@@ -81,6 +81,7 @@ struct AboutCreditTests {
             "libghostty-spm": ("MIT", "© 2026 @Lakr233"),
             "DisplayLink": ("MIT", "© 2024 Lakr Aream"),
             "SwiftHighlight": ("MIT", "© 2026 CreatureSurvive"),
+            "swift-cmark": ("BSD 2-Clause", "© 2014, John MacFarlane"),
             "Sparkle": ("MIT", "© 2006-2013 Andy Matuschak"),
             "iTerm2-Color-Schemes": ("MIT", "© 2011-present Mark Badolato"),
             "SynthWave ’84": ("MIT", "© Robb Owen"),
@@ -101,6 +102,7 @@ struct AboutCreditTests {
             "libghostty-spm": ".build/checkouts/libghostty-spm/LICENSE",
             "displaylink": ".build/checkouts/DisplayLink/LICENSE",
             "swifthighlight": ".build/checkouts/SwiftHighlight/LICENSE",
+            "swift-cmark": ".build/checkouts/swift-cmark/COPYING",
             "sparkle": ".build/checkouts/Sparkle/LICENSE",
             "themes": "Resources/LICENSE-themes",
         ]

@@ -26,6 +26,9 @@ let package = Package(
         .package(url: "https://github.com/Lakr233/DisplayLink.git", exact: "3.0.2"),
         // Syntax colours for the smart card's code view. MIT, pure Swift, no dependencies; measured in spike/smart-view.
         .package(url: "https://github.com/CreatureSurvive/SwiftHighlight.git", exact: "1.0.0"),
+        // Reads Markdown for the smart card (MarkdownKit). BSD-2-Clause with MIT parts, C, no dependencies: GitHub's own
+        // reading of tables, task lists and footnotes, as the Swift project keeps it.
+        .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0"),
         // In-app updates (docs/v2/updates.md). MIT; the binary framework of its release, embedded by scripts/bundle.sh.
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0"),
     ],
@@ -120,10 +123,12 @@ let package = Package(
         .target(name: "SmartKit", dependencies: ["GhosttyTerminalFixed", "EngineKit", "PtyKit", "ResourceKit", "SideChannel", "LocaleKit"], resources: [.process("Resources")]),
         // The harm-free bench: the real engine view, headless, replays and live programs, feature off and on. Not part of the app.
         .target(name: "SmartBench", dependencies: ["SmartKit", "EngineKit", "GhosttyTerminalFixed", "PtyKit", "SideChannel"], resources: [.copy("Fixtures")]),
-        // The smart card: code, Quick Look, folders, big files, editing with a safe save, and the ⌘Y list.
+        // Markdown to safe HTML for the card. No AppKit, no WebKit, no words of its own; taken from Dikiz's MarkdownCore.
+        .target(name: "MarkdownKit", dependencies: [.product(name: "cmark-gfm", package: "swift-cmark"), .product(name: "cmark-gfm-extensions", package: "swift-cmark")]),
+        // The smart card: code, Markdown, web pages, Quick Look, folders, big files, editing with a safe save, and the ⌘Y list.
         .target(
             name: "SmartCardKit",
-            dependencies: ["SmartKit", "PanelKit", "LocaleKit", "SideChannel", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
+            dependencies: ["SmartKit", "PanelKit", "LocaleKit", "SideChannel", "MarkdownKit", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
             resources: [.process("Resources")]
         ),
 
@@ -217,6 +222,7 @@ let package = Package(
         .testTarget(name: "AccountViewKitTests", dependencies: ["TestWaits", "AccountViewKit", "AccountKit"]),
         .testTarget(name: "SmartKitTests", dependencies: ["TestWaits", "SmartKit", "LocaleKit"]),
         .testTarget(name: "SmartBenchTests", dependencies: ["TestWaits", "SmartBench", "SmartKit", "GhosttyTerminalFixed", "EngineKit"], resources: [.copy("Baseline")]),
+        .testTarget(name: "MarkdownKitTests", dependencies: ["MarkdownKit"]),
         // Fixtures: tiny silent clips (made with ffmpeg's testsrc2), read by path: a resource bundle of the tests' own would hide the card's
         // (`Bundle.module`) from the tests of its words.
         .testTarget(name: "SmartCardKitTests", dependencies: ["TestWaits", "SmartCardKit", "SmartKit", "LocaleKit"], exclude: ["Fixtures"]),
