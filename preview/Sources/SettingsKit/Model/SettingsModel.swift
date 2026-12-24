@@ -121,6 +121,8 @@ public struct SettingsChange: Equatable, Sendable {
         case soundUpdateReady
         // 2026-12-19 (feat/session-restore): the tabs come back at the next launch.
         case restoreTabs
+        // 2026-12-24: the panel goes when another app gets the keyboard.
+        case hideOnFocusLoss
     }
 
     public var setting: Setting
@@ -157,6 +159,10 @@ public final class SettingsModel {
     public var sizes: [PanelPreset: SettingsSize] = SettingsModel.defaultSizes { didSet { changed(\.sizes, .size, sizes != oldValue) } }
     /// Points, the sheet's outer radius.
     public var cornerRadius = 26.0 { didSet { keep(\.cornerRadius, in: SettingsLimits.cornerRadius, old: oldValue, .cornerRadius) } }
+
+    /// The panel goes when another app gets the keyboard (docs/v2/body.md, "Leaving with the keyboard"). Off by default: it
+    /// stays until it is hidden.
+    public var hideOnFocusLoss = false { didSet { changed(\.hideOnFocusLoss, .hideOnFocusLoss, hideOnFocusLoss != oldValue) } }
 
     // MARK: Kısayol
     /// F1 since 2026-12-18 (`HotKeyCombo.standard`); the app moves a stored plain F2 to it once (`HotKeyLaunch`).

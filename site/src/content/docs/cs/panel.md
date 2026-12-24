@@ -14,6 +14,8 @@ Okno je to, v čem Zembil žije: skleněná tabule, která vyjede z horního okr
 
 Okno zůstane vysunuté, dokud ho neskryjete. Kliknutí do jiné aplikace ho neskryje a kliknutí vedle okna dostane okno pod ním.
 
+Pokud chcete, aby okno zmizelo, když pokračujete jinde, zapněte **Skrýt při přechodu do jiné aplikace** v Nastavení → **Okno**. Okno se pak skryje, když kliknete do okna jiné aplikace nebo na ni přepnete, a <kbd>F1</kbd> ho vrátí tak, jak jste ho opustili. Spotlight, dotazy na heslo ani vlastní okna Zembilu ho neskryjí a soubor z jiné aplikace do něj můžete přetáhnout i nadále.
+
 Zobrazením okna se Zembil nestane aktivní aplikací. Okno si vezme klávesnici, ale aplikace, ve které jste pracovali, zůstane vepředu a ponechá si svůj řádek nabídek.
 
 Když zavřete poslední panel, okno zmizí s ním. Až příště sjede, čeká v něm nový panel.
@@ -58,6 +60,7 @@ Stiskněte <kbd>⌘</kbd><kbd>,</kbd> a vyberte **Okno**. Všechno se mění hne
 - **Poloha** přesune okno do polohy **Nahoře**, **Střed** nebo **Celá**. Když okno stojí tam, kam jste ho ručně umístili, není vybraná žádná z nich.
 - **Šířka** a **Výška** ukazují velikost v bodech na této obrazovce. Mění také velikost vybrané polohy. Lehce se přichytávají k poloviční velikosti, k plné velikosti a k výchozí velikosti dané polohy.
 - **Rohy** nastavují, jak kulaté jsou rohy okna, od 14 do 34 pt (výchozí je 26).
+- **Skrýt při přechodu do jiné aplikace** (na začátku vypnuto): viz [Zobrazení a skrytí](#zobrazení-a-skrytí) výše.
 
 > [!TIP]
 > Dvojitým kliknutím na posuvník ho vrátíte na výchozí hodnotu. Kliknutím na číslo vedle něj můžete hodnotu napsat.

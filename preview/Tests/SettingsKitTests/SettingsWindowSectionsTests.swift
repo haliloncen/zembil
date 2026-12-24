@@ -90,7 +90,10 @@ import Testing
             let column = SettingsWindowMetrics.contentWidth(window: width)
             // The HP's miniature is another shape, the same in every language.
             for screen in code == "en" ? [SettingsRig.screen, Self.hp] : [SettingsRig.screen] {
-                let (view, window) = window(.panel, language: code, screen: screen) { $0.backdrop = .glass }
+                let (view, window) = window(.panel, language: code, screen: screen) {
+                    $0.backdrop = .glass
+                    $0.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.control, .option]) // a long name for the last row's line
+                }
                 defer { window.close() }
                 let note: Comment = "\(code) \(screen.size)"
                 SettingsRig.expectNoScrolling(view, note)
@@ -273,7 +276,7 @@ import Testing
             defer { a.close() }
             let panelOrder = panel.focusOrder().compactMap { $0.accessibilityLabel() }
             #expect(panelOrder == [S.sidebarSections, S.panelPlaceAndSize, S.position, S.typeValue(S.width), S.width, S.typeValue(S.height), S.height,
-                                   S.typeValue(S.corners), S.corners, S.typeValue(S.opacity), S.opacity, S.background, S.export, S.import, S.tour],
+                                   S.typeValue(S.corners), S.corners, S.typeValue(S.opacity), S.opacity, S.background, S.hideOnFocusLoss, S.export, S.import, S.tour],
                     "\(width): \(panelOrder)")
             let (shortcuts, b) = window(.shortcuts, size: size)
             defer { b.close() }
@@ -307,6 +310,38 @@ import Testing
                     try Pictures.write(view, name: "restore-general-\(code)-\(on ? "on" : "off")")
                     #expect(row.accessibilityPerformPress())
                     #expect(model.restoreTabs == !on, "\(code)")
+                }
+            }
+        }
+    }
+
+    /// "Hide when you switch to another app" is the model's `hideOnFocusLoss`: off at first, shown as it is, turned by its
+    /// switch, and its line names the user's own shortcut while it works. With `ZEMBIL_SETTINGS_PICTURES=<folder>`: Panel at 820 × 600 in
+    /// Turkish and German, dark and light, as `panel-leaves-<lang>-<dark|light>.png`.
+    @Test func theLeavingRowIsTheSetting() throws {
+        #expect(!SettingsModel().hideOnFocusLoss)
+        for code in ["tr", "de"] {
+            try SettingsRig.inLanguage(code) {
+                for on in [true, false] {
+                    var shown: SettingsModel?
+                    let (view, window) = window(.panel, language: code, model: {
+                        $0.hideOnFocusLoss = on
+                        $0.hotKey = .f2
+                        $0.backdrop = .glass
+                        shown = $0
+                    })
+                    defer { window.close() }
+                    let model = try #require(shown)
+                    let row = try #require(view.focusOrder().first { $0.accessibilityLabel() == SettingsKitStrings.hideOnFocusLoss }, "\(code)")
+                    #expect(row.accessibilityValue() as? Int == (on ? 1 : 0), "\(code) \(on)")
+                    #expect(row.accessibilityHelp()?.contains(HotKeyCombo.f2.label) == true, "\(code): \(row.accessibilityHelp() ?? "-")")
+                    // F1 is another app's here (`Tallest`): a key that may do nothing is not offered.
+                    #expect(!SettingsKitStrings.hideOnFocusLossDetail(HotKeyStatus(problem: HotKeyProblem(combo: .f1, failure: .inUse)).shownLabel(for: .f1)).contains("F1"))
+                    view.appearance = NSAppearance(named: on ? .darkAqua : .aqua)
+                    settleNew(view)
+                    try Pictures.write(view, name: "panel-leaves-\(code)-\(on ? "dark" : "light")")
+                    #expect(row.accessibilityPerformPress())
+                    #expect(model.hideOnFocusLoss == !on, "\(code)")
                 }
             }
         }

@@ -20,6 +20,8 @@ Il pannello è la finestra di Zembil: una lastra di vetro che scende dall’alto
 
 Il pannello resta abbassato finché non lo nascondi. Un clic su un’altra app non lo nasconde, e un clic accanto al pannello va alla finestra sottostante.
 
+Se vuoi che si tolga di mezzo quando continui altrove, attiva **Nascondi quando passi a un’altra app** in Impostazioni → **Pannello**. Il pannello si nasconde allora quando fai clic in un’altra finestra o passi a un’altra app, e <kbd>F1</kbd> lo riporta come lo avevi lasciato. Spotlight, le richieste di password e le finestre di Zembil non lo nascondono, e puoi sempre trascinarvi un file da un’altra app.
+
 Mostrare il pannello non rende Zembil l’app attiva. Il pannello prende la tastiera, ma l’app in cui stavi lavorando resta in primo piano e mantiene la sua barra dei menu.
 
 Se chiudi l’ultima scheda, il pannello sparisce con lei. La prossima volta che scende, trovi una scheda nuova ad aspettarti.
@@ -64,6 +66,7 @@ Premi <kbd>⌘</kbd><kbd>,</kbd> e scegli **Pannello**. Tutto cambia subito, sot
 - **Posizione** porta il pannello su **Alto**, **Centro** o **Intero**. Nessuna delle tre è selezionata finché il pannello sta dove l’hai messo a mano.
 - **Larghezza** e **Altezza** mostrano le dimensioni in punti su questo schermo. Cambiano anche le dimensioni della posizione selezionata. Tendono leggermente verso metà dimensione, dimensione piena e la dimensione iniziale della posizione.
 - **Angoli** imposta quanto sono arrotondati gli angoli del pannello, da 14 a 34 pt (26 all’inizio).
+- **Nascondi quando passi a un’altra app** (disattivato all’inizio): vedi [Mostra e nascondi](#mostra-e-nascondi) qui sopra.
 
 > [!TIP]
 > Fai doppio clic su un cursore per riportarlo al valore iniziale. Fai clic sul numero accanto per digitare un valore.

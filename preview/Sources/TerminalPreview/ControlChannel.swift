@@ -14,6 +14,9 @@ import ZembilMenuKit
 /// Panel and tabs: show [nokey] | hide | toggle | tab N | newtab | closetab [N] | movetab A B | preset ust|orta|tam | state | quit
 /// Restoring:      session state | session text [TAB [PANE]] (the session as it would be kept; a pane's text, plain) |
 ///                 session alert quit|restart [LANG] | session alert close (the warning ordered in for a picture, agent runs)
+/// Leaving:        focus [state] | focus on|off ("Hide when you switch to another app") | focus taken | lost | pressed | released [here] |
+///                 front [PID] | settings (made-up events for its rule: the keyboard, a click in another app, an app in front;
+///                 AppController+Focus)
 /// Panes:          split right|bottom|left|top | closepane | pane EDGE | nudge EDGE | zoom | equalize | agents open|close|toggle|menu|state
 /// Smart:          smart state | smart click TEXT (a synthetic ⌘-click on TEXT in the focused pane) | smart open PATH |
 ///                 smart press NAME (a button of the card: play, mute, source, load, …) | smart list | smart close
@@ -59,7 +62,7 @@ final class ControlChannel {
         switch cmd {
         case "show": app.panel.show(makeKey: arg != "nokey")
         case "hide": app.panel.hide()
-        case "toggle": app.panel.toggle()
+        case "toggle": app.togglePanel()
         case "tab": app.select((Int(arg) ?? 1) - 1)
         case "newtab": app.newTab()
         case "closetab": app.closeTab(at: Int(arg).map { $0 - 1 } ?? app.selected)
@@ -71,6 +74,7 @@ final class ControlChannel {
         // session state | text [TAB [PANE]] | alert …: restoring tabs (AppController+Restore), what would be kept, a pane's
         // text, the warning with its box for a picture.
         case "session": Log.life(app.sessionCommand(arg))
+        case "focus": Log.life(app.focusCommand(arg))
         case "quit": NSApp.terminate(nil)
         default: return false
         }

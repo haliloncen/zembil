@@ -20,6 +20,8 @@ Panel, Zembil'in penceresidir: sekmelerinizi taşıyan ve ekranın üstünden a�
 
 Panel, siz gizleyene kadar aşağıda kalır. Başka bir uygulamaya tıklamak onu gizlemez; panelin yanına yapılan bir tıklama da alttaki pencereye gider.
 
+Başka bir yerde çalışmaya geçtiğinizde panelin ortadan kalkmasını isterseniz Ayarlar → **Panel** bölümünde **Başka uygulamaya geçince gizle** seçeneğini açın. Başka bir pencereye tıkladığınızda ya da başka bir uygulamaya geçtiğinizde panel gizlenir; <kbd>F1</kbd> onu bıraktığınız gibi geri getirir. Spotlight, parola pencereleri ve Zembil'in kendi pencereleri paneli gizlemez; başka bir uygulamadan panele dosya da sürükleyebilirsiniz.
+
 Paneli açmak Zembil'i etkin uygulama yapmaz. Panel klavyeyi alır, ama çalıştığınız uygulama önde kalır ve menü çubuğu onun olmaya devam eder.
 
 Son sekmeyi kapatırsanız panel de onunla birlikte kaybolur. Bir sonraki inişinde sizi yeni bir sekme bekler.
@@ -64,6 +66,7 @@ Panel ekranın her yerinde, her boyutta durabilir. Paneli taşıyın ya da bir k
 - **Konum**, paneli **Üst**, **Orta** ya da **Tam** düzenine getirir. Panel elle bıraktığınız yerde dururken hiçbiri seçili değildir.
 - **Genişlik** ve **Yükseklik** boyutu bu ekrandaki punto (pt) cinsinden gösterir. Seçili konumun boyutunu da buradan değiştirirsiniz. Hafifçe yarım boyuta, tam boyuta ve konumun ilk boyutuna doğru çekerler.
 - **Köşe**, panelin köşelerinin ne kadar yuvarlak olduğunu 14 ile 34 pt arasında ayarlar (başta 26).
+- **Başka uygulamaya geçince gizle** (başta kapalı): yukarıdaki [Açın ve gizleyin](#açın-ve-gizleyin) bölümüne bakın.
 
 > [!TIP]
 > Bir sürgüyü ilk değerine döndürmek için üzerine çift tıklayın. Değer yazmak için yanındaki sayıya tıklayın.

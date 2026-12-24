@@ -33,4 +33,18 @@ struct PanelPlaceStoreTests {
         settings.store(.size)
         #expect(Settings(defaults: defaults).model.sizes[.free] == nil)
     }
+
+    /// "Hide when you switch to another app" is off until it was turned on, and stays as it was left.
+    @Test func theLeavingPanelIsStored() throws {
+        let name = "zembil.tests.leaving.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let settings = Settings(defaults: defaults)
+        #expect(!settings.model.hideOnFocusLoss)
+        for on in [true, false] {
+            settings.model.setSilently { $0.hideOnFocusLoss = on }
+            settings.store(.hideOnFocusLoss)
+            #expect(Settings(defaults: defaults).model.hideOnFocusLoss == on)
+        }
+    }
 }

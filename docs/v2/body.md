@@ -35,6 +35,8 @@ public var onThemeChange: ((PanelTheme) -> Void)? // for parts with their own pa
 public var isMoving: Bool; public var restingRect: CGRect
 public var wantsShadow, pacesDisplay, resizesWindowEveryFrame   // the last two only for measurements
 public var isCarried: Bool                         // held by the top bar: its place changes, not its size
+public var isHeld: Bool                            // a hand has an edge or the top bar
+public func show(makeKey: Bool = true, behind: NSWindow? = nil)   // behind: comes down under that window and is not raised
 public func sendPull(_ phase: NSEvent.EventType, at: CGPoint, modifiers: …, clicks: Int)  // synthetic pointer, our window only
 PanelSize.clamped, PanelPreset.defaultSize, PanelArea (frame, grid, fitted, percent, points, grip …), PanelGrip, ResizeEdge, PanelPull
 PanelMetrics.concentric(_:inset:height:), cornerRadii
@@ -54,6 +56,57 @@ panel.setTheme(panelTheme); EngineAppearance.apply(theme: engineTheme, to: engin
 ```
 
 `primeFrames` is 0 by default now: the first frame is made after the turn of the run loop that took the keyboard anyway.
+
+## Leaving with the keyboard
+
+Settings → Panel, "Hide when you switch to another app" (`hideOnFocusLoss`, off by default, in settings files): the panel goes,
+as the hotkey would send it, when the keyboard goes to a regular app (`activationPolicy == .regular`). A user's wish,
+2026-12-24. Off, nothing is watched; on, only while the panel is out.
+
+**What macOS tells** (27.3). The panel is non-activating, so the app in front stays the active one while the panel has the
+keyboard, and a click back into its window tells of no activation: the panel only stops being key. The same happens when
+Spotlight or a password prompt takes the keyboard. Who has it, macOS says only to an app with the Accessibility permission,
+which Zembil does not ask for. What it says to everybody: our own key window, the app that comes to the front, that a button
+went down in another app, and the list of windows on the screen with their owners (0.3 ms). `NSApp.isActive` is no help
+(`docs/m0/panel.md`, Q4).
+
+`FocusAway` is the rule, events in and an action out; `FocusWatch` hears macOS and carries the answer out.
+
+| The keyboard goes, and … | The panel |
+|---|---|
+| a button went down in a regular app's window (the desktop too) | goes when the button is up |
+| a regular app comes to the front (⌘-Tab, the Dock, a Space) | goes |
+| neither within 0.15 s, and a new window of something that is no regular app stands there (Spotlight, a launcher, a password prompt) | stays, until the next click or app |
+| neither, and the Dock's own windows stand there (⌘-Tab's row, Mission Control) | is asked again every 0.25 s until they are gone |
+| neither, and nothing stands there (⌘-Tab to the app in front) | goes |
+| another window or a menu of Zembil has it | stays; it goes when the keyboard goes on from there |
+| the screen is locked, a helper is in front | stays; the same app in front again afterwards changes nothing |
+
+- **Dragging a file in.** The press in Finder takes the keyboard at once, but nothing is decided before the button is up: over the
+  panel it stays, for the drop, anywhere else it goes. The same holds for a hand on the panel or on a tab. The button is asked
+  for every 50 ms while it is down, because a drag may swallow its way up.
+- **Coming down.** An app that comes to the front meanwhile was on its way before the hotkey and does not send the panel back
+  up. A click beside the panel does, once the panel stands.
+- **The hotkey at that moment** (also the island and the menu, `AppController.togglePanel`) does nothing for 0.3 s after the
+  panel began to go by itself: it meant the same.
+- **Coming back** is the hotkey's, the menu's and the island's, as ever. Only when the panel went by itself while the settings
+  window was open does it come back with that window, behind it and without the keyboard, so that a setting is seen at work.
+- **What stands there** are windows that came since the panel got the keyboard. Banners, the volume and an input method's
+  windows never count.
+
+Measured with two processes and no key window (macOS 27.3): a helper's new window is in the list 18 ms after it was ordered
+in, with its owner's policy; `NSWindow.windowNumber(at:)` finds another process's window and looks through one that ignores the
+mouse; one look at the list takes 0.34 ms. A click on the desktop with the panel key takes the keyboard first and is told
+second (`docs/v2/zembilpanel.md`). Not tried by a program, because it takes the keyboard from whoever sits at the Mac:
+Spotlight and other launchers, the password prompt, lock and unlock, ⌘-Tab, Mission Control, a change of space, a drag from
+Finder. Where macOS leaves the keyboard with the panel, the panel stays.
+
+What it cannot tell apart: an app in front already that is opened again through Spotlight looks like Spotlight closed with Esc,
+and the panel stays until the next click. The same goes for ⌘-Tab from a menu bar app's own window back to the app from before.
+
+In an agent run: `ctl … focus on`, `show nokey`, then `focus taken`, `focus lost`, `focus pressed`, `focus released [here]`,
+`focus front PID`; each answers with the state. Tests: `FocusAwayTests` (the rule as a table), `FocusWatchTests` (a made-up
+Mac), `SettingsWindowSectionsTests.theLeavingRowIsTheSetting`.
 
 ## How the window moves
 
