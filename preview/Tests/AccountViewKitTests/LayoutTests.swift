@@ -55,7 +55,7 @@ struct LayoutTests {
                     #expect(frame.width >= need - 0.5, "note cut at \(width): \(note.text)")
                 }
                 // The refused login's note does not repeat its button.
-                if account.needsSignIn && !remove { #expect(note.text != AccountStrings.signInAgain && note.text == AccountStrings.needsSignIn) }
+                if account.needsSignIn && !remove { #expect(note.text != AccountStrings.signInAgain && note.text == AccountStrings.loginEnded) }
                 if remove { #expect(note.text == AccountStrings.removeQuestion(account.name)) }
             }
         }

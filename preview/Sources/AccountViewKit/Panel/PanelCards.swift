@@ -150,7 +150,7 @@ final class CardPlate {
 }
 
 /// The active account, large: who it is and when it was read, both windows with their figures, bars and how long until
-/// they reset.
+/// they reset, and under them how long its login lasts still, with the way to sign in again when it is time to.
 @MainActor
 final class PanelHeroView: NSView {
     private let plate: CardPlate
@@ -161,9 +161,11 @@ final class PanelHeroView: NSView {
     private let read = Label(font: AccountStyle.detail)
     private let planChip: Chip, stateChip: Chip
     private let meters: [Meter]
+    let login: LoginLineView
     private(set) var hero: PanelHero?
     var style: AccountStyle { didSet { restyle() } }
-    static let height: CGFloat = 136
+    var onSignInAgain: ((AccountID) -> Void)?
+    static let height: CGFloat = 158
 
     init(style: AccountStyle) {
         self.style = style
@@ -171,12 +173,17 @@ final class PanelHeroView: NSView {
         planChip = Chip(style: style)
         stateChip = Chip(style: style)
         meters = [Meter(style: style, large: true), Meter(style: style, large: true)]
+        login = LoginLineView(style: style)
         plate = CardPlate(in: nil)
         super.init(frame: .zero)
         wantsLayer = true
         layer?.addSublayer(plate.plate)
         layer?.addSublayer(plate.sheen)
-        for v in [monogram, name, email, read, planChip, stateChip] + meters as [NSView] { addSubview(v) }
+        for v in [monogram, name, email, read, planChip, stateChip] + meters + [login] as [NSView] { addSubview(v) }
+        login.onPress = { [weak self] in
+            guard let self, let id = self.hero?.row.id else { return }
+            self.onSignInAgain?(id)
+        }
         email.lineBreakMode = .byTruncatingMiddle
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
@@ -217,6 +224,8 @@ final class PanelHeroView: NSView {
             }
         }
         monogram.set(initials: card.initials, tone: style.tone(for: card.id), style: style)
+        login.set(card.login, action: card.login.tone == .ended ? AccountStrings.signInAgain : card.login.tone == .soon ? AccountStrings.renewSignIn : nil, enabled: card.canSignIn)
+        setAccessibilityHelp(card.login.help)
         setAccessibilityLabel(([card.accessibility, hero.row.stateText, hero.row.lastRead] + hero.meters.map(\.caption).filter { !$0.isEmpty }).joined(separator: ", "))
         needsLayout = true
     }
@@ -229,6 +238,7 @@ final class PanelHeroView: NSView {
         planChip.style = style
         stateChip.style = style
         for m in meters { m.style = style }
+        login.style = style
         if let hero { monogram.set(initials: hero.row.card.initials, tone: style.tone(for: hero.row.id), style: style) }
     }
 
@@ -255,10 +265,12 @@ final class PanelHeroView: NSView {
         for (i, m) in visible.enumerated() {
             m.frame = CGRect(x: 14 + CGFloat(i) * (mw + gap), y: 58, width: mw, height: Meter.height(large: true))
         }
+        login.frame = CGRect(x: 14, y: 130, width: b.width - 28, height: LoginLineView.height)
     }
 
     func describe() -> String {
         guard let hero else { return "hero: -" }
         return "hero: \(hero.row.card.name) [\(hero.row.stateText)] \(hero.row.lastRead) " + hero.meters.map { "\($0.label) \($0.percentText) \($0.caption)" }.joined(separator: " | ")
+            + " | \(hero.row.card.login.text)" + (login.offers ? " · \(login.button.text)" : "")
     }
 }

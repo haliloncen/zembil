@@ -39,6 +39,16 @@ struct AccountsRowTests {
         #expect(week.spoken.hasSuffix(AccountStrings.stateAtLimit))
     }
 
+    /// The active account's login is over: said in place of its figures, with the item's red ring.
+    @Test func theRowSaysThatTheLoginEnded() throws {
+        let service = fakeService(five: 10, week: 10)
+        var s = service.state
+        s.accounts[0].loginEndsAt = t0.addingTimeInterval(-60)
+        service.setStateForTesting(s)
+        let ended = try #require(ZembilMenuAccounts.make(service, now: t0))
+        #expect(ended.usage == AccountStrings.loginEnded && ended.ringTone == .full && ended.ring == 1)
+    }
+
     @Test func withoutAnActiveAccountOrWithClaudeSwapItSaysSo() throws {
         let none = try #require(ZembilMenuAccounts.make(fakeService(active: false), now: t0))
         // Seen: the accounts panel's words; heard: the accounts' item's.

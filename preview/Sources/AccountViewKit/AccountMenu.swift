@@ -24,6 +24,7 @@ public enum AccountMenu {
     public struct Row: Equatable, Sendable {
         public var id: AccountID
         public var name: String
+        /// Its usage, and how long its login lasts still when that is three days or less; a login that is over says that alone.
         public var usage: String
         public var isActive: Bool
         public var enabled: Bool
@@ -38,9 +39,11 @@ public enum AccountMenu {
             let five = a.usage?.fiveHour?.percent(at: now), week = a.usage?.weekly?.percent(at: now)
             // A limit the account does not have says so; "–" is a figure not read yet.
             func said(_ value: Double?) -> String { a.usage != nil && value == nil ? AccountStrings.noLimitShort : AccountFormat.percent(value) }
-            return Row(id: a.id, name: a.name, usage: AccountStrings.menuUsage(said(five), said(week)),
+            let login = LoginLine(service.loginTime(of: a.id, now: now), now: now)
+            let usage = AccountStrings.menuUsage(said(five), said(week))
+            return Row(id: a.id, name: a.name, usage: login.tone == .ended ? login.text : login.tone == .soon ? usage + " · " + login.text : usage,
                        isActive: a.id == service.activeID,
-                       enabled: a.id != service.activeID && service.canSwitch && !a.needsSignIn, fiveHour: five, weekly: week, isRead: a.usage != nil)
+                       enabled: a.id != service.activeID && service.canSwitch && login.tone != .ended, fiveHour: five, weekly: week, isRead: a.usage != nil)
         }
     }
 
@@ -145,6 +148,8 @@ public struct AccountIslandLine: Equatable, Sendable {
     public var warn: Bool
     /// The shown window's auto-switch line, 0…100.
     public var line: Double
+    /// Its login is over: said in place of its usage, without a bar.
+    public var loginEnded = false
 
     public init(name: String, kind: UsageWindowKind? = .fiveHour, percent: Double?, text: String, warn: Bool, line: Double = 90) {
         self.name = name
@@ -159,6 +164,11 @@ public struct AccountIslandLine: Equatable, Sendable {
     @MainActor
     public static func make(_ service: AccountService, now: Date = Date()) -> AccountIslandLine? {
         guard service.settings.enabled, !service.swapToolRunning, let account = service.activeAccount else { return nil }
+        if case .ended = service.loginTime(of: account.id, now: now) {
+            var line = AccountIslandLine(name: account.name, kind: nil, percent: nil, text: account.name + " · " + AccountStrings.loginEnded, warn: true)
+            line.loginEnded = true
+            return line
+        }
         let usage = account.usage
         // Not read yet: the 5 hours, as "–". Read: the 5 hours if the account has them, else the week, else no limit.
         let kind: UsageWindowKind? = usage == nil ? .fiveHour : usage?.kinds.first
@@ -218,7 +228,7 @@ public final class AccountIslandLineView: NSView {
         guard let line else { return }
         label.stringValue = line.text
         label.textColor = style.label2
-        icon.contentTintColor = line.warn ? style.fill(percent: line.percent ?? 0, line: line.line) : style.label3
+        icon.contentTintColor = line.loginEnded ? style.coral : line.warn ? style.fill(percent: line.percent ?? 0, line: line.line) : style.label3
         bar.isHidden = line.kind == nil
         bar.set(fraction: line.percent.map { min(1, $0 / 100) }, line: line.line / 100, color: style.fill(percent: line.percent ?? 0, line: line.line), animated: animated)
         setAccessibilityLabel(line.text)

@@ -190,6 +190,7 @@ public final class AccountsPanelView: NSView {
         historyButton.onPress = { [weak self] in self?.showPage(.history, animated: true) }
         refreshButton.onPress = { [weak self] in self?.refreshPressed() }
         banner.onAction = { [weak self] in self?.bannerAction() }
+        hero.onSignInAgain = { [weak self] id in self?.signIn(for: id) }
         displaySegments.title = AccountStrings.menuBarShows
         displaySegments.select(MenuBarDisplay.allCases.firstIndex(of: display) ?? 0, animated: false)
         displaySegments.onChange = { [weak self] i in
@@ -357,6 +358,8 @@ public final class AccountsPanelView: NSView {
             _ = service.notice
             _ = service.lastDecision
             _ = service.history
+            // The active login may be refused without anything else changing.
+            _ = service.activeID.map { service.loginTime(of: $0) }
         } onChange: { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -442,7 +445,7 @@ public final class AccountsPanelView: NSView {
                     guard let self else { return }
                     Task { await self.service.requestSwitch(to: id) }
                 }
-                row.onSignInAgain = { [weak self] _ in self?.signIn() }
+                row.onSignInAgain = { [weak self] id in self?.signIn(for: id) }
                 row.onRotation = { [weak self] id, on in self?.service.setInRotation(id, on) }
                 row.onRename = { [weak self] id, name in self?.service.rename(id, to: name) }
                 row.onCarry = { [weak self] row, event, phase in self?.carry(row, event, phase) }
@@ -456,6 +459,7 @@ public final class AccountsPanelView: NSView {
                     self.service.move(id, to: to)
                     return true
                 }
+                row.offersSignIn = { [weak self] in self?.onSignIn != nil }
                 rows[account.id] = row
                 content.addSubview(row)
             }
@@ -683,9 +687,11 @@ public final class AccountsPanelView: NSView {
         Task { await service.addCurrentLogin() }
     }
 
-    private func signIn() {
-        guard let launch = service.beginSignIn() else { return }
-        onSignIn?(launch)
+    /// `id`: from this account's own card, whose address the sign-in page is filled in with; nil: another account.
+    private func signIn(for id: AccountID? = nil) {
+        // As in the settings window: nothing runs the sign-in without the app, so it is not begun.
+        guard let onSignIn, let launch = service.beginSignIn(for: id) else { return }
+        onSignIn(launch)
     }
 
     // MARK: layout
@@ -971,7 +977,9 @@ public final class AccountsPanelView: NSView {
             }
             let p = plan(width: bounds.width)
             let rest = order.filter { $0 != c.id }.map { rowHeight($0) + Self.rowGap }.reduce(0, +)
-            let top = min(max(p.rowTop - 8, c.start + (y - c.grab)), p.rowTop + rest + 8)
+            // Not past the ends of the list; a tall card taken low in its details starts under the closed list's end, and is
+            // held under the pointer from there too.
+            let top = min(max(p.rowTop - 8, c.start + (y - c.grab)), max(p.rowTop + rest + 8, c.start))
             row.setFrameOrigin(CGPoint(x: Self.pad, y: top))
             c.target = landing(c.id, top: top, rowTop: p.rowTop)
             carry = c

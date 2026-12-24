@@ -128,6 +128,8 @@ public final class AccountStatusItem: NSObject {
             _ = service.state
             _ = service.activeID
             _ = service.swapToolRunning
+            // The active login may be refused without anything else changing.
+            _ = service.activeID.map { service.loginTime(of: $0) }
         } onChange: { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }

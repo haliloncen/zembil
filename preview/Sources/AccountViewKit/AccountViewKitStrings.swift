@@ -31,8 +31,7 @@ public enum AccountStrings {
     public static var switchTo: String { String(localized: "Switch", bundle: bundle, comment: "Button on an account card: make Claude Code use this account") }
     public static var switching: String { String(localized: "Switching…", bundle: bundle, comment: "Button while the switch runs") }
     public static var inAutoSwitch: String { String(localized: "In auto-switch", bundle: bundle, comment: "Small toggle on a card: auto-switch may use this account") }
-    public static var needsSignIn: String { String(localized: "Signed out", bundle: bundle, comment: "Short note on a card whose login was refused; the button beside it says Sign in again") }
-    public static var signInAgain: String { String(localized: "Sign in again", bundle: bundle, comment: "Button on a card whose login was refused") }
+    public static var signInAgain: String { String(localized: "Sign in again", bundle: bundle, comment: "Button on a card whose login is over") }
     public static var remove: String { String(localized: "Remove", bundle: bundle, comment: "Confirm removing an account") }
     public static var keep: String { String(localized: "Keep", bundle: bundle, comment: "Do not remove the account") }
     public static func removeQuestion(_ name: String) -> String {
@@ -49,6 +48,46 @@ public enum AccountStrings {
     }
     public static func updatedAgo(_ duration: String) -> String {
         String(localized: "read \(duration) ago", bundle: bundle, comment: "When the usage reading is old; the value is a duration")
+    }
+
+    // MARK: the end of a login
+
+    /// How long a card's account can go on without signing in again. The words are true for a login whose time was up and for
+    /// one the server refused sooner.
+    public static func loginLeft(_ time: String) -> String {
+        String(localized: "Login: \(time) left", bundle: bundle,
+               comment: "On every account card, always in sight: how long this account's sign-in lasts still, after which it must sign in again. The value is one unit in words: 24 days, 5 hours, 40 minutes. Short; also the title of a notice")
+    }
+    public static var loginEnded: String {
+        String(localized: "Login ended", bundle: bundle,
+               comment: "On an account card: the sign-in is over (its 30 days were up, or the server refused it sooner); the button beside it says Sign in again. Short")
+    }
+    public static var loginEndUnknown: String {
+        String(localized: "Login end not known", bundle: bundle, comment: "Quiet line on an account card: this sign-in does not say when it ends. Short")
+    }
+    public static func loginEndsBy(_ date: String) -> String {
+        String(localized: "Login ends by \(date)", bundle: bundle,
+               comment: "In an open account card and in the tooltip of Login: 24 days left: the latest moment this sign-in ends; the value is a date with the time of day, such as 27 Dec, 11:41")
+    }
+    public static var loginMayEndSooner: String {
+        String(localized: "Claude may end it a few days sooner.", bundle: bundle, comment: "Tooltip, second line, after Login ends by a date: the server may end the sign-in (it) earlier")
+    }
+    public static func loginEndedAt(_ date: String) -> String {
+        String(localized: "Login ended on \(date)", bundle: bundle,
+               comment: "In an open account card and in the tooltip of Login ended: when the sign-in ended; the value is a date with the time of day")
+    }
+    public static var loginNotAccepted: String {
+        String(localized: "Claude no longer accepts this login.", bundle: bundle, comment: "Under Login ended on an account card: the server refused the sign-in before its date, or its date was not known")
+    }
+    public static var signInToUse: String {
+        String(localized: "Sign in again to use this account.", bundle: bundle, comment: "Tooltip, second line, of a sign-in that is over")
+    }
+    public static var loginEndUnknownDetail: String {
+        String(localized: "This login does not say when it ends. The date shows after the next sign-in.", bundle: bundle, comment: "Tooltip of Login end not known")
+    }
+    public static var renewSignIn: String {
+        String(localized: "Renew sign-in…", bundle: bundle,
+               comment: "Button on an account card whose sign-in ends within three days, and in every card's context menu: opens a tab that signs in to this account again, so that it goes on for another 30 days. Short")
     }
 
     // MARK: banners
@@ -81,8 +120,9 @@ public enum AccountStrings {
     public static func autoSwitched(_ from: String, _ to: String) -> String {
         String(localized: "\(from) reached its limit; switched to \(to)", bundle: bundle, comment: "Notice after an automatic switch")
     }
-    public static func leftRefused(_ from: String, _ to: String) -> String {
-        String(localized: "The login of \(from) was refused; switched to \(to)", bundle: bundle, comment: "Notice after an automatic switch: the server no longer took the login of the account in use")
+    public static func leftEnded(_ from: String, _ to: String) -> String {
+        String(localized: "The login of \(from) ended; switched to \(to)", bundle: bundle,
+               comment: "Notice after an automatic switch: the sign-in of the account in use was over (its time was up, or the server refused it)")
     }
     public static var noneUsable: String {
         String(localized: "No other account could be used", bundle: bundle, comment: "Notice: auto-switch tried every other account and none worked; may be followed by · and the accounts that have to sign in again")
@@ -104,6 +144,14 @@ public enum AccountStrings {
     public static var unsupportedStorage: String {
         String(localized: "Claude Code keeps this login in a newer form that Zembil cannot switch yet. Nothing was changed.", bundle: bundle,
                comment: "Notice: the login is sealed or split by a newer Claude Code")
+    }
+    public static var loginEndedNobodyElse: String {
+        String(localized: "Login ended; no other account can take over", bundle: bundle,
+               comment: "Notice about the account named beside it, the one in use: its sign-in is over and auto-switch found no other account. 48 characters at most")
+    }
+    public static func signedInAs(_ name: String, insteadOf other: String) -> String {
+        String(localized: "Signed in as \(name), not \(other)", bundle: bundle,
+               comment: "Notice: the person pressed Sign in again on the second account's card but signed in as the first one; followed by · and what was saved. Both values are account names")
     }
     public static func needsSignInNotice(_ name: String) -> String { String(localized: "\(name) has to sign in again", bundle: bundle, comment: "Notice") }
 
@@ -271,11 +319,11 @@ public enum AccountStrings {
     public static var stateStandby: String { String(localized: "Standby", bundle: bundle, comment: "State chip: a saved account that is not the active one. Keep short.") }
     public static var stateNearLimit: String { String(localized: "Near limit", bundle: bundle, comment: "State chip: usage is within 15 points of the switch line. Keep short.") }
     public static var stateAtLimit: String { String(localized: "At limit", bundle: bundle, comment: "State chip: a usage window is at 100 %. Keep short.") }
-    public static var stateNeedsSignIn: String { String(localized: "Needs sign-in", bundle: bundle, comment: "State chip: the login was refused. Keep short.") }
+    public static var stateNeedsSignIn: String { String(localized: "Needs sign-in", bundle: bundle, comment: "State chip: the sign-in is over. Keep short.") }
     public static var errorRateLimited: String { String(localized: "Rate limited", bundle: bundle, comment: "State chip: the usage server asked to wait. Keep short.") }
     public static var errorOffline: String { String(localized: "Offline", bundle: bundle, comment: "State chip: the usage could not be read over the network. Keep short.") }
     public static var errorServer: String { String(localized: "Server error", bundle: bundle, comment: "State chip: the usage server failed. Keep short.") }
-    public static var errorLogin: String { String(localized: "Login expired", bundle: bundle, comment: "State chip: the active login's token expired; Claude Code renews it. Keep short.") }
+    public static var errorPaused: String { String(localized: "Reading paused", bundle: bundle, comment: "State chip: the usage of the account in use cannot be read until Claude Code runs again and renews its short-lived token; the sign-in itself is fine. Keep short.") }
     public static var errorKeychain: String { String(localized: "Keychain locked", bundle: bundle, comment: "State chip: the keychain refused. Keep short.") }
     public static var errorAnswer: String { String(localized: "Unreadable answer", bundle: bundle, comment: "State chip: the usage server's answer could not be read. Keep short.") }
 
@@ -397,8 +445,8 @@ public enum AccountStrings {
     public static var historyLimitReached: String {
         String(localized: "limit reached", bundle: bundle, comment: "Accounts history, after Automatic ·: the account left was at 100 % of a limit")
     }
-    public static var historyLoginRefused: String {
-        String(localized: "login refused", bundle: bundle, comment: "Accounts history, after Automatic ·: the server no longer took the login of the account left")
+    public static var historyLoginEnded: String {
+        String(localized: "its login ended", bundle: bundle, comment: "Accounts history, after Automatic ·: the sign-in of the account left was over (its time was up, or the server refused it)")
     }
     public static var historyBackToPriority: String {
         String(localized: "back to priority: it has room again", bundle: bundle,
@@ -439,7 +487,8 @@ public enum AccountStrings {
     public static var historyAdded: String { String(localized: "Account added", bundle: bundle, comment: "Accounts history: the account named above was saved") }
     public static var historyRemoved: String { String(localized: "Account removed", bundle: bundle, comment: "Accounts history: the account named above was removed") }
     public static var historySignInNeeded: String {
-        String(localized: "Login refused; it has to sign in again", bundle: bundle, comment: "Accounts history: the login of the account named above was refused")
+        String(localized: "Login ended; it has to sign in again", bundle: bundle,
+               comment: "Accounts history, and a notice about the account in use: the sign-in of the account named beside it is over (its time was up, or the server refused it). 48 characters at most")
     }
     public static var historyAllExhausted: String {
         String(localized: "Every account at its limit", bundle: bundle, comment: "Accounts history: auto-switch found no account with room left")

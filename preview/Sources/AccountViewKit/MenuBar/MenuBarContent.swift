@@ -80,6 +80,8 @@ public struct MenuBarContent: Equatable, Sendable {
     public var weekTone: Tone
     /// The window the glyph's ring fills with; nil for an account without any limit (the ring then stays quiet).
     public var ringKind: UsageWindowKind?
+    /// The active account's login is over: the ring is the full red one of a window at its limit, whatever the figures say.
+    public var loginEnded = false
     /// The figures as they are drawn: one for `.single`, two (5 hours, week) for `.stacked`, none otherwise.
     public var figures: [String]
     public var accessibility: String
@@ -88,14 +90,15 @@ public struct MenuBarContent: Equatable, Sendable {
     /// (`.glyph`, `.single`) it is the worse of the two windows: an account at its weekly limit cannot work, however calm
     /// its 5 hours are, and the item must not look calm then.
     public var ringTone: Tone {
-        switch shown {
+        if loginEnded { return .full }
+        return switch shown {
         case .glyph, .single: max(fiveTone, weekTone)
         case .stacked, .bars: ringKind == .weekly ? weekTone : fiveTone
         }
     }
 
     /// Every part in the menu bar's own colour: the system tints it for light and dark bars and for the selected state.
-    public var isTemplate: Bool { fiveTone == .normal && weekTone == .normal }
+    public var isTemplate: Bool { fiveTone == .normal && weekTone == .normal && !loginEnded }
 
     public static func tone(_ percent: Double?, line: Double) -> Tone {
         guard let percent else { return .normal }
@@ -159,8 +162,10 @@ public struct MenuBarContent: Equatable, Sendable {
         var spoken = account.map { AccountStrings.itemLabel($0.name, said(.fiveHour), said(.weekly)) } ?? AccountStrings.itemLabelNoAccount
         // A window at 100 % is said in words too, whichever display hides its figure.
         if account != nil, (five ?? 0) >= 100 || (week ?? 0) >= 100 { spoken += ", " + AccountStrings.stateAtLimit }
+        let ended = account.map { LoginLine(service.loginTime(of: $0.id, now: now), now: now).tone == .ended } ?? false
+        if ended { spoken += ", " + AccountStrings.loginEnded }
         return MenuBarContent(display: display, shown: shown, hasActive: account != nil, name: showsName ? account.flatMap(barName) : nil,
                               fiveHour: five, weekly: week, fiveTone: tone(five, line: lines.fiveHour), weekTone: tone(week, line: lines.weekly),
-                              ringKind: account == nil ? .fiveHour : ringKind, figures: figures, accessibility: spoken)
+                              ringKind: account == nil ? .fiveHour : ringKind, loginEnded: ended, figures: figures, accessibility: spoken)
     }
 }

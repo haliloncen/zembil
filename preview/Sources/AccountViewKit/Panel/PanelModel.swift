@@ -45,7 +45,7 @@ public struct PanelRow: Equatable, Sendable {
     @MainActor
     public static func make(_ account: Account, priority: Int, service: AccountService, now: Date) -> PanelRow {
         let card = AccountCardModel.make(account, activeID: service.activeID, activity: service.activity, canSwitch: service.canSwitch,
-                                         settings: service.settings, swapToolRunning: service.swapToolRunning, now: now)
+                                         settings: service.settings, swapToolRunning: service.swapToolRunning, login: service.loginTime(of: account.id, now: now), now: now)
         let state = state(of: account, card: card, settings: service.settings, now: now)
         let lastRead = lastRead(account, now: now)
         let warns: Bool = switch state {
@@ -101,7 +101,7 @@ public struct PanelRow: Equatable, Sendable {
             case .rateLimited: AccountStrings.errorRateLimited
             case .network: AccountStrings.errorOffline
             case .server: AccountStrings.errorServer
-            case .unauthorized, .noToken: AccountStrings.errorLogin
+            case .unauthorized, .noToken: AccountStrings.errorPaused
             case .keychain: AccountStrings.errorKeychain
             case .badResponse: AccountStrings.errorAnswer
             case .needsSignIn: AccountStrings.stateNeedsSignIn

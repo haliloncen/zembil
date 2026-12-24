@@ -13,7 +13,8 @@ import AppKit
 //   accounts-demo island <out.png> [--theme dark|light]
 //   accounts-demo island-list <out.png> [--plain]   the line under the island's hover list, as the app hangs it (pack6)
 //   accounts-demo menubar <out.png> [--theme dark|light]   the accounts' own menu bar item: a row per display; columns calm,
-//       at the line, a full week, 5-hour only, weekly only, no limit, not read yet, without an account; light or dark bar
+//       at the line, a full week, 5-hour only, weekly only, no limit, not read yet, without an account, with its login ended;
+//       light or dark bar
 //   accounts-demo menubar-names <out.png> [--theme dark|light]   the item with "Show account name": a row per name (short,
 //       long, Cyrillic, Japanese, Arabic), a column per display (fix/v2-accounts-menubar)
 //   accounts-demo panel <out.png> [--theme dark|light] [--scene …] [--contrast] [--transparency]
@@ -27,6 +28,11 @@ import AppKit
 //       (weekly only), Lab (at its limit), Old laptop (needs sign-in, read 3 h ago: dimmed); --expand N opens the card at
 //       priority N; --long names Personal "Company work account (shared)" (cut on its line, whole in its open card) and
 //       gives Spare a long plan name from the server (cut at the plan column's cap)
+//   accounts-demo cards|panel|menu|island|island-list <out.png> --scene logins [--active 1…5] [--expand N] [--settings]   how long
+//       each login lasts still (feat/login-end): Work 24 days, Personal 2 days, Spare 5 hours, Side ended, Lab not known;
+//       --active N makes the Nth the account in use; --settings draws the cards as the settings window has them
+//   accounts-demo notices <out.png> [--plain]   the island's words about a login: ends soon, ended (auto-switch off, nobody
+//       else, switched away), signed in as somebody else; the notch's card, or (--plain) the capsule's
 //   accounts-demo heights   the accounts page's height with 2, 4 and 6 accounts (all collapsed, and one open)
 //   accounts-demo history <out.png> [--theme dark|light] [--scene night|skipped|empty|confirm|many|door] [--contrast] [--transparency]
 //       the panel's history page (feat/acct-history) over a made-up night of Work, Personal and Spare: a switch by hand at
@@ -54,6 +60,8 @@ struct Options {
     var accounts = 6, expand = 0
     /// The list scene with a long name and a long plan name from the server.
     var long = false
+    /// The logins scene's account in use (1-based), and the cards as the settings window has them.
+    var active = 1, settings = false
     /// `screen`: a grey layer over the panel's whole rectangle (OnScreen.swift), and the layer tree in the log.
     var fill: CGFloat?
     var layers = false
@@ -74,6 +82,8 @@ struct Options {
             case "--accounts": accounts = Int(rest.next() ?? "") ?? accounts
             case "--expand": expand = Int(rest.next() ?? "") ?? expand
             case "--long": long = true
+            case "--active": active = Int(rest.next() ?? "") ?? active
+            case "--settings": settings = true
             case "--fill": fill = Double(rest.next() ?? "").map { CGFloat($0) }
             case "--layers": layers = true
             case "-AppleLanguages", "-AppleLocale": _ = rest.next()
@@ -96,6 +106,7 @@ let now: Date = {
 @MainActor
 func makeService(scene: String, accounts count: Int = 6, long: Bool = false) -> AccountService {
     if scene == "list" { return listService(count, long: long) }
+    if scene == "logins" { return loginService(active: options.active) }
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("accounts-demo-\(UUID().uuidString)")
     let home = ClaudeHome(home: root, userName: "demo")
     let env = AccountEnvironment(home: home, claudeKeychain: MemoryKeychain(), vaultKeychain: MemoryKeychain(), vaultService: "works.halil.zembil.demo",
@@ -212,6 +223,23 @@ func listService(_ count: Int, long: Bool = false) -> AccountService {
                                                             weekly: window(a.4, resets: 3 * 86400 + 5 * 3600), fetchedAt: now.addingTimeInterval(-a.5)))
     }
     service.setActiveForTesting(state.accounts[0].id)
+    return service
+}
+
+/// The same five accounts, their logins at every stage (feat/login-end).
+@MainActor
+func loginService(active: Int) -> AccountService {
+    let service = listService(5)
+    let hour = 3600.0
+    // A minute more than the words say, as a login's time is rounded down.
+    let left: [Double?] = [24 * 24 * hour + 60, 2 * 24 * hour + 60, 5 * hour + 60, -3 * hour, nil]
+    var state = service.state
+    for i in state.accounts.indices {
+        state.accounts[i].loginEndsAt = left[i].map { now.addingTimeInterval($0) }
+        state.accounts[i].needsSignIn = (left[i] ?? 1) < 0
+    }
+    service.setStateForTesting(state)
+    service.setActiveForTesting(state.accounts[min(max(active, 1), 5) - 1].id)
     return service
 }
 
@@ -428,7 +456,10 @@ MainActor.assumeIsolated {
     let service = makeService(scene: options.scene, accounts: options.accounts, long: options.long)
     switch options.command {
     case "cards":
-        let section = AccountsSectionView(service: service, theme: theme)
+        var look = theme
+        if options.settings { look.surface = .settingsWindow }
+        let section = AccountsSectionView(service: service, theme: look, presentation: options.settings ? .settingsWindow : .standalone)
+        if options.settings { section.twoColumnsFrom = 550 }
         section.now = { now }
         if !options.fresh { section.setDisplayOptions(contrast: options.contrast, transparency: options.transparency, motion: true) }
         section.frame = NSRect(x: 0, y: 0, width: options.width, height: 10)
@@ -441,7 +472,9 @@ MainActor.assumeIsolated {
         let menu = AccountMenu.make(service, actions: .init(showAccounts: {}, openSettings: {}, showRules: {}), appearance: NSAppearance(named: dark ? .darkAqua : .aqua),
                                     now: now)
         for item in menu.items { log(item.isSeparatorItem ? "—" : "\(item.state == .on ? "✓" : " ") \(item.attributedTitle?.string.replacingOccurrences(of: "\n", with: " | ") ?? item.title)\(item.isEnabled ? "" : " (off)")") }
-        let view = MenuPicture(menu: menu, dark: dark, width: 270)
+        // As wide as its widest item, as the system's is.
+        let widest = menu.items.map { ($0.attributedTitle?.size().width ?? 0) + ($0.image?.size.width ?? 0) }.max() ?? 0
+        let view = MenuPicture(menu: menu, dark: dark, width: max(270, ceil(widest) + 26 + 8 + 12))
         if let out = options.out { render(view, size: view.frame.size, dark: dark, background: theme.background, to: out) }
     case "island-list":
         // Two tabs at work and the active account under them, in the notch's card or (--plain) the capsule's.
@@ -455,12 +488,30 @@ MainActor.assumeIsolated {
         if let out = options.out, let image = IslandPicture.render(model, look: .list, plain: options.plain, size: CGSize(width: 560, height: 200), foot: link.islandView) {
             write(image, to: out)
         }
+    case "notices":
+        // One card under the other: each word as the app hands it to the island.
+        let link = AccountsLink(service: loginService(active: 1), mayRun: false)
+        link.now = { now }
+        let ids = link.service.accounts.map(\.id)
+        link.service.setNoticeForTesting(.signedInAs(ids[2], insteadOf: ids[1], added: false))
+        let words = [link.islandNotice(for: .loginEndsSoon(ids[1], at: now.addingTimeInterval(2 * 86400))),
+                     link.islandNotice(for: .loginEnded(ids[0], nobodyElse: false)), link.islandNotice(for: .loginEnded(ids[0], nobodyElse: true)),
+                     link.islandNotice(for: .switched(from: ids[0], to: ids[1], trigger: .loginRefused)), link.signInNotice()].compactMap { $0 }
+        var cards: [[CGImage]] = []
+        for w in words {
+            log("\(w.text) | \(w.account ?? AccountStrings.title)\(w.text.count > 48 ? "   CUT at 48" : "")")
+            var model = NotchModel()
+            model.apply(state: w.problem ? .failed : .done, tab: "accounts", name: w.account ?? AccountStrings.title, text: "", progress: nil, headline: w.text, now: 0)
+            if let image = IslandPicture.render(model, look: .card, plain: options.plain, telling: true, size: CGSize(width: 560, height: 130)) { cards.append([image]) }
+        }
+        if let out = options.out, let sheet = MenuBarSheet.compose(cards, dark: false) { write(sheet, to: out) }
     case "menubar":
         // Rows: every display; columns: calm, at the line, a full week behind calm 5 hours, an account with only a 5-hour
-        // limit, one with only a weekly limit, one without any, one not read yet, and no account at all.
+        // limit, one with only a weekly limit, one without any, one not read yet, no account at all, and one whose login ended.
         let cases: [(name: String, five: Double?, week: Double?, read: Bool)] = [
             ("calm", 42, 17, true), ("line", 92, 58, true), ("week full", 30, 100, true), ("5 h only", 42, nil, true),
             ("week only", nil, 63, true), ("no limit", nil, nil, true), ("not read", nil, nil, false), ("no account", nil, nil, false),
+            ("login ended", 12, 17, true),
         ]
         var strips: [[CGImage]] = []
         for display in MenuBarDisplay.allCases {
@@ -476,6 +527,11 @@ MainActor.assumeIsolated {
                         if let i = state.accounts.firstIndex(where: { $0.id == id }) { state.accounts[i].usage = nil }
                         s.setStateForTesting(state)
                     }
+                }
+                if c.name == "login ended", let i = s.state.accounts.firstIndex(where: { $0.id == s.activeID }) {
+                    var state = s.state
+                    state.accounts[i].loginEndsAt = now.addingTimeInterval(-3600)
+                    s.setStateForTesting(state)
                 }
                 let content = MenuBarContent.make(s, display: display, now: now)
                 log("\(display) [\(c.name)] \(content.shown) \(content.figures.joined(separator: " / ")) template=\(content.isTemplate) width=\(MenuBarArt.width(content)) · \(content.accessibility)")

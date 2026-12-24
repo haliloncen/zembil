@@ -154,25 +154,58 @@ public final class AccountsLink {
         return section
     }
 
+    /// A word on the island about the accounts. `account`: the line under the words, with the account they are about where
+    /// they do not name it.
+    public struct IslandNotice: Equatable, Sendable {
+        /// The island cuts the words after this many characters (`NotchModel.apply`), and a name may be 40 long.
+        static let room = 48
+        public var text: String
+        public var problem: Bool
+        public var account: String?
+
+        init(_ text: String, problem: Bool, account: String? = nil) {
+            self.text = text
+            self.problem = problem
+            self.account = account
+        }
+    }
+
     /// What the island says after something happened to the accounts while nobody looked at the panel: a switch, by hand
-    /// or on its own, one that failed, or every account at its limit. nil: nothing worth the island.
-    public func islandNotice(for event: AccountService.Event) -> (text: String, problem: Bool)? {
+    /// or on its own, one that failed, every account at its limit, a login that is over or ends within three days. nil:
+    /// nothing worth the island.
+    public func islandNotice(for event: AccountService.Event) -> IslandNotice? {
         func name(_ id: AccountID) -> String { service.state.account(id)?.name ?? "" }
         switch event {
         case let .switched(from, to, trigger, signedOut):
-            return (AccountsSectionView.switched(from.map(name), name(to), trigger, signedOut: signedOut.map(name)), false)
+            // Why it switched must not be what the island cuts off: in two lines when one is too long.
+            if trigger == .loginRefused, let from, AccountStrings.leftEnded(name(from), name(to)).count > IslandNotice.room {
+                return IslandNotice(AccountStrings.switched(name(to)), problem: false, account: "\(name(from)) · \(AccountStrings.loginEnded)")
+            }
+            return IslandNotice(AccountsSectionView.switched(from.map(name), name(to), trigger, signedOut: signedOut.map(name)), problem: false)
         // The same accounts still fail for the same reasons: said before.
         case .switchFailed(_, again: true): return nil
         case .switchFailed:
-            if let notice = service.notice, let text = AccountsSectionView.text(for: notice, service: service) { return (text.title, true) }
-            return (AccountStrings.nothingChanged, true)
+            if let notice = service.notice, let text = AccountsSectionView.text(for: notice, service: service) { return IslandNotice(text.title, problem: true) }
+            return IslandNotice(AccountStrings.nothingChanged, problem: true)
         // Said once when auto-switch finds no account with room left; it stays where it is.
         case let .allExhausted(until):
-            guard let until else { return (AccountStrings.allExhaustedNoTime, true) }
-            return (AccountStrings.allExhausted(AccountFormat.duration(until.timeIntervalSince(now()))), true)
-        case let .loginEnded(id, _): return (AccountStrings.needsSignInNotice(name(id)), true)
-        case .loginEndsSoon, .swapToolChanged: return nil
+            guard let until else { return IslandNotice(AccountStrings.allExhaustedNoTime, problem: true) }
+            return IslandNotice(AccountStrings.allExhausted(AccountFormat.duration(until.timeIntervalSince(now()))), problem: true)
+        case let .loginEnded(id, nobodyElse):
+            return IslandNotice(nobodyElse ? AccountStrings.loginEndedNobodyElse : AccountStrings.historySignInNeeded, problem: true, account: name(id))
+        case let .loginEndsSoon(id, end):
+            return IslandNotice(AccountStrings.loginLeft(AccountFormat.loginLeft(end.timeIntervalSince(now()))), problem: true, account: name(id))
+        case .swapToolChanged: return nil
         }
+    }
+
+    /// After a sign-in: only when it was as another account than the card said, which must not pass unseen (the panel the
+    /// button was in is closed by then). A sign-in that went as asked shows on the card.
+    public func signInNotice() -> IslandNotice? {
+        guard case let .signedInAs(id, other, added)? = service.notice else { return nil }
+        func name(_ id: AccountID) -> String { service.state.account(id)?.name ?? "" }
+        return IslandNotice(AccountStrings.signedInAs(name(id), insteadOf: name(other)), problem: true,
+                            account: added ? AccountStrings.saved(name(id)) : AccountStrings.refreshed(name(id)))
     }
 
     // MARK: - The island's line
@@ -185,6 +218,8 @@ public final class AccountsLink {
             _ = service.state
             _ = service.activeID
             _ = service.swapToolRunning
+            // The active login may be refused without anything else changing.
+            _ = service.activeID.map { service.loginTime(of: $0) }
         } onChange: { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }

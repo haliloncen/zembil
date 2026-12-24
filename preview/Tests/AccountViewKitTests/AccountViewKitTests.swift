@@ -163,7 +163,7 @@ struct AccountCardTests {
         var signIn: [AccountID] = []
         card.onSignInAgain = { signIn.append($0) }
         card.pressSwitchForTesting()
-        #expect(signIn == [work] && card.noteForTesting?.text == AccountStrings.needsSignIn)
+        #expect(signIn == [work] && card.noteForTesting?.text == AccountStrings.loginEnded)
     }
 }
 
@@ -254,7 +254,7 @@ struct AccountSectionTests {
         let nobody = AccountService.Notice.noneUsable(signedOut: [personal])
         LanguageScope.$code.withValue("en") {
             #expect(text(skipped)?.title == "Switched to Personal · Work has to sign in again" && text(skipped)?.problem == false)
-            #expect(text(refused)?.title == "The login of Work was refused; switched to Personal" && text(refused)?.problem == false)
+            #expect(text(refused)?.title == "The login of Work ended; switched to Personal" && text(refused)?.problem == false)
             #expect(text(nobody)?.title == "No other account could be used · Personal has to sign in again" && text(nobody)?.problem == true)
             #expect(text(.noneUsable(signedOut: []))?.title == "No other account could be used")
             // A dead login chosen by hand says what to do, not that something failed.
