@@ -112,8 +112,9 @@ public final class AccountService {
     }
     /// Accounts that turned out to need a sign-in during this pass.
     private var turnedSignedOut: [AccountID] = []
-    /// The live access token's one-way name at the last look.
+    /// The live access token's one-way name at the last look, and its refresh lineage's.
     private var liveMark: String?
+    private var liveLineage: String?
     /// The live token the server refused before its date (its one-way name), first and last time.
     private var liveRefusal: (mark: String, first: Date, last: Date)?
     /// Claude Code gave the active account's login up (`AccountEngine.LiveState.gaveUp`).
@@ -134,12 +135,16 @@ public final class AccountService {
         guard activeID != nil else { return false }
         return activeLoginEnded || liveRefusal.map { $0.last.timeIntervalSince($0.first) >= PollSchedule.secondLook } ?? false
     }
-    /// A new sign-in of the active account that Claude Code could not be given yet (its lock was held): tried again, first
-    /// soon, then less often. `waits` false: only looked for, as the active login is over.
+    /// The active login does not work now, though perhaps only for a moment: refused once, or seen empty once, is enough to
+    /// give Claude Code a new sign-in.
+    private var activeLoginFails: Bool { activeLoginRefused || liveRefusal != nil || emptied != nil }
+    /// The try to give Claude Code a newer sign-in of the active account (`Account.newSignIn`, or one found in the vault once
+    /// the active login is over): its lock may be held, so again first soon, then less often.
     private var handOver: HandOver?
     struct HandOver {
         var id: AccountID
-        var waits = false
+        /// The active login was over then. When it ends later, the vault is looked at once more.
+        var isOver: Bool
         var attempts = 0
         var retryAt = Date.distantPast
     }
@@ -266,6 +271,7 @@ public final class AccountService {
     private func noteLiveLogin(_ live: AccountEngine.LiveState) {
         gaveUp = live.gaveUp && activeID != nil
         liveMark = live.accessMark
+        liveLineage = live.lineage
         isSignedOut = live.identity != nil && !live.hasEntry
         // Whole again after an empty look: read at once, not when the failed reading would have been tried again.
         var isNew = emptied != nil && live.hasLogin
@@ -285,7 +291,7 @@ public final class AccountService {
         if activeLoginEnded {
             if !account.needsSignIn {
                 trace(gaveUp ? "Claude Code gave up the login of #\(place(id))" : "the login of #\(place(id)) ended")
-                mutate(id) { $0.needsSignIn = true }
+                needSignIn(id, presumed: true)
             }
         } else if account.needsSignIn, live.hasLogin {
             // Signed in again in Claude Code itself.
@@ -298,9 +304,19 @@ public final class AccountService {
     private func signedInAgain(_ id: AccountID) {
         mutate(id) {
             $0.needsSignIn = false
+            $0.signInPresumed = false
             $0.fetch = FetchState()
         }
         troubled[id] = nil
+    }
+
+    /// The account has to sign in again. `presumed`: a date or the login Claude Code holds says so, not the server, whose word
+    /// on the saved copy stays until a new sign-in.
+    private func needSignIn(_ id: AccountID, presumed: Bool) {
+        mutate(id) {
+            $0.signInPresumed = presumed && (!$0.needsSignIn || $0.signInPresumed)
+            $0.needsSignIn = true
+        }
     }
 
     // MARK: - The end of a login
@@ -311,8 +327,11 @@ public final class AccountService {
         guard let account = state.account(id) else { return .unknown }
         let now = now ?? env.clock()
         let time = account.loginTime(at: now)
+        guard id == activeID else { return time }
         if case .ended = time { return time }
-        return id == activeID && activeLoginRefused ? .ended(at: nil) : time
+        // Signed out by the person: no login is there, so none lasts.
+        if isSignedOut { return .unknown }
+        return activeLoginRefused ? .ended(at: nil) : time
     }
 
     private func setLoginEnd(_ id: AccountID, _ end: Date?) {
@@ -324,24 +343,32 @@ public final class AccountService {
         for (id, end) in await engine.loginEnds where id != activeID { setLoginEnd(id, end) }
     }
 
-    /// An account whose end is not known yet gets it from its saved copy, once.
+    /// An account whose end is not known yet gets it from its saved copy, once; so does one whose login is presumed over, as
+    /// the date kept may be the one of the login Claude Code held.
     private func learnLoginEnds() async {
-        let unknown = state.accounts.filter { $0.loginEndsAt == nil && $0.id != activeID }.map(\.id)
+        let unknown = state.accounts.filter { $0.id != activeID && ($0.loginEndsAt == nil || $0.needsSignIn && $0.signInPresumed) }.map(\.id)
         if !unknown.isEmpty { await engine.learnLoginEnds(of: unknown) }
         await takeLoginEnds()
     }
 
-    /// Saved accounts whose login ended by its date: they have to sign in again, and nothing is asked with them any more. (The
-    /// active one: `noteLiveLogin`.)
+    /// Saved accounts whose login ended by its date: they have to sign in again, and nothing is asked with them any more. One
+    /// that was only presumed over and has time left after all (the Mac's clock was set right, or the saved copy is a newer
+    /// sign-in than the login Claude Code held) is read again at once, which tells. (The active one: `noteLiveLogin`.)
     private func noteEndedLogins() {
         let now = env.clock()
-        for account in state.accounts where account.id != activeID && !account.needsSignIn && account.loginEnded(at: now) {
-            trace("the login of #\(place(account.id)) ended")
-            mutate(account.id) {
-                $0.needsSignIn = true
-                $0.fetch.nextAt = nil
+        for account in state.accounts where account.id != activeID {
+            if account.loginEnded(at: now) {
+                guard !account.needsSignIn else { continue }
+                trace("the login of #\(place(account.id)) ended")
+                needSignIn(account.id, presumed: true)
+                mutate(account.id) { $0.fetch.nextAt = nil }
+                saySignedOut(account.id, isNews: true)
+            } else if account.needsSignIn, account.signInPresumed {
+                trace("the login of #\(place(account.id)) has time left after all")
+                signedInAgain(account.id)
+                mutate(account.id) { $0.fetch.nextAt = now }
+                if notice == .needsSignIn(account.id) { notice = nil }
             }
-            saySignedOut(account.id, isNews: true)
         }
     }
 
@@ -432,6 +459,7 @@ public final class AccountService {
                 return
             }
             let wasSignedIn = state.account(id)?.needsSignIn == false
+            if error == .needsSignIn { needSignIn(id, presumed: Self.hasEnded(await engine.loginEnds[id], at: now)) }
             mutate(id) { a in
                 a.fetch.failures += 1
                 switch error {
@@ -440,9 +468,7 @@ public final class AccountService {
                     a.fetch.rateLimitStreak += 1
                     a.fetch.nextAt = now.addingTimeInterval((retry ?? 300) + 60)
                 case .api(.unauthorized), .liveExpired, .liveRefused: a.fetch.lastError = .unauthorized
-                case .needsSignIn:
-                    a.fetch.lastError = .needsSignIn
-                    a.needsSignIn = true
+                case .needsSignIn: a.fetch.lastError = .needsSignIn
                 case .noLogin: a.fetch.lastError = .noToken
                 case .keychain, .live: a.fetch.lastError = .keychain
                 case .api(.server): a.fetch.lastError = .server
@@ -654,9 +680,10 @@ public final class AccountService {
             }
         }
         let attempt: Attempt
+        let ends = await engine.loginEnds
         switch result {
         case let .success(outcome):
-            succeeded(outcome, trigger: trigger, revives: revives, ends: await engine.loginEnds, before: before, at: now)
+            succeeded(outcome, trigger: trigger, revives: revives, ends: ends, before: before, at: now)
             attempt = .switched
         // A `/logout` or `/login` meanwhile: the next pass sees who Claude Code is signed in as and decides anew. Not at
         // once: a config that still names the account would bring the same decision again and again.
@@ -666,7 +693,8 @@ public final class AccountService {
         // Stopped in the middle: the request was cancelled, not refused.
         case .failure where automatic && !isStillWanted(id): attempt = .stopped
         case let .failure(error) where quietly: attempt = .failed(error, news: false)
-        case let .failure(error): attempt = failed(id, error, trigger: trigger, from: wasLogin, before: before, at: now)
+        case let .failure(error):
+            attempt = failed(id, error, isOver: Self.hasEnded(ends[id], at: now), trigger: trigger, from: wasLogin, before: before, at: now)
         }
         // A sign-in may still wait in its tab.
         activity = signIn == nil ? .idle : .signingIn
@@ -695,13 +723,21 @@ public final class AccountService {
         } else {
             notice = .switched(from: outcome.from, to: id, trigger: trigger, signedOut: signedOut)
         }
-        if let from = outcome.from { mutate(from) { $0.lastActiveAt = now } }
+        if let from = outcome.from {
+            mutate(from) {
+                $0.lastActiveAt = now
+                // Its saved copy is the login Claude Code held.
+                if outcome.backup == .updated { $0.newSignIn = nil }
+            }
+        }
+        if outcome.gaveSaved { mutate(id) { $0.newSignIn = nil } }
         for case let side? in [outcome.from ?? wasActive, id] { if let end = ends[side] { setLoginEnd(side, end) } }
         if let left = outcome.from ?? wasActive, left != id, wasOver || trigger == .loginRefused {
             // Its saved copy may still work: read at once as the saved account it is now, which tells. Not when its time is up
             // too; the switch says that.
             mutate(left) {
                 $0.needsSignIn = $0.loginEnded(at: now)
+                $0.signInPresumed = $0.needsSignIn
                 $0.fetch.nextAt = nil
             }
         }
@@ -733,10 +769,11 @@ public final class AccountService {
         }
     }
 
-    private func failed(_ id: AccountID, _ error: AccountEngine.Failure, trigger: SwitchRecord.Trigger, from: AccountHistoryEntry.Login,
+    /// `isOver`: the date of the saved login says so.
+    private func failed(_ id: AccountID, _ error: AccountEngine.Failure, isOver: Bool, trigger: SwitchRecord.Trigger, from: AccountHistoryEntry.Login,
                         before: [Account], at now: Date) -> Attempt {
         if error == .needsSignIn {
-            mutate(id) { $0.needsSignIn = true }
+            needSignIn(id, presumed: isOver)
             if trigger != .manual { turnedSignedOut.append(id) }
         }
         let reason = AccountHistoryEntry.FailureReason(error)
@@ -790,7 +827,7 @@ public final class AccountService {
         let existing = state.account(matching: identity)
         let id = existing?.id ?? .make()
         do {
-            let captured = try await engine.captureLive(into: id)
+            let captured = try await engine.captureLive(into: id, newSignIn: existing?.newSignIn)
             if existing == nil {
                 var account = Account(id: id, name: Account.defaultName(for: captured.identity.email), identity: captured.identity,
                                       plan: Plan.from(subscriptionType: captured.subscriptionType), addedAt: env.clock())
@@ -805,9 +842,9 @@ public final class AccountService {
                 let isOver = captured.keptSaved || state.account(id)?.loginEnded(at: env.clock()) == true
                 mutate(id) {
                     $0.identity = captured.identity
-                    if isOver { $0.needsSignIn = true }
+                    if captured.isSaved { $0.newSignIn = nil }
                 }
-                if !isOver {
+                if isOver { needSignIn(id, presumed: true) } else {
                     if state.account(id)?.needsSignIn == true { signedInAgain(id) } else { troubled[id] = nil }
                 }
                 notice = isOver ? .needsSignIn(id) : .refreshed(id)
@@ -871,27 +908,35 @@ public final class AccountService {
         }
         let existing = state.account(matching: got.identity)
         let id = existing?.id ?? .make()
+        // Kept with the account before it is stored and right after: a switch, or a look at the vault, at this very moment must
+        // not put the old login in its place.
+        func waits() { mutate(id) { $0.newSignIn = NewSignIn(over: liveLineage) } }
+        waits()
         do {
             try await engine.store(got.login, oauthAccount: got.oauthAccount, into: id)
         } catch {
+            mutate(id) { $0.newSignIn = existing?.newSignIn }
             notice = .keychain
             return nil
         }
+        waits()
         var said: Notice
         // The active account holds another login than the new one until Claude Code gets it: over, or ending sooner.
         var isOld = false
         if existing == nil {
-            let account = Account(id: id, name: Account.defaultName(for: got.identity.email), identity: got.identity,
+            var account = Account(id: id, name: Account.defaultName(for: got.identity.email), identity: got.identity,
                                   plan: Plan.from(subscriptionType: got.login.subscriptionType), addedAt: env.clock(), loginEndsAt: got.login.loginEndsAt)
+            account.newSignIn = NewSignIn(over: liveLineage)
             state.accounts.append(account)
             said = .added(id)
             record(.added(AccountRef(account)))
         } else {
             // Claude Code may have given its login up, or be someone else, since the last pass.
             await readLive()
+            waits()
             if id == activeID, !isSignedOut {
                 let held = state.account(id)?.loginEndsAt
-                isOld = activeLoginRefused || liveRefusal != nil || emptied != nil || got.login.loginEndsAt.map { new in held.map { $0 < new } ?? true } ?? false
+                isOld = activeLoginFails || got.login.loginEndsAt.map { new in held.map { $0 < new } ?? true } ?? false
             }
             signedInAgain(id)
             said = .refreshed(id)
@@ -905,7 +950,7 @@ public final class AccountService {
         // Claude Code gets the new login of the active account at once: it would go on to the end of the old one, and the next
         // switch would back that one up over the new one.
         if isOld {
-            handOver = HandOver(id: id, waits: true)
+            handOver = HandOver(id: id, isOver: activeLoginRefused)
             // A switch runs at this moment: the next pass sees which account came out of it.
             if case .switching = activity { return id }
             switch await perform(id, trigger: .manual, revives: true) {
@@ -918,19 +963,42 @@ public final class AccountService {
     }
 
     /// The active account has a newer login in the vault than Claude Code holds: one it could not be given when the person
-    /// signed in (its lock was held, claude-swap ran), or, once the active login is over, one from before a relaunch.
+    /// signed in (its lock was held, claude-swap ran, Zembil was quit), or, once the active login is over, one that only the
+    /// dates tell of.
     private func handOverNewSignIn() async {
-        guard let id = activeID, !swapToolRunning, !isSignedOut else { return }
+        guard !swapToolRunning else { return }
         if case .switching = activity { return }
-        if handOver?.id != id || handOver?.waits == false && !activeLoginRefused { handOver = nil }
-        guard handOver != nil || activeLoginRefused, env.clock() >= handOver?.retryAt ?? .distantPast else { return }
-        guard await engine.vaultHoldsNewerSignIn(of: id, signedIn: handOver?.waits ?? false, now: env.clock()) else {
+        let isOver = activeLoginRefused
+        guard let id = activeID, let account = state.account(id), !isSignedOut, account.newSignIn != nil || isOver else {
             handOver = nil
             return
         }
-        if handOver == nil { handOver = HandOver(id: id) }
+        if handOver?.id != id || isOver && handOver?.isOver == false { handOver = nil }
+        guard env.clock() >= handOver?.retryAt ?? .distantPast else { return }
+        let found = await engine.savedSignIn(of: id, newSignIn: account.newSignIn, isOver: activeLoginFails, now: env.clock())
+        if handOver == nil, account.newSignIn != nil || found == .newer { handOver = HandOver(id: id, isOver: isOver) }
+        switch found {
+        case .newer: break
+        case .settled:
+            mutate(id) { $0.newSignIn = nil }
+            handOver = nil
+            return
+        // Looked for once: the vault is not opened for it at every pass.
+        case .nothing:
+            handOver?.retryAt = .distantFuture
+            return
+        case .unreadable:
+            putOffHandOver(after: .keychain(.failed(-1)))
+            return
+        }
+        let said = notice
         switch await perform(id, trigger: .manual, revives: true, quietly: true) {
-        case .switched: notice = .refreshed(id)
+        case .switched:
+            // What the sign-in said stands; a failure to hand it over is mended.
+            switch said {
+            case .added(id)?, .signedInAs(id, _, _)?: notice = said
+            default: notice = .refreshed(id)
+            }
         case .stopped: break
         case let .failed(error, _): putOffHandOver(after: error)
         }
@@ -1153,6 +1221,9 @@ public final class AccountService {
     }
 
     // MARK: - Helpers
+
+    /// The end the engine read in the vault, if any, has passed.
+    private static func hasEnded(_ end: Date??, at now: Date) -> Bool { (end ?? nil).map { $0 <= now } ?? false }
 
     private func mutate(_ id: AccountID, _ change: (inout Account) -> Void) {
         guard let i = state.index(of: id) else { return }

@@ -7,7 +7,8 @@ import AppKit
 // memory: never the real ~/.claude, never the real keychain, never the network.
 //
 //   accounts-demo cards <out.png> [--theme dark|light] [--width 680] [--scale 2] [--fresh]
-//       [--scene normal|claudeSwap|off|empty|limit|signedOut|remove|rollback|longName]
+//       [--scene normal|claudeSwap|off|empty|limit|signedOut|noLogin|remove|rollback|longName]
+//       (noLogin: the person signed out of the account in use in Claude Code, whose config still names it)
 //   (--fresh: the section as the app makes it, without fixed accessibility options)
 //   accounts-demo menu <out.png> [--theme dark|light]
 //   accounts-demo island <out.png> [--theme dark|light]
@@ -181,6 +182,13 @@ func makeService(scene: String, accounts count: Int = 6, long: Bool = false) -> 
             late.fiveHour = UsageWindow(percent: 100, resetsAt: now.addingTimeInterval(3 * 3600 + 20 * 60))
             service.setUsageForTesting(spare, late)
         }
+    }
+    if scene == "noLogin" {
+        var state = service.state
+        state.accounts[0].fetch.lastError = .noToken
+        state.accounts[0].usage?.fetchedAt = now.addingTimeInterval(-50 * 60)
+        state.accounts[1].loginEndsAt = now.addingTimeInterval(12 * 86400 + 60)
+        service.setStateForTesting(state)
     }
     if scene == "claudeSwap" { service.setSwapToolForTesting(true) }
     if scene == "rollback" { service.setNoticeForTesting(.switchFailed(personal.id, .switchFailed(.rollbackFailed))) }

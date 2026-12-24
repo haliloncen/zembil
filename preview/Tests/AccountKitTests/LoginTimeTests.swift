@@ -103,6 +103,8 @@ struct LoginTimeTests {
     @Test func theStateFileOfAnotherBuildIsRead() throws {
         var account = Account(id: work, name: "Work", identity: Fixture.identity("work"), addedAt: now, loginEndsAt: now.addingTimeInterval(Self.day))
         account.loginSaid = .soon
+        account.signInPresumed = true
+        account.newSignIn = NewSignIn(over: "a1b2")
         let encoder = JSONEncoder(), decoder = JSONDecoder()
         let data = try encoder.encode(account)
         #expect(try decoder.decode(Account.self, from: data) == account)
@@ -110,12 +112,15 @@ struct LoginTimeTests {
         var object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         object["loginEndsAt"] = "tomorrow"
         object["loginSaid"] = "sunrise"
+        object["signInPresumed"] = "perhaps"
+        object["newSignIn"] = 7
         let newer = try decoder.decode(Account.self, from: JSONSerialization.data(withJSONObject: object))
-        object["loginEndsAt"] = nil
-        object["loginSaid"] = nil
+        for key in ["loginEndsAt", "loginSaid", "signInPresumed", "newSignIn"] { object[key] = nil }
         let older = try decoder.decode(Account.self, from: JSONSerialization.data(withJSONObject: object))
         account.loginEndsAt = nil
         account.loginSaid = nil
+        account.signInPresumed = false
+        account.newSignIn = nil
         #expect(newer == account && older == account)
     }
 
@@ -139,6 +144,43 @@ struct LoginTimeTests {
         #expect(n.service.loginTime(of: work) == .fine(until: now.addingTimeInterval(21 * Self.day)))
         await n.service.tick()
         #expect(n.service.loginTime(of: work) == .ended(at: nil))
+    }
+
+    /// Signed out in Claude Code while its config still names the account: there is no login that lasts.
+    @Test func aSignedOutAccountHasNoTimeLeft() async throws {
+        let n = try night()
+        defer { n.remove() }
+        await n.service.tick()
+        try n.f.claudeKeychain.write(Data(#"{"mcpOAuth":{"srv":"live"}}"#.utf8), service: ClaudeHome.keychainService, account: "tester")
+        await n.run(for: 3600)
+        #expect(n.active == "work" && n.switches.isEmpty && n.service.loginTime(of: work) == .unknown)
+    }
+
+    /// The Mac's clock stands a month ahead for one pass (after a sleep, before the time is set). Set right again nobody has to
+    /// sign in for it, also when Zembil started again meanwhile; side, which the server refused before, still has to.
+    @Test(arguments: [false, true])
+    func aClockAheadForOnePassSignsNobodyOut(relaunch: Bool) async throws {
+        let n = try night(auto: false)
+        defer { n.remove() }
+        await n.service.tick()
+        n.server.kill("side")
+        n.clock.advance(1000)
+        await n.service.tick()
+        #expect(n.account("side").needsSignIn && !n.account("home").needsSignIn)
+        n.clock.advance(30 * Self.day)
+        await n.service.tick()
+        #expect(n.account("home").needsSignIn && n.account("work").needsSignIn)
+        n.clock.advance(60 - 30 * Self.day)
+        let service = relaunch ? n.relaunched() : n.service, asked = n.server.asked("side")
+        await service.tick()
+        #expect(service.accounts.filter(\.needsSignIn).map(\.id) == [side])
+        #expect(service.loginTime(of: home) == .fine(until: now.addingTimeInterval(21 * Self.day)) && service.notice != .needsSignIn(home))
+        #expect(service.state.account(home)?.usage?.fetchedAt == n.clock.now)
+        await service.requestSwitch(to: home)
+        #expect(service.activeID == home)
+        n.clock.advance(3600)
+        await service.tick()
+        #expect(service.state.account(side)?.needsSignIn == true && n.server.asked("side") == asked)
     }
 
     // MARK: what is said

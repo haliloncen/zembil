@@ -101,10 +101,10 @@ public struct PanelRow: Equatable, Sendable {
             case .rateLimited: AccountStrings.errorRateLimited
             case .network: AccountStrings.errorOffline
             case .server: AccountStrings.errorServer
-            case .unauthorized, .noToken: AccountStrings.errorPaused
+            case .unauthorized: AccountStrings.errorPaused
             case .keychain: AccountStrings.errorKeychain
             case .badResponse: AccountStrings.errorAnswer
-            case .needsSignIn: AccountStrings.stateNeedsSignIn
+            case .needsSignIn, .noToken: AccountStrings.stateNeedsSignIn
             }
         }
     }

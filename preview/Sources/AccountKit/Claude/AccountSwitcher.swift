@@ -5,8 +5,8 @@ import Foundation
 /// 1. Read the target's login from the vault, the live login, and the global config.
 /// 2. Back the live login up into the saved account it belongs to, or keep it as a rescued copy when it belongs to
 ///    none. This step is never undone: the live login is that account's newest copy. A live login without a refresh token
-///    (Claude Code gave it up) never replaces a saved copy that has one, nor does a refused one or one of an earlier
-///    sign-in replace a new sign-in (`Request.revives`, `ClaudeCredential.isNewerSignIn`). One that Claude Code emptied
+///    (Claude Code gave it up) never replaces a saved copy that has one, nor does the old login replace a new sign-in
+///    that Claude Code was not given yet (`Request.revives`, `ClaudeCredential.staysOver`). One that Claude Code emptied
 ///    after its end has nothing to back up.
 /// 3. Write the target's login where Claude Code reads it, with the Mac's own entries (MCP sign-ins) carried over.
 /// 4. Put the target's `oauthAccount` into the global config, every other byte unchanged.
@@ -78,6 +78,8 @@ public struct AccountSwitcher: Sendable {
         /// The live login already was the target's; nothing but the vault copy (and perhaps the config) changed, or its
         /// saved copy, a new sign-in, took the place of the login Claude Code had.
         public var alreadyActive: Bool
+        /// Claude Code was given the target's saved copy.
+        public var gaveSaved: Bool
     }
 
     public enum Failure: Error, Equatable, Sendable {
@@ -169,10 +171,9 @@ public struct AccountSwitcher: Sendable {
                     ownIdentity = Data("{}".utf8)
                 }
                 let previous = try? vault.read(owner.id)
-                if login.isEmptied || previous?.login.isNewerSignIn(than: login) == true
-                    || (login.refreshToken == nil || request.revives && owner.id == request.target) && previous?.login.refreshToken != nil {
-                    // Claude Code empties the refresh token of a login it gave up; the saved copy may still renew. A new
-                    // sign-in is newer than the login it is there to replace.
+                if login.isEmptied || previous?.login.staysOver(login, newSignIn: owner.newSignIn) == true
+                    || request.revives && owner.id == request.target && previous?.login.refreshToken != nil {
+                    // The saved copy may still renew, or is a new sign-in, there to replace this login.
                     backup = .unchanged
                 } else if previous?.login != login || previous?.oauthAccountData != ownIdentity {
                     do { try vault.write(AccountVault.Entry(credential: login, oauthAccount: ownIdentity), for: owner.id) } catch let k as KeychainError {
@@ -198,7 +199,7 @@ public struct AccountSwitcher: Sendable {
         let isLive = owner?.id == request.target && !revives
         if isLive {
             if let id = liveIdentity, let target = request.saved.first(where: { $0.id == request.target }), target.identity.isSameAccount(as: id.identity) {
-                return Outcome(from: request.target, to: request.target, backup: backup, rescued: rescued, alreadyActive: true)
+                return Outcome(from: request.target, to: request.target, backup: backup, rescued: rescued, alreadyActive: true, gaveSaved: false)
             }
         }
 
@@ -225,7 +226,7 @@ public struct AccountSwitcher: Sendable {
             guard rollBack(done) else { throw .rollbackFailed }
             throw .rolledBack(step)
         }
-        return Outcome(from: owner?.id, to: request.target, backup: backup, rescued: rescued, alreadyActive: revives)
+        return Outcome(from: owner?.id, to: request.target, backup: backup, rescued: rescued, alreadyActive: revives, gaveSaved: !isLive)
     }
 
     private struct VerifyFailed: Error {}

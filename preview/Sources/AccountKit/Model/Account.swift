@@ -122,6 +122,9 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
     public var inRotation = true
     /// Its refresh token was refused: it has to be signed in again before it can be used.
     public var needsSignIn = false
+    /// `needsSignIn` came from a date or from the login Claude Code held, not from the server. It holds only as long as they say
+    /// so: the Mac's clock may have stood wrong, and the saved copy may be another sign-in.
+    var signInPresumed = false
     public var addedAt: Date
     public var lastActiveAt: Date?
     /// When its login ends and it has to sign in again (`ClaudeCredential.loginEndsAt`): of the login Claude Code holds while
@@ -129,6 +132,9 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
     public var loginEndsAt: Date?
     /// What the island said of this login's end already, so that neither the next pass nor a relaunch says it again.
     var loginSaid: LoginWord?
+    /// The saved copy is a sign-in made in Zembil that Claude Code was not given yet (it held its lock, or is signed in as
+    /// somebody else). Kept across a relaunch: until Claude Code has it, no older login may take its place in the vault.
+    var newSignIn: NewSignIn?
 
     public init(id: AccountID = .make(), name: String, identity: AccountIdentity, plan: Plan? = nil, usage: UsageReading? = nil,
                 inRotation: Bool = true, needsSignIn: Bool = false, addedAt: Date = Date(), lastActiveAt: Date? = nil, loginEndsAt: Date? = nil) {
@@ -144,7 +150,7 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
         self.loginEndsAt = loginEndsAt
     }
 
-    /// The fields of the login's end are lenient: files of older builds have none, and one this build cannot read is left
+    /// The fields of the login's end and of a new sign-in are lenient: files of older builds have none, and one this build cannot read is left
     /// out, never the account with it.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -160,6 +166,8 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
         lastActiveAt = try c.decodeIfPresent(Date.self, forKey: .lastActiveAt)
         loginEndsAt = (try? c.decodeIfPresent(Date.self, forKey: .loginEndsAt)) ?? nil
         loginSaid = (try? c.decodeIfPresent(LoginWord.self, forKey: .loginSaid)) ?? nil
+        signInPresumed = (try? c.decodeIfPresent(Bool.self, forKey: .signInPresumed)) ?? false
+        newSignIn = (try? c.decodeIfPresent(NewSignIn.self, forKey: .newSignIn)) ?? nil
     }
 
     /// Its login ended by its date. (It may have ended before that: `needsSignIn`.)
@@ -180,6 +188,13 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
         let local = email.split(separator: "@").first.map(String.init) ?? email
         return local.isEmpty ? email : local
     }
+}
+
+/// A sign-in that waits in the vault for Claude Code.
+struct NewSignIn: Equatable, Codable, Sendable {
+    /// The login Claude Code held when it was made, by its one-way name (`ClaudeCredential.lineage`); nil when it had none. No
+    /// token, and none can be made from it.
+    var over: String?
 }
 
 /// What the island said of a login's end.

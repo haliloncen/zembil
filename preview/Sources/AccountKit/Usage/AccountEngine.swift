@@ -80,6 +80,8 @@ public actor AccountEngine {
         public var subscriptionType: String?
         /// The access token's one-way name (`ClaudeCredential.accessMark`).
         public var accessMark: String?
+        /// Its refresh lineage's one-way name (`ClaudeCredential.lineage`).
+        public var lineage: String?
         /// Claude Code gave this login up: after a refused renewal it empties the refresh token and leaves the access token
         /// and its date as they were. Told by the saved copy of the same account, which has a refresh token.
         public var gaveUp = false
@@ -105,25 +107,43 @@ public actor AccountEngine {
                 gaveUp = (try? vault.read(account.id)?.login.refreshToken != nil) ?? false
             }
             return LiveState(identity: id?.identity, oauthAccount: id?.raw, hasLogin: login?.hasLogin ?? false, isAPIKey: login?.isAPIKey ?? false,
-                             subscriptionType: login?.subscriptionType, accessMark: login?.accessMark, gaveUp: gaveUp,
+                             subscriptionType: login?.subscriptionType, accessMark: login?.accessMark, lineage: login?.lineage, gaveUp: gaveUp,
                              loginEndsAt: login?.loginEndsAt, hasEntry: login?.hasEntry ?? false, isEmptied: login?.isEmptied ?? false)
         }
     }
 
-    /// The vault holds a later sign-in of this account than the login Claude Code holds. `signedIn`: the person signed in
-    /// through Zembil after that login was made, so any later end tells; else the ends must be far enough apart.
-    func vaultHoldsNewerSignIn(of id: AccountID, signedIn: Bool, now: Date) async -> Bool {
+    /// The saved copy of the active account beside the login Claude Code holds.
+    enum SavedSignIn: Sendable {
+        /// A newer sign-in, which Claude Code should have.
+        case newer
+        /// Nothing Claude Code needs now.
+        case nothing
+        /// Claude Code holds the new sign-in, or one the person made there later: none waits any more.
+        case settled
+        /// One of the two could not be read now.
+        case unreadable
+    }
+
+    /// `newSignIn`: the person signed in through Zembil after the live login was made, and Claude Code was not given that yet;
+    /// else only ends far enough apart tell. `isOver`: the live login is of no use.
+    func savedSignIn(of id: AccountID, newSignIn: NewSignIn?, isOver: Bool, now: Date) async -> SavedSignIn {
         let live = self.live
-        guard let held = try? await onIO({ try live.readCredential().credential }), held.hasEntry else { return false }
-        if !signedIn {
+        guard let held = try? await onIO({ try live.readCredential() }).credential else { return .unreadable }
+        guard held.hasEntry else { return .nothing }
+        if newSignIn == nil {
             // Asked at every pass while the live login is over: the vault is opened only for a copy that is known to last longer.
             await gate.run { await self.learnLoginEnd(id) }
-            guard let end = loginEnds[id] ?? nil, let its = held.loginEndsAt, end > now, end.timeIntervalSince(its) > ClaudeCredential.signInGap else { return false }
+            guard let end = loginEnds[id] ?? nil, let its = held.loginEndsAt, end > now, end.timeIntervalSince(its) > ClaudeCredential.signInGap else { return .nothing }
         }
-        guard let saved = try? await savedEntry(id)?.login, saved.refreshToken != nil, !saved.isOver(at: now) else { return false }
-        guard signedIn else { return saved.isNewerSignIn(than: held) }
-        guard let end = saved.loginEndsAt else { return held.refreshToken == nil }
-        return held.loginEndsAt.map { $0 < end } ?? true
+        guard let saved = try? await savedEntry(id)?.login else { return .unreadable }
+        guard saved.refreshToken != nil, !saved.isOver(at: now) else { return .nothing }
+        guard let newSignIn else { return saved.endsWellAfter(held) ? .newer : .nothing }
+        if saved.lineage == held.lineage { return .settled }
+        if isOver { return .newer }
+        guard saved.staysOver(held, newSignIn: newSignIn) else { return .settled }
+        // The live login works and neither says that the new one lasts longer: Claude Code keeps its own.
+        guard let end = saved.loginEndsAt else { return .nothing }
+        return held.loginEndsAt.map { $0 < end } ?? true ? .newer : .nothing
     }
 
     public enum Failure: Error, Equatable, Sendable {
@@ -396,12 +416,15 @@ public actor AccountEngine {
         public var subscriptionType: String?
         /// Claude Code gave this login up and the saved copy can renew: that copy was kept.
         public var keptSaved = false
+        /// The saved copy is this login now; else a newer sign-in was kept.
+        public var isSaved = false
         /// When the login Claude Code holds ends.
         public var loginEndsAt: Date?
     }
 
-    /// Keeps the login Claude Code holds now under `id` (an existing account's id refreshes its copy).
-    public func captureLive(into id: AccountID) async throws(Failure) -> Captured {
+    /// Keeps the login Claude Code holds now under `id` (an existing account's id refreshes its copy, unless that is a sign-in
+    /// Claude Code was not given yet: `newSignIn`).
+    func captureLive(into id: AccountID, newSignIn: NewSignIn?) async throws(Failure) -> Captured {
         let live = self.live, vault = self.vault
         do {
             return try await gate.run {
@@ -417,9 +440,9 @@ public actor AccountEngine {
                     if login.refreshToken == nil, saved?.refreshToken != nil {
                         return Captured(identity: id_.identity, subscriptionType: login.subscriptionType, keptSaved: true, loginEndsAt: login.loginEndsAt)
                     }
-                    // A later sign-in is saved already: this one ends sooner.
-                    if saved?.isNewerSignIn(than: login) != true { try vault.write(AccountVault.Entry(credential: login, oauthAccount: id_.raw), for: id) }
-                    return Captured(identity: id_.identity, subscriptionType: login.subscriptionType, loginEndsAt: login.loginEndsAt)
+                    let isKept = saved?.staysOver(login, newSignIn: newSignIn) == true
+                    if !isKept { try vault.write(AccountVault.Entry(credential: login, oauthAccount: id_.raw), for: id) }
+                    return Captured(identity: id_.identity, subscriptionType: login.subscriptionType, isSaved: !isKept, loginEndsAt: login.loginEndsAt)
                 }
                 if !captured.keptSaved { await self.dropUnsaved(id) }
                 _ = try? await self.savedEntry(id)

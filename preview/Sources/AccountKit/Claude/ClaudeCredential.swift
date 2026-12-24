@@ -72,12 +72,32 @@ public struct ClaudeCredential: Sendable, Equatable {
     /// Two ends of one account's logins further apart than this belong to two sign-ins.
     public static let signInGap: TimeInterval = 3 * 86400
 
-    /// This copy comes from a later sign-in than `other`, of the same account. "Ends later" alone does not say so: at each
-    /// renewal Claude Code keeps the earlier of two dates, so the login it holds ends a little sooner than an older copy of
-    /// the same sign-in, whose refresh token is spent. Keeping that copy would lose the login.
-    public func isNewerSignIn(than other: ClaudeCredential) -> Bool {
+    /// Going by the ends alone this copy comes from a later sign-in than `other`, of the same account. "Ends later" does not
+    /// say so: at each renewal Claude Code keeps the earlier of two dates, so the login it holds ends a little sooner than an
+    /// older copy of the same sign-in, whose refresh token is spent.
+    func endsWellAfter(_ other: ClaudeCredential) -> Bool {
         guard let mine = loginEndsAt, let its = other.loginEndsAt else { return false }
         return mine.timeIntervalSince(its) > Self.signInGap
+    }
+
+    /// The same as far as two logins that both may work tell: one that Claude Code renewed after this copy was made is not
+    /// given up for it, as the server may have named a sooner end at that renewal, and this copy would be the spent one.
+    public func isNewerSignIn(than other: ClaudeCredential) -> Bool {
+        guard endsWellAfter(other) else { return false }
+        guard let mine = expiresAt, let its = other.expiresAt else { return true }
+        return its <= mine
+    }
+
+    /// This saved copy stays when the login Claude Code holds for the same account is to be saved in its place. `newSignIn`:
+    /// what is remembered of the copy (`Account.newSignIn`); without it only the two logins themselves can tell.
+    func staysOver(_ live: ClaudeCredential, newSignIn: NewSignIn?) -> Bool {
+        // Emptied there is nothing left of it; given up, this copy may still renew.
+        if live.isEmptied || live.refreshToken == nil && refreshToken != nil { return true }
+        guard let newSignIn else { return isNewerSignIn(than: live) }
+        if let over = newSignIn.over, over == live.lineage { return true }
+        // Another login than then: the old one renewed, which ends no later for it, or a later `/login`, which does.
+        guard let end = loginEndsAt else { return false }
+        return live.loginEndsAt.map { $0 < end } ?? true
     }
 
     /// Entries of the sealed or split storage of newer Claude Code versions. Their meaning is not public, so a login

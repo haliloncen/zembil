@@ -53,6 +53,12 @@ struct LoginLineTests {
         view.layoutSubtreeIfNeeded()
     }
 
+    /// "Reading paused" is said only while Claude Code will go on by itself; with no login there is nothing it could go on with.
+    @Test func aMissingLoginIsNoPause() {
+        #expect(PanelRow.text(.error(.unauthorized)) == AccountStrings.errorPaused)
+        #expect(PanelRow.text(.error(.noToken)) == AccountStrings.stateNeedsSignIn)
+    }
+
     static func rightClick(_ view: NSView) throws -> NSMenu {
         let click = try #require(NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
                                                     eventNumber: 0, clickCount: 1, pressure: 1))
