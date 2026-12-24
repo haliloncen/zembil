@@ -5,8 +5,8 @@ import SwiftUI
 /// Panel in the settings window (feat/v2-sw-sections-a, docs/v2/settingswindow.md, "The pane"): the screen miniature as
 /// large as the column lets it be, with Top, Center and Full under it; the panel's width, height, corners and opacity
 /// beside it, each with its label and value above a track; under both, across the pane, the three kinds of background
-/// with the text's contrast on their caption's line. The controls are the surface's own. One column below
-/// `SettingsWindowMetrics.twoColumns`.
+/// with the text's contrast on their caption's line, and when the panel goes by itself. The controls are the surface's own.
+/// One column below `SettingsWindowMetrics.twoColumns`.
 struct WidePanelSection: View {
     @Environment(\.look) private var look
     var model: SettingsModel
@@ -35,7 +35,8 @@ struct WidePanelSection: View {
     static let tallestMiniature: CGFloat = 250
     /// Between the sliders in their column.
     static let sliderGap: CGFloat = 10
-    static let swatchHeight: CGFloat = 76
+    /// Leaves the last row two lines under its name at the window's first height (a long shortcut in German).
+    static let swatchHeight: CGFloat = 72
 
     /// Where things stand at a pane of `width`: the miniature's size, the left column (the miniature and its margins, the
     /// position under it) and the sliders' column. One column: both are the pane.
@@ -78,6 +79,10 @@ struct WidePanelSection: View {
                 sliders(screen: screen).padding(.top, 10).environment(\.readingGroup, .rightColumn)
             }
             background.padding(.top, columns.split ? 16 : 14).environment(\.readingGroup, .below)
+            GlassToggle(title: SettingsKitStrings.hideOnFocusLoss,
+                        detail: SettingsKitStrings.hideOnFocusLossDetail(context.hotKeyStatus.shownLabel(for: model.hotKey)),
+                        isOn: model.hideOnFocusLoss) { model.hideOnFocusLoss = $0 }
+                .padding(.top, 6).environment(\.readingGroup, .below)
         }
         .frame(width: width, alignment: .leading)
         .animation(look.surface, value: model.backdrop == .opaque)

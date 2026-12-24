@@ -12,7 +12,8 @@ kısa yol tuşu F1 olsun." Zembil takes the place Tabby had, and F1 was Tabby's 
   task, the status item's "Show Panel (F1)", the settings' shortcut row, `ctl … state`. While the key is not Zembil's
   alone (below), the cap and the menu's parentheses are left out (`HotKeyStatus.shownLabel(for:)` returns ""), and the
   tour's toggle task names the menu instead ("Choose Hide Panel in Zembil’s menu in the menu bar. Show Panel brings it
-  back down."), because a key that may do nothing, or two things at once, should not be offered.
+  back down."), because a key that may do nothing, or two things at once, should not be offered. The Panel section's
+  "Hide when you switch to another app" leaves its second sentence out ("F1 brings it back.").
 - **One move from F2 to F1** (`HotKeyLaunch.start`, at launch, owner's runs only):
   - nothing stored, or exactly a plain F2 stored (keyCode 120, no modifiers), and the move has not run on this Mac: F1;
   - any other stored key (⌘F2, ⇧F2, ⌃F2, ⌥F2, F5, ⌃⌥Space …) stays as it is, and so does everything after the move;

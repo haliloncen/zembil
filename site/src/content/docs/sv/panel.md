@@ -20,6 +20,8 @@ Panelen är Zembils fönster: en glasskiva som fälls ned från skärmens överk
 
 Panelen förblir nedfälld tills du gömmer den. Den göms inte när du klickar i en annan app, och ett klick bredvid panelen går till fönstret under.
 
+Vill du ha den ur vägen när du fortsätter någon annanstans slår du på **Göm när du byter till en annan app** i Inställningar → **Panel**. Panelen göms då när du klickar i ett annat fönster eller byter till en annan app, och <kbd>F1</kbd> tar fram den igen som du lämnade den. Spotlight, lösenordsfrågor och Zembils egna fönster gömmer den inte, och du kan fortfarande dra in en fil från en annan app.
+
 Att visa panelen gör inte Zembil till den aktiva appen. Panelen tar tangentbordet, men appen du arbetade i ligger kvar framför och behåller sin menyrad.
 
 Om du stänger den sista fliken försvinner panelen med den. En ny flik väntar nästa gång den fälls ned.
@@ -64,6 +66,7 @@ Tryck på <kbd>⌘</kbd><kbd>,</kbd> och välj **Panel**. Allt ändras direkt me
 - **Position** flyttar panelen till **Överst**, **Mitten** eller **Helskärm**. Ingen av dem är vald så länge panelen står där du har placerat den för hand.
 - **Bredd** och **Höjd** visar storleken i punkter på den här skärmen. De ändrar också storleken på den valda positionen. De dras lätt mot halv storlek, full storlek och positionens startstorlek.
 - **Hörn** anger hur rundade panelens hörn är, från 14 till 34 pt (26 från början).
+- **Göm när du byter till en annan app** (av från början): se [Visa och göm](#visa-och-göm) ovan.
 
 > [!TIP]
 > Dubbelklicka på ett reglage för att återställa det till startvärdet. Klicka på siffran bredvid för att skriva in ett värde.

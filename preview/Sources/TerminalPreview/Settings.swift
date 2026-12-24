@@ -90,6 +90,7 @@ final class Settings {
             if let v = number("soundVolume") { m.soundVolume = v }
             if let v = flag("soundsWhenLooking") { m.soundsWhenLooking = v }
             if let v = flag("restoreTabs") { m.restoreTabs = v }
+            if let v = flag("hideOnFocusLoss") { m.hideOnFocusLoss = v }
             for event in SoundEvent.allCases {
                 guard let stored = defaults.dictionary(forKey: SettingsTransfer.soundName(event)) else { continue }
                 m[sound: event] = EventSound(stored: stored, fallback: event.defaultChoice)
@@ -152,6 +153,7 @@ final class Settings {
                 defaults.set(m[sound: event].stored, forKey: SettingsTransfer.soundName(event))
             }
         case .restoreTabs: defaults.set(m.restoreTabs, forKey: "restoreTabs")
+        case .hideOnFocusLoss: defaults.set(m.hideOnFocusLoss, forKey: "hideOnFocusLoss")
         }
     }
 

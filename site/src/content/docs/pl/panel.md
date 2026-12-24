@@ -14,6 +14,8 @@ Panel to okno Zembila: tafla szkła, która wysuwa się z góry ekranu razem z t
 
 Panel zostaje opuszczony, dopóki go nie ukryjesz. Kliknięcie innej aplikacji go nie ukrywa, a kliknięcie obok panelu trafia do okna pod spodem.
 
+Jeśli wolisz, żeby panel znikał, gdy przechodzisz do innej pracy, włącz **Ukrywaj po przejściu do innej aplikacji** w Ustawieniach → **Panel**. Panel ukryje się wtedy po kliknięciu innego okna lub przejściu do innej aplikacji, a <kbd>F1</kbd> przywróci go takim, jakim go zostawiono. Spotlight, pytania o hasło i własne okna Zembila go nie ukrywają, nadal też możesz przeciągnąć do niego plik z innej aplikacji.
+
 Pokazanie panelu nie robi z Zembila aktywnej aplikacji. Panel przejmuje klawiaturę, ale aplikacja, w której pracowałeś, zostaje na wierzchu i zachowuje swój pasek menu.
 
 Gdy zamkniesz ostatnią kartę, panel znika razem z nią. Przy następnym opuszczeniu czeka na ciebie nowa karta.
@@ -58,6 +60,7 @@ Naciśnij <kbd>⌘</kbd><kbd>,</kbd> i wybierz **Panel**. Wszystko zmienia się 
 - **Położenie** ustawia panel w położeniu **Góra**, **Środek** albo **Pełny**. Żadne z nich nie jest wybrane, gdy panel stoi tam, gdzie go ręcznie ustawiłeś.
 - **Szerokość** i **Wysokość** pokazują rozmiar w punktach na tym ekranie. Zmieniają też rozmiar wybranego położenia. Lekko przyciągają do połowy rozmiaru, pełnego rozmiaru i rozmiaru początkowego danego położenia.
 - **Narożniki** ustawiają zaokrąglenie narożników panelu, od 14 do 34 pkt (na początku 26).
+- **Ukrywaj po przejściu do innej aplikacji** (na początku wyłączone): zobacz [Pokazywanie i ukrywanie](#pokazywanie-i-ukrywanie) powyżej.
 
 > [!TIP]
 > Kliknij dwukrotnie suwak, aby przywrócić jego wartość początkową. Kliknij liczbę obok niego, aby wpisać wartość.

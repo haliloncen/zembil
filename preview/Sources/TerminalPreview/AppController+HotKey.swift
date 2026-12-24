@@ -41,7 +41,7 @@ extension AppController {
     private func hookHotKey() {
         guard !hotKeyHooked else { return }
         hotKeyHooked = true
-        hotKey.onPress = { [weak self] in self?.panel.toggle() }
+        hotKey.onPress = { [weak self] in self?.togglePanel() }
         if !agentRun {
             _ = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.otherAppQuit() }

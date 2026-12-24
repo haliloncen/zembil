@@ -88,7 +88,10 @@ extension AppController {
                 if section == .about { self?.refreshAboutRows() }
             }
         }
-        link.didClose = { Log.life("settings window closed") }
+        link.didClose = { [weak self] in
+            Log.life("settings window closed")
+            self?.focusWatch.settingsClosed()
+        }
         return link
     }
 
@@ -181,6 +184,7 @@ extension AppController {
         case .sounds, .soundVolume, .soundsWhenLooking, .soundNeedsYou, .soundAgentFinished, .soundCommandFinished, .soundCommandFailed, .soundBell,
              .soundAccountSwitched, .soundUpdateReady: soundSettingsChanged()
         case .restoreTabs: restoreSettingChanged()
+        case .hideOnFocusLoss: focusSettingChanged()
         }
         if !change.isDragging { settings.store(change.setting) }
     }

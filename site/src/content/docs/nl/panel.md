@@ -14,6 +14,8 @@ Het paneel is het venster van Zembil: een glasplaat die van boven je scherm naar
 
 Het paneel blijft open tot je het verbergt. Klik je op een andere app, dan verdwijnt het niet, en een klik naast het paneel gaat naar het venster eronder.
 
+Wil je het uit de weg hebben als je ergens anders verdergaat, zet dan **Verberg als je naar een andere app gaat** aan in Instellingen → **Paneel**. Het paneel verdwijnt dan zodra je in een ander venster klikt of naar een andere app gaat, en <kbd>F1</kbd> brengt het terug zoals je het achterliet. Spotlight, wachtwoordvragen en de eigen vensters van Zembil verbergen het niet, en je kunt nog steeds een bestand uit een andere app erin slepen.
+
 Als het paneel verschijnt, wordt Zembil niet de actieve app. Het paneel krijgt het toetsenbord, maar de app waarin je werkte, blijft vooraan en houdt zijn menubalk.
 
 Sluit je het laatste tabblad, dan verdwijnt het paneel mee. De volgende keer dat het naar beneden zakt, staat er een nieuw tabblad klaar.
@@ -58,6 +60,7 @@ Druk op <kbd>⌘</kbd><kbd>,</kbd> en kies **Paneel**. Alles verandert meteen, t
 - **Positie** brengt het paneel naar **Boven**, **Midden** of **Volledig**. Geen van de drie is geselecteerd zolang het paneel staat waar je het met de hand hebt neergezet.
 - **Breedte** en **Hoogte** tonen het formaat in punten op dit scherm. Ze wijzigen ook het formaat van de geselecteerde positie. Ze trekken zachtjes naar half formaat, volledig formaat en het beginformaat van de positie.
 - **Hoeken** bepaalt hoe rond de hoeken van het paneel zijn, van 14 tot 34 pt (in het begin 26).
+- **Verberg als je naar een andere app gaat** (in het begin uit): zie [Tonen en verbergen](#tonen-en-verbergen) hierboven.
 
 > [!TIP]
 > Dubbelklik op een schuifregelaar om hem terug te zetten op zijn beginwaarde. Klik op het getal ernaast om een waarde te typen.

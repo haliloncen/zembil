@@ -158,6 +158,7 @@ final class Demo: NSObject, NSApplicationDelegate {
         case .soundNeedsYou, .soundAgentFinished, .soundCommandFinished, .soundCommandFailed, .soundBell, .soundAccountSwitched, .soundUpdateReady:
             SoundEvent.allCases.first { SettingsModel.soundSetting($0) == setting }.map { "\(model[sound: $0].isOn ? "on" : "off"):\(model[sound: $0].name)" } ?? ""
         case .restoreTabs: "\(model.restoreTabs)"
+        case .hideOnFocusLoss: "\(model.hideOnFocusLoss)"
         }
     }
 
