@@ -142,7 +142,8 @@ struct Night {
     var live: ClaudeCredential? { f.liveLogin() }
     func account(_ name: String) -> Account { service.state.account(AccountID(name))! }
 
-    /// Passes, as the loop runs them, until this much time has gone by. Returns how many.
+    /// Passes, as the loop runs them, until this much time has gone by. Returns how many. The clock stays on whole seconds, as
+    /// the waits have jitter: a login keeps its end in milliseconds, and a time between two would not come back as it was.
     @discardableResult
     func run(for seconds: TimeInterval) async -> Int {
         let end = clock.now.addingTimeInterval(seconds)
@@ -150,7 +151,7 @@ struct Night {
         while clock.now < end {
             let wait = await service.tick()
             passes += 1
-            clock.advance(max(1, min(wait, end.timeIntervalSince(clock.now))))
+            clock.advance(max(1, min(wait.rounded(.up), end.timeIntervalSince(clock.now))))
         }
         return passes
     }
