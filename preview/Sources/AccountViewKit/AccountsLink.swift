@@ -170,7 +170,8 @@ public final class AccountsLink {
         case let .allExhausted(until):
             guard let until else { return (AccountStrings.allExhaustedNoTime, true) }
             return (AccountStrings.allExhausted(AccountFormat.duration(until.timeIntervalSince(now()))), true)
-        case .swapToolChanged: return nil
+        case let .loginEnded(id, _): return (AccountStrings.needsSignInNotice(name(id)), true)
+        case .loginEndsSoon, .swapToolChanged: return nil
         }
     }
 

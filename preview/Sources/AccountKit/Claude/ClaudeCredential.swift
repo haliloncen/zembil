@@ -36,11 +36,49 @@ public struct ClaudeCredential: Sendable, Equatable {
         return Date(timeIntervalSince1970: ms / 1000)
     }
 
+    /// When this login ends for good, whoever uses it: about 30 days after its sign-in. Claude Code keeps the date beside the
+    /// tokens (`refreshTokenExpiresAt`); renewing the access token does not move it, only a new sign-in does. It is the latest
+    /// end: the server may end the login up to a few days sooner. A login without a refresh token ends with its access
+    /// token, which nobody can renew. Nil when the login does not say (older Claude Code versions).
+    public var loginEndsAt: Date? {
+        guard accessToken != nil, refreshToken == nil, let last = Self.end(oauth?["expiresAt"]) else { return signInEndsAt }
+        return min(signInEndsAt ?? last, last)
+    }
+
+    private var signInEndsAt: Date? { Self.end(oauth?["refreshTokenExpiresAt"]) }
+
+    /// Milliseconds since 1970 as a date. A value that cannot be the end of a login (none, zero, seconds instead of
+    /// milliseconds) is no date: taken for one long past, it would sign the account out.
+    private static func end(_ value: Any?) -> Date? {
+        guard let ms = (value as? NSNumber)?.doubleValue, (1_577_836_800_000 ..< 4_102_444_800_000).contains(ms) else { return nil } // 2020 to 2100
+        return Date(timeIntervalSince1970: ms / 1000)
+    }
+
     public var subscriptionType: String? { oauth?["subscriptionType"] as? String }
     public var scopes: [String] { oauth?["scopes"] as? [String] ?? [] }
 
     /// A Claude login with something to use: an access token or a refresh token.
     public var hasLogin: Bool { accessToken != nil || refreshToken != nil }
+
+    /// The login's entry is there, with tokens or without. A sign-out takes the entry away.
+    public var hasEntry: Bool { oauth != nil }
+
+    /// Claude Code wrote the login back without its tokens, as it may after the login's end. There is nothing left in it.
+    public var isEmptied: Bool { hasEntry && !hasLogin }
+
+    /// Nothing brings this login back but a new sign-in: its time is up, or it has no tokens left.
+    public func isOver(at now: Date) -> Bool { isEmptied || loginEndsAt.map { $0 <= now } ?? false }
+
+    /// Two ends of one account's logins further apart than this belong to two sign-ins.
+    public static let signInGap: TimeInterval = 3 * 86400
+
+    /// This copy comes from a later sign-in than `other`, of the same account. "Ends later" alone does not say so: at each
+    /// renewal Claude Code keeps the earlier of two dates, so the login it holds ends a little sooner than an older copy of
+    /// the same sign-in, whose refresh token is spent. Keeping that copy would lose the login.
+    public func isNewerSignIn(than other: ClaudeCredential) -> Bool {
+        guard let mine = loginEndsAt, let its = other.loginEndsAt else { return false }
+        return mine.timeIntervalSince(its) > Self.signInGap
+    }
 
     /// Entries of the sealed or split storage of newer Claude Code versions. Their meaning is not public, so a login
     /// that has any of them is never switched: writing it back could leave Claude Code unable to open its login.
@@ -95,13 +133,16 @@ public struct ClaudeCredential: Sendable, Equatable {
         return ClaudeCredential(out)
     }
 
-    /// This login with a new access token from the token endpoint. A new refresh token replaces the old one.
+    /// This login with a new access token from the token endpoint. A new refresh token replaces the old one. The end of the
+    /// login stays, or comes sooner when the server says so: a renewal never makes it last longer.
     public func refreshed(with grant: TokenGrant, at now: Date) -> ClaudeCredential? {
         guard var object, var oauth = object["claudeAiOauth"] as? [String: Any] else { return nil }
         oauth["accessToken"] = grant.accessToken
         oauth["expiresAt"] = Int64((now.timeIntervalSince1970 + grant.expiresIn) * 1000)
         if let r = grant.refreshToken, !r.isEmpty { oauth["refreshToken"] = r }
         if let s = grant.scopes, !s.isEmpty { oauth["scopes"] = s }
+        let told = grant.loginLeft.flatMap { $0 > 0 ? Self.end((now.timeIntervalSince1970 + $0) * 1000) : nil }
+        if let end = [signInEndsAt, told].compactMap({ $0 }).min() { oauth["refreshTokenExpiresAt"] = Int64((end.timeIntervalSince1970 * 1000).rounded()) }
         object["claudeAiOauth"] = oauth
         return (try? JSONSerialization.data(withJSONObject: object, options: [.withoutEscapingSlashes])).map(ClaudeCredential.init)
     }
@@ -115,11 +156,14 @@ public struct TokenGrant: Sendable, Equatable {
     public var expiresIn: TimeInterval
     public var refreshToken: String?
     public var scopes: [String]?
+    /// Seconds until the login itself ends (`refresh_token_expires_in`); nil when the server does not say.
+    public var loginLeft: TimeInterval?
 
-    public init(accessToken: String, expiresIn: TimeInterval, refreshToken: String?, scopes: [String]?) {
+    public init(accessToken: String, expiresIn: TimeInterval, refreshToken: String?, scopes: [String]?, loginLeft: TimeInterval? = nil) {
         self.accessToken = accessToken
         self.expiresIn = expiresIn
         self.refreshToken = refreshToken
         self.scopes = scopes
+        self.loginLeft = loginLeft
     }
 }

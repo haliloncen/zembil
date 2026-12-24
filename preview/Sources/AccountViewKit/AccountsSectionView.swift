@@ -378,6 +378,7 @@ public final class AccountsSectionView: NSView {
         case let .needsSignIn(id): return (AccountStrings.needsSignInNotice(name(id)), true)
         case let .added(id): return (AccountStrings.saved(name(id)), false)
         case let .refreshed(id): return (AccountStrings.refreshed(name(id)), false)
+        case let .signedInAs(id, _, added): return (added ? AccountStrings.saved(name(id)) : AccountStrings.refreshed(name(id)), false)
         case .rescuedLogin: return (AccountStrings.rescued, false)
         case .notSignedIn: return (AccountStrings.notSignedIn, true)
         case .apiKeyLogin: return (AccountStrings.apiKey, true)

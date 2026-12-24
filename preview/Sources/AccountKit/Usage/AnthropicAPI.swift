@@ -147,7 +147,8 @@ public struct AnthropicAPI: Sendable {
               let access = object["access_token"] as? String, !access.isEmpty,
               let expires = (object["expires_in"] as? NSNumber)?.doubleValue else { throw .badResponse }
         let scopes = (object["scope"] as? String)?.split(separator: " ").map(String.init)
-        return TokenGrant(accessToken: access, expiresIn: expires, refreshToken: object["refresh_token"] as? String, scopes: scopes)
+        return TokenGrant(accessToken: access, expiresIn: expires, refreshToken: object["refresh_token"] as? String, scopes: scopes,
+                          loginLeft: (object["refresh_token_expires_in"] as? NSNumber)?.doubleValue)
     }
 
     /// `verdict`: what a 400, 401 or 403 of this endpoint means, from its body; nil: only its status counts.

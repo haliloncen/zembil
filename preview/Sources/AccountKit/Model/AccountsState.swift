@@ -148,7 +148,7 @@ public struct AccountSettings: Equatable, Codable, Sendable {
 
 public struct SwitchRecord: Equatable, Codable, Sendable {
     /// `priority`: back to a higher account in the list that has room again. `loginRefused`: the login of the account left
-    /// had died (Claude Code gave it up, or the server refused it twice).
+    /// was over (its time was up, Claude Code gave it up or emptied it, or the server refused it twice).
     public enum Trigger: String, Codable, Sendable { case manual, fiveHour, weekly, exhausted, priority, loginRefused }
     public var from: AccountID?
     public var to: AccountID
