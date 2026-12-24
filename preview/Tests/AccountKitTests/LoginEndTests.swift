@@ -168,6 +168,27 @@ struct LoginEndTests {
         #expect(n.active == "side" && n.server.asked("home") == asked)
     }
 
+    /// The only other account is over its line, of the 5 hours or of the week, but not at its limit: it works, so it is moved to
+    /// and stayed on. The island does not say that nobody can take over.
+    @Test(arguments: [(92, 40), (30, 96)] as [(Double, Double)])
+    func anAccountOverItsLineTakesOverFromAnEndedLogin(five: Double, week: Double) async throws {
+        let n = try night(["work", "home"])
+        defer { n.remove() }
+        n.server["home"].five = five
+        n.server["home"].week = week
+        n.server["home"].fiveReset = n.clock.now.addingTimeInterval(4 * Self.day)
+        n.server["home"].weekReset = n.clock.now.addingTimeInterval(4 * Self.day)
+        try n.loginEnds("work", in: 3600)
+        await n.service.tick()
+        #expect(n.active == "work")
+        var events: [AccountService.Event] = []
+        n.service.onEvent = { events.append($0) }
+        n.clock.advance(3700)
+        await n.run(for: Self.day)
+        #expect(n.active == "home" && n.switches == [.init(to: "home", trigger: "loginRefused")])
+        #expect(events.count == 1)
+    }
+
     /// Five minutes are no login to move work to.
     @Test func aLoginAboutToEndIsNotMovedTo() async throws {
         let n = try night()

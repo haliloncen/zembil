@@ -23,7 +23,8 @@ import Foundation
 ///   chosen (the owner, 2026-12-21: at night auto-switch stayed stuck on an account whose login had run out).
 /// - An active account whose login is over (`Input.activeLoginRefused`, or its end is less than `AccountEngine.switchMargin`
 ///   away) is left at once, whatever its usage: no pause, no minimum gain. When no other account has a fresh reading an older
-///   one counts too, then an account that was never read: the switch proves the login first.
+///   one counts too, then an account that was never read: the switch proves the login first. When nobody is under the lines,
+///   the roomiest one that is not at its limit yet: the lines spare an account that works, and this one does not any more.
 /// - An account whose own login lasts no longer than that margin is no candidate.
 public enum AutoSwitchPolicy {
     /// The default age past which a reading decides nothing (`AutoSwitchRules.staleAfter`).
@@ -86,7 +87,8 @@ public enum AutoSwitchPolicy {
         if input.activeLoginRefused || !active.loginLasts(AccountEngine.switchMargin, from: now) {
             // Nothing runs on it any more: any account with room is better, now.
             guard let next = pick(candidates(input), strategy: rules.strategy)?.account ?? candidates(input, anyAge: true).first?.account
-                ?? input.accounts.first(where: { mayBeUsed($0, input) && $0.usage == nil }) else { return .stay(.noCandidate) }
+                ?? input.accounts.first(where: { mayBeUsed($0, input) && $0.usage == nil })
+                ?? pick(candidates(input, anyAge: true, overLines: true), strategy: .mostRoom)?.account else { return .stay(.noCandidate) }
             return .switchTo(next.id, .loginRefused)
         }
         guard let usage = active.usage, isFresh(usage, rules: rules, now: now) else { return .stay(.unknownUsage) }
@@ -134,8 +136,9 @@ public enum AutoSwitchPolicy {
     }
 
     /// Every account auto-switch may move to now, in the list's order. `anyAge`: an old reading counts too, as far as it
-    /// goes (usage only grows until its window resets, so one that left no room then leaves none now).
-    static func candidates(_ input: Input, anyAge: Bool = false) -> [Candidate] {
+    /// goes (usage only grows until its window resets, so one that left no room then leaves none now). `overLines`: also one
+    /// that is over a line but not at its limit; its room is negative.
+    static func candidates(_ input: Input, anyAge: Bool = false, overLines: Bool = false) -> [Candidate] {
         let rules = input.settings.rules, now = input.now
         return input.accounts.enumerated().compactMap { rank, account -> Candidate? in
             guard mayBeUsed(account, input), let u = account.usage else { return nil }
@@ -146,7 +149,7 @@ public enum AutoSwitchPolicy {
             // The account just left: what it said before it was left is not what it says now.
             if !anyAge, let last = input.lastSwitch, last.from == account.id, u.fetchedAt <= last.at, !resetSince { return nil }
             let room = u.roomLeft(at: now, lines: rules.lines)
-            guard room > 0 else { return nil }
+            guard room > 0 || overLines && !u.isExhausted(at: now) else { return nil }
             return Candidate(account: account, room: room, rank: rank)
         }
     }
