@@ -12,7 +12,8 @@ enum CardKind: Equatable, Sendable {
     case image, other
     /// PDFKit (`PDFBody`), AVFoundation (`MediaBody`): their controls work in the card.
     case pdf, media
-    /// Rendered by default (Quick Look, our table), our code view as "Source".
+    /// Rendered by default (a page of ours in `PageBody`, our table), our code view as "Source". Markdown above
+    /// `MarkdownPage.limit` is text.
     case markdown, table
     /// HTML: the page itself (`PageBody`), our code view as "Source".
     case page
@@ -60,7 +61,9 @@ struct FileFacts: Equatable, Sendable {
         if let type {
             if type.conforms(to: .pdf) { return facts(.pdf) }
             if type.conforms(to: .image) { return facts(.image) }
-            if type.identifier == "net.daringfireball.markdown" || ["md", "markdown", "mdown", "mkd"].contains(url.pathExtension.lowercased()) { return facts(.markdown) }
+            if type.identifier == "net.daringfireball.markdown" || ["md", "markdown", "mdown", "mkd"].contains(url.pathExtension.lowercased()) {
+                return facts(size > TextFile.editLimit ? .bigText : size > MarkdownPage.limit ? .code : .markdown)
+            }
             if type.conforms(to: .commaSeparatedText) || type.conforms(to: .tabSeparatedText) { return facts(.table) }
         }
         // .ts is also the type of MPEG transport streams: the bytes decide what is text.

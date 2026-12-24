@@ -422,7 +422,7 @@ final class SmartCardView: NSView {
     private var capsuleTimer: DispatchWorkItem?
 
     /// A note; without buttons it goes by itself after a moment.
-    func note(_ text: String, buttons: [PillButton] = []) {
+    func note(_ text: String, buttons: [PillButton] = [], for seconds: TimeInterval = 2.4) {
         capsuleTimer?.cancel()
         capsule.set(text, buttons: buttons)
         capsule.apply(style, still: still)
@@ -448,7 +448,7 @@ final class SmartCardView: NSView {
         guard buttons.isEmpty else { return }
         let work = DispatchWorkItem { [weak self] in self?.hideNote() }
         capsuleTimer = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
     }
 
     func hideNote() {

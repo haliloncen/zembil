@@ -22,7 +22,7 @@ final class CodeTextView: NSTextView, NSTextContentStorageDelegate, NSTextStorag
     /// A double click while reading: the line (in the file's numbering) where editing should start.
     var onDoubleClick: ((Int) -> Void)?
     /// Above this a line is neither coloured nor wrapped character by character.
-    static let longestColouredLine = 4000
+    nonisolated static let longestColouredLine = 4000
     /// Its own history: the panel's other fields keep theirs, and loading a file clears only this one.
     private let history = UndoManager()
     override var undoManager: UndoManager? { history }

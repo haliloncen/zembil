@@ -114,8 +114,22 @@ final class PageRig {
     var web: WKWebView? { r.presenter.card?.first(WKWebView.self) }
     var shown: String { r.presenter.target?.url.lastPathComponent ?? "-" }
 
+    /// "?" without an answer. WebKit loses the one to a question asked while the page moves to another process (Load), and a
+    /// test that waits for it never ends.
     func js(_ expression: String) async -> String {
-        (try? await web?.callAsyncJavaScript("return String(\(expression))", contentWorld: .page)) as? String ?? "?"
+        guard let web else { return "?" }
+        return await withCheckedContinuation { continuation in
+            var waiting: CheckedContinuation<String, Never>? = continuation
+            func answer(_ words: String?) {
+                waiting?.resume(returning: words ?? "?")
+                waiting = nil
+            }
+            web.callAsyncJavaScript("return String(\(expression))", in: nil, in: .page) { answer((try? $0.get()) as? String) }
+            Task {
+                try? await Task.sleep(for: .seconds(patience))
+                answer(nil)
+            }
+        }
     }
 
     /// Waits for something in the page; WebKit's processes may take a while to start.

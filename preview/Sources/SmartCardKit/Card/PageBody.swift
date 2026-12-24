@@ -4,15 +4,19 @@ import PanelKit
 import WebKit
 
 /// An HTML file in the card as the page it is, drawn by WebKit in a view of our own, so its buttons, forms and films work
-/// although Zembil is never active.
+/// although Zembil is never active. A Markdown file too, as a page of ours made from its text (`MarkdownPage`).
 ///
 /// The page is not trusted. It reads its own folder and nothing else, keeps nothing, and the network is closed until the
 /// person asks for it (`openNetwork`); until then it runs in WebKit's Lockdown Mode, which has no WebRTC. It has no camera,
 /// place, windows, downloads, file pickers or dialogs, takes the keyboard only by a click (`CardWebView`), and never leaves
-/// by itself (`PageStep`).
+/// by itself (`PageStep`). A Markdown page needs less and gets less: no scripts and Lockdown Mode also with the network
+/// open, no reading of its folder, and no typing, so every key stays the card's.
 @MainActor
 final class PageBody: NSView, CardBody {
+    enum Source { case html, markdown }
+
     let url: URL
+    private let source: Source
     private(set) var web: CardWebView?
     private let still = PassiveImageView()
     private var isStill = false
@@ -35,6 +39,9 @@ final class PageBody: NSView, CardBody {
     private var opening: (navigation: WKNavigation?, then: String?)?
     /// The address of the link under the last real click or Return, and when.
     private var clicked: (address: String, at: TimeInterval)?
+    /// Markdown: the files its pictures come from, and what the page there was made with.
+    private let shelf = PictureShelf()
+    private var drawn: (css: String, encoding: TextFile.Encoding)?
 
     /// The page is shown for the first time.
     var onReady: (() -> Void)?
@@ -54,13 +61,17 @@ final class PageBody: NSView, CardBody {
     /// look-up of the host's name included.
     static var deadEnd = NWEndpoint.hostPort(host: "127.0.0.1", port: 9)
 
+    /// How long an empty or broken Markdown file is held for one that is being written.
+    static var unfinished: Duration = .milliseconds(400)
+
     /// Free at the foot while the card's note is there, so that it covers nothing of the page.
     var footRoom: CGFloat = 0 { didSet { if footRoom != oldValue { needsLayout = true } } }
 
-    init(url: URL, anchor: String? = nil, networkIsOpen: Bool = false, style: CardStyle) {
+    init(url: URL, as source: Source = .html, anchor: String? = nil, networkIsOpen: Bool = false, style: CardStyle) {
         // Read access is to the page's own folder: of a link to a file elsewhere, that file's.
         let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink ?? false
         self.url = isLink ? url.resolvingSymlinksInPath() : url
+        self.source = source
         self.anchor = anchor
         self.networkIsOpen = networkIsOpen
         self.style = style
@@ -84,6 +95,7 @@ final class PageBody: NSView, CardBody {
     /// only its note needs the answer.
     private func load() {
         loading?.cancel()
+        if source == .markdown { return draw() }
         loading = Task { [weak self, url, networkIsOpen] in
             async let refers = networkIsOpen ? nil : Self.ask(url, PageSource.refersToInternet)
             async let fixed = networkIsOpen ? Self.ask(url, PageSource.withSchemes) : nil
@@ -119,6 +131,56 @@ final class PageBody: NSView, CardBody {
         web.loadSimulatedRequest(URLRequest(url: address), response: response, responseData: Data(text.utf8))
     }
 
+    /// Markdown: read and drawn off the main thread.
+    private func draw() {
+        loading = Task { [weak self, url, networkIsOpen, before = drawn?.encoding] in
+            async let first = MarkdownPage.attempt(url, online: networkIsOpen)
+            let rules = await PageRules.closed()
+            var page = await first
+            // Half written: empty, cut inside a letter, or gone for a moment. The next change comes at once and cancels
+            // this; when none does, the file is what it is.
+            if let before, (try? page.get()).map({ $0.body.isEmpty || $0.encoding != before }) ?? true {
+                try? await Task.sleep(for: Self.unfinished)
+                guard !Task.isCancelled else { return }
+                page = await MarkdownPage.attempt(url, online: networkIsOpen)
+            }
+            let place = await self?.scrollPlace()
+            guard !Task.isCancelled else { return }
+            self?.show(page, rules, place)
+        }
+    }
+
+    private func show(_ made: Result<MarkdownPage, TextFile.Problem>, _ rules: WKContentRuleList?, _ place: Place?) {
+        guard case let .success(page) = made else {
+            // Gone: what was read stays (`onGone`). Too long now, or no text: the code view knows what to say.
+            if made != .failure(.missing) || !told { onFailure?() }
+            return
+        }
+        shelf.files = page.pictures
+        // Into the page that is there: nothing blinks, what is selected stays, and so does the reader's place.
+        if hasLoaded, told, drawn != nil, runsClosed == !networkIsOpen {
+            run(PageScript.draw, ["html": page.body])
+            drawn?.encoding = page.encoding
+        } else {
+            if self.place == nil, told, case let .at(point) = place { self.place = point }
+            guard let web = web ?? makeWeb(rules) else { onFailure?(); return }
+            let css = MarkdownPage.css(style)
+            drawn = (css, page.encoding)
+            simulate(MarkdownPage.whole(page.body, title: url.lastPathComponent, css: css, online: networkIsOpen), web)
+        }
+        onInternet?(page.refersToInternet && !networkIsOpen)
+    }
+
+    /// Another theme, or one that came while the page was on its way.
+    private func paint() {
+        guard source == .markdown, let web else { return }
+        web.underPageBackgroundColor = style.background
+        let css = MarkdownPage.css(style)
+        guard hasLoaded, let drawn, drawn.css != css else { return }
+        self.drawn?.css = css
+        run(PageScript.paint, ["css": css])
+    }
+
     private nonisolated static func ask<Answer>(_ url: URL, _ question: @Sendable (String) -> Answer?) async -> Answer? {
         (try? TextFile.read(url, limit: 64 << 20).file.text).flatMap(question)
     }
@@ -140,6 +202,7 @@ final class PageBody: NSView, CardBody {
         c.preferences.isElementFullscreenEnabled = false
         c.mediaTypesRequiringUserActionForPlayback = .all
         c.allowsAirPlayForMediaPlayback = false
+        if source == .markdown { c.setURLSchemeHandler(shelf, forURLScheme: PictureShelf.scheme) }
         let web = CardWebView(frame: bounds.width > 40 ? bounds : CGRect(x: 0, y: 0, width: 480, height: 360), configuration: c)
         web.allowsLinkPreview = false
         web.allowsBackForwardNavigationGestures = false
@@ -153,13 +216,14 @@ final class PageBody: NSView, CardBody {
         fence(web, rules)
         addSubview(web, positioned: .below, relativeTo: still)
         self.web = web
+        paint()
         needsLayout = true
         return web
     }
 
     /// WebRTC goes past the rule list and the dead end. A script of ours can take it out of a page, but not out of the window
     /// a new frame has before its content comes; WebKit has no other public switch for it. Open: as the Mac's owner has it.
-    private func isLockedDown(_ open: Bool) -> Bool { !open || WKWebpagePreferences().isLockdownModeEnabled }
+    private func isLockedDown(_ open: Bool) -> Bool { !open || source == .markdown || WKWebpagePreferences().isLockdownModeEnabled }
 
     private func fence(_ web: WKWebView, _ rules: WKContentRuleList?) {
         let controller = web.configuration.userContentController
@@ -222,12 +286,13 @@ final class PageBody: NSView, CardBody {
     // MARK: CardBody
 
     var opensLater: Bool { true }
-    var takesTyping: Bool { (window?.firstResponder as? NSView).map { v in web.map { v.isDescendant(of: $0) } ?? false } ?? false }
+    var takesTyping: Bool { source == .html && (window?.firstResponder as? NSView).map { v in web.map { v.isDescendant(of: $0) } ?? false } ?? false }
     var keysHint: String? { takesTyping ? Strings.escCloses : nil }
 
     func apply(_ style: CardStyle) {
         self.style = style
         web?.appearance = NSAppearance(named: style.dark ? .darkAqua : .aqua)
+        paint()
     }
 
     /// Paused first: what is only suspended would play on by itself afterwards. Nothing in the page can start again until it
@@ -320,7 +385,7 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction, preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
-        if opening?.then != nil { preferences.allowsContentJavaScript = false }
+        if opening?.then != nil || source == .markdown { preferences.allowsContentJavaScript = false }
         preferences.isLockdownModeEnabled = isLockedDown(networkIsOpen)
         return (policy(action), preferences)
     }
@@ -363,6 +428,7 @@ extension PageBody: WKNavigationDelegate, WKUIDelegate {
     func webView(_ web: WKWebView, didCommit navigation: WKNavigation!) {
         hasLoaded = true
         runsClosed = !networkIsOpen
+        paint()
         guard isOpening(navigation), let text = opening?.then else { web.isHidden = false; return }
         opening?.then = nil
         simulate(text, web)
@@ -500,6 +566,7 @@ private enum PageScript {
     // l10n-scan: off (scripts, not UI)
     static let name = "card"
     static let place = "return card.place()", by = "card.by(y)", put = "card.put(x, y)"
+    static let draw = "card.draw(html)", paint = "card.paint(css)"
     static func mimeType(_ url: URL) -> String { url.pathExtension.lowercased() == "xhtml" ? "application/xhtml+xml" : "text/html" }
     /// A world of our own: the page neither sees nor changes what runs here.
     @MainActor static let world = WKContentWorld.world(name: "zembil-card")
@@ -545,7 +612,50 @@ private enum PageScript {
             if (left-- > 0) setTimeout(step, 50)
           }
           step()
-        }
+        },
+        // Ours (Markdown): the next version of the text. What did not change stays as it is, by its blocks from both ends,
+        // also inside a list or a table that is one long block; the first line in sight that is still there keeps its place.
+        draw: html => {
+          const page = document.createElement('template')
+          page.innerHTML = html
+          const holds = n => n.querySelector(':scope>:is(ul,ol,li,p,pre,h1,h2,h3,h4,h5,h6,blockquote,div,table,tbody,tr,section)')
+          const lines = n => holds(n) ? [...n.children].flatMap(lines) : [n]
+          const top = n => n.getBoundingClientRect().top
+          const seen = []
+          const look = n => {
+            for (const c of n.children) {
+              const box = c.getBoundingClientRect()
+              if (seen.length > 40 || box.bottom <= 0) continue
+              if (holds(c)) look(c)
+              else seen.push([c, box.top])
+            }
+          }
+          const main = document.querySelector('main')
+          if (scrollY > 0) look(main)
+          let fresh
+          const patch = (to, from) => {
+            const old = [...to.childNodes], now = [...from.childNodes], least = Math.min(old.length, now.length)
+            let a = 0, b = 0
+            while (a < least && old[a].isEqualNode(now[a])) a++
+            while (b < least - a && old[old.length - 1 - b].isEqualNode(now[now.length - 1 - b])) b++
+            const gone = old.slice(a, old.length - b), rest = old[old.length - b] || null
+            fresh = now.slice(a, now.length - b)
+            if (gone.length === 1 && fresh.length === 1 && gone[0].nodeType === 1 && holds(gone[0]) && gone[0].cloneNode().isEqualNode(fresh[0].cloneNode())) return patch(gone[0], fresh[0])
+            for (const n of gone) n.remove()
+            for (const n of fresh) to.insertBefore(n, rest)
+          }
+          patch(main, page.content)
+          if (!seen.length) return
+          const added = fresh.filter(n => n.nodeType === 1).flatMap(lines)
+          for (const [n, was] of seen) {
+            // One of several that are the same could be any of them.
+            const same = n.isConnected ? [n] : added.filter(f => f.textContent.trim() === n.textContent.trim())
+            if (same.length !== 1) continue
+            turn++
+            return scrollBy({ top: top(same[0]) - was, behavior: 'instant' })
+          }
+        },
+        paint: css => { document.querySelector('style').textContent = css }
       }
     })()
     """

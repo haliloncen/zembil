@@ -81,6 +81,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     private var showSource = false
     /// "Load" was pressed on this card's page: it may use the network, until the card shows something else.
     private var pageIsOnline = false
+    /// The words of the note that a preview cannot be scrolled, until a key is pressed.
+    private var passingNote: String?
     /// The part of the page a link named (`#…`).
     private var pageAnchor: String?
     /// Edit was asked for before the text was read: the line, once it is.
@@ -300,7 +302,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         case .code, .bigText:
             body = codeBody(target, big: facts.kind == .bigText)
         case .markdown:
-            if showSource { body = codeBody(target, big: facts.size > TextFile.editLimit) } else { body = quickLook(target) }
+            if showSource { body = codeBody(target, big: facts.size > TextFile.editLimit) } else { body = page(target, as: .markdown) }
         case .table:
             if showSource {
                 body = codeBody(target, big: facts.size > TextFile.editLimit)
@@ -343,6 +345,16 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         let body = QuickLookBody()
         body.show(target.url)
         if stillGlass { body.showStill(true) }
+        // A picture is there whole.
+        if let kind = facts?.kind, kind != .image {
+            body.onLostWheel = { [weak self, weak body] in
+                guard let self, let body, let card = self.card, card.body === body, card.noteText == nil else { return }
+                let words = Strings.cannotScroll(kind == .pdf ? Strings.openInPreview : Strings.showInFinder)
+                card.note(words, for: 5)
+                self.passingNote = words
+                NSAccessibility.post(element: card, notification: .announcementRequested, userInfo: [.announcement: words, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+            }
+        }
         return body
     }
 
@@ -380,8 +392,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         return body
     }
 
-    private func page(_ target: SmartTarget) -> PageBody {
-        let body = PageBody(url: target.url, anchor: pageAnchor, networkIsOpen: pageIsOnline, style: style)
+    private func page(_ target: SmartTarget, as source: PageBody.Source = .html) -> PageBody {
+        let body = PageBody(url: target.url, as: source, anchor: pageAnchor, networkIsOpen: pageIsOnline, style: style)
         if stillGlass { body.showStill(true) }
         let mine = { [weak self] (body: PageBody?) -> SmartCardView? in
             guard let body, let card = self?.card, card.body === body else { return nil }
@@ -1127,6 +1139,11 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             return false
         }
         guard event.type == .keyDown, let window, event.window === window || event.window == nil else { return false }
+        // The note that a preview cannot be scrolled goes with the next key, wherever that key goes.
+        if let passing = passingNote {
+            passingNote = nil
+            if card?.noteText == passing { card?.hideNote() }
+        }
         // A held Esc does one thing, at its first press (leave editing, cancel the question, close the card or the list):
         // its repeats do nothing more, neither here nor, once the card is gone, in the program.
         if event.keyCode == 53, event.isARepeat, escapeHeld || listHasKeys || cardHasKeys { return true }
