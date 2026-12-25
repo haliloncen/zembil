@@ -149,7 +149,7 @@ and the settings window all see a hidden panel, and none of them knows of the ed
 - **Turned round.** A click on the sheet while it slides away, or the hotkey after its 0.3 s, brings it back from where it is.
   Sent away while it slides in, it folds into the notch from there. The strip looks finished a moment before the edge's window is
   there, so a press on the leaving panel is used up by this (`BodyPanel.onPressWhileLeaving`): else the panel would take the
-  keyboard and be gone.
+  keyboard and be gone. The drags and the release of that click go with it, because the terminal saw no button go down.
 - **The side** (`EdgePlace.side`). The left. At the right there are the scroll bars of the windows behind it and the desktop's
   icons. Only a panel whose middle lies in the right third of the display goes to the right. Never the Dock's side, also when the
   Dock hides: it would come out over the strip just when the pointer goes for it. A hidden Dock takes no room, so its side comes
@@ -165,17 +165,25 @@ and the settings window all see a hidden panel, and none of them knows of the ed
 - **The swap is one turn of the main loop.** The edge's window comes and the panel's goes, or the other way round, with nothing
   that flushes between the two orderings: no `Task`, no delay, no `CATransaction.flush()`. Then no frame shows both or none of
   them; with a flush or a wait every one did. The panel takes the keyboard after both.
-- **Its window's flags.** `.canJoinAllSpaces`, `.stationary`, `.ignoresCycle`, `.fullScreenNone`, level `.floating`, never key. Two
+- **Its window's flags.** `.canJoinAllSpaces`, `.stationary`, `.ignoresCycle`, `.fullScreenNone`, level `.floating`, never key,
+  `canHide` off: when the app gets hidden, as by "Hide Others" in another one, the edge would go and still count as standing. Two
   things must never be touched: `ignoresMouseEvents` (once true and then false, a window takes clicks in its clear parts too,
   `docs/v2/capsule.md`), and the tight frame of its shadow, because the mascot takes a window over the whole display for an app in
-  full screen (`MascotEnvironment.isCovered`). For the same reason the panel asks `NotchIsland.isFullScreen(on:)`, which does not
-  look for covering windows: the panel's own shadow is one while it is out.
+  full screen (`MascotEnvironment.isCovered`).
+- **Whether an app in full screen has the display** says `NotchIsland.isFullScreen(on:)`. What the app in front asked macOS for
+  holds wherever that app is, so there must be no menu bar on this display either, and a window of another app over all of it:
+  with a menu bar that hides itself no display has one. The panel's own shadow is such a window while it is out and does not
+  count, nor does the Dock's.
 - **Over an app in full screen the Dock is away**, and the edge is not seen. The Dock's room is not looked at then, or the edge
   would be on the Dock's side when the user is back.
 - **Reduce Motion.** The panel fades out where it is, then the edge fades in, and back at the same time. Under the pointer only the
-  grip changes.
+  grip changes. How the panel set out counts: turned on in the middle of a slide, it does not make the strip that is there
+  already fade in.
+- **Whole points.** A font can have a cell of half a point. The edge is rounded like a sheet at rest, and so is the height of the
+  sheet on its way to the side and back.
 - **Known limits.** With Stage Manager's hidden list the left side of the display calls that list too. A file dropped exactly on
-  the strip does not reach the app below.
+  the strip does not reach the app below. With a menu bar that hides itself, an app in full screen on another display and an
+  ordinary window that fills this one, the panel takes that window for the one in full screen and leaves no edge.
 
 ## How the window moves
 

@@ -151,10 +151,11 @@ Per section (✓ = done):
   three, "Stay open", "Leave an edge" and "Hide" (`SettingsModel.onFocusLoss`, 2026-12-25; `docs/v2/body.md`, "Leaving with
   the keyboard", has the two values behind it). Whoever had the panel hide before there was an edge gets one; "Stay open"
   leaves the edge's value as it was. At the right of the caption stands "F1 brings it back" with the user's own shortcut,
-  not for "Stay open" and only while the shortcut is Zembil's alone. One choice and not two switches: with two the page
-  would scroll. No scrolling at 820 × 600 with the opacity row (lowest control 568 of 580, with 72 pt swatches) in 20
-  languages and the pseudo one, on both screens; at 660 the three answers and the caption with a long shortcut still
-  stand on one line each (`theLeavingRowFitsTheNarrowestColumn`). The page is full: another row does not fit.
+  not for "Stay open" and only while the shortcut is Zembil's alone; VoiceOver has it as the control's help too. One
+  choice and not two switches: with two the page would scroll. No scrolling at 820 × 600 with the opacity row (lowest
+  control 568 of 580, with 72 pt swatches) in 20 languages and the pseudo one, on both screens; at 660 the three answers
+  and the caption with a long shortcut still stand on one line each (`theLeavingRowFitsTheNarrowestColumn`). The page is
+  full: another row does not fit.
 - **Shortcuts ✓** (`WideShortcutsSection`): the global key's card across the pane (the key cap large, its notice and
   ways out under it, as in the surface), then the app's twelve shortcuts as two columns of six with their key caps
   (the first half on the left; Tab and VoiceOver read the left column, then the right). A name takes up to three lines
@@ -361,7 +362,7 @@ event is gone), its checks are unchanged.
 
 | Test | Budget |
 |---|---|
-| `panelFitsTheFirstSize` (20 + pseudo) | No scrolling at 820 × 600 with the opacity row, laptop and HP; every control inside the column; the miniature larger than the surface's both ways on both screens, ≥ 10 % on the laptop; each slider label whole beside its value (pseudo at ≥ 0.8), Top/Center/Full at ≥ 95 %, the background's caption beside the contrast, the swatches' names |
+| `panelFitsTheFirstSize` (20 + pseudo) | No scrolling at 820 × 600 with the opacity row, laptop and HP; every control inside the column; the miniature larger than the surface's both ways on both screens, ≥ 10 % on the laptop; each slider label whole beside its value (pseudo at ≥ 0.8), Top/Center/Full at ≥ 95 %, the background's caption beside the contrast, the swatches' names; the last row with "Leave an edge" and with "Hide" chosen: its three answers at ≥ 95 %, its caption and the way back on one line |
 | `shortcutsFitTheFirstSize` (20 + pseudo) | No scrolling with the app's twelve shortcuts in the language (read from the app's catalog) and the key's problem notice; every control inside the column; each name ≤ 3 lines beside its keys with no word cut (pseudo measured and told); six and six |
 | `generalFitsTheFirstSize` (20 + pseudo) | No scrolling with the next-launch line and the wait for approval; every control inside the column; two columns in en and tr at least: the switch on the language button's line, its title ≤ 2 lines, "Open Login Items…" whole; one column elsewhere with the switch under the language; the language list's names at the button's width (the twin of `noNameIsCut`) |
 | `theNewSectionsStandInThePane` | Panel, Shortcuts, General at 660, 820, 1180 in en, tr, de, ru, pseudo: every control inside the centred column; Panel's sliders beside the miniature exactly from 520 pt, the miniature larger than the surface's at every width and 250 pt tall at 1180; General's switch beside or under the language as `WideGeneralSection.columns` says |
