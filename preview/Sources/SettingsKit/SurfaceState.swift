@@ -48,18 +48,22 @@ final class SurfaceState {
 
 extension View {
     /// Tells the window where these words stand (`SurfaceState.textFrames`): a note or a sentence the tests hold to the
-    /// pane's column, as they hold the controls.
-    func tellsWhere(_ words: String) -> some View { modifier(TextPlace(words: words)) }
+    /// pane's column, as they hold the controls. nil: it does not.
+    func tellsWhere(_ words: String?) -> some View { modifier(TextPlace(words: words)) }
 }
 
 private struct TextPlace: ViewModifier {
     @Environment(\.surface) private var surface
-    var words: String
+    var words: String?
 
     func body(content: Content) -> some View {
         content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PopUpLayer.space)) } action: { surface?.textFrames[words] = $0 }
-            .onDisappear { surface?.textFrames[words] = nil }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PopUpLayer.space)) } action: { tell($0) }
+            .onDisappear { tell(nil) }
+    }
+
+    private func tell(_ frame: CGRect?) {
+        if let words { surface?.textFrames[words] = frame }
     }
 }
 

@@ -51,6 +51,31 @@ struct SettingsModelTests {
         #expect(model.accountRules == other)
     }
 
+    /// What the panel does when another app gets the keyboard is one answer in the window and two switches in the app: every
+    /// way from one answer to another, the app told only of what changed, and of the edge before the hiding. "Stay open" keeps
+    /// the edge's switch, so a Mac that hid the panel before there was an edge gets one.
+    @Test func theAnswerToAnotherAppIsTwoSwitches() {
+        #expect(SettingsModel().onFocusLoss == .stay && SettingsModel().edgeOnFocusLoss)
+        typealias Way = (hides: Bool, edge: Bool, to: SettingsFocusLoss, edgeAfter: Bool, told: [SettingsChange.Setting])
+        let ways: [Way] = [
+            (false, true, .stay, true, []), (false, true, .edge, true, [.hideOnFocusLoss]), (false, true, .hide, false, [.edgeOnFocusLoss, .hideOnFocusLoss]),
+            (false, false, .stay, false, []), (false, false, .edge, true, [.edgeOnFocusLoss, .hideOnFocusLoss]), (false, false, .hide, false, [.hideOnFocusLoss]),
+            (true, true, .stay, true, [.hideOnFocusLoss]), (true, true, .edge, true, []), (true, true, .hide, false, [.edgeOnFocusLoss]),
+            (true, false, .stay, false, [.hideOnFocusLoss]), (true, false, .edge, true, [.edgeOnFocusLoss]), (true, false, .hide, false, [])
+        ]
+        for way in ways {
+            let (model, changes) = recording()
+            model.setSilently {
+                $0.hideOnFocusLoss = way.hides
+                $0.edgeOnFocusLoss = way.edge
+            }
+            #expect(model.onFocusLoss == (!way.hides ? .stay : way.edge ? .edge : .hide))
+            model.onFocusLoss = way.to
+            #expect(model.onFocusLoss == way.to && model.hideOnFocusLoss == (way.to != .stay) && model.edgeOnFocusLoss == way.edgeAfter, "\(way)")
+            #expect(changes().map(\.setting) == way.told, "\(way)")
+        }
+    }
+
     @Test func aDragEndsWithOneFinalChange() {
         let (model, changes) = recording()
         model.write(.opacity, .drag, 0.7, to: \.opacity)

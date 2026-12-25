@@ -189,19 +189,33 @@ public enum SettingsKitStrings {
 
     // MARK: Panel: leaving with the keyboard
 
+    static var whenYouSwitchApps: String {
+        String(localized: "When you switch to another app", bundle: bundle, locale: locale,
+               comment: "Caption in Settings → Panel, over one row of three answers: what the terminal panel does when another app gets the keyboard (a click in its window, ⌘-Tab, the Dock). The answers are “Stay open”, “Leave an edge” and “Hide”. Sentence case, no colon.")
+    }
+    static var stayOpen: String {
+        String(localized: "Stay open", bundle: bundle, locale: locale,
+               comment: "One of three short answers in one row in Settings → Panel, under “When you switch to another app”: the terminal panel stays where it is.")
+    }
+    static var leaveAnEdge: String {
+        String(localized: "Leave an edge", bundle: bundle, locale: locale,
+               comment: "One of three short answers in one row in Settings → Panel, under “When you switch to another app”: the terminal panel slides away to the side and a narrow strip of it, its edge, stays in sight at the side of the screen.")
+    }
+    static var hideOnSwitch: String {
+        String(localized: "Hide", bundle: bundle, locale: locale,
+               comment: "One of three short answers in one row in Settings → Panel, under “When you switch to another app”: the terminal panel goes and leaves nothing on screen.")
+    }
+    static func bringsItBack(_ key: String) -> String {
+        String(localized: "\(key) brings it back", bundle: bundle, locale: locale,
+               comment: "At the right end of the caption line “When you switch to another app” in Settings → Panel, in smaller, paler type. %@ is the user's shortcut that shows and hides the terminal panel, such as F1 or ⌥Space. “It” is the panel. Short, no full stop.")
+    }
     static var hideOnFocusLoss: String {
         String(localized: "Hide when you switch to another app", bundle: bundle, locale: locale,
-               comment: "Switch in Settings → Panel, off by default: the terminal panel hides by itself when another app gets the keyboard (a click in its window, ⌘-Tab, the Dock). Also the setting's name in a settings file's preview. Sentence case, short.")
+               comment: "A setting's name in a settings file's preview (on or off): the terminal panel goes by itself when another app gets the keyboard (a click in its window, ⌘-Tab, the Dock). Sentence case, short.")
     }
-    /// `key`: "" while the shortcut is not wholly Zembil's (`HotKeyStatus.shownLabel`), and is then not offered.
-    static func hideOnFocusLossDetail(_ key: String) -> String {
-        key.isEmpty ? hideOnFocusLossClick : String(localized: "Clicking another window hides it too. \(key) brings it back.", bundle: bundle, locale: locale,
-               comment: "Line under the switch “Hide when you switch to another app” in Settings → Panel. %@ is the user's shortcut that shows and hides the panel, such as F1 or ⌥Space. Two short sentences.")
-    }
-
-    private static var hideOnFocusLossClick: String {
-        String(localized: "Clicking another window hides it too.", bundle: bundle, locale: locale,
-               comment: "Line under the switch “Hide when you switch to another app” in Settings → Panel while the user's shortcut does not work: the first sentence of “Clicking another window hides it too. %@ brings it back.”")
+    static var edgeOnFocusLoss: String {
+        String(localized: "Leave an edge on screen", bundle: bundle, locale: locale,
+               comment: "A setting's name in a settings file's preview (on or off): when the terminal panel hides because the user switched to another app, a narrow strip of it stays in sight at the side of the screen. Sentence case, short.")
     }
 
     // MARK: General: open at login
@@ -442,6 +456,7 @@ public enum SettingsKitStrings {
         case .soundUpdateReady: fileSound(name(of: .updateReady))
         case .restoreTabs: restoreTabs
         case .hideOnFocusLoss: hideOnFocusLoss
+        case .edgeOnFocusLoss: edgeOnFocusLoss
         }
     }
 }
