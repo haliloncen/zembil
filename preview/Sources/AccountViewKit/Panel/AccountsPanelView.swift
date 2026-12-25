@@ -176,6 +176,7 @@ public final class AccountsPanelView: NSView {
             guard let self else { return }
             self.historyLimit += PanelHistoryView.pageSize
             self.updateHistory(animated: false)
+            self.relayout(animated: false)
         }
         historyPage.motion = motion
         historyPage.onHeightChange = { [weak self] animated in self?.historyFootChanged(animated: animated) }
@@ -449,6 +450,7 @@ public final class AccountsPanelView: NSView {
                 row.motion = motion
                 rows[account.id] = row
                 content.addSubview(row)
+                if animated { PanelMotion.fadeIn(row) }
             }
         }
         order = ids

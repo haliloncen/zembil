@@ -282,6 +282,19 @@ struct PanelHistoryTests {
         #expect(page.shownRows.count == PanelHistoryView.pageSize)
     }
 
+    /// "Show older" makes the page as long as its rows: the last of them, and Clear… under them, can be scrolled to.
+    @Test func showOlderMakesThePageLonger() {
+        let s = service()
+        for i in 0 ..< 150 { s.recordForTesting(.rescuedLogin, at: t0.addingTimeInterval(Double(i - 150) * 60)) }
+        let view = panel(s), page = view.historyPage
+        view.showPage(.history, animated: false)
+        view.layoutSubtreeIfNeeded()
+        page.olderButton.onPress?()
+        view.layoutSubtreeIfNeeded()
+        #expect(page.shownRows.count == 150 && page.frame.height == view.preferredHeight())
+        #expect(page.bounds.contains(page.clearButton.frame), "\(page.clearButton.frame) on \(page.bounds.height) pt")
+    }
+
     @Test func withoutTheAutoSwitchBlockTheHeaderHasTheHistorysDoor() throws {
         let s = service()
         let view = panel(s)

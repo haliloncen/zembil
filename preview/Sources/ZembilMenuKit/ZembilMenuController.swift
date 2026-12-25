@@ -122,7 +122,8 @@ public final class ZembilMenuController {
         // there as it is.
         let visible = screen?.visibleFrame ?? NSScreen.screens.first { $0.frame.intersects(rect) }?.visibleFrame
             ?? NSRect(x: rect.midX - 2000, y: rect.minY - 2000, width: 4000, height: 2000)
-        let frame = AccountsPanelController.frame(below: rect, height: view.preferredHeight(), on: visible, width: ZembilMenuView.width)
+        let height = view.preferredHeight(), frame = AccountsPanelController.frame(below: rect, height: height, on: visible, width: ZembilMenuView.width)
+        view.motion.stands(at: height)
         panel.setFrame(frame, display: false)
         view.frame = NSRect(origin: .zero, size: frame.size)
         let wasOpen = isOpen

@@ -55,6 +55,11 @@ struct PanelMotionTests {
         func foot(_ part: NSView) -> CGFloat { window.frame.height - part.convert(part.bounds, to: view).maxY }
         /// Between the card that opens and the next thing under it.
         func under(_ card: PanelRowView, _ next: NSView) -> CGFloat { next.frame.minY - card.frame.minY - card.plateHeight }
+        /// Where a click on the middle of `part` goes: to it (or a part of it), else what took it.
+        func click(on part: NSView) -> NSView? {
+            let hit = view.hitTest(view.superview!.convert(NSPoint(x: part.bounds.midX, y: part.bounds.midY), from: part))
+            return hit?.isDescendant(of: part) == true ? part : hit
+        }
     }
 
     /// A card that opens, and closes again: at every frame the foot is as far from the edge as at rest, what lies under the
@@ -98,6 +103,44 @@ struct PanelMotionTests {
             #expect(abs(p.foot(p.view.addButton) - foot) < 0.51)
         }
         #expect(!work.isExpanded && personal.isExpanded)
+    }
+
+    /// A card opened while the one above it still closes: it keeps what lies under it all the way, as if it moved alone.
+    @Test func aCardOpensUnderOneThatStillCloses() throws {
+        let p = try Moving()
+        defer { p.rig.close() }
+        let work = try #require(p.view.rowView(AccountID("work"))), personal = try #require(p.view.rowView(AccountID("personal")))
+        p.view.toggleExpanded(AccountID("work"))
+        p.view.motion.finish()
+        p.view.layoutSubtreeIfNeeded()
+        let foot = p.foot(p.view.addButton), gap = p.under(personal, p.view.rules)
+        p.view.toggleExpanded(AccountID("work"))
+        for _ in 0 ..< 6 { #expect(p.frame()) }
+        p.view.toggleExpanded(AccountID("personal"))
+        p.toRest {
+            #expect(p.under(work, personal) == AccountsPanelView.rowGap)
+            #expect(abs(p.under(personal, p.view.rules) - gap) < 0.51, "\(p.under(personal, p.view.rules)) for \(gap)")
+            #expect(abs(p.foot(p.view.addButton) - foot) < 0.51)
+        }
+        #expect(!work.isExpanded && personal.isExpanded)
+    }
+
+    /// The last card opens over what lies under it: a click on what still shows there reaches it, not the card's details,
+    /// which have not come that far.
+    @Test func aClickReachesWhatShows() throws {
+        let p = try Moving()
+        defer { p.rig.close() }
+        p.view.onOpenRules = {}
+        p.view.layoutSubtreeIfNeeded()
+        let card = try #require(p.view.rowView(AccountID("personal"))), rules = p.view.rules
+        p.view.toggleExpanded(AccountID("personal"))
+        p.toRest {
+            for control in [rules.historyButton, rules.toggle] as [NSView] {
+                #expect(p.click(on: control) === control, "\(p.click(on: control).map { "\(type(of: $0))" } ?? "nothing") at \(card.plateHeight) pt")
+            }
+            #expect(p.click(on: card.name) === card)
+        }
+        #expect(p.click(on: card.rotation) === card.rotation)
     }
 
     /// Closed again while it still opens: the panel turns round where it is.
@@ -148,6 +191,37 @@ struct PanelMotionTests {
         #expect(p.window.frame.height == accounts && p.view.historyScroll.isHidden)
     }
 
+    /// Something happens while the history shows: the new entry comes in under the day card's upper edge and pushes the others
+    /// down. No row lies over another on the way, the hairlines stay between them, and the foot stays with the edge.
+    @Test func aNewEntryPushesTheOthersDown() throws {
+        let p = try Moving()
+        defer { p.rig.close() }
+        for i in 0 ..< 4 { p.rig.service.recordForTesting(.rescuedLogin, at: t0.addingTimeInterval(Double(i - 10) * 6)) }
+        p.view.showPage(.history, animated: false)
+        p.view.layoutSubtreeIfNeeded()
+        let page = p.view.historyPage, first = try #require(page.shownRows.first)
+        let card = try #require(sequence(first: first as NSView, next: \.superview).first { $0 is HistoryDayCard })
+        func place(_ v: NSView) -> CGRect { v.convert(v.bounds, to: card) }
+        // (Each view's own thin layers: AppKit puts the layers of the views together only as it draws.)
+        func hairlines(_ v: NSView) -> [CGFloat] {
+            let own = (v.layer?.sublayers ?? []).filter { !$0.isHidden && $0.delegate == nil && $0.frame.height > 0 && $0.frame.height <= 1 }
+            return own.map { v.convert(CGPoint(x: 0, y: $0.frame.midY), to: card).y } + v.subviews.flatMap(hairlines)
+        }
+        let height = p.window.frame.height, foot = p.foot(page.keptLabel)
+        p.rig.service.recordForTesting(.rescuedLogin, at: t0.addingTimeInterval(-1))
+        p.view.refresh(animated: true)
+        let rows = page.shownRows
+        #expect(rows.count == 5 && rows[1] === first && place(first).minY == 0 && p.window.frame.height == height, "it starts from what shows")
+        p.toRest {
+            for (above, below) in zip(rows, rows.dropFirst()) { #expect(place(below).minY == place(above).maxY) }
+            let borders = rows.dropLast().map { place($0).maxY }, lines = hairlines(card).sorted()
+            #expect(lines.count == borders.count && zip(lines, borders).allSatisfy { abs($0 - $1) <= 1 }, "\(lines) for \(borders)")
+            #expect(place(rows[0]).minY == 0 || rows[0].convert(rows[0].visibleRect, to: card).minY >= 0, "nothing of it over the card's edge")
+            #expect(abs(p.foot(page.keptLabel) - foot) < 0.51)
+        }
+        #expect(place(rows[0]).minY == 0 && p.window.frame.height == height + rows[0].frame.height)
+    }
+
     /// The screen has room for the closed list alone. A card that opens makes the page scroll, not the panel taller; and when
     /// it closes under a page scrolled to its end, that end stays at the panel's edge all the way.
     @Test func theScreenCapsItAndThePageScrolls() throws {
@@ -166,6 +240,28 @@ struct PanelMotionTests {
         // (The spring swings a little past its place, and the scrolled page does not follow it there.)
         p.toRest { #expect(abs(p.foot(p.view.addButton) - foot) < 4, "\(p.foot(p.view.addButton)) for \(foot) at \(p.window.frame.height)") }
         #expect(p.window.frame.height == height && clip.bounds.minY == 0 && abs(p.foot(p.view.addButton) - foot) < 0.51)
+    }
+
+    /// Closed with a card open, and opened again where the screen has not quite the room for the closed list: when the list
+    /// gets shorter the edge comes up with the foot, not after it.
+    @Test func openedAgainTheEdgeStillGoesWithTheFoot() throws {
+        let height = try { let p = try Moving(); defer { p.rig.close() }; return p.window.frame.height }()
+        let p = try Moving(room: height - 20)
+        defer { p.rig.close() }
+        let foot = p.foot(p.view.addButton)
+        p.view.toggleExpanded(AccountID("personal"))
+        p.view.motion.finish()
+        p.rig.panel.close(animated: false)
+        p.rig.clickItem()
+        // (The test's screen has less room than the one the panel opens on.)
+        p.window.setFrame(NSRect(x: p.window.frame.minX, y: p.window.frame.maxY - height + 20, width: p.window.frame.width, height: height - 20), display: false)
+        p.view.layoutSubtreeIfNeeded()
+        var state = p.rig.service.state
+        state.accounts.removeLast()
+        p.rig.service.setStateForTesting(state)
+        p.view.refresh(animated: true)
+        p.toRest { #expect(p.foot(p.view.addButton) <= foot + 0.51, "\(p.foot(p.view.addButton)) for \(foot) at \(p.window.frame.height)") }
+        #expect(p.window.frame.height < height - 20 && abs(p.foot(p.view.addButton) - foot) < 0.51)
     }
 
     /// The history's question where the screen has no more room, on a page that scrolled before and on one that just fitted:

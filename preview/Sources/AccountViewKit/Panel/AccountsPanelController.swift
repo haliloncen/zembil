@@ -105,7 +105,8 @@ public final class AccountsPanelController {
         // Every card closed: the list at a glance (an open card is remembered only while the panel stays open).
         view.collapseCards()
         view.refresh(animated: false)
-        let frame = Self.frame(below: rect, height: view.preferredHeight(), on: (screen ?? NSScreen.main)?.visibleFrame ?? rect)
+        let height = view.preferredHeight(), frame = Self.frame(below: rect, height: height, on: (screen ?? NSScreen.main)?.visibleFrame ?? rect)
+        view.motion.stands(at: height)
         panel.setFrame(frame, display: false)
         view.frame = NSRect(origin: .zero, size: frame.size)
         isOpen = true

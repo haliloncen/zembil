@@ -4,13 +4,14 @@ import AppKit
 import ScreenCaptureKit
 
 // How the accounts panel's height moves, measured on the real screen (fix/panel-motion): the panel over a white backdrop of
-// its own, a card opened, closed and opened again halfway, the history turned to, its foot asking and answered, and back,
-// while ScreenCaptureKit hands over every frame the window server shows of these two windows and of nothing else. In each
-// frame: the panel's visible bottom edge, and small coloured marks on the page's last part (magenta), on the card under the
-// one that opens (green) and on the header (blue). The edge and the parts belong together when the distance between them
-// stays what it is at rest (while the pages turn, their own parts stand still and the edge comes to the new page's foot).
+// its own, a card opened, closed and opened again halfway, another opened as it closes, the history turned to, an entry
+// coming in, its foot asking and answered, and back, an account coming, and the panel closed on the way, while
+// ScreenCaptureKit hands over every frame the window server shows of these two windows and of nothing else. In each frame:
+// the panel's visible bottom edge, and small coloured marks on the page's last part (magenta), on the card under the ones
+// that open (green) and on the header (blue). The edge and the parts belong together when the distance between them stays
+// what it is at rest (while the pages turn, their own parts stand still and the edge comes to the new page's foot).
 // Nothing takes the keyboard, nothing activates, both windows let the clicks through; the caller holds the shared screen
-// lock (about 11 s). Needs the Screen Recording permission and never asks for it.
+// lock (about 14 s). Needs the Screen Recording permission and never asks for it.
 //
 //   accounts-demo motion <dir> [--accounts 2…6] [--transparency] [--theme dark] [--pictures]
 //
@@ -76,7 +77,7 @@ final class MotionShots {
         let strip = NSRect(x: window.frame.minX + 10, y: frame.minY, width: 160, height: frame.height)
         try await recorder.start(windows: [window, backdrop], region: pictures ? frame : strip, on: screen)
         try await Task.sleep(for: .seconds(0.3))
-        let second = service.accounts[1].id
+        let first = service.accounts[0].id, second = service.accounts[1].id
         func step(_ name: String, _ seconds: Double = 0.9, _ body: () -> Void) async throws {
             recorder.begin(name)
             body()
@@ -87,16 +88,31 @@ final class MotionShots {
         try await step("close") { view.toggleExpanded(second) }
         try await step("open, first half", 0.12) { view.toggleExpanded(second) }
         try await step("closed again") { view.toggleExpanded(second) }
+        try await step("another opens") { view.toggleExpanded(first) }
+        try await step("it closes, first half", 0.1) { view.toggleExpanded(first) }
+        try await step("the second as it closes") { view.toggleExpanded(second) }
         try await step("history") {
             view.showPage(.history, animated: true)
             markFoot(view)
         }
+        try await step("an entry comes") { service.recordForTesting(.rescuedLogin, at: now.addingTimeInterval(-5)) }
         try await step("history asks") {
             view.askToClearHistory(animated: true)
             markFoot(view)
         }
         try await step("history answered") { _ = view.goBack() }
         try await step("back") { view.showPage(.accounts, animated: true) }
+        try await step("an account comes") {
+            var state = service.state
+            // l10n-scan: off (made-up account)
+            state.accounts.append(Account(id: AccountID("demo-new"), name: "New", identity: AccountIdentity(email: "new@studio.example")))
+            // l10n-scan: on
+            service.setStateForTesting(state)
+        }
+        try await step("closed on the way", 0.1) { view.toggleExpanded(second) }
+        let ran = view.motion.isRunning
+        panel.close(animated: false)
+        if !ran || view.motion.isRunning { log("motion: closed on the way: asks for frames \(ran) before, \(view.motion.isRunning) after") }
         await recorder.stop()
     }
 
@@ -250,7 +266,7 @@ final class MotionRecorder: NSObject, SCStreamOutput, @unchecked Sendable {
                 csv += "\(step.name.replacingOccurrences(of: ",", with: "")),\(String(format: "%.1f", (f.time - step.at) * 1000)),\(text(f.edge)),\(text(f.foot)),\(text(f.card)),\(text(f.header))\n"
                 if let p = f.picture { write(p, to: "\(dir)/\(i)-\(step.name.replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: ",", with: ""))-\(String(format: "%02d", n)).png") }
             }
-            guard let rest = frames.last(where: { $0.step == (step.name.hasSuffix("half") ? i - 1 : i) }) else { continue }
+            guard let rest = frames.last(where: { $0.step == (step.name.hasSuffix("half") || step.name == "closed on the way" ? i - 1 : i) }) else { continue }
             func strayed(_ a: (Frame) -> Double?, _ b: (Frame) -> Double?) -> String {
                 guard let ra = a(rest), let rb = b(rest) else { return "-" }
                 let errors = mine.compactMap { f -> Double? in a(f).flatMap { x in b(f).map { x - $0 - (ra - rb) } } }

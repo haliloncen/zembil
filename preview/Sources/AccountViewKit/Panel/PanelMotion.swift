@@ -40,13 +40,28 @@ public final class PanelMotion: NSObject {
         /// Held until it is there, so that its address is nobody else's meanwhile.
         var who: AnyObject
         var start: CFTimeInterval, end: CFTimeInterval
+        /// How far it goes in all, and how much of that was left when it set out (the last time).
+        var distance: CGFloat, share: CGFloat = 1
         var swings: Bool
         var place: (CGFloat) -> Void
         /// Where a view placed by `place(_:at:_:)` goes.
         var origin: CGPoint?
         var whenThere: (() -> Void)?
 
-        func left(at time: CFTimeInterval) -> CGFloat { time >= end ? 0 : PanelSpring.left(after: time - start, swings: swings) }
+        init(who: AnyObject, start: CFTimeInterval, distance: CGFloat, swings: Bool, place: @escaping (CGFloat) -> Void) {
+            (self.who, self.start, self.distance, self.swings, self.place) = (who, start, distance, swings, place)
+            end = start + PanelSpring.duration(distance)
+        }
+
+        func left(at time: CFTimeInterval) -> CGFloat { time >= end ? 0 : share * PanelSpring.left(after: time - start, swings: swings) }
+
+        /// Sets out again from where it shows (a whole number of points from its place).
+        mutating func setOut(at time: CFTimeInterval) {
+            guard start < time, time < end, distance != 0 else { return }
+            share = (distance * left(at: time)).rounded() / distance
+            start = time
+            end = time + PanelSpring.duration(distance * share)
+        }
     }
 
     /// How a new place, or a new height, is reached.
@@ -108,14 +123,15 @@ public final class PanelMotion: NSObject {
         for part in page.subviews where part.isHidden && part.frame != .zero { place(part, at: .zero, .atOnce) }
     }
 
-    /// A part that comes to the page fades in from nothing while the others make room for it.
-    public static func fadeIn(_ part: NSView) {
+    /// A part that comes to the page fades in from nothing once the others have made most of its room: before that its words
+    /// would lie over theirs. `instead`: it takes the place of one that went, and begins at once.
+    public static func fadeIn(_ part: NSView, instead: Bool = false) {
         guard let layer = part.layer else { return }
-        let a = CABasicAnimation(keyPath: "opacity")
-        a.fromValue = 0
-        a.toValue = 1
-        a.duration = 0.22
-        a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        let a = CAKeyframeAnimation(keyPath: "opacity")
+        a.values = instead ? [0, 1] : [0, 0, 1]
+        a.keyTimes = instead ? [0, 1] : [0, 0.4, 1]
+        a.duration = instead ? 0.22 : 0.32
+        a.timingFunctions = Array(repeating: CAMediaTimingFunction(name: .easeInEaseOut), count: instead ? 1 : 2)
         layer.add(a, forKey: "opacity")
     }
 
@@ -128,18 +144,27 @@ public final class PanelMotion: NSObject {
             return place(0)
         }
         begin()
-        ways[id] = Way(who: who, start: time, end: time + PanelSpring.duration(distance), swings: pace == .parts, place: place)
+        ways[id] = Way(who: who, start: time, distance: distance, swings: pace == .parts, place: place)
         wait()
     }
 
     /// The height of something inside a part (its plate, its list), whose top may be on its way at the same time: rounded with
     /// the top, so that what lies under it is never a point nearer or farther. `place` is told the height that shows, nil when
     /// it is the whole one.
+    ///
+    /// What is on its way already sets out again with it, from where it shows: a top that slows down on an earlier start and
+    /// a height that only begins would let go of what lies under them (a card opened while the one above it still closes).
     public func grow(_ who: AnyObject, in part: NSView, from: CGFloat, to: CGFloat, _ pace: Pace, place: @escaping (CGFloat?) -> Void) {
+        if pace == .parts, canMove, from != to {
+            for (id, way) in ways where way.swings { ways[id]?.setOut(at: time) }
+            if edge?.swings == true { edge?.setOut(at: time) }
+        }
         let rise = ways[ObjectIdentifier(part)]?.origin.map { part.frame.minY - $0.y } ?? 0
         go(who, distance: from - to, pace) { left in
             place(left == 0 ? nil : to + ((rise + from - to) * left).rounded() - (rise * left).rounded())
         }
+        // Until the first frame it is as tall as it was, for a layout and a click that come before it too.
+        if ways[ObjectIdentifier(who)] != nil { place(from) }
     }
 
     /// Runs `body` when the part has come to its place: now if it stands. Forgotten when the part is sent elsewhere first.
@@ -156,6 +181,10 @@ public final class PanelMotion: NSObject {
 
     // MARK: the edge
 
+    /// The panel opens at once, its page this tall, also where the screen has room for less: the edge's next way starts from
+    /// here, not from the page the panel closed on.
+    public func stands(at height: CGFloat) { page = height }
+
     /// Sends the window's bottom edge to a new height, its top staying where it is; at most to `limit`, what the screen has
     /// room for.
     public func setHeight(_ height: CGFloat, limit: CGFloat, _ pace: Pace) {
@@ -171,7 +200,7 @@ public final class PanelMotion: NSObject {
         begin()
         let tallest = max(from, to) + (pace == .parts ? ceil(abs(to - from) * PanelSpring.overshoot) : 0)
         self.height = (min(to, limit), min(tallest, limit), tallest)
-        edge = Way(who: self, start: time, end: time + PanelSpring.duration(to - from), swings: pace == .parts, place: { [weak self] left in
+        edge = Way(who: self, start: time, distance: to - from, swings: pace == .parts, place: { [weak self] left in
             guard let self else { return }
             self.page = left == 0 ? height : to + ((from - to) * left).rounded()
             self.resize(min(self.page, limit))

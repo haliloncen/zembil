@@ -399,8 +399,10 @@ final class PanelRowView: FocusableControl {
 
     // MARK: pointer
 
-    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed).
+    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed). While
+    /// the card opens, only as far as it shows: under that a click is for what still stands there.
     override func hitTest(_ point: NSPoint) -> NSView? {
+        if let shown = plate.shown, convert(point, from: superview).y >= shown { return nil }
         guard let hit = super.hitTest(point) else { return nil }
         for control in [rotation, switchButton, loginLine.button, chevron, renameButton, nameField] as [NSView]
             where !control.isHiddenOrHasHiddenAncestor && (hit === control || hit.isDescendant(of: control)) { return hit }
