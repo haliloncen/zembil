@@ -26,7 +26,7 @@ Panel turun di layar tempat penunjuk berada. Sembunyikan panel, pindahkan penunj
 
 ## Panel tidak hilang saat saya mengklik di tempat lain
 
-Itu disengaja: panel tetap turun sampai kamu menyembunyikannya, agar kamu bisa memantau sebuah perintah sambil bekerja di aplikasi lain. Tekan <kbd>F1</kbd> lagi, atau klik **Sembunyikan Zembil** di panel bar menu.
+Itu disengaja: panel tetap turun sampai kamu menyembunyikannya, agar kamu bisa memantau sebuah perintah sambil bekerja di aplikasi lain. Tekan <kbd>F1</kbd> lagi, atau klik **Sembunyikan Zembil** di panel bar menu. Jika kamu ingin panel menyingkir sendiri, lihat [Menampilkan dan menyembunyikan](/id/docs/panel/#menampilkan-dan-menyembunyikan).
 
 Panel juga hilang saat kamu menutup tab terakhirnya. Tab baru sudah menunggu saat panel turun berikutnya.
 

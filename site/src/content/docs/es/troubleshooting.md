@@ -26,7 +26,7 @@ El panel baja en la pantalla donde está el puntero. Ocúltalo, lleva el puntero
 
 ## El panel no desaparece cuando hago clic en otro sitio
 
-Es a propósito: el panel se queda bajado hasta que lo ocultas, para que puedas vigilar un comando mientras trabajas en otra app. Vuelve a pulsar <kbd>F1</kbd> o haz clic en **Ocultar Zembil** en el panel de la barra de menús.
+Es a propósito: el panel se queda bajado hasta que lo ocultas, para que puedas vigilar un comando mientras trabajas en otra app. Vuelve a pulsar <kbd>F1</kbd> o haz clic en **Ocultar Zembil** en el panel de la barra de menús. Si prefieres que se aparte solo, consulta [Mostrar y ocultar](/es/docs/panel/#mostrar-y-ocultar).
 
 El panel también desaparece cuando cierras su última pestaña. La próxima vez que baje, te espera una pestaña nueva.
 

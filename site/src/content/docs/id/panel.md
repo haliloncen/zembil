@@ -20,7 +20,13 @@ Panel adalah jendela Zembil: selembar kaca yang turun dari atas layar berisi tab
 
 Panel tetap turun sampai kamu menyembunyikannya. Mengklik aplikasi lain tidak menyembunyikannya, dan klik di samping panel diteruskan ke jendela di bawahnya.
 
-Jika kamu ingin panel menyingkir saat kamu lanjut bekerja di tempat lain, aktifkan **Sembunyikan saat beralih ke app lain** di Pengaturan → **Panel**. Panel lalu tersembunyi saat kamu mengklik jendela lain atau beralih ke aplikasi lain, dan <kbd>F1</kbd> memunculkannya lagi seperti saat kamu tinggalkan. Spotlight, permintaan kata sandi, dan jendela milik Zembil sendiri tidak menyembunyikannya, dan kamu tetap bisa menyeret file dari aplikasi lain ke dalamnya.
+Jika kamu ingin panel menyingkir saat kamu lanjut bekerja di aplikasi lain, buka Pengaturan → **Panel** dan pilih apa yang dilakukan panel **Saat beralih ke app lain**:
+
+- **Biarkan terbuka** (pilihan awal): panel tetap di tempatnya.
+- **Sisakan tepinya**: panel meluncur ke sisi layar dan menyisakan tepi yang sempit di sana. Klik tepi itu atau tekan <kbd>F1</kbd>: panel muncul lagi seperti saat kamu tinggalkan, dan kamu bisa langsung mengetik. Isi terminalmu sama sekali tidak bisa dibaca di tepi itu. Di atas aplikasi layar penuh, tidak ada tepi yang tersisa.
+- **Sembunyikan**: panel menghilang sepenuhnya, dan <kbd>F1</kbd> memunculkannya lagi seperti saat kamu tinggalkan.
+
+Spotlight, permintaan kata sandi, dan jendela milik Zembil sendiri tidak membuat panel menyingkir, dan kamu tetap bisa menyeret file dari aplikasi lain ke dalamnya. Saat kamu sendiri yang menyembunyikan panel, tidak ada tepi yang tersisa.
 
 Menampilkan panel tidak menjadikan Zembil aplikasi aktif. Panel mengambil keyboard, tetapi aplikasi yang sedang kamu pakai tetap di depan dan tetap memegang bar menunya.
 
@@ -66,7 +72,7 @@ Tekan <kbd>⌘</kbd><kbd>,</kbd> dan pilih **Panel**. Semuanya langsung berubah 
 - **Posisi** membawa panel ke **Atas**, **Tengah**, atau **Penuh**. Tidak ada yang terpilih selama panel berada di tempat kamu meletakkannya dengan tangan.
 - **Lebar** dan **Tinggi** menunjukkan ukuran dalam poin di layar ini. Keduanya juga mengubah ukuran posisi yang terpilih. Keduanya sedikit tertarik ke setengah ukuran, ukuran penuh, dan ukuran awal posisi tersebut.
 - **Sudut** mengatur seberapa bulat sudut panel, dari 14 sampai 34 pt (awalnya 26).
-- **Sembunyikan saat beralih ke app lain** (awalnya mati): lihat [Menampilkan dan menyembunyikan](#menampilkan-dan-menyembunyikan) di atas.
+- **Saat beralih ke app lain** (awalnya **Biarkan terbuka**): lihat [Menampilkan dan menyembunyikan](#menampilkan-dan-menyembunyikan) di atas.
 
 > [!TIP]
 > Klik dua kali penggeser untuk mengembalikannya ke nilai awal. Klik angka di sampingnya untuk mengetik nilai.

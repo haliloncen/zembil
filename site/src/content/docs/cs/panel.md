@@ -14,7 +14,13 @@ Okno je to, v čem Zembil žije: skleněná tabule, která vyjede z horního okr
 
 Okno zůstane vysunuté, dokud ho neskryjete. Kliknutí do jiné aplikace ho neskryje a kliknutí vedle okna dostane okno pod ním.
 
-Pokud chcete, aby okno zmizelo, když pokračujete jinde, zapněte **Skrýt při přechodu do jiné aplikace** v Nastavení → **Okno**. Okno se pak skryje, když kliknete do okna jiné aplikace nebo na ni přepnete, a <kbd>F1</kbd> ho vrátí tak, jak jste ho opustili. Spotlight, dotazy na heslo ani vlastní okna Zembilu ho neskryjí a soubor z jiné aplikace do něj můžete přetáhnout i nadále.
+Pokud chcete, aby okno nepřekáželo, když pokračujete jinde, otevřete Nastavení → **Okno** a vyberte, co má udělat **Při přechodu do jiné aplikace**:
+
+- **Nechat otevřené** (vybráno na začátku): okno zůstane, kde je.
+- **Nechat viditelný okraj**: okno odjede ke straně obrazovky a zůstane tam z něj úzký proužek. Klikněte na proužek nebo stiskněte <kbd>F1</kbd> a okno se vrátí tak, jak jste ho opustili, a můžete hned psát. Z vašeho terminálu se na proužku nedá nic přečíst. Nad aplikací na celé obrazovce žádný proužek nezůstane.
+- **Skrýt**: okno úplně zmizí a <kbd>F1</kbd> ho vrátí tak, jak jste ho opustili.
+
+Kvůli Spotlightu, dotazům na heslo ani vlastním oknům Zembilu okno neuhne a soubor z jiné aplikace do něj můžete přetáhnout i nadále. Když okno skryjete sami, žádný proužek nezůstane.
 
 Zobrazením okna se Zembil nestane aktivní aplikací. Okno si vezme klávesnici, ale aplikace, ve které jste pracovali, zůstane vepředu a ponechá si svůj řádek nabídek.
 
@@ -60,7 +66,7 @@ Stiskněte <kbd>⌘</kbd><kbd>,</kbd> a vyberte **Okno**. Všechno se mění hne
 - **Poloha** přesune okno do polohy **Nahoře**, **Střed** nebo **Celá**. Když okno stojí tam, kam jste ho ručně umístili, není vybraná žádná z nich.
 - **Šířka** a **Výška** ukazují velikost v bodech na této obrazovce. Mění také velikost vybrané polohy. Lehce se přichytávají k poloviční velikosti, k plné velikosti a k výchozí velikosti dané polohy.
 - **Rohy** nastavují, jak kulaté jsou rohy okna, od 14 do 34 pt (výchozí je 26).
-- **Skrýt při přechodu do jiné aplikace** (na začátku vypnuto): viz [Zobrazení a skrytí](#zobrazení-a-skrytí) výše.
+- **Při přechodu do jiné aplikace** (na začátku **Nechat otevřené**): viz [Zobrazení a skrytí](#zobrazení-a-skrytí) výše.
 
 > [!TIP]
 > Dvojitým kliknutím na posuvník ho vrátíte na výchozí hodnotu. Kliknutím na číslo vedle něj můžete hodnotu napsat.

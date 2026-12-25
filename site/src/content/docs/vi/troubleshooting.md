@@ -26,7 +26,7 @@ Bảng thả xuống trên màn hình có con trỏ. Hãy ẩn bảng, đưa con
 
 ## Bảng không biến mất khi tôi bấm chỗ khác
 
-Đó là cố ý: bảng ở lại cho đến khi bạn ẩn nó, để bạn có thể theo dõi một lệnh trong lúc làm việc ở ứng dụng khác. Nhấn lại <kbd>F1</kbd>, hoặc bấm **Ẩn Zembil** trong bảng thanh menu.
+Đó là cố ý: bảng ở lại cho đến khi bạn ẩn nó, để bạn có thể theo dõi một lệnh trong lúc làm việc ở ứng dụng khác. Nhấn lại <kbd>F1</kbd>, hoặc bấm **Ẩn Zembil** trong bảng thanh menu. Nếu bạn muốn bảng tự tránh sang bên, xem [Hiện và ẩn](/docs/panel/#hiện-và-ẩn).
 
 Bảng cũng biến mất khi bạn đóng tab cuối cùng của nó. Một tab mới sẽ chờ sẵn vào lần tới bảng thả xuống.
 

@@ -14,7 +14,13 @@ Das Panel ist das Fenster von Zembil: eine Glasscheibe, die oben aus dem Bildsch
 
 Das Panel bleibt unten, bis du es ausblendest. Ein Klick in eine andere App blendet es nicht aus, und ein Klick neben das Panel geht an das Fenster darunter.
 
-Soll es aus dem Weg sein, wenn du woanders weiterarbeitest, schalte in Einstellungen → **Panel** die Option **Beim Wechsel zu einer anderen App ausblenden** ein. Das Panel verschwindet dann, sobald du in ein anderes Fenster klickst oder zu einer anderen App wechselst, und <kbd>F1</kbd> holt es so zurück, wie du es verlassen hast. Spotlight, Passwortabfragen und Zembils eigene Fenster blenden es nicht aus, und du kannst weiterhin eine Datei aus einer anderen App hineinziehen.
+Soll es aus dem Weg sein, wenn du woanders weiterarbeitest, öffne Einstellungen → **Panel** und wähle, was es **Beim Wechsel zu einer anderen App** tut:
+
+- **Offen lassen** (anfangs ausgewählt): Das Panel bleibt, wo es ist.
+- **Rand sichtbar lassen**: Das Panel gleitet an die Seite des Bildschirms, und ein schmaler Streifen davon bleibt dort stehen. Klick auf den Streifen oder drück <kbd>F1</kbd>, dann kommt das Panel so zurück, wie du es verlassen hast, und du kannst sofort tippen. Auf dem Streifen ist nichts aus deinem Terminal zu lesen. Über einer App im Vollbildmodus bleibt kein Streifen stehen.
+- **Ausblenden**: Das Panel verschwindet ganz, und <kbd>F1</kbd> holt es so zurück, wie du es verlassen hast.
+
+Bei Spotlight, Passwortabfragen und Zembils eigenen Fenstern bleibt das Panel, wo es ist, und du kannst weiterhin eine Datei aus einer anderen App hineinziehen. Blendest du das Panel selbst aus, bleibt kein Streifen stehen.
 
 Das Einblenden macht Zembil nicht zur aktiven App. Das Panel bekommt die Tastatur, aber die App, in der du gearbeitet hast, bleibt vorn und behält ihre Menüleiste.
 
@@ -60,7 +66,7 @@ Drück <kbd>⌘</kbd><kbd>,</kbd> und wähle **Panel**. Alles ändert sich sofor
 - **Position** setzt das Panel auf **Oben**, **Mitte** oder **Vollbild**. Keine davon ist ausgewählt, solange das Panel dort steht, wo du es von Hand hingesetzt hast.
 - **Breite** und **Höhe** zeigen die Größe in Punkt auf diesem Bildschirm. Sie ändern auch die Größe der ausgewählten Position. Sie rasten sanft bei halber Größe, voller Größe und der Anfangsgröße der Position ein.
 - **Ecken** legt fest, wie rund die Ecken des Panels sind, von 14 bis 34 pt (anfangs 26).
-- **Beim Wechsel zu einer anderen App ausblenden** (anfangs aus): siehe oben, [Ein- und ausblenden](#ein--und-ausblenden).
+- **Beim Wechsel zu einer anderen App** (anfangs **Offen lassen**): siehe oben, [Ein- und ausblenden](#ein--und-ausblenden).
 
 > [!TIP]
 > Ein Doppelklick auf einen Regler setzt ihn auf seinen Anfangswert zurück. Klick auf die Zahl daneben, um einen Wert einzutippen.

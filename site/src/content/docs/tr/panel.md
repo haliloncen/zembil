@@ -20,7 +20,13 @@ Panel, Zembil'in penceresidir: sekmelerinizi taşıyan ve ekranın üstünden a�
 
 Panel, siz gizleyene kadar aşağıda kalır. Başka bir uygulamaya tıklamak onu gizlemez; panelin yanına yapılan bir tıklama da alttaki pencereye gider.
 
-Başka bir yerde çalışmaya geçtiğinizde panelin ortadan kalkmasını isterseniz Ayarlar → **Panel** bölümünde **Başka uygulamaya geçince gizle** seçeneğini açın. Başka bir pencereye tıkladığınızda ya da başka bir uygulamaya geçtiğinizde panel gizlenir; <kbd>F1</kbd> onu bıraktığınız gibi geri getirir. Spotlight, parola pencereleri ve Zembil'in kendi pencereleri paneli gizlemez; başka bir uygulamadan panele dosya da sürükleyebilirsiniz.
+Başka bir yerde çalışmaya geçtiğinizde panelin yolunuzdan çekilmesini isterseniz Ayarlar → **Panel** bölümünü açın ve **Başka uygulamaya geçince** ne yapacağını seçin:
+
+- **Açık kalsın** (başta seçili olan): panel olduğu yerde kalır.
+- **Ucu görünsün**: panel ekranın kenarına kayar ve ince bir ucu orada kalır. Uca tıkladığınızda ya da <kbd>F1</kbd> tuşuna bastığınızda panel bıraktığınız gibi geri gelir; hemen yazmaya başlayabilirsiniz. Uçta terminalinizden hiçbir şey okunmaz. Tam ekrandaki bir uygulamanın üstünde uç kalmaz.
+- **Gizlensin**: panel tamamen gider; <kbd>F1</kbd> onu bıraktığınız gibi geri getirir.
+
+Spotlight, parola pencereleri ve Zembil'in kendi pencereleri paneli göndermez; başka bir uygulamadan panele dosya da sürükleyebilirsiniz. Paneli siz gizlediğinizde uç kalmaz.
 
 Paneli açmak Zembil'i etkin uygulama yapmaz. Panel klavyeyi alır, ama çalıştığınız uygulama önde kalır ve menü çubuğu onun olmaya devam eder.
 
@@ -66,7 +72,7 @@ Panel ekranın her yerinde, her boyutta durabilir. Paneli taşıyın ya da bir k
 - **Konum**, paneli **Üst**, **Orta** ya da **Tam** düzenine getirir. Panel elle bıraktığınız yerde dururken hiçbiri seçili değildir.
 - **Genişlik** ve **Yükseklik** boyutu bu ekrandaki punto (pt) cinsinden gösterir. Seçili konumun boyutunu da buradan değiştirirsiniz. Hafifçe yarım boyuta, tam boyuta ve konumun ilk boyutuna doğru çekerler.
 - **Köşe**, panelin köşelerinin ne kadar yuvarlak olduğunu 14 ile 34 pt arasında ayarlar (başta 26).
-- **Başka uygulamaya geçince gizle** (başta kapalı): yukarıdaki [Açın ve gizleyin](#açın-ve-gizleyin) bölümüne bakın.
+- **Başka uygulamaya geçince** (başta **Açık kalsın**): yukarıdaki [Açın ve gizleyin](#açın-ve-gizleyin) bölümüne bakın.
 
 > [!TIP]
 > Bir sürgüyü ilk değerine döndürmek için üzerine çift tıklayın. Değer yazmak için yanındaki sayıya tıklayın.

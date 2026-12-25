@@ -26,7 +26,7 @@ Panelen fälls ned på den skärm där pekaren är. Göm den, flytta pekaren til
 
 ## Panelen försvinner inte när jag klickar någon annanstans
 
-Det är meningen: panelen förblir nedfälld tills du gömmer den, så att du kan hålla koll på ett kommando medan du arbetar i en annan app. Tryck på <kbd>F1</kbd> igen eller klicka på **Göm Zembil** i menyradspanelen.
+Det är meningen: panelen förblir nedfälld tills du gömmer den, så att du kan hålla koll på ett kommando medan du arbetar i en annan app. Tryck på <kbd>F1</kbd> igen eller klicka på **Göm Zembil** i menyradspanelen. Om du hellre vill att panelen flyttar sig undan av sig själv, se [Visa och göm](/sv/docs/panel/#visa-och-göm).
 
 Panelen försvinner också när du stänger dess sista flik. En ny flik väntar nästa gång den fälls ned.
 

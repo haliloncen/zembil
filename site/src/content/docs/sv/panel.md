@@ -20,7 +20,13 @@ Panelen är Zembils fönster: en glasskiva som fälls ned från skärmens överk
 
 Panelen förblir nedfälld tills du gömmer den. Den göms inte när du klickar i en annan app, och ett klick bredvid panelen går till fönstret under.
 
-Vill du ha den ur vägen när du fortsätter någon annanstans slår du på **Göm när du byter till en annan app** i Inställningar → **Panel**. Panelen göms då när du klickar i ett annat fönster eller byter till en annan app, och <kbd>F1</kbd> tar fram den igen som du lämnade den. Spotlight, lösenordsfrågor och Zembils egna fönster gömmer den inte, och du kan fortfarande dra in en fil från en annan app.
+Vill du ha den ur vägen när du fortsätter någon annanstans öppnar du Inställningar → **Panel** och väljer vad den gör **När du byter till en annan app**:
+
+- **Håll öppen** (valt från början): panelen står kvar där den är.
+- **Låt en kant synas**: panelen glider till sidan av skärmen och en smal remsa av den blir kvar där. Klicka på remsan eller tryck på <kbd>F1</kbd>, så kommer panelen tillbaka som du lämnade den och du kan börja skriva direkt. Ingenting i din terminal går att läsa på remsan. Över en app i helskärm blir ingen remsa kvar.
+- **Göm**: panelen försvinner helt, och <kbd>F1</kbd> tar fram den igen som du lämnade den.
+
+Spotlight, lösenordsfrågor och Zembils egna fönster får inte panelen att försvinna, och du kan fortfarande dra in en fil från en annan app. När du gömmer panelen själv blir ingen remsa kvar.
 
 Att visa panelen gör inte Zembil till den aktiva appen. Panelen tar tangentbordet, men appen du arbetade i ligger kvar framför och behåller sin menyrad.
 
@@ -66,7 +72,7 @@ Tryck på <kbd>⌘</kbd><kbd>,</kbd> och välj **Panel**. Allt ändras direkt me
 - **Position** flyttar panelen till **Överst**, **Mitten** eller **Helskärm**. Ingen av dem är vald så länge panelen står där du har placerat den för hand.
 - **Bredd** och **Höjd** visar storleken i punkter på den här skärmen. De ändrar också storleken på den valda positionen. De dras lätt mot halv storlek, full storlek och positionens startstorlek.
 - **Hörn** anger hur rundade panelens hörn är, från 14 till 34 pt (26 från början).
-- **Göm när du byter till en annan app** (av från början): se [Visa och göm](#visa-och-göm) ovan.
+- **När du byter till en annan app** (**Håll öppen** från början): se [Visa och göm](#visa-och-göm) ovan.
 
 > [!TIP]
 > Dubbelklicka på ett reglage för att återställa det till startvärdet. Klicka på siffran bredvid för att skriva in ett värde.

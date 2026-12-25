@@ -21,7 +21,7 @@ Okno sjede na displeji, na kterém je ukazatel. Skryjte ho, přesuňte ukazatel 
 
 ## Okno nezmizí, když kliknu jinam
 
-To je záměr: okno zůstane vysunuté, dokud ho neskryjete, abyste mohli sledovat příkaz, zatímco pracujete v jiné aplikaci. Stiskněte znovu <kbd>F1</kbd>, nebo klikněte na **Skrýt Zembil** v rozbalovacím okně v řádku nabídek.
+To je záměr: okno zůstane vysunuté, dokud ho neskryjete, abyste mohli sledovat příkaz, zatímco pracujete v jiné aplikaci. Stiskněte znovu <kbd>F1</kbd>, nebo klikněte na **Skrýt Zembil** v rozbalovacím okně v řádku nabídek. Pokud chcete, aby okno uhnulo samo, viz [Zobrazení a skrytí](/docs/panel/#zobrazení-a-skrytí).
 
 Okno zmizí i tehdy, když zavřete jeho poslední panel. Až příště sjede, čeká v něm nový panel.
 

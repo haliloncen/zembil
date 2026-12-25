@@ -38,7 +38,7 @@ In the app repository (`preview/`), with `export DEVELOPER_DIR=/Applications/Xco
 |---|---|---|---|
 | `tour-first` | per language | first-launch | `swift run tour-demo render OUT.png task=toggle greet mascot=bat size=980x560` |
 | `settings-shortcuts` | per language, light too | global-key | `swift run settings-demo --window-pictures DIR` (the settings window off screen at 2x, on a made-up desktop; every section in all 20 languages, dark and light, named by the app's codes, e.g. `pt-BR-dark-3-shortcuts.png`; the language comes from the name, `-AppleLanguages` has no effect), then `DIR/<code>-dark-3-shortcuts.png` is `<lang>/settings-shortcuts.webp` and `DIR/<code>-light-3-shortcuts.png` is `<lang>/settings-shortcuts.light.webp` (2026-12-19, feat/v2-pack9 a13547f) |
-| `settings-panel` | per language, light too | panel | as `settings-shortcuts` with `2-panel`; redrawn for 1.0.3 (2026-12-25) with Hide when you switch to another app |
+| `settings-panel` | per language, light too | panel | as `settings-shortcuts` with `2-panel`; redrawn for 1.0.4 (2026-12-25) with the three answers under When you switch to another app |
 | `settings-appearance` | per language, light too | themes, homepage | as `settings-shortcuts` with `1-appearance` |
 | `settings-notch` | per language, light too | notch | as `settings-shortcuts` with `4-notch` |
 | `settings-general` | per language, light too | settings | as `settings-shortcuts` with `8-general` |

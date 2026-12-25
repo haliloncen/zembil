@@ -21,7 +21,7 @@ Panel zjeżdża na ekranie, na którym jest wskaźnik. Ukryj go, przesuń wskaź
 
 ## Panel nie znika, gdy klikam gdzie indziej
 
-To celowe: panel zostaje opuszczony, dopóki go nie ukryjesz, żebyś mógł obserwować polecenie, pracując w innej aplikacji. Naciśnij ponownie <kbd>F1</kbd> albo kliknij **Ukryj Zembil** w panelu na pasku menu.
+To celowe: panel zostaje opuszczony, dopóki go nie ukryjesz, żebyś mógł obserwować polecenie, pracując w innej aplikacji. Naciśnij ponownie <kbd>F1</kbd> albo kliknij **Ukryj Zembil** w panelu na pasku menu. Jeśli wolisz, żeby panel sam usuwał się na bok, zobacz [Pokazywanie i ukrywanie](/docs/panel/#pokazywanie-i-ukrywanie).
 
 Panel znika też, gdy zamkniesz jego ostatnią kartę. Przy następnym opuszczeniu czeka na ciebie nowa karta.
 

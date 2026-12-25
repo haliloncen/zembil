@@ -14,7 +14,13 @@ O painel é a janela do Zembil: uma lâmina de vidro que cai do topo da tela com
 
 O painel fica aberto até você ocultá-lo. Clicar em outro app não o oculta, e um clique ao lado do painel vai para a janela de baixo.
 
-Se você prefere que ele saia da frente quando for trabalhar em outro lugar, ative **Ocultar ao mudar para outro app** em Ajustes → **Painel**. O painel então some quando você clica em outra janela ou muda para outro app, e <kbd>F1</kbd> o traz de volta como você o deixou. O Spotlight, os pedidos de senha e as janelas do próprio Zembil não o ocultam, e você ainda pode arrastar um arquivo de outro app para ele.
+Se você prefere que ele saia da frente quando for trabalhar em outro lugar, abra Ajustes → **Painel** e escolha o que acontece com ele **Ao mudar para outro app**:
+
+- **Manter aberto** (a opção inicial): o painel fica onde está.
+- **Deixar uma borda visível**: o painel desliza para a lateral da tela, e uma faixa estreita dele continua ali. Clique na faixa ou pressione <kbd>F1</kbd>, e o painel volta como você o deixou, pronto para você digitar. Na faixa não dá para ler nada do seu terminal. Sobre um app em tela cheia não fica nenhuma faixa.
+- **Ocultar**: o painel some por completo, e <kbd>F1</kbd> o traz de volta como você o deixou.
+
+O Spotlight, os pedidos de senha e as janelas do próprio Zembil não tiram o painel da frente, e você ainda pode arrastar um arquivo de outro app para ele. Quando é você que oculta o painel, não fica nenhuma faixa.
 
 Mostrar o painel não torna o Zembil o app ativo. O painel recebe o teclado, mas o app em que você estava trabalhando continua em primeiro plano e mantém a barra de menus dele.
 
@@ -60,7 +66,7 @@ Pressione <kbd>⌘</kbd><kbd>,</kbd> e escolha **Painel**. Tudo muda na hora, en
 - **Posição** leva o painel para **Topo**, **Centro** ou **Tela cheia**. Nenhuma delas fica selecionada enquanto o painel está onde você o colocou à mão.
 - **Largura** e **Altura** mostram o tamanho em pontos nesta tela. Elas também mudam o tamanho da posição selecionada. Elas puxam de leve para a metade, para o tamanho total e para o tamanho inicial da posição.
 - **Cantos** define o quanto os cantos do painel são arredondados, de 14 a 34 pt (26 no início).
-- **Ocultar ao mudar para outro app** (desativado no início): veja [Mostrar e ocultar](#mostrar-e-ocultar) acima.
+- **Ao mudar para outro app** (**Manter aberto** no início): veja [Mostrar e ocultar](#mostrar-e-ocultar) acima.
 
 > [!TIP]
 > Clique duas vezes num controle deslizante para voltar ao valor inicial. Clique no número ao lado dele para digitar um valor.

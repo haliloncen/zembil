@@ -20,7 +20,13 @@ Le panneau est la fenêtre de Zembil : une feuille de verre qui descend du haut 
 
 Le panneau reste descendu jusqu’à ce que vous le masquiez. Cliquer sur une autre app ne le masque pas, et un clic à côté du panneau va à la fenêtre en dessous.
 
-Si vous préférez qu’il disparaisse quand vous passez à autre chose, activez **Masquer en passant à une autre app** dans Réglages → **Panneau**. Le panneau se masque alors dès que vous cliquez dans une autre fenêtre ou passez à une autre app, et <kbd>F1</kbd> le ramène tel que vous l’avez laissé. Spotlight, les demandes de mot de passe et les fenêtres de Zembil ne le masquent pas, et vous pouvez toujours y faire glisser un fichier depuis une autre app.
+Si vous préférez qu’il s’écarte quand vous continuez à travailler dans une autre app, ouvrez Réglages → **Panneau** et choisissez ce qu’il fait **Quand vous passez à une autre app** :
+
+- **Laisser ouvert** (au départ) : le panneau reste où il est.
+- **Laisser un bord visible** : le panneau glisse vers un côté de l’écran, et une fine bande du panneau y reste visible. Cliquez sur cette bande ou appuyez sur <kbd>F1</kbd>, et le panneau revient tel que vous l’avez laissé, prêt pour la saisie. Rien de ce que contient votre terminal ne peut se lire sur la bande. Au-dessus d’une app en plein écran, il ne reste aucune bande.
+- **Masquer** : le panneau disparaît complètement, et <kbd>F1</kbd> le ramène tel que vous l’avez laissé.
+
+Spotlight, les demandes de mot de passe et les fenêtres de Zembil ne font pas partir le panneau, et vous pouvez toujours y faire glisser un fichier depuis une autre app. Quand vous masquez le panneau vous-même, il ne reste aucune bande.
 
 Afficher le panneau ne fait pas de Zembil l’app active. Le panneau prend le clavier, mais l’app dans laquelle vous travailliez reste au premier plan et garde sa barre des menus.
 
@@ -66,7 +72,7 @@ Appuyez sur <kbd>⌘</kbd><kbd>,</kbd> et choisissez **Panneau**. Tout change au
 - **Position** place le panneau en **Haut**, **Centre** ou **Plein**. Aucune des trois n’est sélectionnée tant que le panneau se trouve là où vous l’avez mis à la main.
 - **Largeur** et **Hauteur** indiquent la taille en points sur cet écran. Elles changent aussi la taille de la position sélectionnée. Elles sont légèrement attirées vers la demi-taille, la pleine taille et la taille de départ de la position.
 - **Coins** règle l’arrondi des coins du panneau, de 14 à 34 pt (26 au départ).
-- **Masquer en passant à une autre app** (désactivé au départ) : voir [Afficher et masquer](#afficher-et-masquer) plus haut.
+- **Quand vous passez à une autre app** (**Laisser ouvert** au départ) : voir [Afficher et masquer](#afficher-et-masquer) plus haut.
 
 > [!TIP]
 > Double-cliquez sur un curseur pour le remettre à sa valeur de départ. Cliquez sur le nombre à côté pour saisir une valeur.

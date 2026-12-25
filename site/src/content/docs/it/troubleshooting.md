@@ -26,7 +26,7 @@ Il pannello scende sullo schermo in cui si trova il puntatore. Nascondilo, porta
 
 ## Il pannello non sparisce quando faccio clic altrove
 
-È voluto: il pannello resta abbassato finché non lo nascondi, così puoi tenere d’occhio un comando mentre lavori in un’altra app. Premi di nuovo <kbd>F1</kbd> o fai clic su **Nascondi Zembil** nel pannello della barra dei menu.
+È voluto: il pannello resta abbassato finché non lo nascondi, così puoi tenere d’occhio un comando mentre lavori in un’altra app. Premi di nuovo <kbd>F1</kbd> o fai clic su **Nascondi Zembil** nel pannello della barra dei menu. Se preferisci che si faccia da parte da solo, vedi [Mostra e nascondi](/docs/panel/#mostra-e-nascondi).
 
 Il pannello sparisce anche quando chiudi la sua ultima scheda. La prossima volta che scende, trovi una scheda nuova ad aspettarti.
 

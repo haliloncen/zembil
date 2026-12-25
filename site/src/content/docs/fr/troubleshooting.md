@@ -26,7 +26,7 @@ Le panneau descend sur l’écran où se trouve le pointeur. Masquez-le, placez 
 
 ## Le panneau ne disparaît pas quand je clique ailleurs
 
-C’est voulu : le panneau reste descendu jusqu’à ce que vous le masquiez, pour que vous puissiez surveiller une commande pendant que vous travaillez dans une autre app. Appuyez de nouveau sur <kbd>F1</kbd>, ou cliquez sur **Masquer Zembil** dans le panneau de la barre des menus.
+C’est voulu : le panneau reste descendu jusqu’à ce que vous le masquiez, pour que vous puissiez surveiller une commande pendant que vous travaillez dans une autre app. Appuyez de nouveau sur <kbd>F1</kbd>, ou cliquez sur **Masquer Zembil** dans le panneau de la barre des menus. Si vous préférez qu’il s’écarte de lui-même, voir [Afficher et masquer](/docs/panel/#afficher-et-masquer).
 
 Le panneau disparaît aussi quand vous fermez son dernier onglet. Un nouvel onglet vous attend la prochaine fois qu’il descend.
 
