@@ -48,6 +48,19 @@ extension PageRig {
         return Double(await js(find)) ?? .nan
     }
 
+    /// The first character in sight of the long paragraph the reader is in: the numbered word before it, and how far after it.
+    func firstInSight() async -> String {
+        await js("(() => { const p = [...document.querySelectorAll('main p')].find(n => n.getBoundingClientRect().bottom > 1), c = document.caretRangeFromPoint(p.getBoundingClientRect().left + 20, 1), t = c.startContainer.data, i = t.lastIndexOf('satir', c.startOffset); return t.slice(i, t.indexOf(' ', i) + 1) + '|' + (c.startOffset - i) })()")
+    }
+
+    /// Where such a character stands; the space at which a line breaks stands nowhere, and the one after it counts.
+    func top(ofCharacter place: String) async -> Double {
+        let parts = place.split(separator: "|")
+        guard parts.count == 2 else { return .nan }
+        let find = "(() => { const w = document.createTreeWalker(document.querySelector('main'), 4), r = document.createRange(); for (let n; n = w.nextNode();) { let i = n.data.indexOf('\(parts[0])'); if (i < 0) continue; for (i += \(parts[1]); i < n.length; i++) { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.height) return b.top } } })()"
+        return Double(await js(find)) ?? .nan
+    }
+
     /// A click on the first thing of a kind.
     func click(on selector: String) async {
         let at = await js("(r => [r.x + 20, r.y + r.height / 2].join())(document.querySelector('\(selector)').getBoundingClientRect())").split(separator: ",").compactMap { Double($0) }
@@ -287,24 +300,32 @@ struct MarkdownCardTests {
     }
 
     /// The reader is inside one block taller than the card, and that block is what changes: at its end, above the lines being
-    /// read, in both places, and with other blocks around it changing too.
-    @Test(arguments: [true, false]) func aBlockThatGrowsKeepsTheLinesBeingRead(_ isCode: Bool) async {
+    /// read, in both places, and with other blocks around it changing too. A paragraph wraps anew then, and where depends on
+    /// how wide the text is (a Mac with a mouse has a scroller beside it): its first line in sight is what stays, at any width.
+    @Test(arguments: [(true, 0), (false, 0), (false, 17), (false, 24), (false, 45)])
+    func aBlockThatGrowsKeepsTheLinesBeingRead(_ isCode: Bool, narrower: Int) async {
         let p = PageRig()
         func text(_ lines: ClosedRange<Int>, before: String = "", after: String = "") -> String {
             let words = lines.map { "let satir\($0) = \($0)\n" }.joined()
             return "# Kod\n\n" + before + (isCode ? "```swift\n\(words)```\n" : words.replacingOccurrences(of: " = ", with: String(repeating: " uzunca ", count: 8))) + "\nsonra\n\n" + after + Self.long
         }
         let url = await p.open(text(100 ... 300), "kod.md")
+        #expect(await p.js("(document.documentElement.style.paddingRight = '\(narrower)px')") == "\(narrower)px")
         #expect(await p.wheel(-60, until: "document.querySelector('\(isCode ? "pre" : "p")').getBoundingClientRect().top < -900"))
         _ = await p.atRest()
         var number = 100, top = await p.top("satir100")
         while number < 300, !(top > 40) { number += 1; top = await p.top("satir\(number)") }
-        let words = "satir\(number)"
+        var words = "satir\(number)"
         for (i, next) in [text(100 ... 330), text(90 ... 330), text(80 ... 340), text(80 ... 350, before: "Önce\n\n", after: "Bir satır daha\n\n")].enumerated() {
+            if !isCode {
+                words = await p.firstInSight()
+                top = await p.top(ofCharacter: words)
+                #expect(top < 5, "\(words) at \(top)")
+            }
             let count = await p.js("document.body.textContent.length")
             p.r.scratch.replace(url, with: next)
             #expect(await p.until("document.body.textContent.length != \(count)"))
-            let at = await p.top(words)
+            let at = isCode ? await p.top(words) : await p.top(ofCharacter: words)
             #expect(abs(at - top) < 2, "\(i): \(words) at \(at), was at \(top)")
         }
     }
