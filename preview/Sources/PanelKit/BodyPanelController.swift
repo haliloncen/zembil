@@ -325,8 +325,10 @@ public final class BodyPanelController: NSObject {
         }
         if reduceMotion {
             rest.jump(to: frame)
-            fade.jump(to: 0.25)
-            fade.animate(to: 1, response: 0.22 * animationScale, damping: 1)
+            if wantShown { // else it goes on fading out
+                fade.jump(to: 0.25)
+                fade.animate(to: 1, response: 0.22 * animationScale, damping: 1)
+            }
         } else {
             rest.glide(to: frame, response: 0.34 * animationScale, damping: 0.84)
         }
@@ -391,6 +393,7 @@ public final class BodyPanelController: NSObject {
         let isOut = panel.isVisible && (wantShown || leavesByTheSide)
         guard isOut || edge.isStanding, pull == nil, let old = geometry, let screen = edge.isStanding ? edgeScreen() : currentScreenOrPointer() else { return }
         let now = geometryOf(screen)
+        placeEdge() // a Dock that hides itself takes no room, before and after: only its side can have changed
         guard now.frame == old.frame, now.dock != old.dock else { return }
         // Over an app in full screen the Dock is away and the edge not seen: it would be on the Dock's side when the user is back.
         if edge.isStanding, isFullScreen(now.frame) { return }
@@ -551,8 +554,11 @@ public final class BodyPanelController: NSObject {
         guard edge.isStanding || leavesByTheSide, let place = placeOfEdge() else { return }
         if edge.isStanding { return edge.move(to: place) }
         aside = place
-        if !reduceMotion { slide.animate(to: place.travel) }
+        if !fadesOut { slide.animate(to: place.travel) }
     }
+
+    /// It leaves without moving. Reduce Motion says so when it sets out, not later: it can change on the way.
+    private var fadesOut: Bool { fade.target == 0 }
 
     /// The edge under a made-up pointer, through its own handlers (`ctl`).
     public func clickEdge() { edge.sendClick() }
@@ -746,7 +752,7 @@ public final class BodyPanelController: NSObject {
             if pull == nil { onSettled?(true) }
         } else {
             // First the edge, then the panel, in this one turn of the main loop: every frame has one of them, and only one.
-            if leavesByTheSide, let place = placeOfEdge() { edge.stand(at: place, fading: reduceMotion, over: panel) }
+            if leavesByTheSide, let place = placeOfEdge() { edge.stand(at: place, fading: fadesOut, over: panel) }
             leavesByTheSide = false
             panel.orderOut(nil)
             shadow.follow(panel, shown: false)
@@ -795,7 +801,13 @@ public final class BodyPanelController: NSObject {
         let q = CGFloat(progress)
         let home = home, plain = plain
         var rect = currentRect()
-        if !isMoving, q == 1 { rect = rect.integral }
+        if q == 1, !isMoving {
+            rect = rect.integral
+        } else if q == 1, aside != nil {
+            // The edge stands in whole points, and a cell can be half a one off: the sheet has the edge's height all the way.
+            let whole = rect.integral
+            rect = CGRect(x: rect.minX, y: whole.minY, width: rect.width, height: whole.height)
+        }
         sheet.frame = local(rect)
         sheet.place(grid: contentSize, shift: home.minX - rect.minX, progress: q, cut: isMoving, inkTop: g.hasNotch ? 10 : nil,
                     plain: plain, side: aside?.side ?? .left)

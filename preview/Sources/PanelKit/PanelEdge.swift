@@ -126,6 +126,9 @@ final class EdgeWindow: NSPanel {
         // In every space and still in Mission Control, but not over an app in full screen.
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
         shade.collectionBehavior = collectionBehavior
+        // When the app gets hidden ("Hide Others" in another one), the panel comes back with the next `show()`. The edge would not.
+        canHide = false
+        shade.canHide = false
         isMovable = false
         isReleasedWhenClosed = false
         isExcludedFromWindowsMenu = true

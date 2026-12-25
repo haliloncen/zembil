@@ -34,6 +34,8 @@ public final class BodyPanel: NSPanel {
     /// The left button went down on the panel. True when it was leaving by itself: the press turned it round and is used.
     /// Else the panel would take the keyboard and be gone a moment later.
     var onPressWhileLeaving: (() -> Bool)?
+    /// The rest of that click is used with it: the view under it has seen no button go down.
+    private var isPressUsed = false
 
     // Command keys arrive here first, before the terminal view can send them to the engine.
     public override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -43,7 +45,16 @@ public final class BodyPanel: NSPanel {
 
     // Control-Tab is not a key equivalent: AppKit hands it to the window as an ordinary key.
     public override func sendEvent(_ event: NSEvent) {
-        if event.type == .leftMouseDown, onPressWhileLeaving?() == true { return }
+        switch event.type {
+        case .leftMouseDown:
+            isPressUsed = onPressWhileLeaving?() == true
+            if isPressUsed { return }
+        case .leftMouseDragged where isPressUsed: return
+        case .leftMouseUp where isPressUsed:
+            isPressUsed = false
+            return
+        default: break
+        }
         if event.type == .keyDown, event.modifierFlags.contains(.control), onShortcut?(event) == true { return }
         super.sendEvent(event)
     }

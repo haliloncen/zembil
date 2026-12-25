@@ -79,6 +79,7 @@ import TestWaits
         }
 
         func displayChanged() { NotificationCenter.default.post(name: NSApplication.didChangeScreenParametersNotification, object: NSApp) }
+        func anotherSpace() { NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: NSWorkspace.shared) }
 
         func close() {
             panel.leavesEdge = false
@@ -369,43 +370,68 @@ import TestWaits
         rig.panel.leavesEdge = false
         rig.settle()
         #expect(!rig.panel.isEdgeOut && !rig.edge.isVisible && rig.said == ["willHide", "gone"])
+        // With Reduce Motion it goes on fading out, at the new place.
+        let still = Rig(still: true)
+        defer { still.close() }
+        still.open()
+        still.panel.hide(byItself: true)
+        still.frames(5)
+        var faint = still.panel.panel.alphaValue
+        still.panel.preset = .orta
+        still.settle {
+            guard still.panel.isVisible else { return }
+            #expect(still.panel.panel.alphaValue <= faint && still.sheet == still.panel.restingRect)
+            faint = still.panel.panel.alphaValue
+        }
+        #expect(still.panel.isEdgeOut && still.edge.alphaValue < 1 && still.edge.frame.height == still.panel.restingRect.height)
     }
 
     // MARK: the mouse
 
     private final class Pad: NSView {
-        var presses = 0
-        override func mouseDown(with event: NSEvent) { presses += 1 }
+        var heard: [NSEvent.EventType] = []
+        override func mouseDown(with event: NSEvent) { heard.append(event.type) }
+        override func mouseDragged(with event: NSEvent) { heard.append(event.type) }
+        override func mouseUp(with event: NSEvent) { heard.append(event.type) }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 
-    /// The strip looks finished before the edge's window is there: a press on it turns the panel round.
+    /// The strip looks finished before the edge's window is there: a press on it turns the panel round. The terminal hears
+    /// nothing of that click, not its end either: a program in it would be told of a button that came up and never went down.
     @Test func aClickWhileItLeaves() throws {
         let pad = Pad(), rig = Rig(content: pad)
         defer { rig.close() }
         rig.open()
-        func press() throws {
-            let p = CGPoint(x: rig.sheet.maxX - rig.panel.panel.frame.minX - 60, y: rig.sheet.midY - rig.panel.panel.frame.minY)
-            let event = try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: 0, windowNumber: rig.panel.panel.windowNumber,
-                                                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-            rig.panel.panel.sendEvent(event)
+        let whole: [NSEvent.EventType] = [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
+        func click(_ phases: [NSEvent.EventType]) throws {
+            for phase in phases {
+                let p = CGPoint(x: rig.sheet.maxX - rig.panel.panel.frame.minX - 60, y: rig.sheet.midY - rig.panel.panel.frame.minY)
+                let event = try #require(NSEvent.mouseEvent(with: phase, location: p, modifierFlags: [], timestamp: 0, windowNumber: rig.panel.panel.windowNumber,
+                                                            context: nil, eventNumber: 0, clickCount: 1, pressure: phase == .leftMouseUp ? 0 : 1))
+                rig.panel.panel.sendEvent(event)
+            }
         }
-        try press()
-        #expect(pad.presses == 1 && rig.said == ["willShow", "rests"], "at rest it is the terminal's")
-        for frames in [3, 40] {
+        try click(whole)
+        #expect(pad.heard == whole && rig.said == ["willShow", "rests"], "at rest it is the terminal's")
+        for (frames, stillMoving) in [(3, true), (40, true), (40, false)] {
+            pad.heard = []
             rig.said = []
             rig.panel.hide(byItself: true)
             rig.frames(frames)
-            try press()
-            #expect(rig.panel.wantShown && pad.presses == 1 && rig.said == ["willHide", "willShow", "keyboard, panel true, edge false"])
+            try click([.leftMouseDown])
+            #expect(rig.panel.wantShown && pad.heard.isEmpty && rig.said == ["willHide", "willShow", "keyboard, panel true, edge false"])
+            // The button comes up on the way back, or when the panel stands.
+            if stillMoving { try click([.leftMouseDragged, .leftMouseUp]) }
             rig.settle()
+            if !stillMoving { try click([.leftMouseDragged, .leftMouseUp]) }
+            #expect(pad.heard.isEmpty, "\(frames) \(stillMoving): \(pad.heard.map(\.rawValue))")
+            try click(whole)
+            #expect(pad.heard == whole, "the next one is the terminal's")
         }
-        try press()
-        #expect(pad.presses == 2)
         // On its way into the notch it is as ever.
         rig.panel.hide()
         rig.frames(2)
-        try press()
+        try click([.leftMouseDown])
         #expect(!rig.panel.wantShown)
     }
 
@@ -568,13 +594,27 @@ import TestWaits
         rig.open()
         rig.leave()
         let there = rig.edge.frame
-        func anotherSpace() { NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.activeSpaceDidChangeNotification, object: NSWorkspace.shared) }
         (rig.dock, rig.isFullScreen) = (.none, true)
-        anotherSpace()
+        rig.anotherSpace()
         #expect(rig.edge.frame == there)
         rig.isFullScreen = false
-        anotherSpace()
+        rig.anotherSpace()
         #expect(rig.panel.edgeSide == .left, "the Dock is really gone")
+    }
+
+    /// A Dock that hides itself takes no room before and none after it changed its side. The next look at it finds that too,
+    /// also if macOS did not tell of a change.
+    @Test func aHiddenDockChangesItsSide() {
+        let rig = Rig()
+        defer { rig.close() }
+        rig.open()
+        rig.leave()
+        #expect(rig.panel.edgeSide == .left)
+        for (dock, side) in [(.left, .right), (.right, .left), (.left, .right), (nil, .left)] as [(EdgePlace.Side?, EdgePlace.Side)] {
+            rig.hiddenDock = dock
+            rig.anotherSpace()
+            #expect(rig.panel.edgeSide == side && rig.panel.isEdgeOut, "\(String(describing: dock))")
+        }
     }
 
     @Test func theSettingTurnedOff() async {
@@ -696,8 +736,34 @@ import TestWaits
         #expect(!rig.edge.isVisible && rig.said == ["willHide", "gone"])
     }
 
-    /// What of the window's making the system answers to: in every space, still in Mission Control, not over a full-screen app;
-    /// and no window that could be taken for one, or for a click on it. At rest nothing runs.
+    /// Turned on or off while the panel leaves, it changes nothing of that way: a strip that has slid there is there, and only a
+    /// panel that has faded out leaves an edge that fades in.
+    @Test(arguments: [false, true]) func reduceMotionInTheMiddle(still: Bool) {
+        let rig = Rig(still: still)
+        defer { rig.close() }
+        rig.open()
+        rig.panel.hide(byItself: true)
+        rig.frames(12)
+        rig.panel.reduceMotionOverride = !still
+        rig.settle { if !rig.panel.isVisible { #expect(rig.edge.isVisible && (rig.edge.alphaValue < 1) == still, "\(rig.edge.alphaValue)") } }
+        #expect(rig.panel.isEdgeOut)
+        // The Dock comes to the left as well: the panel goes to the other side in the way it left.
+        rig.panel.reduceMotionOverride = still
+        rig.open()
+        let home = rig.sheet
+        rig.panel.hide(byItself: true)
+        rig.frames(12)
+        rig.panel.reduceMotionOverride = !still
+        rig.dock = DockRoom(left: 80)
+        rig.displayChanged()
+        var last = CGRect.zero
+        rig.settle { if rig.panel.isVisible { last = rig.sheet } }
+        #expect(rig.panel.edgeSide == .right && last.size.height == home.height)
+        #expect(still ? last == rig.panel.restingRect : abs(last.minX - (rig.frame.maxX - 12)) < 0.5, "\(last)")
+    }
+
+    /// What of the window's making the system answers to: in every space, still in Mission Control, not over a full-screen app,
+    /// not hidden with the app; and no window that could be taken for one, or for a click on it. At rest nothing runs.
     @Test func theWindowsRecipe() async throws {
         let rig = Rig()
         defer { rig.close() }
@@ -709,6 +775,7 @@ import TestWaits
             #expect(window.collectionBehavior == [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone])
             #expect(window.level == .floating && !window.isOpaque && !window.hasShadow && !window.hidesOnDeactivate && !window.isReleasedWhenClosed)
             #expect(!window.canBecomeKey && !window.canBecomeMain && window.animationBehavior == .none && window.styleMask.contains(.nonactivatingPanel))
+            #expect(!window.canHide, "or Hide Others in another app takes it away")
             #expect(window.frame.width < rig.frame.width / 4 && rig.frame.contains(window.frame), "\(window.frame)")
         }
         #expect(!edge.ignoresMouseEvents && shade.ignoresMouseEvents && !edge.isMovable && edge.isExcludedFromWindowsMenu && edge.allowsToolTipsWhenApplicationIsInactive)
@@ -791,6 +858,25 @@ import TestWaits
             #expect(off.count <= (row < corner || row >= edge.height - corner ? 2 : 0), "row \(row): \(off)")
         }
         #expect((0 ..< shade.height).allSatisfy { shade.differences(from: shadow, row: $0).isEmpty })
+    }
+
+    /// A font can have a cell of half a point, and the edge stands in whole ones. The sheet has the edge's height all the way,
+    /// or the end of the strip would jump at the swap.
+    @Test(arguments: [nil, atTheRight], [CGSize(width: 8.5, height: 17.5), CGSize(width: 7.5, height: 16.5)]) func aCellOfHalfPoints(size: PanelSize?, cell: CGSize) {
+        let rig = Rig(size)
+        defer { rig.close() }
+        rig.panel.cellSize = cell
+        rig.open()
+        let home = rig.sheet
+        #expect(rig.panel.restingRect.height != home.height, "or this says nothing")
+        func look() { if rig.panel.isVisible { #expect(rig.sheet.minY == home.minY && rig.sheet.height == home.height, "\(rig.sheet)") } }
+        rig.panel.hide(byItself: true)
+        rig.settle(look)
+        #expect(rig.edge.frame.minY == home.minY && rig.edge.frame.height == home.height)
+        rig.panel.show(makeKey: false)
+        look()
+        rig.settle(look)
+        #expect(rig.sheet == home)
     }
 
     /// A window's layers in a part of the display, twice as large as on it.
