@@ -93,6 +93,8 @@ anyone listing it, and a target that runs no test fails. Not on the runner:
   earlier, and on the runner that moment was long enough for a click to miss.
 - `SmartCardKitTests/LostWheelTests.aFontIsDrawnByAnotherProcess` (1 test) skips itself where the environment has `CI`:
   the system's Quick Look has to draw a font in its extension. What the card then does runs in CI with a stand-in.
+- `SmartCardKitTests/MarkdownCardTests.picturesOfOtherKindsAreShownToo` (1 test) skips itself where the environment has
+  `CI`: the system's thumbnail service makes the pictures. The kinds WebKit draws itself are tested in CI.
 - `SmartCardKitTests/PDFTests` runs whole. PDFKit itself does not tell its delegate of every link clicked on the runner
   (1537, macOS 27.0.1; two rounds of 2026-12-22 fell on it), which people on that macOS would meet too, so the card takes
   these clicks itself (docs/v2/smartcard.md, "PDF and web pages").

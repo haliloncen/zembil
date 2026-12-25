@@ -123,6 +123,9 @@ struct RawHTMLTests {
         #expect(flat("> <div><b>x\n\nafter") == "<blockquote><div><b>x</b></div></blockquote><p>after</p>")
         #expect(flat("</div></main></body>\n\nafter") == "<p>after</p>")
         #expect(html("<table><tr><td>a<td>b<tr><td>c</table>").contains("<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>"))
+        // The outermost table stands in a box of its own that scrolls, also where nobody closes it.
+        #expect(flat("<table><tr><td><table><tr><td>a</table></table>after") == "<div class=\"wide own\"><table><tr><td><table><tr><td>a</td></tr></table></td></tr></table></div>after")
+        #expect(flat("> <table><tr><td>a\n\nafter") == "<blockquote><div class=\"wide own\"><table><tr><td>a</td></tr></table></div></blockquote><p>after</p>")
         #expect(flat("<details><summary>More</summary>\n\n**inside**\n\n</details>\n\nafter").hasSuffix("<p><strong>inside</strong></p></details><p>after</p>"))
     }
 }

@@ -56,9 +56,17 @@ struct HTMLSanitizer {
 
     private mutating func close(downTo depth: Int) -> String {
         var out = ""
-        while stack.count > depth { out += "</\(stack.removeLast())>" }
+        while stack.count > depth {
+            let name = stack.removeLast()
+            out += "</\(name)>"
+            if isBoxed(name) { out += "</div>" }
+        }
         return out
     }
+
+    /// An outermost table, which stands in a box that scrolls sideways: a wide one would take the whole page with it. (`own`:
+    /// laid out as its writer has it, unlike the tables of Markdown.)
+    private func isBoxed(_ name: String) -> Bool { name == "table" && !stack.contains("table") }
 
     // MARK: reading
 
@@ -155,7 +163,11 @@ struct HTMLSanitizer {
         let isVoid = Self.void.contains(name)
         if !isVoid, stack.count >= Self.maxDepth { return "" }
         if Self.tableParts.contains(name), !stack[floor...].contains("table") { return "" }
-        var out = impliedEnds(before: name) + "<\(name)"
+        var out = impliedEnds(before: name)
+        // l10n-scan: off (HTML, not UI)
+        if isBoxed(name), !isClosed { out += "<div class=\"wide own\">" }
+        // l10n-scan: on
+        out += "<\(name)"
         for (attribute, value) in attributes where Self.attributes.contains(attribute) {
             // A name on anything but a link could stand in for a part of the document in scripts, ours too.
             if attribute == "name", name != "a" { continue }

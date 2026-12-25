@@ -42,6 +42,18 @@ extension PageRig {
         return now
     }
 
+    /// Where some words of the page's text stand, from the top of the view.
+    func top(_ words: String) async -> Double {
+        let find = "(() => { const w = document.createTreeWalker(document.querySelector('main'), 4), r = document.createRange(); for (let n; n = w.nextNode();) { const i = n.data.indexOf('\(words)'); if (i >= 0) { r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect().top } } })()"
+        return Double(await js(find)) ?? .nan
+    }
+
+    /// A click on the first thing of a kind.
+    func click(on selector: String) async {
+        let at = await js("(r => [r.x + 20, r.y + r.height / 2].join())(document.querySelector('\(selector)').getBoundingClientRect())").split(separator: ",").compactMap { Double($0) }
+        await click(at.first ?? 0, at.last ?? 0)
+    }
+
     /// The header clicked: the card has the keys, the page has not.
     func clickHeader() { _ = r.presenter.handle(mouse: r.mouse(.leftMouseDown, at: r.onCard(80, 25))) }
 }
@@ -65,7 +77,8 @@ struct MarkdownCardTests {
     @Test func theWheelOverCodeAndTablesMovesThePageAndWhatIsWide() async {
         let p = PageRig(), wide = String(repeating: "uzun ", count: 100)
         for (name, block, box) in [("kod.md", "```\n" + String(repeating: wide + "\n", count: 60) + "```\n", "pre"),
-                                   ("tablo.md", "| a | b |\n|---|---|\n" + String(repeating: "| \(wide) | `\(wide)` |\n", count: 60), ".wide")] {
+                                   ("tablo.md", "| a | b |\n|---|---|\n" + String(repeating: "| \(wide) | `\(wide)` |\n", count: 60), ".wide"),
+                                   ("html.md", "<table>\n" + String(repeating: "<tr><td><code>\(String(repeating: "uzun_ad_", count: 100))</code><td>bir</tr>\n", count: 60) + "</table>\n", ".wide")] {
             await p.open(block + "\n" + Self.long, name)
             #expect(await p.wheel(-20, until: "scrollY > 30"), "\(name)")
             #expect(await p.js("document.querySelector('\(box)').scrollLeft") == "0", "\(name)")
@@ -168,6 +181,37 @@ struct MarkdownCardTests {
         #expect(await p.js("document.title") == "README.md" && r.card.noteText == nil)
     }
 
+    /// The server takes its time: the text is back where it was at once, stays there when a high picture above it comes at
+    /// last, and what the reader did meanwhile is not undone.
+    @Test(arguments: [false, true]) func loadKeepsThePlaceWhileItsPicturesAreOnTheirWay(_ scrolls: Bool) async throws {
+        let server = try await Loopback(slow: true), p = PageRig(), r = p.r
+        await p.open("<details><summary>Rozetler</summary>\n\n![Rozet](http://127.0.0.1:\(server.port)/high.svg)\n\n</details>\n\n" + Self.long, "README.md")
+        await p.click(on: "summary")
+        #expect(await p.until("document.querySelector('details').open"))
+        #expect(await p.wheel(-60, until: "scrollY > 900"))
+        _ = await p.atRest()
+        let words = await p.js("[...document.querySelectorAll('main>p')].find(n => n.getBoundingClientRect().top > 0).textContent.trim()"), place = await p.top(words)
+        #expect(r.presenter.press("load"))
+        await r.until { !server.requests.isEmpty }
+        #expect(await p.until("document.images.length", is: "1"))
+        var limit = Patience(), at = Double.nan
+        while !limit.isOver(), !(abs(at - place) < 2) { at = await p.top(words); await r.settle(10) }
+        #expect(abs(at - place) < 2, "\(words) at \(at), was at \(place)")
+        #expect(await p.js("document.readyState + document.querySelector('details').open") == "interactivetrue")
+        if scrolls {
+            #expect(await p.wheel(60, until: "scrollY < 500"))
+            _ = await p.atRest()
+        }
+        let now = await p.top(words), page = await p.js("scrollY")
+        server.answer()
+        #expect(await p.until("document.images[0].naturalHeight", is: "300"))
+        await r.settle(800)
+        // Once the reader has scrolled, a picture that comes above the text is WebKit's business: a new one holds the line, an
+        // older one the page.
+        let after = await p.top(words), isHeld = await p.js("CSS.supports('overflow-anchor', 'auto')") == "true"
+        if !scrolls || isHeld { #expect(abs(after - now) < 2, "\(words) at \(after), was at \(now)") } else { #expect(await p.js("scrollY") == page) }
+    }
+
     /// Its folder and what the text names beside it, by way of the shelf; nothing that is no picture.
     @Test func picturesOnThisMacAreShownAndOtherFilesAreNot() async {
         let p = PageRig(), scratch = p.r.scratch
@@ -184,6 +228,30 @@ struct MarkdownCardTests {
         #expect(p.r.card.noteText == nil)
         // The page's own process asks for a file its text does not name.
         #expect(await p.js("await new Promise(done => { const i = new Image(); i.onload = () => done('shown'); i.onerror = () => done('refused'); i.src = 'file://\(scratch.put("baska.png", MarkdownPictureTests.picture()).path)' })") == "refused")
+    }
+
+    /// As on GitHub: a logo is as high as its writer says, whatever its own size; one too wide for the text keeps its shape.
+    @Test func aPictureHasTheSizeItsWriterGivesIt() async {
+        let p = PageRig()
+        p.r.scratch.put("logo.png", MarkdownPictureTests.picture())
+        await p.open("<img src=logo.png height=30> <img src=logo.png width=104> <img src=logo.png width=5200 height=1500>", "logo.md")
+        #expect(await p.until("[...document.images].every(i => i.naturalWidth == 520)"))
+        let sizes = await p.js("[...document.images].map(i => i.getBoundingClientRect()).map(r => [r.width, r.height].map(Math.round)).join(' ')").split(separator: " ")
+        #expect(sizes.prefix(2) == ["104,30", "104,30"], "\(sizes)")
+        let wide = sizes.last?.split(separator: ",").compactMap { Double($0) } ?? []
+        #expect(wide.count == 2 && wide[0] > 300 && abs(wide[0] / wide[1] - 520 / 150) < 0.05, "\(sizes)")
+    }
+
+    /// WebKit does not draw these in Lockdown Mode, so the system makes them into others; by their bytes, not by their name.
+    /// Its thumbnails have not been measured on a hosted Mac.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] == nil))
+    func picturesOfOtherKindsAreShownToo() async {
+        let p = PageRig(), picture = NSBitmapImageRep(data: MarkdownPictureTests.picture())!
+        for (name, kind) in [("a.tiff", NSBitmapImageRep.FileType.tiff), ("b.bmp", .bmp), ("c.png", .tiff)] {
+            p.r.scratch.put(name, picture.representation(using: kind, properties: [:])!)
+        }
+        await p.open("![a](a.tiff) ![b](b.bmp) ![c](c.png)", "turler.md")
+        #expect(await p.until("[...document.images].map(i => i.naturalWidth)", is: "520,520,520"))
     }
 
     // MARK: the file changes
@@ -216,6 +284,92 @@ struct MarkdownCardTests {
                 if i == 0 { #expect(await p.js("getSelection()").contains(words), "\(name)") }
             }
         }
+    }
+
+    /// The reader is inside one block taller than the card, and that block is what changes: at its end, above the lines being
+    /// read, in both places, and with other blocks around it changing too.
+    @Test(arguments: [true, false]) func aBlockThatGrowsKeepsTheLinesBeingRead(_ isCode: Bool) async {
+        let p = PageRig()
+        func text(_ lines: ClosedRange<Int>, before: String = "", after: String = "") -> String {
+            let words = lines.map { "let satir\($0) = \($0)\n" }.joined()
+            return "# Kod\n\n" + before + (isCode ? "```swift\n\(words)```\n" : words.replacingOccurrences(of: " = ", with: String(repeating: " uzunca ", count: 8))) + "\nsonra\n\n" + after + Self.long
+        }
+        let url = await p.open(text(100 ... 300), "kod.md")
+        #expect(await p.wheel(-60, until: "document.querySelector('\(isCode ? "pre" : "p")').getBoundingClientRect().top < -900"))
+        _ = await p.atRest()
+        var number = 100, top = await p.top("satir100")
+        while number < 300, !(top > 40) { number += 1; top = await p.top("satir\(number)") }
+        let words = "satir\(number)"
+        for (i, next) in [text(100 ... 330), text(90 ... 330), text(80 ... 340), text(80 ... 350, before: "Önce\n\n", after: "Bir satır daha\n\n")].enumerated() {
+            let count = await p.js("document.body.textContent.length")
+            p.r.scratch.replace(url, with: next)
+            #expect(await p.until("document.body.textContent.length != \(count)"))
+            let at = await p.top(words)
+            #expect(abs(at - top) < 2, "\(i): \(words) at \(at), was at \(top)")
+        }
+    }
+
+    /// Counted and not timed: taken out one by one, the items of a list this long kept WebKit busy for minutes.
+    @Test func aLongListThatChangesEverywhereGoesInAsAWhole() async {
+        let p = PageRig()
+        func text(_ end: String) -> String { (1 ... 3000).map { "1. satır \($0)\(end)\n" }.joined() }
+        let url = await p.open(text(""), "liste.md")
+        #expect(await p.wheel(-60, until: "scrollY > 400"))
+        #expect(await p.js("(window.steps = 0, new MutationObserver(all => { steps += all.length }).observe(document.querySelector('main'), { childList: true, subtree: true }), steps)") == "0")
+        p.r.scratch.replace(url, with: text(", yapıldı"))
+        #expect(await p.until("document.querySelector('li').textContent", is: "satır 1, yapıldı"))
+        let steps = Int(await p.js("steps")) ?? 0
+        #expect((1 ... 4).contains(steps), "\(steps) steps")
+        #expect(await p.js("scrollY > 400") == "true")
+    }
+
+    /// An agent writes hundreds of times: what a step leaves over does not add up.
+    @Test func manyVersionsDoNotMoveTheLine() async {
+        let p = PageRig()
+        var text = Self.long
+        let url = await p.open(text, "notlar.md")
+        #expect(await p.wheel(-60, until: "scrollY > 900"))
+        _ = await p.atRest()
+        let words = await p.js("[...document.querySelectorAll('main>p')].find(n => n.getBoundingClientRect().top > 0).textContent.trim()"), top = await p.top(words)
+        for i in 1 ... 12 {
+            text = "Eklenen \(i)\n\n" + text
+            p.r.scratch.replace(url, with: text)
+            #expect(await p.until("document.querySelector('p').textContent", is: "Eklenen \(i)"))
+        }
+        let at = await p.top(words)
+        #expect(abs(at - top) < 1, "\(words) at \(at), was at \(top)")
+    }
+
+    /// Folded sections: what the reader opened stays open, whatever else changes; the others are as the writer has them.
+    @Test func aSectionTheReaderOpenedStaysOpen() async {
+        let p = PageRig(), end = "\n\nmetin\n\n</details>\n\n"
+        let url = await p.open("<details><summary>bir</summary>\(end)<details><summary>iki</summary>\(end)", "bolumler.md")
+        await p.click(on: "summary")
+        #expect(await p.until("[...document.querySelectorAll('details')].map(d => d.open)", is: "true,false"))
+        p.r.scratch.replace(url, with: "<details><summary>yeni</summary>\(end)<details><summary>bir</summary>\(end)Son\n\n<details open><summary>iki</summary>\(end)")
+        #expect(await p.until("document.querySelectorAll('details').length", is: "3"))
+        #expect(await p.js("[...document.querySelectorAll('details')].map(d => d.open)") == "false,true,true")
+        // Closed by the reader, one of them against the writer's word.
+        for left in ["false,false,true", "false,false,false"] {
+            await p.click(on: "details[open] summary")
+            #expect(await p.until("[...document.querySelectorAll('details')].map(d => d.open)", is: left))
+        }
+        p.r.scratch.replace(url, with: "<details><summary>bir</summary>\(end)Son satır\n\n<details open><summary>iki</summary>\(end)")
+        #expect(await p.until("document.querySelectorAll('details').length", is: "2"))
+        #expect(await p.js("[...document.querySelectorAll('details')].map(d => d.open)") == "false,false")
+    }
+
+    /// Named like Markdown and no text: Quick Look's, as every other file it is, until it is text.
+    @Test func whatIsNoTextIsQuickLooks() async {
+        let p = PageRig(), r = p.r, url = r.scratch.put("notlar.md", Data([0, 1, 2, 3, 0, 255]))
+        await r.open(url)
+        #expect(r.card.body is QuickLookBody && !r.buttons.contains("mode"), "\(r.presenter.describe)")
+        r.scratch.replace(url, with: "# Metin\n")
+        await r.until { p.web != nil }
+        #expect(await p.until("document.querySelector('h1')?.textContent", is: "Metin"))
+        r.scratch.replace(url, with: Data([0, 1, 2, 3, 0, 255]))
+        await r.until { r.card.body is QuickLookBody }
+        #expect(r.card.body is QuickLookBody && !r.buttons.contains("mode"), "\(r.presenter.describe)")
     }
 
     @Test func aHalfWrittenFileLeavesThePageAsItIs() async {

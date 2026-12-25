@@ -411,6 +411,12 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         body.onBrowser = { [weak self] in self?.browse($0) }
         body.onGone = { [weak body] in mine(body)?.note(Strings.gone) }
         body.onFailure = { [weak self, weak body] in if mine(body) != nil { self?.setSource(true) } }
+        body.onNoText = { [weak self, weak body] in
+            guard let self, let card = mine(body) else { return }
+            // As any file of a kind nobody here knows: there is no source to see and nothing to edit.
+            self.facts?.kind = .other
+            self.quickLookInstead(card, for: target) { (try? TextFile.read(target.url)) != nil }
+        }
         body.onStuck = { [weak self, weak body] in
             guard let self, let card = mine(body), let target = self.target else { return }
             self.build(card, for: target)
@@ -442,8 +448,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         act(.openInBrowser, SmartTarget(url: url, screenRect: .zero, sourcePaneID: target?.sourcePaneID ?? ""))
     }
 
-    /// What AVFoundation cannot play or PDFKit cannot read is Quick Look's, as every kind it knows. A file still being
-    /// written is tried again at each change (`isWhole`).
+    /// What AVFoundation cannot play or PDFKit cannot read is Quick Look's, as every kind it knows, and so is a Markdown file
+    /// that is no text. A file still being written is tried again at each change (`isWhole`).
     private func quickLookInstead(_ card: SmartCardView, for target: SmartTarget, until isWhole: @escaping @Sendable () async -> Bool) {
         let body = quickLook(target)
         var trying: Task<Void, Never>?

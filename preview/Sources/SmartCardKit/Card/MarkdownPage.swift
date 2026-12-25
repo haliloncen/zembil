@@ -1,5 +1,6 @@
 import AppKit
 import MarkdownKit
+import QuickLookThumbnailing
 import SwiftHighlight
 import UniformTypeIdentifiers
 import WebKit
@@ -70,7 +71,7 @@ struct MarkdownPage: Equatable, Sendable {
         let size = theme.fontSize, mono = "\"\(family)\",ui-monospace,monospace"
         return """
         :root{color-scheme:\(style.dark ? "dark" : "light")}
-        html{background:\(hex(paper));overflow-anchor:none}
+        html{background:\(hex(paper))}
         body{margin:0;color:\(hex(ink));font:\(size + 1)px/1.6 system-ui;overflow-wrap:break-word}
         main{max-width:660px;margin:0 auto;padding:16px 22px 28px}
         main>:first-child{margin-top:0}main>:last-child{margin-bottom:0}
@@ -91,11 +92,11 @@ struct MarkdownPage: Equatable, Sendable {
         mark{color:inherit;background:\(hex(theme.ansi[3]))40}
         code,samp,kbd,mark{-webkit-box-decoration-break:clone;box-decoration-break:clone}
         sup,sub{line-height:0;font-size:.78em}
-        img{max-width:100%;height:auto}
+        img{max-width:100%;object-fit:contain}img[width][height]{height:auto}
         .picture{display:inline-block;max-width:100%;box-sizing:border-box;padding:.05em .55em;border:1px dashed \(hex(mix(style.contrast ? 0.6 : 0.32)));border-radius:6px;color:\(quiet);font-size:.92em}
         .wide{overflow-x:auto}
         table{border-spacing:0;font-size:.95em;font-variant-numeric:tabular-nums}
-        .wide>table{width:max-content;max-width:max(100%,46em)}
+        .wide:not(.own)>table{width:max-content;max-width:max(100%,46em)}
         th,td{padding:.4em .9em .4em 0;border-bottom:1px solid \(rule);text-align:left;vertical-align:top;min-width:3em}
         th[align=center],td[align=center]{text-align:center}th[align=right],td[align=right]{text-align:right;white-space:nowrap}
         th{font-weight:600;color:\(quiet);white-space:nowrap}tbody tr:last-child>*{border-bottom:0}
@@ -188,11 +189,10 @@ final class PictureShelf: NSObject, WKURLSchemeHandler {
             return
         }
         reading[id] = Task { [weak self] in
-            let data = await Self.read(file)
+            let picture = await Self.read(file)
             // Stopped meanwhile: WebKit wants to hear nothing more.
             guard self?.reading.removeValue(forKey: id) != nil else { return }
-            guard let data else { task.didFailWithError(URLError(.cannotOpenFile)); return }
-            let type = UTType(filenameExtension: file.pathExtension.lowercased())?.preferredMIMEType
+            guard let (data, type) = picture else { task.didFailWithError(URLError(.cannotOpenFile)); return }
             task.didReceive(URLResponse(url: url, mimeType: type, expectedContentLength: data.count, textEncodingName: nil))
             task.didReceive(data)
             task.didFinish()
@@ -201,5 +201,20 @@ final class PictureShelf: NSObject, WKURLSchemeHandler {
 
     func webView(_: WKWebView, stop task: any WKURLSchemeTask) { reading.removeValue(forKey: ObjectIdentifier(task))?.cancel() }
 
-    private nonisolated static func read(_ file: URL) async -> Data? { try? Data(contentsOf: file) }
+    /// The bytes as they are, where WebKit draws the kind in Lockdown Mode. It refuses the others (HEIC, AVIF, TIFF, BMP, ICO):
+    /// the system draws those, in a process of its own like WebKit's, and they go in as PNG.
+    private nonisolated static func read(_ file: URL) async -> (data: Data, type: String?)? {
+        guard let data = try? Data(contentsOf: file) else { return nil }
+        // By the bytes: a photograph called .jpg may be a HEIC. An SVG is nothing to ImageIO.
+        let kind = CGImageSourceCreateWithData(data as CFData, nil).flatMap(CGImageSourceGetType).flatMap { UTType($0 as String) }
+        guard let kind, ![.png, .jpeg, .gif, .webP].contains(kind) else {
+            return (data, (kind ?? UTType(filenameExtension: file.pathExtension.lowercased()))?.preferredMIMEType)
+        }
+        // In the picture's own points up to this; the text is at most 660 wide.
+        let request = QLThumbnailGenerator.Request(fileAt: file, size: CGSize(width: 1024, height: 1024), scale: 2, representationTypes: .thumbnail)
+        request.contentType = kind
+        guard let picture = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).cgImage,
+              let png = NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:]) else { return nil }
+        return (png, UTType.png.preferredMIMEType)
+    }
 }
