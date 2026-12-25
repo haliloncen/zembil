@@ -150,10 +150,11 @@ struct WidePanelSection: View {
     private var leaving: some View {
         let S = SettingsKitStrings.self
         let key = context.hotKeyStatus.shownLabel(for: model.hotKey)
+        let wayBack = model.onFocusLoss == .stay || key.isEmpty ? nil : S.bringsItBack(key)
         return VStack(alignment: .leading, spacing: 0) {
-            Caption(text: S.whenYouSwitchApps, trailing: model.onFocusLoss == .stay || key.isEmpty ? nil : S.bringsItBack(key), tells: true)
+            Caption(text: S.whenYouSwitchApps, trailing: wayBack, tells: true)
                 .padding(.top, 14).padding(.bottom, 6)
-            LensSegments(title: S.whenYouSwitchApps, choices: SettingsFocusLoss.allCases.map { ($0, $0.label) }, selection: model.onFocusLoss) { choice in
+            LensSegments(title: S.whenYouSwitchApps, choices: SettingsFocusLoss.allCases.map { ($0, $0.label) }, selection: model.onFocusLoss, help: wayBack) { choice in
                 withAnimation(look.settle) { model.onFocusLoss = choice }
             }
         }

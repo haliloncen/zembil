@@ -56,14 +56,19 @@ private struct TextPlace: ViewModifier {
     @Environment(\.surface) private var surface
     var words: String?
 
-    func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PopUpLayer.space)) } action: { tell($0) }
-            .onDisappear { tell(nil) }
+    /// With the words: new ones can be as wide as the old ones, and take their place in the list too.
+    private struct Place: Equatable {
+        var words: String?
+        var frame: CGRect
     }
 
-    private func tell(_ frame: CGRect?) {
-        if let words { surface?.textFrames[words] = frame }
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: Place.self) { [words] in Place(words: words, frame: $0.frame(in: .named(PopUpLayer.space))) } action: { old, new in
+                if let gone = old.words, gone != new.words { surface?.textFrames[gone] = nil }
+                if let words = new.words { surface?.textFrames[words] = new.frame }
+            }
+            .onDisappear { if let words { surface?.textFrames[words] = nil } }
     }
 }
 

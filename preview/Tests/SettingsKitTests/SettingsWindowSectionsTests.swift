@@ -327,8 +327,8 @@ import Testing
     /// "When you switch to another app" is the model's `hideOnFocusLoss` and `edgeOnFocusLoss`: "Stay open" at first, each of
     /// the three answers shown as it is and written by its press, "Stay open" without touching the edge. The caption names
     /// the user's own shortcut while the panel goes and the shortcut works: not for "Stay open", and not F1, which is another
-    /// app's here (`Tallest`). With `ZEMBIL_SETTINGS_PICTURES=<folder>`: Panel at 820 × 600 with each answer in Turkish and
-    /// German, dark and light, as `panel-leaves-<lang>-<stay|edge|hide>.png`.
+    /// app's here (`Tallest`). VoiceOver has the same words as the row's help. With `ZEMBIL_SETTINGS_PICTURES=<folder>`: Panel
+    /// at 820 × 600 with each answer in Turkish and German, dark and light, as `panel-leaves-<lang>-<stay|edge|hide>.png`.
     @Test func theLeavingRowIsTheSetting() throws {
         let S = SettingsKitStrings.self
         #expect(SettingsModel().onFocusLoss == .stay)
@@ -356,6 +356,7 @@ import Testing
                         let words = Set([SettingsWindowSection.panel.title] + line)
                         settle(view) { Set(view.textFramesForTesting().keys) == words }
                         #expect(Set(view.textFramesForTesting().keys) == words, note)
+                        #expect(row.accessibilityHelp() == key.map { S.bringsItBack($0) }, note)
                         let choices = try #require(row.accessibilityChildren() as? [NSAccessibilityElement], note)
                         #expect(choices.map { $0.accessibilityLabel() } == labels, note)
                         #expect(choices.map { $0.accessibilityValue() as? Int } == answers.map { $0.answer == answer ? 1 : 0 }, note)
@@ -373,6 +374,11 @@ import Testing
                         let note: Comment = "\(code): \(next.answer) after \(start.answer)"
                         #expect(model.hideOnFocusLoss == next.hides && model.edgeOnFocusLoss == edge, note)
                         try expectShown(next.answer, key: next.hides ? HotKeyCombo.f2.label : nil, note)
+                    }
+                    // Another key on the open page, as wide as the last one or not: its words take the old ones' place.
+                    for key in [HotKeyCombo(keyCode: 99), HotKeyCombo(keyCode: 49, modifiers: [.control, .option]), .f2] {
+                        model.hotKey = key
+                        try expectShown(.hide, key: key.label, "\(code): \(key.label)")
                     }
                     // The panel hides now; its key may do nothing, so it is not offered.
                     model.hotKey = .f1
