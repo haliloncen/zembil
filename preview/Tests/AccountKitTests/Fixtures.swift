@@ -35,10 +35,12 @@ struct Fixture {
 
     // MARK: made-up logins
 
-    static func login(_ name: String, expiresIn: TimeInterval = 3600, from now: Date, refresh: Bool = true, extra: [String: Any] = [:]) -> ClaudeCredential {
+    /// `endsIn`: the end of the sign-in itself, as newer Claude Code versions keep it (`refreshTokenExpiresAt`).
+    static func login(_ name: String, expiresIn: TimeInterval = 3600, endsIn: TimeInterval? = nil, from now: Date, refresh: Bool = true, extra: [String: Any] = [:]) -> ClaudeCredential {
         var oauth: [String: Any] = ["accessToken": "at-\(name)", "expiresAt": Int64((now.timeIntervalSince1970 + expiresIn) * 1000),
                                     "scopes": ["user:inference", "user:profile"], "subscriptionType": "max"]
         if refresh { oauth["refreshToken"] = "rt-\(name)" }
+        if let endsIn { oauth["refreshTokenExpiresAt"] = Int64((now.timeIntervalSince1970 + endsIn) * 1000) }
         var object: [String: Any] = ["claudeAiOauth": oauth]
         for (k, v) in extra { object[k] = v }
         return ClaudeCredential(try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]))

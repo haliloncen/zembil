@@ -108,6 +108,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// The quit warning ordered in for a picture (ctl `session alert`, agent runs only).
     var pictureAlert: NSAlert?
     lazy var restore = SessionKeeper(store: Self.sessionFolder(agentRun: agentRun).map(SessionStore.init(folder:)), isOn: settings.model.restoreTabs)
+    /// "Hide when you switch to another app" (AppController+Focus).
+    lazy var focusWatch = FocusWatch(panel: panel)
     private var ctl: ControlChannel?
     private let clock = ContinuousClock()
     private lazy var started = clock.now
@@ -152,6 +154,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         setUpSmart()
         setUpLoginItem()
         _ = sounds
+        setUpFocus()
         settings.model.onChange = { [weak self] in self?.settingChanged($0) }
         if agentRun {
             Log.life("agent run pid=\(getpid()): no global key, settings in memory")
@@ -325,7 +328,7 @@ final class AppController: NSObject, NSApplicationDelegate {
             guard let self else { return }
             Log.life("island event: \(event.line)")
             switch event {
-            case .open(nil): panel.toggle()
+            case .open(nil): togglePanel()
             case let .open(pane?): open(pane: pane)
             // Not offered while `answersEnabled` is off: which keys answer the prompt has not been verified.
             case let .answer(pane, _): open(pane: pane)
@@ -368,7 +371,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// A choice in the menu bar panel or the classic menu.
     func perform(_ action: ZembilMenuAction) {
         switch action {
-        case .toggle: panel.toggle()
+        case .toggle: togglePanel()
         case .newTab:
             newTab()
             if !panel.wantShown { panel.show() }

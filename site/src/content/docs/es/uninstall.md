@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ Si lo instalaste con Homebrew, ejecuta esto en su lugar:
 brew uninstall --cask zembil
 ```
 
-En ambos casos, tus ajustes, el índice del panel de agentes y tus cuentas de Claude guardadas se quedan en tu Mac, así que Zembil los recupera si lo vuelves a instalar más adelante.
+En ambos casos, tus ajustes, el índice del panel de agentes, tus cuentas de Claude guardadas y tus pestañas, con el texto que mostraban la última vez que saliste, se quedan en tu Mac, así que Zembil los recupera si lo vuelves a instalar más adelante. Para no dejar ni pestañas ni texto, desactiva **Recuperar las pestañas al abrir Zembil** en Ajustes → **General** antes de salir por última vez.
 
 ## Eliminar todo lo que guardó Zembil
 
@@ -54,9 +55,10 @@ Esto mueve a la Papelera lo siguiente:
 
 | Dónde | Qué |
 |---|---|
-| `~/Library/Application Support/Zembil` | El índice del panel de agentes y los nombres, direcciones de correo y ajustes de tus cuentas de Claude guardadas (sin inicios de sesión) |
+| `~/Library/Application Support/Zembil` | El índice del panel de agentes, los nombres, direcciones de correo, ajustes e historial de tus cuentas de Claude guardadas (sin inicios de sesión) y tus pestañas con el texto que mostraban la última vez que saliste |
 | `~/Library/Preferences/<bundle id>.plist` | Tus ajustes |
 | `~/Library/Caches/<bundle id>` y `~/Library/HTTPStorages/<bundle id>` | Las actualizaciones descargadas y lo que guardan las búsquedas de actualizaciones |
+| `~/Library/Logs/Zembil` | Un pequeño registro de tus clics en los iconos de Zembil de la barra de menús (como mucho dos archivos de 64 KB), que se guarda para ayudar con los informes de errores |
 
 `<bundle id>` es el identificador de Zembil. Este comando lo muestra (si ya moviste Zembil a la Papelera, escribe `~/.Trash/Zembil.app` en lugar de `/Applications/Zembil.app`):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Si no usaste Homebrew, mueve tú mismo esas carpetas y archivos a la Papelera. En el Finder, elige **Ir → Ir a la carpeta…** y escribe la ruta.
 
-`--zap` deja fuera dos cosas. Elimínalas a mano si quieres que desaparezcan:
-
-- **La carpeta de registros** `~/Library/Logs/Zembil`. Contiene un pequeño registro de tus clics en los iconos de Zembil de la barra de menús (como mucho dos archivos de 64 KB), que se guarda para ayudar con los informes de errores.
-- **Tus inicios de sesión de Claude guardados.** Están en tu llavero de inicio de sesión, no en un archivo. Ver abajo.
+`--zap` deja fuera **tus inicios de sesión de Claude guardados**. Están en tu llavero de inicio de sesión, no en un archivo. Si quieres que desaparezcan, elimínalos a mano: ver abajo.
 
 ## Eliminar los inicios de sesión de Claude guardados
 

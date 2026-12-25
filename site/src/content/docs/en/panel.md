@@ -20,6 +20,8 @@ The panel is Zembil's window: a sheet of glass that drops out of the top of the 
 
 The panel stays down until you hide it. Clicking another app does not hide it, and a click beside the panel goes to the window underneath.
 
+If you want the panel out of the way when you go on working in another app, turn on **Hide when you switch to another app** in Settings → **Panel**. The panel then hides when you click another window or switch to another app, and <kbd>F1</kbd> brings it back as you left it. Spotlight, password prompts and Zembil's own windows don't hide it, and you can still drag a file from another app into it.
+
 Showing the panel does not make Zembil the active app. The panel takes the keyboard, but the app you were working in stays in front and keeps its menu bar.
 
 If you close the last tab, the panel goes away with it. A fresh tab is waiting the next time it comes down.
@@ -64,6 +66,7 @@ Press <kbd>⌘</kbd><kbd>,</kbd> and choose **Panel**. Everything changes at onc
 - **Position** brings the panel to **Top**, **Center** or **Full**. None of them is selected while the panel stands where you put it by hand.
 - **Width** and **Height** show the size in points on this screen. They also change the size of the selected position. They pull gently toward half size, full size and the position's starting size.
 - **Corners** sets how round the panel's corners are, from 14 to 34 pt (26 at first).
+- **Hide when you switch to another app** (off at first): see [Show and hide](#show-and-hide) above.
 
 > [!TIP]
 > Double-click a slider to put it back to its starting value. Click the number beside it to type a value.

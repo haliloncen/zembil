@@ -37,12 +37,18 @@ public struct AccountCardModel: Equatable, Sendable {
     public var phase: Phase
     /// The switch button can be used (the feature is on, claude-swap does not run, nothing else is switching).
     public var canSwitch: Bool
+    /// How long its login lasts still: always in sight on every card (the owner, 2026-12-25).
+    public var login: LoginLine
+    /// A sign-in can begin now: no switch and no other sign-in runs.
+    public var canSignIn: Bool
     /// "read 25 min ago" when the reading is old.
     public var age: String?
     public var accessibility: String
 
+    /// `login`: the service's word on the account's login (`AccountService.loginTime(of:)`), which also knows an active login
+    /// the server refuses; without it the account's own date counts.
     public static func make(_ account: Account, activeID: AccountID?, activity: AccountService.Activity, canSwitch: Bool, settings: AccountSettings,
-                            swapToolRunning: Bool = false, now: Date) -> AccountCardModel {
+                            swapToolRunning: Bool = false, login: LoginTime? = nil, now: Date) -> AccountCardModel {
         let usage = account.usage
         let lines = settings.lines
         func window(_ kind: UsageWindowKind) -> Window {
@@ -62,9 +68,12 @@ public struct AccountCardModel: Equatable, Sendable {
                           percentText: percent.map { AccountFormat.percent($0) } ?? "–", caption: caption, line: lines.line(for: kind) / 100)
         }
         let windows = [window(.fiveHour), window(.weekly)]
+        // A login whose time was up a moment ago is over here too, before the service's next pass writes it down.
+        let login = LoginLine(login ?? account.loginTime(at: now), now: now)
+        let signedOut = account.needsSignIn || login.tone == .ended
         let phase: Phase = switch activity {
         case .switching(account.id): .switching
-        default: account.needsSignIn ? .needsSignIn : .idle
+        default: signedOut ? .needsSignIn : .idle
         }
         var age: String?
         if let fetched = usage?.fetchedAt, now.timeIntervalSince(fetched) > 15 * 60 {
@@ -75,10 +84,12 @@ public struct AccountCardModel: Equatable, Sendable {
         default: false
         }
         func said(_ w: Window) -> String { w.hasLimit ? w.percent.map { AccountFormat.percent($0) } ?? AccountStrings.unknownShort : AccountStrings.noLimitShort }
-        let spoken = AccountStrings.cardLabel(account.name, account.identity.email, said(windows[0]), said(windows[1]))
+        var spoken = AccountStrings.cardLabel(account.name, account.identity.email, said(windows[0]), said(windows[1]))
+        if account.id == activeID { spoken += ", " + AccountStrings.active }
+        if login.isKnown { spoken += ", " + login.text }
         return AccountCardModel(id: account.id, name: account.name, initials: AccountFormat.initials(account.name), email: account.identity.email,
                                 plan: account.plan.map(AccountStrings.plan), isActive: account.id == activeID, windows: windows,
-                                inRotation: account.inRotation, canChangeRotation: settings.enabled && !swapToolRunning, phase: phase, canSwitch: canSwitch && !busy && !account.needsSignIn, age: age,
-                                accessibility: account.id == activeID ? "\(spoken), \(AccountStrings.active)" : spoken)
+                                inRotation: account.inRotation, canChangeRotation: settings.enabled && !swapToolRunning, phase: phase, canSwitch: canSwitch && !busy && !signedOut, login: login,
+                                canSignIn: activity == .idle, age: age, accessibility: spoken)
     }
 }

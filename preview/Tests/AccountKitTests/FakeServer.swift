@@ -22,6 +22,8 @@ final class FakeServer: @unchecked Sendable {
         var tokenAlways: FakeTransport.Reply?
         /// Every answer of the usage endpoint, while set.
         var usageAlways: FakeTransport.Reply?
+        /// Seconds left until its sign-in ends, said with every new pair of tokens (`refresh_token_expires_in`); nil: not said.
+        var loginLeft: TimeInterval?
         /// Called when the token endpoint is asked for this account, before it answers.
         var onRenewal: (@Sendable () -> Void)?
         var usageAsked = 0, renewals = 0
@@ -77,7 +79,8 @@ final class FakeServer: @unchecked Sendable {
                 let n = people[name]!.generation
                 people[name]!.refresh = ["rt-\(name)-\(n)"]
                 people[name]!.access.insert("at-\(name)-\(n)")
-                return .init(json: #"{"access_token": "at-\#(name)-\#(n)", "refresh_token": "rt-\#(name)-\#(n)", "expires_in": 28800}"#)
+                let left = people[name]!.loginLeft.map { ", \"refresh_token_expires_in\": \(Int($0))" } ?? ""
+                return .init(json: #"{"access_token": "at-\#(name)-\#(n)", "refresh_token": "rt-\#(name)-\#(n)", "expires_in": 28800\#(left)}"#)
             }
         }
         let token = (request.value(forHTTPHeaderField: "Authorization") ?? "").replacingOccurrences(of: "Bearer ", with: "")
@@ -139,7 +142,8 @@ struct Night {
     var live: ClaudeCredential? { f.liveLogin() }
     func account(_ name: String) -> Account { service.state.account(AccountID(name))! }
 
-    /// Passes, as the loop runs them, until this much time has gone by. Returns how many.
+    /// Passes, as the loop runs them, until this much time has gone by. Returns how many. The clock stays on whole seconds, as
+    /// the waits have jitter: a login keeps its end in milliseconds, and a time between two would not come back as it was.
     @discardableResult
     func run(for seconds: TimeInterval) async -> Int {
         let end = clock.now.addingTimeInterval(seconds)
@@ -147,7 +151,7 @@ struct Night {
         while clock.now < end {
             let wait = await service.tick()
             passes += 1
-            clock.advance(max(1, min(wait, end.timeIntervalSince(clock.now))))
+            clock.advance(max(1, min(wait.rounded(.up), end.timeIntervalSince(clock.now))))
         }
         return passes
     }
@@ -165,15 +169,20 @@ struct Night {
 
     /// The person signs in to this account again through Zembil: both old tokens are gone, and the sign-in leaves the
     /// `n`th pair in its scratch profile ("rt-work-7").
-    func signInAgain(_ name: String, _ n: Int) async throws {
+    func signInAgain(_ name: String, _ n: Int, endsIn: TimeInterval? = nil) async throws {
         _ = try #require(service.beginSignIn())
+        try leaveSignIn(name, n, endsIn: endsIn)
+        #expect(await service.finishSignIn() == AccountID(name))
+    }
+
+    /// What `claude auth login` leaves in the scratch profile of the sign-in that has begun.
+    func leaveSignIn(_ name: String, _ n: Int, endsIn: TimeInterval? = nil) throws {
         server[name].access = ["at-\(name)-\(n)"]
         server[name].refresh = ["rt-\(name)-\(n)"]
         server[name].generation = n
         let s = ScratchSignIn(directory: f.root.appendingPathComponent("sign-in"), keychain: f.claudeKeychain, userName: "tester")
-        try f.claudeKeychain.write(Fixture.login("\(name)-\(n)", expiresIn: 8 * 3600, from: clock.now).data, service: s.keychainService, account: "tester")
+        try f.claudeKeychain.write(Fixture.login("\(name)-\(n)", expiresIn: 8 * 3600, endsIn: endsIn, from: clock.now).data, service: s.keychainService, account: "tester")
         try Fixture.config(oauthAccount: Fixture.oauthAccount(name)).write(to: s.directory.appendingPathComponent(".claude.json"))
-        #expect(await service.finishSignIn() == AccountID(name))
     }
 
     /// `/login` in Claude Code itself, as this account: the `n`th pair.
@@ -184,6 +193,23 @@ struct Night {
         let ms = Int64((clock.now.timeIntervalSince1970 + 6 * 3600) * 1000)
         try f.signIn(name, login: ClaudeCredential(text: #"{"claudeAiOauth":{"accessToken":"at-\#(name)","refreshToken":"","expiresAt":\#(ms),"subscriptionType":"max"}}"#))
     }
+
+    /// The login of an account ends this long from now: its saved copy, and Claude Code's own when it is the live one. The
+    /// server goes on taking its tokens, so a test sees who still asks with them.
+    func loginEnds(_ name: String, in endsIn: TimeInterval, expiresIn: TimeInterval = 8 * 3600) throws {
+        let login = Fixture.login(name, expiresIn: expiresIn, endsIn: endsIn, from: clock.now)
+        try f.save(name, login: login, id: AccountID(name))
+        if try f.liveIdentity()?.email == "\(name)@example.com" { try f.signIn(name, login: login) }
+    }
+
+    /// After the end of a login Claude Code writes it back with both tokens empty and leaves the date of its end.
+    func claudeEmpties(_ name: String, endedAgo: TimeInterval?) throws {
+        let end = endedAgo.map { #","refreshTokenExpiresAt":\#(Int64((clock.now.timeIntervalSince1970 - $0) * 1000))"# } ?? ""
+        try f.signIn(name, login: ClaudeCredential(text: #"{"claudeAiOauth":{"accessToken":"","refreshToken":"","expiresAt":0,"subscriptionType":"max"\#(end)},"mcpOAuth":{"srv":"live"}}"#))
+    }
+
+    /// Zembil quits and starts again: a new service on the same files, driven by `tick()`.
+    func relaunched() -> AccountService { AccountService(environment: f.environment(clock: clock.closure)) }
 }
 
 extension Fixture {

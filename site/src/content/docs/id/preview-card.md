@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Cara jalur ditemukan dan diperiksa, serta petunjuk yang kamu lihat saat mengarah
 | File | Di kartu |
 |---|---|
 | Kode dan teks | Teks dengan nomor baris, kode berwarna. Jika perintah menyebut sebuah baris (`app.ts:45`), baris itu ditandai. |
-| Markdown, CSV, dan TSV | **Tampilan** menampilkannya dalam bentuk jadi (CSV dan TSV sebagai tabel hingga 1.000 baris). **Sumber** menampilkan teksnya. |
+| Markdown | **Tampilan** menampilkannya dalam bentuk jadi, yang bisa kamu gulir dan pilih teksnya. **Sumber** menampilkan teksnya. File Markdown di atas 2 MB terbuka sebagai teks. |
+| CSV dan TSV | **Tampilan** menampilkan tabel hingga 1.000 baris. **Sumber** menampilkan teksnya. |
 | File di atas 12 MB | 5.000 baris terakhir, atau 5.000 baris di sekitar baris yang disebut. Hanya baca. |
 | Gambar | Gambarnya, selebar kartu. |
 | Video dan audio | Pemutar dengan tombol putar, waktu, bilah yang bisa diklik atau diseret, dan tombol bisukan. Tidak ada yang diputar sampai kamu menekan tombol putar. |
@@ -40,6 +41,8 @@ Cara jalur ditemukan dan diperiksa, serta petunjuk yang kamu lihat saat mengarah
 
 Kartu memakai tema dan font terminalmu.
 
+Beberapa pratinjau tidak digambar oleh Zembil, melainkan oleh ekstensi Lihat Cepat dari macOS atau dari aplikasi lain, misalnya untuk font, arsip, atau file 3D. Pratinjau ini tidak bisa digulir di kartu. Saat kamu mencobanya, kartu bertuliskan **Tidak bisa digulir di sini · Tampilkan di Finder**: klik **Tampilkan di Finder** di kepala kartu lalu buka filenya dari sana.
+
 ## Video dan audio
 
 Klik tombol putar atau gambarnya untuk memutar, dan klik lagi untuk menjeda. Setelah kartu memegang tombol, <kbd>Space</kbd> memutar dan menjeda, <kbd>←</kbd> dan <kbd>→</kbd> mundur dan maju 5 detik, dan <kbd>M</kbd> membisukan.
@@ -47,6 +50,15 @@ Klik tombol putar atau gambarnya untuk memutar, dan klik lagi untuk menjeda. Set
 Video tidak pernah diputar saat tidak terlihat. Saat kamu menyembunyikan panel, video dijeda, dan posisinya masih sama saat panel kembali. Menutup kartu menghentikannya, begitu juga pindah ke tab lain.
 
 Format yang tidak bisa diputar macOS, seperti WebM dan MKV, menampilkan pratinjau Lihat Cepat sebagai gantinya.
+
+## Markdown
+
+Zembil menggambar file Markdown sendiri. Teksnya bisa digulir dengan roda mouse dan trackpad dan, setelah kartu memegang tombol, dengan tombol-tombol di bawah.
+
+- **Gambar** di Mac-mu yang disebut teks tampil di tempatnya. Untuk gambar di internet, kartu bertuliskan **Halaman ini memuat konten dari internet**; sampai kamu mengklik **Muat**, yang kamu lihat adalah deskripsinya.
+- **Tautan** ke alamat web terbuka di browser. Tautan ke file lain di disk-mu terbuka di kartu.
+- **Blok kode** yang menyebut bahasanya tampil berwarna. Diagram, seperti Mermaid, dan rumus tidak digambar: kamu melihat kodenya.
+- **Mencari teks** dengan <kbd>⌘</kbd><kbd>F</kbd> berfungsi di **Sumber**.
 
 ## Halaman web
 
@@ -114,7 +126,7 @@ Agen sering menulis ke file yang sedang kamu lihat. Kartu ikut menyesuaikan:
 - **Kamu tetap menekan Simpan:** Zembil tidak menimpa file yang lebih baru. Kartu bertuliskan **Tidak disimpan: ada versi lebih baru di disk**. Muat ulang, lalu lakukan perubahanmu lagi.
 - **File dihapus atau dipindahkan:** kartu bertuliskan **File sudah tidak ada**.
 
-Halaman web, PDF, atau video yang berubah dimuat ulang dan tetap di posisi yang sama.
+Markdown dalam bentuk jadi, halaman web, PDF, atau video yang berubah menampilkan versi barunya dan tetap di posisi yang sama.
 
 File di atas 12 MB tidak diikuti. Buka kartunya lagi untuk melihat baris baru.
 

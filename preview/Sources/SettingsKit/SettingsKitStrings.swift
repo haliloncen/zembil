@@ -187,6 +187,23 @@ public enum SettingsKitStrings {
     static var samplePassed: String { String(localized: "passed", bundle: bundle, locale: locale, comment: "In the tiny terminal on each theme card, after a count of tests: they passed. One word, lowercase, as a test tool prints it.") }
     static var sampleScript: String { String(localized: "setup.sh", bundle: bundle, locale: locale, comment: "Made-up script file name in the small terminal of the panel background pictures. Keep .sh.") }
 
+    // MARK: Panel: leaving with the keyboard
+
+    static var hideOnFocusLoss: String {
+        String(localized: "Hide when you switch to another app", bundle: bundle, locale: locale,
+               comment: "Switch in Settings → Panel, off by default: the terminal panel hides by itself when another app gets the keyboard (a click in its window, ⌘-Tab, the Dock). Also the setting's name in a settings file's preview. Sentence case, short.")
+    }
+    /// `key`: "" while the shortcut is not wholly Zembil's (`HotKeyStatus.shownLabel`), and is then not offered.
+    static func hideOnFocusLossDetail(_ key: String) -> String {
+        key.isEmpty ? hideOnFocusLossClick : String(localized: "Clicking another window hides it too. \(key) brings it back.", bundle: bundle, locale: locale,
+               comment: "Line under the switch “Hide when you switch to another app” in Settings → Panel. %@ is the user's shortcut that shows and hides the panel, such as F1 or ⌥Space. Two short sentences.")
+    }
+
+    private static var hideOnFocusLossClick: String {
+        String(localized: "Clicking another window hides it too.", bundle: bundle, locale: locale,
+               comment: "Line under the switch “Hide when you switch to another app” in Settings → Panel while the user's shortcut does not work: the first sentence of “Clicking another window hides it too. %@ brings it back.”")
+    }
+
     // MARK: General: open at login
 
     static var openAtLogin: String { String(localized: "Open at login", bundle: bundle, locale: locale, comment: "Switch in Settings → General: Zembil starts by itself when the user logs in to the Mac. Use macOS’s own words for its Dock menu item Options → Open at Login, in sentence case.") }
@@ -424,6 +441,7 @@ public enum SettingsKitStrings {
         case .soundAccountSwitched: fileSound(name(of: .accountSwitched))
         case .soundUpdateReady: fileSound(name(of: .updateReady))
         case .restoreTabs: restoreTabs
+        case .hideOnFocusLoss: hideOnFocusLoss
         }
     }
 }

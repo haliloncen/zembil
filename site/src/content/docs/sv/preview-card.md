@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Hur sökvägar hittas och kontrolleras, och tipsen du ser när du pekar på en: 
 | Fil | I kortet |
 |---|---|
 | Kod och text | Texten med radnummer, kod i färg. När kommandot nämnde en rad (`app.ts:45`) är den raden markerad. |
-| Markdown, CSV och TSV | **Visning** visar den renderad (CSV och TSV som en tabell med upp till 1 000 rader). **Källa** visar texten. |
+| Markdown | **Visning** visar den renderad, och du kan rulla och markera text. **Källa** visar texten. En Markdown-fil över 2 MB öppnas som text. |
+| CSV och TSV | **Visning** visar en tabell med upp till 1 000 rader. **Källa** visar texten. |
 | Filer över 12 MB | De sista 5 000 raderna, eller de 5 000 raderna runt raden som nämndes. Skrivskyddad. |
 | Bilder | Bilden, i kortets bredd. |
 | Video och ljud | En spelare med uppspelningsknapp, tid, en tidslinje att klicka eller dra i och en knapp som stänger av ljudet. Inget spelas förrän du startar det. |
@@ -40,6 +41,8 @@ Hur sökvägar hittas och kontrolleras, och tipsen du ser när du pekar på en: 
 
 Kortet bär terminalens tema och typsnitt.
 
+En del förhandsvisningar ritas utanför Zembil, av ett Snabbtitt-tillägg från macOS eller en annan app, till exempel för typsnitt, arkiv eller 3D-filer. De går inte att rulla i kortet. När du försöker säger kortet **Går inte att rulla här · Visa i Finder**: klicka på **Visa i Finder** i kortets rubrik och öppna filen därifrån.
+
 ## Video och ljud
 
 Klicka på uppspelningsknappen eller i bilden för att spela, och en gång till för att pausa. När kortet har tangenterna spelar och pausar du med <kbd>Space</kbd>, hoppar 5 sekunder bakåt och framåt med <kbd>←</kbd> och <kbd>→</kbd> och stänger av ljudet med <kbd>M</kbd>.
@@ -47,6 +50,15 @@ Klicka på uppspelningsknappen eller i bilden för att spela, och en gång till 
 En video spelas aldrig utan att synas. När du gömmer panelen pausas den, och den är kvar på samma ställe när panelen kommer tillbaka. Om du stänger kortet eller går till en annan flik stoppas den.
 
 Format som macOS inte kan spela, till exempel WebM och MKV, visas i stället som en förhandsvisning från Snabbtitt.
+
+## Markdown
+
+Zembil ritar Markdown-filer själv. Texten rullar med mushjulet och styrplattan och, när kortet har tangenterna, med tangenterna nedan.
+
+- **Bilder** på din Mac som texten hänvisar till visas på sin plats. För bilder på internet säger kortet **Sidan läser in innehåll från internet**; tills du klickar på **Läs in** ser du deras beskrivningar i stället.
+- **Länkar** till webbadresser öppnas i webbläsaren. En länk till en annan fil på din disk öppnas i kortet.
+- **Kodblock** som anger sitt språk visas i färg. Diagram, till exempel Mermaid, och formler ritas inte: du ser deras kod.
+- **Att söka text** med <kbd>⌘</kbd><kbd>F</kbd> fungerar i **Källa**.
 
 ## Webbsidor
 
@@ -114,7 +126,7 @@ Agenter skriver ofta till filen du tittar på. Kortet hänger med:
 - **Du trycker på Spara ändå:** Zembil skriver inte över den nyare filen. Kortet säger **Inte sparad: nyare version på disken**. Läs in igen och gör sedan din ändring på nytt.
 - **Filen raderades eller flyttades:** kortet säger **Filen finns inte längre**.
 
-En webbsida, PDF eller video som har ändrats läses in igen och stannar på samma ställe.
+Renderad Markdown, en webbsida, en PDF eller en video som har ändrats visar sin nya version och stannar på samma ställe.
 
 Filer över 12 MB följs inte. Öppna kortet igen för att se nya rader.
 

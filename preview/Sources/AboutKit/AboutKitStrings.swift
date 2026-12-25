@@ -134,6 +134,10 @@ enum AboutKitStrings {
         String(localized: "Syntax colors on the smart card", bundle: bundle,
                comment: "About page, acknowledgments: what SwiftHighlight does in Zembil (colours the code on the card that shows a file). Short, one line beside the name.")
     }
+    static var markdownRole: String {
+        String(localized: "Markdown on the smart card", bundle: bundle,
+               comment: "About page, acknowledgments: what swift-cmark does in Zembil (reads Markdown files for the card that shows a file). Short, one line beside the name.")
+    }
 
     static var updaterRole: String {
         String(localized: "Updates inside the app", bundle: bundle,

@@ -10,11 +10,14 @@ public struct ScratchSignIn: Sendable {
     public var directory: URL
     public var keychain: any KeychainStore
     public var userName: String
+    /// The address the sign-in page is filled in with; nil: the person types it.
+    public var email: String?
 
-    public init(directory: URL, keychain: any KeychainStore, userName: String = NSUserName()) {
+    public init(directory: URL, keychain: any KeychainStore, userName: String = NSUserName(), email: String? = nil) {
         self.directory = directory
         self.keychain = keychain
         self.userName = userName
+        self.email = email
     }
 
     public static func standardDirectory() -> URL {
@@ -25,7 +28,16 @@ public struct ScratchSignIn: Sendable {
     public var keychainService: String { ClaudeHome.keychainService(forConfigDirectory: directory.path) }
 
     /// What to run in the tab.
-    public var command: [String] { ["claude", "auth", "login"] }
+    public var command: [String] {
+        let login = ["claude", "auth", "login"]
+        guard let email, Self.isPlainAddress(email) else { return login }
+        return login + ["--email", email]
+    }
+
+    /// One word that is an address and no option of the command.
+    private static func isPlainAddress(_ text: String) -> Bool {
+        text.contains("@") && !text.hasPrefix("-") && text.unicodeScalars.allSatisfy { !CharacterSet.whitespacesAndNewlines.union(.controlCharacters).contains($0) }
+    }
 
     /// Variables to set; `removing` lists the ones to drop from the tab's environment, because they would send the
     /// new login elsewhere or skip the sign-in. `BROWSER=true` keeps Claude Code from opening a browser that is already

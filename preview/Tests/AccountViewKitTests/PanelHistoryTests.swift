@@ -139,9 +139,9 @@ struct PanelHistoryTests {
             #expect(try row(.switched(from: .account(Self.spare), to: Self.work, trigger: .priority, fromUsage: nil, toUsage: nil)).reason == "Automatic · back to priority: it has room again")
             // The login in use was refused: its figures are said, as nothing in the reason line does.
             let refusedLogin = try row(.switched(from: .account(Self.work), to: Self.spare, trigger: .loginRefused, fromUsage: use(38, 69), toUsage: use(0, 22)))
-            #expect(refusedLogin.kind == .automatic && refusedLogin.reason == "Automatic · login refused")
+            #expect(refusedLogin.kind == .automatic && refusedLogin.reason == "Automatic · its login ended")
             #expect(refusedLogin.figures == "Work: 5 h 38% · week 69%\nSpare: 5 h 0% · week 22%")
-            #expect(refusedLogin.spoken.contains("From Work to Spare, Automatic, login refused, Work: 5 hours 38%, week 69%"))
+            #expect(refusedLogin.spoken.contains("From Work to Spare, Automatic, its login ended, Work: 5 hours 38%, week 69%"))
             let failed = try row(.switchFailed(from: .account(Self.work), to: Self.personal, trigger: .manual, reason: .needsSignIn))
             #expect(failed.kind.symbol == "exclamationmark.triangle" && failed.kind.warns)
             #expect(failed.title == "Work → Personal" && failed.reason == "Manual · not switched: it has to sign in again")
@@ -149,7 +149,7 @@ struct PanelHistoryTests {
             #expect(added.kind.symbol == "plus.circle" && added.title == "Spare" && added.reason == "Account added" && !added.kind.warns)
             #expect(try row(.removed(Self.gone)).kind.symbol == "minus.circle")
             let refused = try row(.signInNeeded(Self.gone))
-            #expect(refused.kind.symbol == "key" && refused.kind.warns && refused.reason == "Login refused; it has to sign in again")
+            #expect(refused.kind.symbol == "key" && refused.kind.warns && refused.reason == "Login ended; it has to sign in again")
             let full = try row(.allExhausted(until: now.addingTimeInterval(1800)))
             #expect(full.kind.warns && full.title == "Every account at its limit" && full.reason.hasPrefix("The first is back at "))
             #expect(try row(.allExhausted(until: nil)).reason == "No reset time known")
@@ -282,6 +282,19 @@ struct PanelHistoryTests {
         #expect(page.shownRows.count == PanelHistoryView.pageSize)
     }
 
+    /// "Show older" makes the page as long as its rows: the last of them, and Clear… under them, can be scrolled to.
+    @Test func showOlderMakesThePageLonger() {
+        let s = service()
+        for i in 0 ..< 150 { s.recordForTesting(.rescuedLogin, at: t0.addingTimeInterval(Double(i - 150) * 60)) }
+        let view = panel(s), page = view.historyPage
+        view.showPage(.history, animated: false)
+        view.layoutSubtreeIfNeeded()
+        page.olderButton.onPress?()
+        view.layoutSubtreeIfNeeded()
+        #expect(page.shownRows.count == 150 && page.frame.height == view.preferredHeight())
+        #expect(page.bounds.contains(page.clearButton.frame), "\(page.clearButton.frame) on \(page.bounds.height) pt")
+    }
+
     @Test func withoutTheAutoSwitchBlockTheHeaderHasTheHistorysDoor() throws {
         let s = service()
         let view = panel(s)
@@ -361,7 +374,7 @@ struct PanelHistoryTests {
         }
     }
 
-    @Test func reduceMotionTurnsThePageAtOnce() async {
+    @Test func reduceMotionTurnsThePageAtOnce() {
         let s = service()
         let still = panel(s, motion: true)
         still.showPage(.history, animated: true)
@@ -373,12 +386,13 @@ struct PanelHistoryTests {
         defer { window.close() }
         window.contentView = moving
         moving.layoutSubtreeIfNeeded()
+        moving.motion.followsDisplay = false
         moving.showPage(.history, animated: true)
-        #expect(moving.historyScroll.layer?.animation(forKey: "page") != nil)
+        #expect(moving.historyScroll.frame.minX == AccountsPanelView.width && moving.scroll.frame.minX == 0)
         // The accounts slide away first, then go.
         #expect(!moving.scroll.isHidden)
-        await until { moving.scroll.isHidden }
-        #expect(moving.scroll.isHidden)
+        moving.motion.finish()
+        #expect(moving.historyScroll.frame.minX == 0 && moving.scroll.isHidden)
     }
 
     /// Nothing on the page is cut short in any shipped language: the day headers, the times, every kind of row (they wrap

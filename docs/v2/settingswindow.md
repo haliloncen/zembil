@@ -86,6 +86,9 @@ uk "Розумні посилання" 127, es "Enlaces inteligentes" 127, vi "L
 ru "Аккаунты Claude" 112, pt-BR 112, de "Claude-Accounts" 110, nl 109, fr 108, en/tr/ja 106, sv 105, it 100, cs 92,
 id 84, zh 74, ko/hi 70. All fit at full size; a 0.85 minimum scale is only a safety net for future strings.
 
+**A press** makes a row a little smaller around its own middle, chosen or not (`SidebarPressTests`; until fix/panel-motion
+a row that was not chosen yet went up towards the top of the list, the more the lower it stood).
+
 ## The pane
 
 - **Title strip** 52 pt: the section's name (20 pt bold); dragging it moves the window, a double click zooms.
@@ -144,8 +147,11 @@ Per section (✓ = done):
   Russian "Непрозрачность" is whole at full size); under both, across the pane, the three backgrounds with the text's
   contrast on their caption's line. "Twice the surface's" (about 480 × 280) does not fit at 820 × 600: a miniature
   across the pane would be 356 pt tall at the laptop's 1.55 ratio. One column under 520 pt (the miniature across the
-  column, the sliders under it). No scrolling at 820 × 600 with the opacity row (lowest control 505 of 580) in 20
-  languages and the pseudo one, on both screens.
+  column, the sliders under it). Last, across the pane, the switch "Hide when you switch to another app"
+  (`hideOnFocusLoss`, 2026-12-24; `docs/v2/body.md`, "Leaving with the keyboard"), its line naming the shortcut while that is
+  Zembil's alone. No scrolling at 820 × 600 with the opacity row (lowest control 543 of 580, with one line under the
+  switch; the swatches gave 4 pt, 72 now, so that two lines fit too: a long shortcut in German) in 20
+  languages and the pseudo one, on both screens. The page is full: another row does not fit.
 - **Shortcuts ✓** (`WideShortcutsSection`): the global key's card across the pane (the key cap large, its notice and
   ways out under it, as in the surface), then the app's twelve shortcuts as two columns of six with their key caps
   (the first half on the left; Tab and VoiceOver read the left column, then the right). A name takes up to three lines

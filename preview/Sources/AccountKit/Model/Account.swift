@@ -122,11 +122,22 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
     public var inRotation = true
     /// Its refresh token was refused: it has to be signed in again before it can be used.
     public var needsSignIn = false
+    /// `needsSignIn` came from a date or from the login Claude Code held, not from the server. It holds only as long as they say
+    /// so: the Mac's clock may have stood wrong, and the saved copy may be another sign-in.
+    var signInPresumed = false
     public var addedAt: Date
     public var lastActiveAt: Date?
+    /// When its login ends and it has to sign in again (`ClaudeCredential.loginEndsAt`): of the login Claude Code holds while
+    /// the account is the active one, else of the saved copy. Nil: not known.
+    public var loginEndsAt: Date?
+    /// What the island said of this login's end already, so that neither the next pass nor a relaunch says it again.
+    var loginSaid: LoginWord?
+    /// The saved copy is a sign-in made in Zembil that Claude Code was not given yet (it held its lock, or is signed in as
+    /// somebody else). Kept across a relaunch: until Claude Code has it, no older login may take its place in the vault.
+    var newSignIn: NewSignIn?
 
     public init(id: AccountID = .make(), name: String, identity: AccountIdentity, plan: Plan? = nil, usage: UsageReading? = nil,
-                inRotation: Bool = true, needsSignIn: Bool = false, addedAt: Date = Date(), lastActiveAt: Date? = nil) {
+                inRotation: Bool = true, needsSignIn: Bool = false, addedAt: Date = Date(), lastActiveAt: Date? = nil, loginEndsAt: Date? = nil) {
         self.id = id
         self.name = name
         self.identity = identity
@@ -136,12 +147,84 @@ public struct Account: Identifiable, Equatable, Codable, Sendable {
         self.needsSignIn = needsSignIn
         self.addedAt = addedAt
         self.lastActiveAt = lastActiveAt
+        self.loginEndsAt = loginEndsAt
+    }
+
+    /// The fields of the login's end and of a new sign-in are lenient: files of older builds have none, and one this build cannot read is left
+    /// out, never the account with it.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(AccountID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        identity = try c.decode(AccountIdentity.self, forKey: .identity)
+        plan = try c.decodeIfPresent(Plan.self, forKey: .plan)
+        usage = try c.decodeIfPresent(UsageReading.self, forKey: .usage)
+        fetch = try c.decode(FetchState.self, forKey: .fetch)
+        inRotation = try c.decode(Bool.self, forKey: .inRotation)
+        needsSignIn = try c.decode(Bool.self, forKey: .needsSignIn)
+        addedAt = try c.decode(Date.self, forKey: .addedAt)
+        lastActiveAt = try c.decodeIfPresent(Date.self, forKey: .lastActiveAt)
+        loginEndsAt = (try? c.decodeIfPresent(Date.self, forKey: .loginEndsAt)) ?? nil
+        loginSaid = (try? c.decodeIfPresent(LoginWord.self, forKey: .loginSaid)) ?? nil
+        signInPresumed = (try? c.decodeIfPresent(Bool.self, forKey: .signInPresumed)) ?? false
+        newSignIn = (try? c.decodeIfPresent(NewSignIn.self, forKey: .newSignIn)) ?? nil
+    }
+
+    /// Its login ended by its date. (It may have ended before that: `needsSignIn`.)
+    public func loginEnded(at now: Date) -> Bool { loginEndsAt.map { $0 <= now } ?? false }
+
+    /// Its login lasts this much longer, as far as is known.
+    func loginLasts(_ time: TimeInterval, from now: Date) -> Bool { loginEndsAt.map { $0.timeIntervalSince(now) >= time } ?? true }
+
+    /// How long its login lasts still, as its card says it. The active account's is `AccountService.loginTime(of:)`, which also
+    /// knows a login the server refuses.
+    public func loginTime(at now: Date) -> LoginTime {
+        if needsSignIn || loginEnded(at: now) { return .ended(at: loginEndsAt.flatMap { $0 <= now ? $0 : nil }) }
+        guard let end = loginEndsAt else { return .unknown }
+        return end.timeIntervalSince(now) <= LoginTime.soon ? .soon(until: end) : .fine(until: end)
     }
 
     public static func defaultName(for email: String) -> String {
         let local = email.split(separator: "@").first.map(String.init) ?? email
         return local.isEmpty ? email : local
     }
+}
+
+/// A sign-in that waits in the vault for Claude Code.
+struct NewSignIn: Equatable, Codable, Sendable {
+    /// The login Claude Code held when it was made, by its one-way name (`ClaudeCredential.lineage`); nil when it had none. No
+    /// token, and none can be made from it.
+    var over: String?
+}
+
+/// What the island said of a login's end.
+enum LoginWord: String, Codable, Sendable { case soon, ended }
+
+/// How long an account can go on without signing in again. Only a new sign-in makes a login last longer, never its use.
+public enum LoginTime: Equatable, Sendable {
+    /// More than three days left.
+    case fine(until: Date)
+    /// Three days or less: time to sign in again.
+    case soon(until: Date)
+    /// Over: it has to sign in again. `at`: when its time was up; nil when it ended before that (the server refused it, Claude
+    /// Code gave it up) or its date was not known.
+    case ended(at: Date?)
+    /// The login does not say (made by an older Claude Code); known after the next sign-in.
+    case unknown
+
+    /// Three days: what Claude Code warns at too.
+    public static let soon: TimeInterval = 3 * 86400
+
+    /// The latest end of a login that still lasts; Claude may end it up to a few days sooner.
+    public var until: Date? {
+        switch self {
+        case let .fine(end), let .soon(end): end
+        case .ended, .unknown: nil
+        }
+    }
+
+    /// Seconds left; nil when it is over or not known.
+    public func left(at now: Date) -> TimeInterval? { until.map { max(0, $0.timeIntervalSince(now)) } }
 }
 
 /// When an account's usage was asked for last and how that went. Drives the poll schedule.

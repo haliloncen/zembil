@@ -58,7 +58,7 @@ Nach einem Wechsel sagt die Notch ein paar Sekunden lang **Zu … gewechselt**. 
 Schalte **Automatisch wechseln** im Panel, auf der Karte **Automatisch wechseln** in Einstellungen → **Claude-Accounts** oder im Menü der Notch ein (standardmäßig aus). Erreicht der aktive Account seine Grenze, wechselt Zembil zum nächsten Account, der:
 
 - **Für Auto-Wechsel nutzen** eingeschaltet hat (**Für Auto-Wechsel** auf den Karten im Einstellungsfenster; bei jedem Account ist es anfangs an),
-- angemeldet ist,
+- angemeldet ist, mit einer Anmeldung, die nicht abgelaufen ist,
 - eine frische Messung hat und
 - deutlich mehr Reserve hat als der aktive Account.
 
@@ -94,8 +94,20 @@ Vor jedem Wechsel prüft Zembil die Anmeldung des Accounts bei Anthropic. So lan
 
 - **Die Anmeldung des Accounts ist abgelaufen:** Zembil geht direkt zum nächsten passenden Account weiter und sagt dir das: „Zu Personal gewechselt · Work muss sich erneut anmelden“.
 - **Die Prüfung scheitert aus einem anderen Grund**, etwa weil die Verbindung fehlt oder der Server überlastet ist: Zembil versucht es nach zwei Sekunden noch einmal mit demselben Account und geht dann zum nächsten weiter. Später kommt es auf diesen Account zurück, zuerst nach 30 Sekunden, dann in längeren Abständen von höchstens 10 Minuten.
-- **Die Anmeldung des aktiven Accounts funktioniert nicht mehr:** Zembil verlässt auch diesen Account, ohne zu warten, bis er eine Grenze erreicht. Meldest du dich selbst mit `/logout` ab, ändert Zembil nichts.
+- **Die Anmeldung des aktiven Accounts läuft ab oder funktioniert nicht mehr:** Zembil verlässt auch diesen Account, ohne zu warten, bis er eine Grenze erreicht. Sind alle anderen Accounts über ihrer Grenze, nimmt es den mit der meisten Reserve, der noch nicht am Limit ist. Meldest du dich selbst mit `/logout` ab, ändert Zembil nichts.
 - **Kein anderer Account ist nutzbar:** Zembil bleibt, wo es ist, und sagt **Kein anderer Account konnte verwendet werden**.
+
+## Wie lange eine Anmeldung hält
+
+Eine Claude-Anmeldung läuft etwa 30 Tage nach dem Anmelden ab. Claude Code zu nutzen verlängert sie nicht; das geht nur, indem du dich erneut anmeldest ([Anthropic erklärt es hier](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Deshalb steht auf der Karte jedes Accounts, im Einstellungsfenster und im Accounts-Panel, wie lange seine Anmeldung noch hält, zum Beispiel **Anmeldung: noch 24 Tage**. Halte den Zeiger auf diese Zeile, um das Datum zu sehen. Claude kann die Anmeldung ein paar Tage früher beenden. Sagt eine Anmeldung nicht, wann sie endet, steht auf der Karte **Anmeldung: Ende unbekannt**; das Datum erscheint nach der nächsten Anmeldung.
+
+- **In den letzten 3 Tagen** wird die Zeile zur Warnung, mit der Taste **Anmeldung erneuern…**. (In der Liste des Panels öffnest du die Karte, um die Taste zu sehen.) Sie öffnet einen neuen Tab mit der Anmeldung für diesen Account, genau wie **Weiteren Account anmelden**. Auch die Notch sagt es dir, einmal: **Anmeldung: noch 3 Tage**, mit dem Namen des Accounts. Bei einem Account, der nicht aktiv ist und bei dem **Für Auto-Wechsel nutzen** aus ist, sagt sie nichts.
+- **Du kannst dich auch früher anmelden.** Klick im Einstellungsfenster mit rechts auf die Karte des Accounts und wähle **Anmeldung erneuern…**. Ist es der aktive Account, gibt Zembil die neue Anmeldung sofort an Claude Code weiter.
+- **Ist eine Anmeldung abgelaufen**, steht auf der Karte **Anmeldung abgelaufen**, dazu **Erneut anmelden**. Zu diesem Account kannst du erst wechseln, wenn du dich angemeldet hast.
+
+Läuft die Anmeldung des aktiven Accounts ab, geht **Automatisch wechseln** zu einem Account, dessen Anmeldung noch gilt. Kann kein Account übernehmen, sagt die Notch **Anmeldung abgelaufen; kein anderer Account frei**. Ist **Automatisch wechseln** aus, sagt sie **Anmeldung abgelaufen; muss sich erneut anmelden**.
 
 ## Verlauf
 
@@ -125,7 +137,7 @@ Das Symbol der Accounts zeigt eine Person in einem Ring; der leuchtende Teil des
 | **Balken** | Einen winzigen Balken pro Limit |
 | **Symbol** | Nur das Symbol |
 
-**Account-Namen zeigen** setzt den Namen des aktiven Accounts vor die Werte; ein Account, den du nie umbenannt hast, zeigt dort seine Initialen. Das Symbol wird bernsteinfarben, wenn der aktive Account seine Grenze erreicht, und rot bei 100 %. Im Panel wird die Nutzung 15 Punkte vor der Grenze bernsteinfarben und an der Grenze korallenrot.
+**Account-Namen zeigen** setzt den Namen des aktiven Accounts vor die Werte. Das Symbol wird bernsteinfarben, wenn der aktive Account seine Grenze erreicht, und rot bei 100 % oder wenn seine Anmeldung abgelaufen ist. Im Panel wird die Nutzung 15 Punkte vor der Grenze bernsteinfarben und an der Grenze korallenrot.
 
 ![Das Accounts-Symbol in der Menüleiste in jeder seiner Formen](/img/docs/de/accounts-menubar.webp "Das Menüleistensymbol")
 
@@ -146,7 +158,7 @@ Antwortet Anthropic mit „zu viele Anfragen“, wartet Zembil von selbst länge
 ## Wo die Daten liegen
 
 - **Anmeldungen**: Zembil bewahrt seine Kopien in deinem Anmeldeschlüsselbund auf, ein eigenes Objekt pro gesichertem Account, und nie in einer eigenen Datei.
-- **Alles andere** (Namen, E-Mails, Pläne, die letzten Messungen, die Reihenfolge und der Zustand der Regeln) liegt in `~/Library/Application Support/Zembil/accounts.json`, nur für dich lesbar. Darin steht kein Token und kein Passwort.
+- **Alles andere** (Namen, E-Mails, Pläne, die letzten Messungen, das Ende jeder Anmeldung, die Reihenfolge und der Zustand der Regeln) liegt in `~/Library/Application Support/Zembil/accounts.json`, nur für dich lesbar. Darin steht kein Token und kein Passwort.
 - **Der Verlauf** liegt in `~/Library/Application Support/Zembil/accounts-history.json`, nur für dich lesbar: Account-Namen, Uhrzeiten, Prozente und Gründe. Darin steht kein Token und kein Passwort.
 - **Einstellungsdateien**, die du exportierst, enthalten den Ein/Aus-Schalter und die Regeln, nie die Accounts.
 - **Netzwerk**: Zembil fragt Anthropic nach Nutzung und Plan jedes gesicherten Accounts und erneuert die Anmeldung eines gesicherten Accounts, wenn es ihn misst oder zu ihm wechselt. Sonst nichts.

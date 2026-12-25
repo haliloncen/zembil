@@ -58,7 +58,7 @@ Po přepnutí výřez na několik sekund ukáže **Přepnuto na …**. Kliknutí
 Zapněte **Autopřepínání** v panelu, na kartě **Autopřepínání** v Nastavení → **Účty Claude** nebo v nabídce výřezu (ve výchozím stavu je vypnuté). Když aktivní účet dosáhne své hranice, Zembil přepne na další účet, který:
 
 - má zapnuté **Použít v autopřepínání** (na kartách v okně nastavení **V autopřepínání**; každý účet ho má na začátku zapnuté),
-- je přihlášený,
+- je přihlášený a jeho přihlášení nevypršelo,
 - má čerstvé měření a
 - má zřetelně větší rezervu než aktivní účet.
 
@@ -94,8 +94,20 @@ Než Zembil přepne, ověří přihlášení účtu u Anthropicu, takže autopř
 
 - **Přihlášení účtu vypršelo:** Zembil jde rovnou na další vhodný účet a řekne vám to: „Přepnuto na Personal · Work se musí znovu přihlásit“.
 - **Ověření selže z jiného důvodu**, například kvůli chybějícímu připojení nebo vytíženému serveru: Zembil zkusí stejný účet po dvou sekundách ještě jednou a pak přejde na další. K přeskočenému účtu se vrátí později: poprvé po 30 sekundách, potom po čím dál delší pauze, nejvýš 10 minut.
-- **Přihlášení používaného účtu přestane fungovat:** Zembil opustí i tento účet a nečeká, až dosáhne své hranice. Když se sami odhlásíte příkazem `/logout`, Zembil nic nezmění.
+- **Přihlášení používaného účtu vyprší nebo přestane fungovat:** Zembil opustí i tento účet a nečeká, až dosáhne své hranice. Když jsou všechny ostatní účty za svou hranicí, vezme z těch, které ještě nejsou na limitu, ten s největší rezervou. Když se sami odhlásíte příkazem `/logout`, Zembil nic nezmění.
 - **Žádný jiný účet nejde použít:** Zembil zůstane, kde je, a ukáže **Žádný jiný účet se nepodařilo použít**.
+
+## Jak dlouho přihlášení platí
+
+Přihlášení ke Claude vyprší zhruba 30 dní po tom, co se přihlásíte. Používání Claude Code ho neprodlouží; to udělá jen nové přihlášení ([Anthropic to vysvětluje zde](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Karta každého účtu, v okně nastavení i v panelu účtů, proto říká, jak dlouho ještě jeho přihlášení platí, například **Přihlášení: ještě 24 dnů**. Když na tomto řádku podržíte ukazatel, uvidíte datum. Claude může přihlášení ukončit i o pár dní dřív. Pokud není známo, kdy přihlášení skončí, karta ukáže **Přihlášení: konec neznámý**; datum se objeví po dalším přihlášení.
+
+- **V posledních 3 dnech** se řádek změní ve varování s tlačítkem **Obnovit přihlášení…**. (V seznamu v panelu účtů kartu otevřete, abyste tlačítko viděli.) Otevře nový panel s přihlášením k tomuto účtu, stejně jako **Přihlásit další účet**. Jednou vám to řekne i výřez: **Přihlášení: ještě 3 dny**, s názvem účtu. O účtu, který se nepoužívá a má vypnuté **Použít v autopřepínání**, neřekne nic.
+- **Přihlásit se můžete i dřív.** Klikněte pravým tlačítkem na kartu účtu v okně nastavení a vyberte **Obnovit přihlášení…**. Pokud je to právě používaný účet, Zembil nové přihlášení hned předá Claude Code.
+- **Když přihlášení vypršelo**, karta ukáže **Přihlášení vypršelo** a nabídne **Znovu přihlásit**. Dokud se nepřihlásíte, na tento účet přepnout nejde.
+
+Když vyprší přihlášení používaného účtu, **Autopřepínání** přejde na účet, jehož přihlášení ještě platí. Pokud ho žádný účet nemůže nahradit, výřez ukáže **Přihlášení vypršelo; jiný účet není k dispozici**. Je-li **Autopřepínání** vypnuté, ukáže **Přihlášení vypršelo; je třeba se znovu přihlásit**.
 
 ## Historie
 
@@ -125,7 +137,7 @@ Položka účtů ukazuje postavu v kroužku; rozsvícená část kroužku je vyu
 | **Pruhy** | Drobný pruh pro každý limit |
 | **Ikona** | Jen ikonu |
 
-**Zobrazit název účtu** dá před hodnoty název aktivního účtu; účet, který jste nikdy nepřejmenovali, tam ukazuje své iniciály. Položka zjantarová, když aktivní účet dosáhne své hranice, a zčervená při 100 %. V panelu se využití zbarví jantarově 15 bodů před hranicí a korálově na hranici.
+**Zobrazit název účtu** dá před hodnoty název aktivního účtu. Položka zjantarová, když aktivní účet dosáhne své hranice, a zčervená při 100 % nebo když jeho přihlášení vyprší. V panelu se využití zbarví jantarově 15 bodů před hranicí a korálově na hranici.
 
 ![Položka účtů v řádku nabídek ve všech svých podobách](/img/docs/cs/accounts-menubar.webp "Položka v řádku nabídek")
 
@@ -146,7 +158,7 @@ Když Anthropic odpoví „příliš mnoho požadavků“, Zembil sám počká d
 ## Kde jsou data
 
 - **Přihlášení**: Zembil uchovává své kopie ve vaší přihlašovací Klíčence, jednu vlastní položku pro každý uložený účet, a nikdy ve vlastním souboru.
-- **Vše ostatní** (názvy, e-maily, tarify, poslední měření, pořadí a stav pravidel) je v `~/Library/Application Support/Zembil/accounts.json`, čitelném jen pro vás. Neobsahuje žádný token ani heslo.
+- **Vše ostatní** (názvy, e-maily, tarify, poslední měření, konec platnosti každého přihlášení, pořadí a stav pravidel) je v `~/Library/Application Support/Zembil/accounts.json`, čitelném jen pro vás. Neobsahuje žádný token ani heslo.
 - **Historie** je v `~/Library/Application Support/Zembil/accounts-history.json`, čitelném jen pro vás: názvy účtů, časy, procenta a důvody. Neobsahuje žádný token ani heslo.
 - **Soubory nastavení**, které exportujete, nesou vypínač a pravidla, nikdy účty.
 - **Síť**: Zembil se ptá Anthropicu na využití a tarif každého uloženého účtu a obnovuje přihlášení uloženého účtu, když ho měří nebo na něj přepíná. Nic jiného.

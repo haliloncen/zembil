@@ -39,8 +39,13 @@ final class PanelHistoryView: NSView {
     var onBack: (() -> Void)?
     var onClear: (() -> Void)?
     var onShowOlder: (() -> Void)?
-    /// The page's height changed (rows came, the foot asks).
-    var onHeightChange: (() -> Void)?
+    /// The page's height may have changed (the foot asks); true when its parts move to their new places on the spring.
+    var onHeightChange: ((Bool) -> Void)?
+    weak var motion: PanelMotion?
+    /// The room the page has in the window: on a page shorter than that the foot is at its end.
+    var room: CGFloat = 0 { didSet { if room != oldValue { needsLayout = true } } }
+    /// How the next layout brings the parts to their places.
+    private var next = PanelMotion.Pace.atOnce
 
     init(style: AccountStyle) {
         self.style = style
@@ -87,7 +92,8 @@ final class PanelHistoryView: NSView {
 
     // MARK: content
 
-    /// Shows `history`: a row that stays keeps its view (and moves on a spring when rows come above it), a new one fades in.
+    /// Shows `history`: a row that stays keeps its view and makes room on the spring for a new one, which comes in with it from
+    /// under its card's upper edge; a new day's card and header fade in.
     func apply(_ history: PanelHistory, animated: Bool) {
         let animated = animated && !style.reducedMotion
         model = history
@@ -107,15 +113,19 @@ final class PanelHistoryView: NSView {
             let header = headers[day.start] ?? {
                 let l = Label(font: AccountStyle.small)
                 l.textColor = style.label2
+                l.wantsLayer = true
                 addSubview(l)
                 headers[day.start] = l
+                fresh.append(l)
                 return l
             }()
             header.stringValue = day.title
             let card = cards[day.start] ?? {
                 let c = HistoryDayCard(style: style)
+                c.motion = motion
                 addSubview(c)
                 cards[day.start] = c
+                fresh.append(c)
                 return c
             }()
             var views: [HistoryRowView] = []
@@ -127,17 +137,15 @@ final class PanelHistoryView: NSView {
                     let view = HistoryRowView(row: row, style: style)
                     rowViews[row.id] = view
                     views.append(view)
-                    fresh.append(view)
                 }
             }
-            card.setRows(views)
+            card.setRows(views, moves: animated)
         }
         timeWidth = ceil(rowViews.values.map(\.timeFittingWidth).max() ?? 30)
         for row in rowViews.values { row.timeWidth = timeWidth }
-        layoutParts(animated: animated)
-        if animated {
-            for v in fresh { if let layer = v.layer { layer.opacity = 0; Spring.fade(layer, to: 1, animated: true) } }
-        }
+        next = animated ? .parts : .atOnce
+        needsLayout = true
+        if animated { for v in fresh { PanelMotion.fadeIn(v) } }
         setConfirming(confirming, animated: false)
     }
 
@@ -154,8 +162,20 @@ final class PanelHistoryView: NSView {
         keptLabel.isHidden = on
         clearButton.isHidden = on || model.isEmpty
         guard changed else { return }
-        layoutParts(animated: false)
-        onHeightChange?()
+        let moves = animated && !style.reducedMotion
+        if moves {
+            // The foot's last line goes down as the question comes over it, and up again as it goes: its new buttons start
+            // where the old ones stood.
+            let (old, new) = on ? (clearButton, [confirmButton, keepButton] as [NSView]) : (confirmButton, [clearButton, keptLabel])
+            for v in new { v.frame = CGRect(x: 0, y: old.frame.minY + (v === keptLabel ? 5 : 0), width: 0, height: 0) }
+            if on {
+                PanelMotion.fadeIn(question)
+                for v in new { PanelMotion.fadeIn(v, instead: true) }
+            }
+        }
+        next = moves ? .parts : .atOnce
+        needsLayout = true
+        onHeightChange?(moves)
         if hadFocus { window?.makeFirstResponder(on ? keepButton : clearButton) }
         NSAccessibility.post(element: self, notification: .layoutChanged)
     }
@@ -243,31 +263,12 @@ final class PanelHistoryView: NSView {
 
     override func layout() {
         super.layout()
-        layoutParts(animated: false)
-    }
-
-    private func layoutParts(animated: Bool) {
-        for (v, r) in plan(width: bounds.width, minHeight: max(Self.minHeight, bounds.height)).frames {
-            if animated, v.frame != .zero, v.frame.size == r.size, v.frame.origin != r.origin {
-                slide(v, to: r.origin)
-            } else {
-                v.frame = r
-            }
+        let pace = next
+        next = .atOnce
+        for (v, r) in plan(width: bounds.width, minHeight: max(Self.minHeight, room)).frames {
+            if let motion { motion.place(v, at: r, pace) } else { v.frame = r }
         }
-    }
-
-    /// Moves a part on a spring from where it shows now (rows that make room for a new one above them).
-    private func slide(_ view: NSView, to origin: CGPoint) {
-        let from = view.layer?.presentation()?.position ?? view.layer?.position
-        view.setFrameOrigin(origin)
-        guard let layer = view.layer, let from else { return }
-        let a = CASpringAnimation(keyPath: "position")
-        a.fromValue = NSValue(point: from)
-        a.toValue = NSValue(point: layer.position)
-        a.damping = 24
-        a.stiffness = 260
-        a.duration = a.settlingDuration
-        layer.add(a, forKey: "slide")
+        motion?.forgetHidden(in: self)
     }
 
     // MARK: for tests and the demo
@@ -292,11 +293,18 @@ final class PanelHistoryView: NSView {
 }
 
 /// One day's card in the history: its rows one under another, hairlines between them.
+///
+/// A new entry pushes the others down: the rows move as one, the new one from over the card's upper edge, where it does not show
+/// yet, so that no row's words ever lie over another's (and a thousand rows are one part that moves).
 @MainActor
 final class HistoryDayCard: NSView {
     private let plate: CardPlate
+    /// The rows, and what cuts them where the plate ends.
+    private let list = FlippedView(), cut = FlippedView()
     private var rows: [HistoryRowView] = []
-    private var lines: [CALayer] = []
+    weak var motion: PanelMotion?
+    /// How the next layout brings the rows that stay, and the plate, to their places; nil: no row came or went.
+    private var next: PanelMotion.Pace?
     var style: AccountStyle { didSet { restyle() } }
 
     init(style: AccountStyle) {
@@ -306,25 +314,26 @@ final class HistoryDayCard: NSView {
         wantsLayer = true
         layer?.addSublayer(plate.plate)
         layer?.addSublayer(plate.sheen)
+        list.wantsLayer = true
+        cut.wantsLayer = true
+        cut.clipsToBounds = true
+        cut.addSubview(list)
+        addSubview(cut)
         restyle()
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
     override var isFlipped: Bool { true }
 
-    func setRows(_ views: [HistoryRowView]) {
-        for v in views where v.superview !== self {
+    func setRows(_ views: [HistoryRowView], moves: Bool) {
+        // (The oldest shown may go as a new one comes: as many as before, and they move all the same.)
+        if !views.elementsEqual(rows, by: ===) { next = moves && !rows.isEmpty ? .parts : .atOnce }
+        for v in views where v.superview !== list {
             v.removeFromSuperview()
-            addSubview(v)
+            list.addSubview(v)
         }
         rows = views
-        while lines.count < max(0, rows.count - 1) {
-            let l = CALayer()
-            l.actions = ["position": NSNull(), "bounds": NSNull()]
-            layer?.addSublayer(l)
-            lines.append(l)
-        }
-        while lines.count > max(0, rows.count - 1) { lines.removeLast().removeFromSuperlayer() }
+        for v in rows { v.endsDay = v === rows.last }
         restyle()
         needsLayout = true
     }
@@ -333,27 +342,41 @@ final class HistoryDayCard: NSView {
 
     private func restyle() {
         plate.style(style, active: false)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for l in lines { l.backgroundColor = style.hairline.cgColor }
-        CATransaction.commit()
         for r in rows { r.style = style }
     }
 
     override func layout() {
         super.layout()
-        plate.layout(bounds, radius: 14)
-        var y: CGFloat = 0
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for (i, row) in rows.enumerated() {
-            let h = row.preferredHeight(width: bounds.width)
-            let frame = CGRect(x: 0, y: y, width: bounds.width, height: h)
-            if row.frame != frame { row.frame = frame }
-            y += h
-            if i < lines.count { lines[i].frame = CGRect(x: row.textX, y: y - 0.5, width: bounds.width - row.textX, height: 1 / max(1, window?.backingScaleFactor ?? 2)) }
+        let pace = next
+        next = nil
+        if let pace {
+            plate.resize(with: self, on: motion, pace) { [weak self] in self?.showPlate() }
+        } else {
+            showPlate()
         }
-        CATransaction.commit()
+        var y: CGFloat = 0
+        let places = rows.map { row in
+            let place = CGRect(x: 0, y: y, width: bounds.width, height: row.preferredHeight(width: bounds.width))
+            y = place.maxY
+            return place
+        }
+        // Rows that came or went: the list starts from where the first one that stays shows.
+        var from = list.frame.minY
+        if let (row, place) = zip(rows, places).first(where: { $0.0.frame != .zero }) { from += row.frame.minY - place.minY }
+        for (row, place) in zip(rows, places) where row.frame != place { row.frame = place }
+        let whole = CGRect(x: 0, y: 0, width: bounds.width, height: y)
+        guard let motion else { return list.frame = whole }
+        if pace != nil {
+            motion.stop(list)
+            list.setFrameOrigin(CGPoint(x: 0, y: from))
+        }
+        motion.place(list, at: whole, pace ?? .atOnce)
+    }
+
+    /// The plate as tall as it shows now, and the rows as far as it reaches.
+    private func showPlate() {
+        plate.layout(bounds, radius: 14)
+        cut.frame = CGRect(x: 0, y: 0, width: bounds.width, height: plate.shown ?? bounds.height)
     }
 }
 
@@ -367,6 +390,9 @@ final class HistoryRowView: NSView {
     let main = Label(font: AccountStyle.name)
     let reason = Label(font: AccountStyle.detail)
     let figures = Label(font: HistoryRowView.figureFont)
+    /// Under it, to the next entry; the last of a day has none.
+    private let hairline = CALayer()
+    var endsDay = false { didSet { if endsDay != oldValue { restyle() } } }
     var timeWidth: CGFloat = 30 { didSet { if timeWidth != oldValue { needsLayout = true } } }
     var style: AccountStyle { didSet { restyle() } }
 
@@ -379,6 +405,7 @@ final class HistoryRowView: NSView {
         self.style = style
         super.init(frame: .zero)
         wantsLayer = true
+        layer?.addSublayer(hairline)
         for l in [main, reason, figures] {
             l.lineBreakMode = .byWordWrapping
             l.cell?.truncatesLastVisibleLine = true
@@ -426,6 +453,11 @@ final class HistoryRowView: NSView {
         figures.textColor = s.label3
         glyph.contentTintColor = row.kind.warns ? s.warning : (row.kind == .automatic ? s.accent : s.label2)
         main.attributedStringValue = mainLine
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        hairline.backgroundColor = s.hairline.cgColor
+        hairline.isHidden = endsDay
+        CATransaction.commit()
     }
 
     /// The names after a small dot in their account's colour (the monogram's tone), the arrow quiet between them.
@@ -470,7 +502,7 @@ final class HistoryRowView: NSView {
 
     // MARK: layout
 
-    /// Where the text starts: the hairlines between rows begin there.
+    /// Where the text starts: the hairline under the row begins there.
     var textX: CGFloat { Self.inset + timeWidth + 8 + Self.glyphSize + 8 }
 
     private func height(_ l: Label, _ w: CGFloat) -> CGFloat { l.isHidden || l.stringValue.isEmpty ? 0 : ceil(l.sizeThatFits(NSSize(width: w, height: 200)).height) }
@@ -498,5 +530,9 @@ final class HistoryRowView: NSView {
             y += 1
             figures.frame = CGRect(x: x, y: y, width: tw, height: height(figures, tw))
         }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        hairline.frame = CGRect(x: x, y: bounds.height - 0.5, width: w - x, height: 1 / max(1, window?.backingScaleFactor ?? 2))
+        CATransaction.commit()
     }
 }

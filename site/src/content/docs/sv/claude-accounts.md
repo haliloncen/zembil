@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil kan spara inloggningarna för flera Claude-konton och växla Claude Code mellan dem, manuellt eller av sig självt innan en användningsgräns nås. Det visar hur mycket av varje kontos 5-timmars- och veckogräns som är använt, i menyraden, i notchen och i inställningsfönstret.
@@ -75,7 +77,7 @@ Efter ett byte säger notchen **Bytte till …** i några sekunder. Klicka på d
 Slå på **Autobyte** i panelen, på kortet **Autobyte** i Inställningar → **Claude-konton** eller i notchens meny (det är av som standard). När det aktiva kontot når sin gräns byter Zembil till nästa konto som:
 
 - har **Använd i autobyte** på (**I autobyte** på korten i inställningsfönstret; alla konton börjar med det påslaget),
-- är inloggat,
+- är inloggat, med en inloggning som inte har gått ut,
 - har en färsk avläsning och
 - har tydligt mer utrymme kvar än det aktiva kontot.
 
@@ -111,8 +113,20 @@ Före varje byte kontrollerar Zembil kontots inloggning hos Anthropic, så att a
 
 - **Kontots inloggning har gått ut:** Zembil går direkt vidare till nästa konto som passar och talar om det för dig: ”Bytte till Personal · Work måste logga in igen”.
 - **Kontrollen misslyckas av någon annan orsak**, till exempel att anslutningen saknas eller att servern är överbelastad: Zembil försöker en gång till med samma konto efter två sekunder och går sedan vidare till nästa. Det återkommer till kontot senare, först efter 30 sekunder och som mest efter 10 minuter.
-- **Det aktiva kontots inloggning slutar fungera:** Zembil lämnar det kontot också, utan att vänta tills det når en gräns. Om du själv loggar ut med `/logout` ändrar Zembil ingenting.
+- **Det aktiva kontots inloggning går ut eller slutar fungera:** Zembil lämnar det kontot också, utan att vänta tills det når en gräns. Om alla andra konton är över sin gräns tar det kontot med mest utrymme kvar som ännu inte har nått 100 %. Om du själv loggar ut med `/logout` ändrar Zembil ingenting.
 - **Inget annat konto går att använda:** Zembil stannar där det är och säger **Inget annat konto kunde användas**.
+
+## Hur länge en inloggning gäller
+
+En Claude-inloggning går ut ungefär 30 dagar efter att du loggade in. Att använda Claude Code förlänger den inte; det gör bara en ny inloggning ([Anthropic förklarar det här](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Därför visar varje kontos kort, både i inställningsfönstret och i kontopanelen, hur länge inloggningen fortfarande gäller, till exempel **Inloggning: 24 dygn kvar**. Vila pekaren på raden för att se datumet. Claude kan avsluta inloggningen några dagar tidigare än så. Om det inte framgår när en inloggning går ut säger kortet **Inloggning: okänt slutdatum**; datumet visas efter nästa inloggning.
+
+- **De sista 3 dagarna** blir raden en varning med knappen **Förnya inloggning…**. (I panelens lista öppnar du kortet för att se knappen.) Den öppnar en ny flik med inloggningen för just det kontot, precis som **Logga in på ett annat konto**. Notchen säger också till, en gång: **Inloggning: 3 dygn kvar**, med kontots namn. Den säger inget om ett konto som inte är aktivt och har **Använd i autobyte** avstängt.
+- **Du kan också logga in tidigare.** Högerklicka på kontots kort i inställningsfönstret och välj **Förnya inloggning…**. Om det är det aktiva kontot ger Zembil genast den nya inloggningen till Claude Code.
+- **När en inloggning har gått ut** säger kortet **Inloggningen har gått ut** och visar **Logga in igen**. Du kan inte byta till det kontot förrän du har loggat in.
+
+När det aktiva kontots inloggning går ut byter **Autobyte** till ett konto vars inloggning fortfarande gäller. Om inget konto kan ta över säger notchen **Inloggningen gick ut; inget annat konto ledigt**. Om **Autobyte** är av säger den **Inloggningen gick ut; måste logga in igen**.
 
 ## Historik
 
@@ -142,7 +156,7 @@ Kontoobjektet visar en person i en ring; den tända delen av ringen är det akti
 | **Staplar** | En liten stapel för varje gräns |
 | **Symbol** | Bara symbolen |
 
-**Visa kontonamn** sätter det aktiva kontots namn före siffrorna; ett konto som du aldrig har bytt namn på visar sina initialer där. Objektet blir bärnstensfärgat när det aktiva kontot når sin gräns och rött vid 100 %. I panelen blir användningen bärnstensfärgad inom 15 poäng från gränsen och korallröd vid gränsen.
+**Visa kontonamn** sätter det aktiva kontots namn före siffrorna. Objektet blir bärnstensfärgat när det aktiva kontot når sin gräns och rött vid 100 % eller när dess inloggning har gått ut. I panelen blir användningen bärnstensfärgad inom 15 poäng från gränsen och korallröd vid gränsen.
 
 ![Kontoobjektet i menyraden i vart och ett av sina utseenden](/img/docs/sv/accounts-menubar.webp "Objektet i menyraden")
 
@@ -163,7 +177,7 @@ Om Anthropic svarar ”för många förfrågningar” väntar Zembil längre av 
 ## Var uppgifterna finns
 
 - **Inloggningar**: Zembil sparar sina kopior i din inloggningsnyckelring, ett eget objekt per sparat konto, och aldrig i en egen fil.
-- **Allt annat** (namn, e-postadresser, planer, de senaste avläsningarna, ordningen och reglernas läge) finns i `~/Library/Application Support/Zembil/accounts.json`, som bara du kan läsa. Den innehåller inga token eller lösenord.
+- **Allt annat** (namn, e-postadresser, planer, de senaste avläsningarna, när varje inloggning går ut, ordningen och reglernas läge) finns i `~/Library/Application Support/Zembil/accounts.json`, som bara du kan läsa. Den innehåller inga token eller lösenord.
 - **Historiken** finns i `~/Library/Application Support/Zembil/accounts-history.json`, som bara du kan läsa: kontonamn, tider, procent och orsaker. Den innehåller inga token eller lösenord.
 - **Inställningsfiler** som du exporterar innehåller reglaget för av/på och reglerna, aldrig kontona.
 - **Nätverk**: Zembil frågar Anthropic efter varje sparat kontos användning och plan, och förnyar ett sparat kontos inloggning när det läser av eller byter till det. Inget annat.

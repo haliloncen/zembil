@@ -27,7 +27,7 @@ Se você o instalou com o Homebrew, rode isto:
 brew uninstall --cask zembil
 ```
 
-De um jeito ou de outro, seus ajustes, o índice do painel de agentes e suas contas do Claude salvas continuam no seu Mac, então o Zembil os encontra de novo se você o instalar mais tarde.
+De um jeito ou de outro, seus ajustes, o índice do painel de agentes, suas contas do Claude salvas e suas abas, com o texto que mostravam quando você encerrou o Zembil pela última vez, continuam no seu Mac, então o Zembil os encontra de novo se você o instalar mais tarde. Para não deixar abas nem texto, desative **Restaurar as abas ao abrir o Zembil** em Ajustes → **Geral** antes de encerrá-lo pela última vez.
 
 ## Remover tudo o que o Zembil guardou
 
@@ -41,9 +41,10 @@ Isto move para o Lixo:
 
 | Onde | O quê |
 |---|---|
-| `~/Library/Application Support/Zembil` | O índice do painel de agentes e os nomes, endereços de e-mail e ajustes das suas contas do Claude salvas (sem logins) |
+| `~/Library/Application Support/Zembil` | O índice do painel de agentes, os nomes, endereços de e-mail, ajustes e histórico das suas contas do Claude salvas (sem logins) e suas abas com o texto que mostravam quando você encerrou o Zembil pela última vez |
 | `~/Library/Preferences/<bundle id>.plist` | Seus ajustes |
 | `~/Library/Caches/<bundle id>` e `~/Library/HTTPStorages/<bundle id>` | Atualizações baixadas e o que as verificações de atualização guardam |
+| `~/Library/Logs/Zembil` | Um pequeno log dos seus cliques nos ícones do Zembil na barra de menus (no máximo dois arquivos de 64 KB), mantido para ajudar em relatórios de bugs |
 
 `<bundle id>` é o identificador do Zembil. Este comando o mostra (se você já moveu o Zembil para o Lixo, escreva `~/.Trash/Zembil.app` no lugar de `/Applications/Zembil.app`):
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Se você não usou o Homebrew, mova você mesmo as mesmas pastas e arquivos para o Lixo. No Finder, escolha **Ir → Ir para a Pasta…** e digite o caminho.
 
-O `--zap` deixa duas coisas de fora. Remova-as à mão se quiser que sumam:
-
-- **A pasta de logs** `~/Library/Logs/Zembil`. Ela guarda um pequeno log dos seus cliques nos ícones do Zembil na barra de menus (no máximo dois arquivos de 64 KB), mantido para ajudar em relatórios de bugs.
-- **Seus logins do Claude salvos.** Eles ficam nas suas Chaves de início de sessão, não num arquivo. Veja abaixo.
+O `--zap` deixa de fora **seus logins do Claude salvos**. Eles ficam nas suas Chaves de início de sessão, não num arquivo. Se quiser que sumam, remova-os à mão: veja abaixo.
 
 ## Remover os logins do Claude salvos
 

@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Come vengono trovati e controllati i percorsi, e i suggerimenti che vedi quando 
 | File | Nell’anteprima |
 |---|---|
 | Codice e testo | Il testo con i numeri di riga, il codice a colori. Quando il comando indicava una riga (`app.ts:45`), quella riga è evidenziata. |
-| Markdown, CSV e TSV | **Vista** lo mostra formattato (CSV e TSV come tabella fino a 1.000 righe). **Sorgente** mostra il testo. |
+| Markdown | **Vista** lo mostra formattato, da scorrere e con il testo selezionabile. **Sorgente** mostra il testo. Un file Markdown oltre 2 MB si apre come testo. |
+| CSV e TSV | **Vista** mostra una tabella fino a 1.000 righe. **Sorgente** mostra il testo. |
 | File oltre 12 MB | Le ultime 5.000 righe, oppure le 5.000 righe intorno alla riga indicata. In sola lettura. |
 | Immagini | L’immagine, alla larghezza dell’anteprima. |
 | Video e audio | Un lettore con il pulsante di riproduzione, il tempo, una barra per spostarsi con un clic o trascinando, e il pulsante per togliere l’audio. Non parte nulla finché non avvii tu la riproduzione. |
@@ -40,6 +41,8 @@ Come vengono trovati e controllati i percorsi, e i suggerimenti che vedi quando 
 
 L’anteprima usa il tema e il font del tuo terminale.
 
+Alcune anteprime vengono disegnate fuori da Zembil, da un’estensione Quick Look di macOS o di un’altra app, per esempio per font, archivi o file 3D. Qui non si possono scorrere. Se ci provi, l’anteprima dice **Qui non si può scorrere · Mostra nel Finder**: fai clic su **Mostra nel Finder** nell’intestazione dell’anteprima e apri il file da lì.
+
 ## Video e audio
 
 Fai clic sul pulsante di riproduzione o sull’immagine per avviare la riproduzione, e di nuovo per metterla in pausa. Quando l’anteprima ha i tasti, <kbd>Space</kbd> avvia e mette in pausa, <kbd>←</kbd> e <kbd>→</kbd> vanno indietro e avanti di 5 secondi e <kbd>M</kbd> toglie l’audio.
@@ -47,6 +50,15 @@ Fai clic sul pulsante di riproduzione o sull’immagine per avviare la riproduzi
 Un video non va mai avanti quando non lo vedi. Quando nascondi il pannello si mette in pausa, e lo ritrovi allo stesso punto quando il pannello torna. Se chiudi l’anteprima si ferma, e così anche se passi a un’altra scheda.
 
 I formati che macOS non sa riprodurre, come WebM e MKV, mostrano invece un’anteprima di Quick Look.
+
+## Markdown
+
+I file Markdown li disegna Zembil stesso. Il testo scorre con la rotella del mouse e il trackpad e, quando l’anteprima ha i tasti, con i tasti indicati più sotto.
+
+- **Le immagini** sul tuo Mac indicate nel testo compaiono al loro posto. Per le immagini su internet l’anteprima dice **Questa pagina carica contenuti da internet**; finché non fai clic su **Carica**, al loro posto vedi le descrizioni.
+- **I link** a indirizzi web si aprono nel browser. Un link a un altro file sul tuo disco si apre nell’anteprima.
+- **I blocchi di codice** che indicano il loro linguaggio sono a colori. I diagrammi, come Mermaid, e le formule non vengono disegnati: ne vedi il codice.
+- **La ricerca di testo** con <kbd>⌘</kbd><kbd>F</kbd> funziona in **Sorgente**.
 
 ## Pagine web
 
@@ -114,7 +126,7 @@ Gli agenti scrivono spesso nel file che stai guardando. L’anteprima tiene il p
 - **Premi comunque Salva:** Zembil non sovrascrive il file più recente. L’anteprima dice **Non salvato: sul disco c’è una versione più recente**. Ricarica, poi rifai la tua modifica.
 - **Il file è stato eliminato o spostato:** l’anteprima dice **Il file non c’è più**.
 
-Una pagina web, un PDF o un video che è cambiato viene ricaricato e resta allo stesso punto.
+Un file Markdown formattato, una pagina web, un PDF o un video che è cambiato mostra la nuova versione e resta allo stesso punto.
 
 I file oltre 12 MB non vengono seguiti. Riapri l’anteprima per vedere le nuove righe.
 

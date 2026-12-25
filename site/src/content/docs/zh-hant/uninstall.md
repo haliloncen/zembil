@@ -27,7 +27,7 @@ Zembil 沒有 App 選單，所以在終端機面板中按 <kbd>⌘</kbd><kbd>Q</
 brew uninstall --cask zembil
 ```
 
-不論用哪一種方式，你的設定、代理程式儀表板的索引和你已儲存的 Claude 帳號都會留在你的 Mac 上，所以之後重新安裝時，Zembil 會再次使用它們。
+不論用哪一種方式，你的設定、代理程式儀表板的索引、你已儲存的 Claude 帳號，以及你的標籤頁和上次結束時其中顯示的文字，都會留在你的 Mac 上，所以之後重新安裝時，Zembil 會再次使用它們。如果不想留下標籤頁和文字，請在最後一次結束之前，在「設定」→「**一般**」中關閉「**打開 Zembil 時恢復標籤頁**」。
 
 ## 移除 Zembil 保留的所有東西
 
@@ -41,9 +41,10 @@ brew uninstall --cask --zap zembil
 
 | 在哪裡 | 是什麼 |
 |---|---|
-| `~/Library/Application Support/Zembil` | 代理程式儀表板的索引，以及你已儲存的 Claude 帳號的名稱、電子郵件地址和設定（不含登入資訊） |
+| `~/Library/Application Support/Zembil` | 代理程式儀表板的索引，你已儲存的 Claude 帳號的名稱、電子郵件地址、設定和記錄（不含登入資訊），以及你的標籤頁和上次結束時其中顯示的文字 |
 | `~/Library/Preferences/<bundle id>.plist` | 你的設定 |
 | `~/Library/Caches/<bundle id>` 和 `~/Library/HTTPStorages/<bundle id>` | 下載的更新，以及更新檢查保留的資料 |
+| `~/Library/Logs/Zembil` | 一份記錄你點按 Zembil 選單列圖像的小型記錄檔（最多兩個 64 KB 的檔案），用來協助處理錯誤回報 |
 
 `<bundle id>` 是 Zembil 的識別碼。用這個指令可以顯示它（如果你已經把 Zembil 移到垃圾桶，請把 `/Applications/Zembil.app` 改為 `~/.Trash/Zembil.app`）：
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 如果你沒有使用 Homebrew，請自己把同樣的檔案夾和檔案移到垃圾桶。在 Finder 中選擇「**前往 → 前往檔案夾⋯**」，然後輸入路徑。
 
-`--zap` 會略過兩樣東西。如果你想移除它們，請手動移除：
-
-- **記錄檔案夾** `~/Library/Logs/Zembil`。其中有一份記錄你點按 Zembil 選單列圖像的小型記錄檔（最多兩個 64 KB 的檔案），用來協助處理錯誤回報。
-- **你已儲存的 Claude 登入資訊**。它們在你的登入鑰匙圈中，而不是在檔案裡。見下方。
+`--zap` 不會移除**你已儲存的 Claude 登入資訊**。它們在你的登入鑰匙圈中，而不是在檔案裡。如果你想移除它們，請手動移除：見下方。
 
 ## 移除已儲存的 Claude 登入資訊
 

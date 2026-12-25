@@ -27,7 +27,7 @@ Homebrew でインストールした場合は、代わりに次を実行しま�
 brew uninstall --cask zembil
 ```
 
-どちらの方法でも、設定、エージェントダッシュボードのインデックス、保存済みの Claude アカウントは Mac に残るので、後で再インストールすると Zembil はそれをまた使います。
+どちらの方法でも、設定、エージェントダッシュボードのインデックス、保存済みの Claude アカウント、そしてタブと最後に終了したときに表示されていたテキストは Mac に残るので、後で再インストールすると Zembil はそれをまた使います。タブもテキストも残したくない場合は、最後に終了する前に、設定 → **一般**で**Zembilを開いたときにタブを復元**をオフにしてください。
 
 ## Zembil が保存したものをすべて削除する
 
@@ -41,9 +41,10 @@ brew uninstall --cask --zap zembil
 
 | 場所 | 内容 |
 |---|---|
-| `~/Library/Application Support/Zembil` | エージェントダッシュボードのインデックスと、保存済み Claude アカウントの名前、メールアドレス、設定（ログインは含みません） |
+| `~/Library/Application Support/Zembil` | エージェントダッシュボードのインデックス、保存済み Claude アカウントの名前、メールアドレス、設定、履歴（ログインは含みません）、そしてタブと最後に終了したときに表示されていたテキスト |
 | `~/Library/Preferences/<bundle id>.plist` | 設定 |
 | `~/Library/Caches/<bundle id>` と `~/Library/HTTPStorages/<bundle id>` | ダウンロード済みのアップデートと、アップデートの確認で保存されるもの |
+| `~/Library/Logs/Zembil` | Zembil のメニューバーアイコンのクリックの小さな記録（最大 64 KB のファイル 2 つまで）。バグ報告に役立てるために保存しています |
 
 `<bundle id>` は Zembil の識別子です。次のコマンドで確認できます（Zembil をすでにゴミ箱に入れた場合は、`/Applications/Zembil.app` の代わりに `~/.Trash/Zembil.app` と書きます）。
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Homebrew を使っていない場合は、同じフォルダとファイルを自分でゴミ箱に入れてください。Finder で<strong>移動 → フォルダへ移動…</strong>を選び、パスを入力します。
 
-`--zap` では次の 2 つは削除されません。不要なら手動で削除してください。
-
-- **ログのフォルダ** `~/Library/Logs/Zembil`：Zembil のメニューバーアイコンのクリックの小さな記録（最大 64 KB のファイル 2 つ）があり、バグ報告に役立てるために保存しています。
-- **保存済みの Claude のログイン**：ファイルではなく、ログインキーチェーンにあります。下記を参照してください。
+`--zap` では、**保存済みの Claude のログイン**は削除されません。ファイルではなく、ログインキーチェーンにあるからです。不要なら手動で削除してください。方法は下記を参照してください。
 
 ## 保存済みの Claude のログインを削除する
 

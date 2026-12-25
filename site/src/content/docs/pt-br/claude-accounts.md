@@ -58,7 +58,7 @@ Depois de uma troca, o entalhe diz **Mudou para …** por alguns segundos. Cliqu
 Ative **Troca automática** no painel, no cartão **Troca automática** de Ajustes → **Contas do Claude** ou no menu do entalhe (vem desativada por padrão). Quando a conta ativa chega ao limiar dela, o Zembil troca para a próxima conta que:
 
 - tem **Usar na troca automática** ativado (**Na troca automática** nos cartões da janela de ajustes; toda conta começa com ele ativado),
-- está com sessão iniciada,
+- está com sessão iniciada, com um login que não expirou,
 - tem uma leitura recente, e
 - tem claramente mais folga que a conta ativa.
 
@@ -94,8 +94,20 @@ Antes de trocar, o Zembil confere o login da conta com a Anthropic, então a tro
 
 - **O login da conta expirou:** o Zembil vai direto para a próxima conta que atende às condições e avisa: "Mudou para Personal · Work precisa iniciar sessão de novo".
 - **A verificação falha por outro motivo**, como falta de conexão ou um servidor sobrecarregado: o Zembil tenta a mesma conta mais uma vez depois de dois segundos e então passa para a próxima. Ele volta a tentar aquela conta mais tarde: no início depois de 30 segundos e, no máximo, depois de 10 minutos.
-- **O login da conta em uso para de funcionar:** o Zembil também deixa essa conta, sem esperar que ela chegue a um limiar. Se você mesmo encerrar a sessão com `/logout`, ele não muda nada.
+- **O login da conta em uso expira ou para de funcionar:** o Zembil também deixa essa conta, sem esperar que ela chegue a um limiar. Quando todas as outras contas passaram do limiar delas, ele escolhe a que tem mais folga e ainda não está no limite. Se você mesmo encerrar a sessão com `/logout`, ele não muda nada.
 - **Nenhuma outra conta pode ser usada:** o Zembil fica onde está e diz **Nenhuma outra conta pôde ser usada**.
+
+## Quanto tempo dura um login
+
+Um login do Claude expira cerca de 30 dias depois que você inicia sessão. Usar o Claude Code não faz o login durar mais; só iniciar sessão de novo faz ([a Anthropic explica aqui](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Por isso o cartão de cada conta, na janela de ajustes e no painel de contas, diz quanto tempo o login dela ainda dura, por exemplo **Login: expira em 24 dias**. Deixe o ponteiro sobre essa linha para ver a data. O Claude pode encerrar o login alguns dias antes disso. Se um login não informa quando termina, o cartão diz **Login: fim desconhecido**; a data aparece depois que você iniciar sessão de novo.
+
+- **Nos últimos 3 dias**, a linha vira um aviso com o botão **Renovar login…**. (Na lista do painel, abra o cartão para ver o botão.) Ele abre uma aba nova com o login dessa conta, assim como **Iniciar sessão em outra conta**. O entalhe também avisa, uma vez: **Login: expira em 3 dias**, com o nome da conta. Ele não avisa sobre uma conta que não está em uso e tem **Usar na troca automática** desativado.
+- **Você também pode iniciar sessão antes.** Clique com o botão direito no cartão da conta na janela de ajustes e escolha **Renovar login…**. Se for a conta em uso, o Zembil passa o novo login para o Claude Code na hora.
+- **Quando um login expirou**, o cartão diz **Login expirado** e mostra **Iniciar sessão de novo**. Você não pode trocar para essa conta até iniciar sessão.
+
+Quando o login da conta em uso expira, a **Troca automática** passa para uma conta cujo login ainda vale. Se nenhuma conta puder assumir, o entalhe diz **Login expirado; nenhuma outra conta disponível**. Se a **Troca automática** estiver desativada, ele diz **Login expirado; precisa iniciar sessão de novo**.
 
 ## Histórico
 
@@ -125,7 +137,7 @@ O item das contas mostra uma pessoa dentro de um anel; a parte acesa do anel é 
 | **Barras** | Uma barrinha para cada limite |
 | **Ícone** | Só o ícone |
 
-**Mostrar o nome da conta** coloca o nome da conta ativa antes dos números; uma conta que você nunca renomeou mostra as iniciais ali. O item fica âmbar quando a conta ativa chega ao limiar dela e vermelho em 100%. No painel, o uso fica âmbar a 15 pontos do limiar e coral no limiar.
+**Mostrar o nome da conta** coloca o nome da conta ativa antes dos números. O item fica âmbar quando a conta ativa chega ao limiar dela, e vermelho em 100% ou quando o login dela expirou. No painel, o uso fica âmbar a 15 pontos do limiar e coral no limiar.
 
 ![O item de contas na barra de menus em cada uma das aparências](/img/docs/pt-br/accounts-menubar.webp "O item da barra de menus")
 
@@ -146,7 +158,7 @@ Se a Anthropic responder "requisições demais", o Zembil espera mais por conta 
 ## Onde ficam os dados
 
 - **Logins**: o Zembil guarda as cópias dele nas suas Chaves de início de sessão, um item próprio por conta salva, e nunca num arquivo próprio.
-- **Todo o resto** (nomes, e-mails, planos, as últimas leituras, a ordem e o estado das regras) fica em `~/Library/Application Support/Zembil/accounts.json`, que só você pode ler. Ele não guarda nenhum token nem senha.
+- **Todo o resto** (nomes, e-mails, planos, as últimas leituras, quando cada login expira, a ordem e o estado das regras) fica em `~/Library/Application Support/Zembil/accounts.json`, que só você pode ler. Ele não guarda nenhum token nem senha.
 - **O histórico** fica em `~/Library/Application Support/Zembil/accounts-history.json`, que só você pode ler: nomes das contas, horários, porcentagens e motivos. Ele não guarda nenhum token nem senha.
 - **Arquivos de ajustes** que você exporta levam o botão de ativar e as regras, nunca as contas.
 - **Rede**: o Zembil pede à Anthropic o uso e o plano de cada conta salva e renova o login de uma conta salva quando a lê ou troca para ela. Nada além disso.

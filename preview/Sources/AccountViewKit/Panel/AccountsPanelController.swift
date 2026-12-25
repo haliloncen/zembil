@@ -53,12 +53,10 @@ public final class AccountsPanelController {
     /// The panel faded out on Esc while the key was still down: it keeps the keyboard, out of sight, until the key comes up,
     /// so the key's repeats never reach the window behind it (a terminal would type them).
     private var waitingForEscapeUp: Timer?
-    /// A shorter height waits for the page's springs (`fit`); a newer change or a close forgets it.
-    private var pendingShrink: UUID?
 
     public init(view: AccountsPanelView) {
         self.view = view
-        view.onHeightChange = { [weak self] _ in self?.fit(animated: true) }
+        view.onHeightChange = { [weak self] height, pace in self?.fit(height, pace) }
     }
 
     // MARK: opening and closing
@@ -94,6 +92,8 @@ public final class AccountsPanelController {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         cancelEscapeWait()
+        // Opened again while it faded, its height still on its way: it opens in its own height, at once.
+        view.motion.finish()
         // An Esc that went down in an earlier opening and came up elsewhere is over.
         panel.forgetEscape()
         clicks.opened(during: currentEvent())
@@ -105,7 +105,8 @@ public final class AccountsPanelController {
         // Every card closed: the list at a glance (an open card is remembered only while the panel stays open).
         view.collapseCards()
         view.refresh(animated: false)
-        let frame = Self.frame(below: rect, height: view.preferredHeight(), on: (screen ?? NSScreen.main)?.visibleFrame ?? rect)
+        let height = view.preferredHeight(), frame = Self.frame(below: rect, height: height, on: (screen ?? NSScreen.main)?.visibleFrame ?? rect)
+        view.motion.stands(at: height)
         panel.setFrame(frame, display: false)
         view.frame = NSRect(origin: .zero, size: frame.size)
         isOpen = true
@@ -146,7 +147,6 @@ public final class AccountsPanelController {
     public func close(animated: Bool) {
         guard isOpen, let panel else { return }
         isOpen = false
-        pendingShrink = nil
         menuBarWait.cancel()
         stopWatching()
         if animated {
@@ -162,6 +162,8 @@ public final class AccountsPanelController {
     private func closed() {
         // Opened again while it faded: it stays.
         guard !isOpen, let panel else { return }
+        // The height went on under the fade; out of sight nothing moves.
+        view.motion.finish()
         view.stopTicking()
         if isKey(panel), panel.escapeIsDown {
             // Out of sight and out of the pointer's way, but still holding the keyboard until Esc comes up.
@@ -253,31 +255,12 @@ public final class AccountsPanelController {
         close(animated: true)
     }
 
-    /// The panel follows the page's height, its top staying under the item. Taller at once, so what springs down has
-    /// room; shorter only when the page's springs are at rest (a card that closes: what lies under it rises from its old
-    /// place, which would be under the window's edge for a moment), at once when nothing moves (Reduce Motion).
-    private func fit(animated: Bool) {
+    /// The panel follows the page's height, its top staying under the item: its bottom edge moves with what lies above it
+    /// (`PanelMotion`), or is there at once when the page's parts are (Reduce Motion, another theme).
+    private func fit(_ height: CGFloat, _ pace: PanelMotion.Pace) {
         guard isOpen, let panel else { return }
-        pendingShrink = nil
-        let top = panel.frame.maxY
-        let visible = visibleFrame(panel) ?? panel.frame
-        let h = min(view.preferredHeight(), visible.height - 16)
-        guard abs(h - panel.frame.height) > 0.5 else { return }
-        let wait = h < panel.frame.height ? view.secondsUntilStill : 0
-        if animated, wait > 0 {
-            let token = UUID()
-            pendingShrink = token
-            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
-                guard let self, self.pendingShrink == token else { return }
-                self.fit(animated: true)
-            }
-            return
-        }
-        panel.setFrame(NSRect(x: panel.frame.minX, y: top - h, width: panel.frame.width, height: h), display: true, animate: false)
+        view.motion.setHeight(height, limit: (visibleFrame(panel) ?? panel.frame).height - 16, pace)
     }
-
-    /// A shorter height is waiting for the springs (tests).
-    var isWaitingToShrink: Bool { pendingShrink != nil }
 
     /// A click in another app or anywhere in Zembil but the panel closes it. A click on what opened it closes it too; that
     /// click's own action then finds it closed by that click and leaves it so (`toggle`).

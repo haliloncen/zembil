@@ -23,7 +23,8 @@ Como os caminhos são encontrados e conferidos, e as dicas que você vê quando 
 | Arquivo | Na prévia |
 |---|---|
 | Código e texto | O texto com números de linha, o código colorido. Quando o comando citou uma linha (`app.ts:45`), essa linha fica marcada. |
-| Markdown, CSV e TSV | **Ver** mostra o conteúdo formatado (CSV e TSV como uma tabela de até 1.000 linhas). **Código** mostra o texto. |
+| Markdown | **Ver** mostra o conteúdo formatado, para rolar e selecionar texto. **Código** mostra o texto. Um arquivo Markdown com mais de 2 MB abre como texto. |
+| CSV e TSV | **Ver** mostra uma tabela de até 1.000 linhas. **Código** mostra o texto. |
 | Arquivos com mais de 12 MB | As últimas 5.000 linhas, ou as 5.000 linhas em volta da linha citada. Somente leitura. |
 | Imagens | A imagem, na largura da prévia. |
 | Vídeo e som | Um player com botão de reprodução, o tempo, uma barra para clicar ou arrastar e um botão para tirar o som. Nada toca até você iniciar a reprodução. |
@@ -34,6 +35,8 @@ Como os caminhos são encontrados e conferidos, e as dicas que você vê quando 
 
 A prévia usa o tema e a fonte do seu terminal.
 
+Algumas prévias são desenhadas fora do Zembil, por uma extensão da Visualização Rápida do macOS ou de outro app, por exemplo para fontes, arquivos compactados ou arquivos 3D. Não dá para rolá-las aqui. Quando você tenta, a prévia diz **Não dá para rolar aqui · Mostrar no Finder**: clique em **Mostrar no Finder** no cabeçalho da prévia e abra o arquivo de lá.
+
 ## Vídeo e som
 
 Clique no botão de reprodução ou na imagem para reproduzir, e de novo para pausar. Depois que a prévia recebe as teclas, <kbd>Space</kbd> reproduz e pausa, <kbd>←</kbd> e <kbd>→</kbd> voltam e avançam 5 segundos, e <kbd>M</kbd> tira o som.
@@ -41,6 +44,15 @@ Clique no botão de reprodução ou na imagem para reproduzir, e de novo para pa
 Um vídeo nunca continua rodando fora da sua vista. Quando você oculta o painel, ele pausa, e está no mesmo ponto quando o painel volta. Fechar a prévia interrompe o vídeo, e ir para outra aba também.
 
 Formatos que o macOS não consegue reproduzir, como WebM e MKV, mostram uma pré-visualização da Visualização Rápida.
+
+## Markdown
+
+O próprio Zembil desenha os arquivos Markdown. O texto rola com a roda do mouse e o trackpad e, depois que a prévia recebe as teclas, com as teclas descritas mais abaixo.
+
+- **Imagens** do seu Mac citadas no texto aparecem no lugar delas. Para imagens da internet, a prévia diz **Esta página carrega conteúdo da internet**; até você clicar em **Carregar**, você vê as descrições no lugar delas.
+- **Links** para endereços da web abrem no seu navegador. Um link para outro arquivo do seu disco abre na prévia.
+- **Blocos de código** que informam a linguagem ficam coloridos. Diagramas, como os do Mermaid, e fórmulas não são desenhados: você vê o código deles.
+- **Buscar texto** com <kbd>⌘</kbd><kbd>F</kbd> funciona em **Código**.
 
 ## Páginas da web
 
@@ -108,7 +120,7 @@ Agentes muitas vezes escrevem no arquivo que você está olhando. A prévia acom
 - **Você pressiona Salvar mesmo assim:** o Zembil não grava por cima do arquivo mais novo. A prévia diz **Não salvo: versão mais nova no disco**. Recarregue e faça sua alteração de novo.
 - **O arquivo foi apagado ou movido:** a prévia diz **O arquivo sumiu**.
 
-Uma página da web, um PDF ou um vídeo que mudou é carregado de novo e continua no mesmo ponto.
+Um Markdown formatado, uma página da web, um PDF ou um vídeo que mudou mostra a nova versão e continua no mesmo ponto.
 
 Arquivos com mais de 12 MB não são acompanhados. Abra a prévia de novo para ver as linhas novas.
 

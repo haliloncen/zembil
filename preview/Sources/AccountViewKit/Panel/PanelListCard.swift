@@ -15,9 +15,10 @@ struct PanelColumns: Equatable {
 }
 
 /// One account in the priority list. Collapsed: the drag handle, its number (on an accent disc when it is the active
-/// account, whose card also has the accent edge), its name, its plan, the usage of its windows, a state mark only when
-/// the state matters, and the chevron. Open: when it was read and its e-mail, each window with its bar, how much is used
-/// and left and when it resets, the state in words, "Use in auto-switch", and Switch or Sign in again. The whole card (but
+/// account, whose card also has the accent edge), its name and its plan over how long its login lasts still, the usage of
+/// its windows, a state mark only when the state matters, and the chevron. Open: when it was read and its e-mail, each
+/// window with its bar, how much is used and left and when it resets, when its login ends ("Renew sign-in…" when that is
+/// soon), the state in words, "Use in auto-switch", and Switch or Sign in again. The whole card (but
 /// its controls) carries it to another place; a click on its line opens or closes it.
 @MainActor
 final class PanelRowView: FocusableControl {
@@ -26,6 +27,9 @@ final class PanelRowView: FocusableControl {
     let grip: PriorityGrip
     let name = Label(font: AccountStyle.name)
     let planChip: Chip
+    /// Under the name and the plan, always: "Login: 24 days left". Empty for a login that does not say when it ends: the
+    /// tooltip and the open card do.
+    let loginLabel = Label(font: PanelRowView.loginFont)
     let usage: UsageCell
     let stateMark = NSImageView()
     let chevron: CardChevron
@@ -39,6 +43,8 @@ final class PanelRowView: FocusableControl {
     let email = Label(font: AccountStyle.detail)
     let lastRead = Label(font: AccountStyle.detail)
     let meters: [DetailMeter]
+    /// The date the login ends, and "Renew sign-in…" when that is soon.
+    let loginLine: LoginLineView
     private let stateIcon = NSImageView()
     let stateLine = Label(font: AccountStyle.small)
     let rotation: GlassSwitch
@@ -58,12 +64,15 @@ final class PanelRowView: FocusableControl {
     var columns = PanelColumns() { didSet { if columns != oldValue { needsLayout = true } } }
     var lifted = false { didSet { if lifted != oldValue { restyle() } } }
     private var hovering = false
-    /// The next layout opens or closes the card on a spring.
-    private var resizeNext = false
+    /// The next layout gives the plate the card's new height, this way.
+    var resizes: PanelMotion.Pace?
+    weak var motion: PanelMotion?
     var style: AccountStyle { didSet { restyle() } }
 
     var onSwitch: ((AccountID) -> Void)?
     var onSignInAgain: ((AccountID) -> Void)?
+    /// The app can run a sign-in: a right click offers it, however long the login lasts still.
+    var offersSignIn: () -> Bool = { false }
     var onRotation: ((AccountID, Bool) -> Void)?
     /// Carrying: began (true), moved, ended (false); the point in the list's coordinates.
     var onCarry: ((PanelRowView, NSEvent, CarryPhase) -> Void)?
@@ -82,6 +91,7 @@ final class PanelRowView: FocusableControl {
     static let nameX: CGFloat = 46
     static let chevronSize: CGFloat = 16
     static let markSize: CGFloat = 16
+    static var loginFont: NSFont { NSFont.systemFont(ofSize: 10, weight: .regular) }
     /// From the name column to the plan chip, and from the plan chip to the usage.
     static let nameGap: CGFloat = 6, usageGap: CGFloat = 8
     /// The plan column's widest: 72 pt, or the widest plan Zembil names in the shown language ("Enterprise", "Max 20×",
@@ -122,6 +132,7 @@ final class PanelRowView: FocusableControl {
         usage = UsageCell(style: style)
         chevron = CardChevron(style: style)
         meters = [DetailMeter(style: style), DetailMeter(style: style)]
+        loginLine = LoginLineView(style: style)
         rotation = GlassSwitch(style: style)
         switchButton = PillButton(AccountStrings.switchTo, kind: .quiet, style: style)
         renameButton = PillButton("", symbol: "pencil", kind: .plain, style: style)
@@ -130,14 +141,14 @@ final class PanelRowView: FocusableControl {
         layer?.addSublayer(plate.plate)
         layer?.addSublayer(plate.sheen)
         grip.showsDots = false
-        for v in [handle, grip, name, planChip, usage, stateMark, chevron, details] as [NSView] { addSubview(v) }
+        for v in [handle, grip, name, planChip, loginLabel, usage, stateMark, chevron, details] as [NSView] { addSubview(v) }
         details.wantsLayer = true
         details.layer?.addSublayer(hairline)
         detailsMask.backgroundColor = NSColor.black.cgColor
         detailsMask.anchorPoint = CGPoint(x: 0.5, y: 0)
         details.layer?.mask = detailsMask
         details.isHidden = true
-        for v in [fullName, email, lastRead, renameButton, stateIcon, stateLine, rotation, rotationLabel, switchButton] + meters as [NSView] { details.addSubview(v) }
+        for v in [fullName, email, lastRead, renameButton, loginLine, stateIcon, stateLine, rotation, rotationLabel, switchButton] + meters as [NSView] { details.addSubview(v) }
         fullName.maximumNumberOfLines = 2
         fullName.lineBreakMode = .byWordWrapping
         fullName.cell?.truncatesLastVisibleLine = true
@@ -155,6 +166,7 @@ final class PanelRowView: FocusableControl {
             guard let self else { return }
             if self.row.state == .needsSignIn { self.onSignInAgain?(self.row.id) } else { self.onSwitch?(self.row.id) }
         }
+        loginLine.onPress = { [weak self] in self?.signInAgain() }
         chevron.onPress = { [weak self] in
             guard let self else { return }
             self.onToggle?(self.row.id)
@@ -236,6 +248,9 @@ final class PanelRowView: FocusableControl {
         stateMark.image = symbol?.withSymbolConfiguration(.init(pointSize: 11.5, weight: .semibold))
         stateMark.isHidden = symbol == nil
         stateMark.toolTip = symbol == nil ? nil : row.stateText
+        loginLabel.stringValue = card.login.isKnown ? card.login.text : ""
+        loginLabel.isHidden = !card.login.isKnown
+        loginLabel.toolTip = card.login.help
         // The details.
         email.stringValue = card.email
         lastRead.stringValue = row.lastRead
@@ -251,12 +266,13 @@ final class PanelRowView: FocusableControl {
         stateLine.stringValue = row.stateText
         stateLine.isHidden = symbol == nil
         stateIcon.isHidden = symbol == nil
+        loginLine.set(card.login, showsDate: true, action: card.login.tone == .soon ? AccountStrings.renewSignIn : nil, enabled: card.canSignIn)
         rotation.set(card.inRotation, animated: animated)
         rotation.isEnabled = card.canChangeRotation
         let signIn = row.state == .needsSignIn
         switchButton.text = signIn ? AccountStrings.signInAgain : AccountStrings.switchTo
         switchButton.isHidden = card.isActive && !signIn
-        switchButton.isEnabled = signIn || card.canSwitch
+        switchButton.isEnabled = signIn ? card.canSignIn : card.canSwitch
         updateAccessibility()
         restyle()
         needsLayout = true
@@ -269,14 +285,14 @@ final class PanelRowView: FocusableControl {
         grip.set(n)
     }
 
-    /// Opens or closes the card: it grows downward on a gentle spring and its details are revealed from the top. With
+    /// Opens or closes the card: it grows downward on the panel's spring and its details are revealed from the top. With
     /// Reduce Motion nothing moves: opening fades the details in briefly; closing takes them away at once, as the cards
     /// under it take their places at once (a fade would draw the details over the card that now stands there).
     func setExpanded(_ open: Bool, animated: Bool) {
         guard open != isExpanded else { return }
         isExpanded = open
         chevron.set(open: open, animated: animated)
-        resizeNext = animated
+        resizes = animated ? .parts : .atOnce
         guard let layer = details.layer else { return }
         let reduced = style.reducedMotion
         if open {
@@ -316,10 +332,12 @@ final class PanelRowView: FocusableControl {
         parts += card.windows.map { w in
             w.hasLimit ? "\(w.label) \(w.percent.map { AccountFormat.percent($0) } ?? AccountStrings.unknownShort)" : w.label
         }
+        if card.login.isKnown { parts.append(card.login.text) }
         if row.marksState { parts.append(row.stateText) }
         // An old reading says how old, closed too: its figures may no longer be where the account stands.
         if isExpanded { parts += [card.email, row.lastRead].filter { !$0.isEmpty } } else if row.isStale { parts.append(row.lastRead) }
         setAccessibilityLabel(parts.joined(separator: ", "))
+        setAccessibilityHelp(card.login.help)
         setAccessibilityExpanded(isExpanded)
         setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name: AccountStrings.moveUp) { [weak self] in self.map { $0.onStep?($0.row.id, -1) ?? false } ?? false },
@@ -328,12 +346,13 @@ final class PanelRowView: FocusableControl {
     }
 
     /// Inside the card VoiceOver finds only what the card's label does not say: the chevron ("Details"), and when it is
-    /// open each window's used, left and reset, the auto-switch switch and the button. The line's own parts (name, plan,
-    /// figures, the mark's image) are said once, by the card.
+    /// open each window's used, left and reset, "Renew sign-in…" when it shows, the auto-switch switch and the button. The
+    /// line's own parts (name, plan, figures, the mark's image) are said once, by the card.
     override func accessibilityChildren() -> [Any]? {
         var children: [Any] = [chevron]
         guard isExpanded else { return children }
         children += meters.filter { !$0.isHidden } as [Any]
+        if loginLine.offers { children.append(loginLine.button) }
         if !rotation.isHidden { children.append(rotation) }
         if !switchButton.isHidden { children.append(switchButton) }
         return children
@@ -353,6 +372,8 @@ final class PanelRowView: FocusableControl {
         fullName.textColor = s.label
         email.textColor = s.label2
         lastRead.textColor = s.label3
+        loginLabel.textColor = row.card.login.color(s)
+        loginLine.style = s
         rotationLabel.textColor = rotation.isEnabled ? s.label2 : s.label3
         let tone = color(Self.tone(row))
         stateMark.contentTintColor = tone
@@ -378,10 +399,12 @@ final class PanelRowView: FocusableControl {
 
     // MARK: pointer
 
-    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed).
+    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed). While
+    /// the card opens, only as far as it shows: under that a click is for what still stands there.
     override func hitTest(_ point: NSPoint) -> NSView? {
+        if let shown = plate.shown, convert(point, from: superview).y >= shown { return nil }
         guard let hit = super.hitTest(point) else { return nil }
-        for control in [rotation, switchButton, chevron, renameButton, nameField] as [NSView]
+        for control in [rotation, switchButton, loginLine.button, chevron, renameButton, nameField] as [NSView]
             where !control.isHiddenOrHasHiddenAncestor && (hit === control || hit.isDescendant(of: control)) { return hit }
         return self
     }
@@ -397,8 +420,17 @@ final class PanelRowView: FocusableControl {
         let rename = NSMenuItem(title: AccountStrings.rename, action: #selector(beginRename), keyEquivalent: "")
         rename.target = self
         menu.addItem(rename)
+        if offersSignIn() {
+            menu.autoenablesItems = false
+            let again = NSMenuItem(title: row.state == .needsSignIn ? AccountStrings.signInAgain : AccountStrings.renewSignIn, action: #selector(signInAgain), keyEquivalent: "")
+            again.target = self
+            again.isEnabled = row.card.canSignIn
+            menu.addItem(again)
+        }
         return menu
     }
+
+    @objc private func signInAgain() { onSignInAgain?(row.id) }
 
     // MARK: rename
 
@@ -505,6 +537,9 @@ final class PanelRowView: FocusableControl {
             f.append((m, CGRect(x: x0, y: y, width: inner, height: m.preferredHeight)))
             y += m.preferredHeight + 8
         }
+        let lh = loginLine.preferredHeight(width: inner)
+        f.append((loginLine, CGRect(x: x0, y: y, width: inner, height: lh)))
+        y += lh + 8
         // Switch (or Sign in again) on the right of "Use in auto-switch"; when that row has no room for it, beside the
         // state it answers ("Needs sign-in"); only when neither has room, on a line of its own.
         let lw = rotationLabel.fittingWidth
@@ -534,22 +569,22 @@ final class PanelRowView: FocusableControl {
     override func layout() {
         super.layout()
         let b = bounds, w = b.width, cy = Self.collapsedHeight / 2
-        let opening = resizeNext
-        if opening {
-            resizeNext = false
-            plate.resize(b, radius: 13, reduced: style.reducedMotion)
-        } else {
-            plate.layout(b, radius: 13)
-        }
         handle.frame = CGRect(x: 7, y: cy - 7, width: 9, height: 14)
         grip.frame = CGRect(x: 19, y: cy - 9, width: 20, height: 18)
         chevron.frame = CGRect(x: Self.chevronX(width: w), y: cy - Self.chevronSize / 2, width: Self.chevronSize, height: Self.chevronSize)
         stateMark.frame = CGRect(x: Self.markX(width: w), y: cy - Self.markSize / 2, width: Self.markSize, height: Self.markSize)
         usage.frame = CGRect(x: Self.usageX(width: w), y: cy - UsageCell.height / 2, width: UsageCell.width, height: UsageCell.height)
-        name.frame = CGRect(x: Self.nameX, y: cy - 9, width: columns.name, height: 18)
+        // Two rows as the usage beside them has: the name and the plan, and how long the login lasts still. Without a word on
+        // the login the name stands in the middle of the line.
+        let mid = loginLabel.isHidden ? cy : cy - 6.5
+        name.frame = CGRect(x: Self.nameX, y: mid - 9, width: columns.name, height: 18)
+        let loginRoom = Self.usageX(width: w) - Self.usageGap - Self.nameX
+        loginLabel.frame = CGRect(x: Self.nameX, y: cy + 2, width: max(0, min(loginLabel.fittingWidth, loginRoom)), height: 14)
+        removeAllToolTips()
+        if !row.card.login.isKnown { addToolTip(CGRect(x: Self.nameX, y: 0, width: loginRoom, height: Self.collapsedHeight), owner: self, userData: nil) }
         // The field covers the name and the plan, up to the usage.
-        nameField.frame = CGRect(x: Self.nameX - 3, y: cy - 10, width: max(columns.name + 6, Self.usageX(width: w) - Self.usageGap - Self.nameX + 3), height: 20)
-        planChip.frame = CGRect(x: Self.nameX + columns.name + Self.nameGap, y: cy - 8.5, width: min(planChip.intrinsicContentSize.width, columns.plan), height: 17)
+        nameField.frame = CGRect(x: Self.nameX - 3, y: mid - 10, width: max(columns.name + 6, Self.usageX(width: w) - Self.usageGap - Self.nameX + 3), height: 20)
+        planChip.frame = CGRect(x: Self.nameX + columns.name + Self.nameGap, y: mid - 8.5, width: min(planChip.intrinsicContentSize.width, columns.plan), height: 17)
         // A cut name or plan says itself whole under the pointer (and the open card shows the whole name).
         name.toolTip = nameIsCut ? row.card.name : nil
         planChip.toolTip = planIsCut ? row.card.plan : nil
@@ -563,19 +598,36 @@ final class PanelRowView: FocusableControl {
         detailsMask.bounds.size.width = w
         detailsMask.position = CGPoint(x: w / 2, y: 0)
         CATransaction.commit()
-        // The details show from the top down as far as the card has opened.
-        let open = isExpanded ? d.height : 0
-        Spring.set(detailsMask, "bounds.size.height", to: open, animated: opening, reduced: style.reducedMotion, damping: 28, stiffness: 260)
+        if let pace = resizes {
+            resizes = nil
+            plate.resize(with: self, on: motion, style.reducedMotion ? .atOnce : pace) { [weak self] in self?.showPlate() }
+        } else {
+            showPlate()
+        }
+    }
+
+    /// How tall the card shows now, on its way too.
+    var plateHeight: CGFloat { plate.plate.frame.height }
+
+    /// The plate as tall as it shows now, and the details from the top down as far as it reaches.
+    private func showPlate() {
+        plate.layout(bounds, radius: 13)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        detailsMask.bounds.size.height = plate.shown.map { max(0, $0 - Self.collapsedHeight) } ?? (isExpanded ? details.frame.height : 0)
+        CATransaction.commit()
     }
 
     // l10n-scan: off (panel state for tests and the demo, not UI)
     func describe() -> String {
         var s = "\(shownPriority). \(row.card.name)" + (row.card.plan.map { " [\($0)]" } ?? "") + " " + usage.describe()
+        if !loginLabel.isHidden { s += " · \(loginLabel.stringValue)" }
         if row.marksState { s += " ! \(row.stateText)" }
         if row.card.isActive { s += " · active" }
         guard isExpanded else { return s }
         s += " ▾ " + [fullName.isHidden ? "" : fullName.stringValue, row.card.email, row.lastRead].filter { !$0.isEmpty }.joined(separator: " · ")
         s += " | " + meters.filter { !$0.isHidden }.map { $0.describe() }.joined(separator: " | ")
+        s += " | " + loginLine.label.stringValue + (loginLine.offers ? " · \(loginLine.button.text)" : "")
         if !stateLine.isHidden { s += " | " + stateLine.stringValue }
         s += " | auto \(row.card.inRotation ? "on" : "off")"
         if !switchButton.isHidden { s += " · \(switchButton.text)\(switchButton.isEnabled ? "" : " (disabled)")" }
@@ -941,6 +993,11 @@ final class DetailMeter: NSView {
         return "\(title.stringValue) \(amount.stringValue)" + (caption.stringValue.isEmpty ? "" : " (\(caption.stringValue))")
     }
     // l10n-scan: on
+}
+
+extension PanelRowView: NSViewToolTipOwner {
+    /// Over the name of an account whose login does not say when it ends: the line itself says nothing of it.
+    func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint, userData data: UnsafeMutableRawPointer?) -> String { row.card.login.help }
 }
 
 extension PanelRowView: NSTextFieldDelegate {

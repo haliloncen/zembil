@@ -191,6 +191,26 @@ enum AccountFormat {
         return Duration.seconds(minutes * 60).formatted(style)
     }
 
+    /// What is left of a login, in one unit: "24 days" from a day up, "5 hours" from an hour up, then minutes. Rounded down:
+    /// a card never promises more than there is, and Claude may end the login sooner anyway. Ten minutes are overlooked for
+    /// the days, so that the word said a pass after "three days" began still says three.
+    static func loginLeft(_ seconds: TimeInterval) -> String {
+        let day = 86400.0, hour = 3600.0
+        let days = ((seconds + 600) / day).rounded(.down), hours = (seconds / hour).rounded(.down)
+        let (unit, left): (Duration.UnitsFormatStyle.Unit, TimeInterval) = days >= 1 ? (.days, days * day)
+            : hours >= 1 ? (.hours, hours * hour) : (.minutes, max(1, (seconds / 60).rounded(.down)) * 60)
+        var style = Duration.UnitsFormatStyle(allowedUnits: [unit], width: .wide, maximumUnitCount: 1)
+        style.locale = AppLocale.numbers
+        return Duration.seconds(left).formatted(style)
+    }
+
+    /// "Jan 18 at 11:41": the moment a login ends or ended. The year only when it is far away; a login lasts a month.
+    static func dateAndTime(_ date: Date, now: Date) -> String {
+        let style = abs(date.timeIntervalSince(now)) > 180 * 86400 ? Date.FormatStyle(date: .abbreviated, time: .shortened)
+            : Date.FormatStyle().day().month(.abbreviated).hour().minute()
+        return date.formatted(style.locale(AppLocale.current))
+    }
+
     static func initials(_ name: String) -> String {
         let words = name.split(whereSeparator: { $0 == " " || $0 == "-" || $0 == "_" || $0 == "." }).filter { !$0.isEmpty }
         let letters = words.count >= 2 ? [words[0].first, words[1].first] : [words.first?.first]

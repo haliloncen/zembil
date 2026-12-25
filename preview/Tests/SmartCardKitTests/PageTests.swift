@@ -14,9 +14,13 @@ final class Loopback: @unchecked Sendable {
     private let queue = DispatchQueue(label: "loopback")
     private var asked: [String] = []
     private var connected = 0
+    /// The answers a slow server owes, until `answer()`.
+    private var owed: [() -> Void]?
     private(set) var port: UInt16 = 0
 
-    init() async throws {
+    /// `slow`: takes every question and answers none before it is told to.
+    init(slow: Bool = false) async throws {
+        owed = slow ? [] : nil
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
         listener = try NWListener(using: parameters)
@@ -32,6 +36,13 @@ final class Loopback: @unchecked Sendable {
     var requests: [String] { queue.sync { asked } }
     var connections: Int { queue.sync { connected } }
 
+    func answer() {
+        queue.sync {
+            owed?.forEach { $0() }
+            owed = nil
+        }
+    }
+
     private func serve(_ c: NWConnection) {
         connected += 1
         c.start(queue: queue)
@@ -39,9 +50,11 @@ final class Loopback: @unchecked Sendable {
             let path = String(decoding: data ?? Data(), as: UTF8.self).split(separator: " ").dropFirst().first.map(String.init) ?? "?"
             self?.asked.append(path)
             let (type, body) = path.hasSuffix(".js") ? ("text/javascript", "window.fromNet = (window.fromNet || 0) + 1")
-                : path.hasSuffix(".css") ? ("text/css", "body { color: rgb(1, 2, 3) }") : ("text/html", "<p>net")
+                : path.hasSuffix(".css") ? ("text/css", "body { color: rgb(1, 2, 3) }")
+                : path == "/high.svg" ? ("image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' width='60' height='300'/>") : ("text/html", "<p>net")
             let head = "HTTP/1.1 200 OK\r\nContent-Type: \(type)\r\nContent-Length: \(body.utf8.count)\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n"
-            c.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in c.cancel() })
+            let answer = { c.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in c.cancel() }) }
+            if self?.owed?.append(answer) == nil { answer() }
         }
     }
 }
@@ -114,8 +127,22 @@ final class PageRig {
     var web: WKWebView? { r.presenter.card?.first(WKWebView.self) }
     var shown: String { r.presenter.target?.url.lastPathComponent ?? "-" }
 
+    /// "?" without an answer. WebKit loses the one to a question asked while the page moves to another process (Load), and a
+    /// test that waits for it never ends.
     func js(_ expression: String) async -> String {
-        (try? await web?.callAsyncJavaScript("return String(\(expression))", contentWorld: .page)) as? String ?? "?"
+        guard let web else { return "?" }
+        return await withCheckedContinuation { continuation in
+            var waiting: CheckedContinuation<String, Never>? = continuation
+            func answer(_ words: String?) {
+                waiting?.resume(returning: words ?? "?")
+                waiting = nil
+            }
+            web.callAsyncJavaScript("return String(\(expression))", in: nil, in: .page) { answer((try? $0.get()) as? String) }
+            Task {
+                try? await Task.sleep(for: .seconds(patience))
+                answer(nil)
+            }
+        }
     }
 
     /// Waits for something in the page; WebKit's processes may take a while to start.

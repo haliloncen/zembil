@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Cách đường dẫn được tìm và kiểm tra, và các gợi ý bạn th�
 | Tệp | Trong thẻ |
 |---|---|
 | Mã và văn bản | Văn bản kèm số dòng, mã được tô màu. Khi lệnh có nêu dòng (`app.ts:45`), dòng đó được đánh dấu. |
-| Markdown, CSV và TSV | **Xem** hiển thị bản đã dựng (CSV và TSV dưới dạng bảng tối đa 1.000 dòng). **Nguồn** hiển thị văn bản gốc. |
+| Markdown | **Xem** hiển thị bản đã dựng, để bạn cuộn và chọn chữ. **Nguồn** hiển thị văn bản gốc. Tệp Markdown trên 2 MB mở dưới dạng văn bản. |
+| CSV và TSV | **Xem** hiển thị một bảng tối đa 1.000 dòng. **Nguồn** hiển thị văn bản gốc. |
 | Tệp trên 12 MB | 5.000 dòng cuối, hoặc 5.000 dòng quanh dòng được nêu. Chỉ đọc. |
 | Ảnh | Bức ảnh, theo chiều rộng của thẻ. |
 | Video và âm thanh | Trình phát có nút phát, thời gian, thanh tiến trình để bấm hoặc kéo, và nút tắt tiếng. Không có gì được phát cho đến khi bạn nhấn nút phát. |
@@ -40,6 +41,8 @@ Cách đường dẫn được tìm và kiểm tra, và các gợi ý bạn th�
 
 Thẻ dùng chủ đề và phông chữ của terminal.
 
+Một số bản xem trước không do Zembil vẽ mà do tiện ích mở rộng Xem nhanh của macOS hoặc của ứng dụng khác vẽ, ví dụ với phông chữ, tệp nén hoặc tệp 3D. Chúng không cuộn được trong thẻ. Khi bạn thử cuộn, thẻ ghi **Không cuộn được ở đây · Hiển thị trong Finder**: hãy bấm **Hiển thị trong Finder** ở phần đầu thẻ rồi mở tệp từ đó.
+
 ## Video và âm thanh
 
 Bấm nút phát hoặc bấm vào hình để phát, bấm lần nữa để tạm dừng. Khi thẻ đã nhận phím, <kbd>Space</kbd> phát và tạm dừng, <kbd>←</kbd> và <kbd>→</kbd> lùi và tiến 5 giây, còn <kbd>M</kbd> tắt tiếng.
@@ -47,6 +50,15 @@ Bấm nút phát hoặc bấm vào hình để phát, bấm lần nữa để t�
 Video không bao giờ phát khi bạn không nhìn thấy nó. Khi bạn ẩn bảng, video tạm dừng, và vẫn ở đúng chỗ đó khi bảng trở lại. Đóng thẻ thì video dừng hẳn, chuyển sang tab khác cũng vậy.
 
 Các định dạng macOS không phát được, như WebM và MKV, sẽ hiện bản xem trước của Xem nhanh.
+
+## Markdown
+
+Zembil tự vẽ các tệp Markdown. Bạn cuộn văn bản bằng con lăn chuột và bàn di chuột, và khi thẻ đã nhận phím thì cả bằng các phím nêu bên dưới.
+
+- **Hình ảnh** trên máy Mac của bạn mà văn bản nhắc đến hiện đúng chỗ của chúng. Với hình ảnh trên internet, thẻ ghi **Trang này tải nội dung từ internet**; cho đến khi bạn bấm **Tải**, bạn thấy phần mô tả thay cho hình.
+- **Liên kết** đến địa chỉ web mở trong trình duyệt. Liên kết đến một tệp khác trên ổ đĩa của bạn mở trong thẻ.
+- **Khối mã** có ghi tên ngôn ngữ được tô màu. Sơ đồ, như Mermaid, và công thức không được vẽ: bạn thấy mã của chúng.
+- **Tìm chữ** bằng <kbd>⌘</kbd><kbd>F</kbd> dùng được trong **Nguồn**.
 
 ## Trang web
 
@@ -114,7 +126,7 @@ Tác nhân thường ghi vào chính tệp bạn đang xem. Thẻ theo kịp:
 - **Bạn vẫn nhấn Lưu:** Zembil không ghi đè lên tệp mới hơn. Thẻ ghi **Chưa lưu: trên ổ đĩa có phiên bản mới hơn**. Hãy tải lại, rồi sửa lại.
 - **Tệp đã bị xóa hoặc di chuyển:** thẻ ghi **Tệp không còn nữa**.
 
-Trang web, PDF hoặc video đã thay đổi sẽ được tải lại và giữ nguyên vị trí đang xem.
+Bản Markdown đã dựng, trang web, PDF hoặc video đã thay đổi sẽ hiện phiên bản mới và giữ nguyên vị trí đang xem.
 
 Tệp trên 12 MB không được theo dõi. Mở lại thẻ để xem các dòng mới.
 

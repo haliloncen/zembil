@@ -15,8 +15,7 @@ Nothing of the app is changed: the packages link its sources by symlink.
   terminal and no one's name. `prepare.zsh APP_PREVIEW OUT` fills a scratch copy (the app's kits by symlink, the demos'
   files copied; `patch.py` swaps only sample data and stops if a swap no longer matches), then
   `cd OUT && ZEMBIL_PREVIEW=APP_PREVIEW swift build`.
-  - `accounts-pictures`: accounts-demo; Work's and Personal's made-up addresses become `work@company.example` and
-    `me@personal.example`.
+  - `accounts-pictures`: accounts-demo, as it is.
   - `smart-pictures`: smart-demo with `english/Samples.swift` (a book catalog whose search folds accents) and
     `english/terminal-lines.swift` (the Claude Code session behind the card, same mentions in the same order).
   - `tabs-pictures`: tabs-demo with `english/page-lines.swift` behind the resources card; the first tab is `catalog`.

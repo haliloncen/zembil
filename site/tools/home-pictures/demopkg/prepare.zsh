@@ -7,7 +7,7 @@ HERE=${0:A:h}
 mkdir -p $OUT/Sources
 cp $HERE/Package.swift $OUT/
 for k in SideChannel CPty PtyKit GhosttyTerminalFixed EngineKit ResourceKit MarkKit ToolKit ToolMarks PanelKit NotchKit LocaleKit SplitKit \
-         AccountKit AccountViewKit SmartKit SmartCardKit; do
+         AccountKit AccountViewKit SmartKit MarkdownKit SmartCardKit; do
   ln -sfn $APP/Sources/$k $OUT/Sources/$k
 done
 python3 $HERE/patch.py $APP $OUT

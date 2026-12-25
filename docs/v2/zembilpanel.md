@@ -70,7 +70,7 @@ pane (the app opens `.open(_, pane)` by the pane's id).
   VoiceOver says the agent before it), on the right the tool's own words ("214 passed", "waiting for approval") or the
   state's ("running", "42 %", "waiting for you", "finished", "failed"), and an accent dot for unseen output. More than 8
   rows scroll inside the list; the list's edge fades out (a gradient mask, 22 pt) where rows lie beyond it, below at
-  first and above once scrolled. Rows glide on springs when tabs come and go.
+  first and above once scrolled. Rows glide on springs when tabs come and go, and everything under the list with them.
   With no tabs: "No open tabs". A click shows Zembil on that tab, on the pane its state is about (the most urgent pane);
   a quiet tab is shown as it was left. VoiceOver and the tooltip add the island's own detail ("Allow?") where the words
   do not say it.
@@ -283,7 +283,15 @@ a corner of a part counts as inside when it is 1 pt inside the radius's circle i
 for the continuous curve), and so do the accounts panel's one-line cards and its add button, closed and with a card open
 (`PanelShapeTests.theCompactCardsSitInsideTheClipAndTheShadowFollowsAnOpenCard`). Both panels' fits change the height
 through `setFrame(_:display:animate:)`, so the shadow is cut again when the update's row comes while Zembil's panel is
-open and when a compact card opens (taller at once) or closes (shorter once the springs rest); the two tests count it.
+open and when a compact card opens or closes, at every frame on the way; the two tests count it.
+
+## The height
+
+The panel is as tall as its content. While it is open a tab comes or goes, a problem with the shortcut, an update or the
+accounts' line appears: the parts under it make room on a spring, what is new fades in, and the panel's bottom edge moves
+with them (fix/panel-motion). It is the accounts panel's own movement, through the same code (`PanelMotion`, AccountViewKit;
+`docs/v2/accounts.md`, "The panel's height"): the edge and the parts are placed together at every frame, so the foot keeps
+its distance to the edge (`HeightTests.theEdgeMovesWithTheParts`). At once with Reduce Motion and as the panel opens.
 
 ## The clicks' trace
 

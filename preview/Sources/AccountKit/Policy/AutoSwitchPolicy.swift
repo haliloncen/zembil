@@ -21,8 +21,11 @@ import Foundation
 /// - When every account is at its limit it stays and says when the first comes back.
 /// - An account that could not be switched to is left out until its wait is over (`Input.setAside`), so the next one is
 ///   chosen (the owner, 2026-12-21: at night auto-switch stayed stuck on an account whose login had run out).
-/// - An active account whose login died (`Input.activeLoginRefused`) is left at once, whatever its usage: no pause, no
-///   minimum gain. When no other account has a fresh reading an older one counts too: the switch proves the login first.
+/// - An active account whose login is over (`Input.activeLoginRefused`, or its end is less than `AccountEngine.switchMargin`
+///   away) is left at once, whatever its usage: no pause, no minimum gain. When no other account has a fresh reading an older
+///   one counts too, then an account that was never read: the switch proves the login first. When nobody is under the lines,
+///   the roomiest one that is not at its limit yet: the lines spare an account that works, and this one does not any more.
+/// - An account whose own login lasts no longer than that margin is no candidate.
 public enum AutoSwitchPolicy {
     /// The default age past which a reading decides nothing (`AutoSwitchRules.staleAfter`).
     public static let maximumAge: TimeInterval = AutoSwitchRules().staleAfter
@@ -35,7 +38,7 @@ public enum AutoSwitchPolicy {
         public var swapToolRunning: Bool
         /// Accounts that failed a moment ago and wait for their next try.
         public var setAside: Set<AccountID>
-        /// Claude Code gave the active login up, or the server refused it twice.
+        /// The active login is over: Claude Code gave it up or emptied it, its time is up, or the server refused it twice.
         public var activeLoginRefused: Bool
         public var now: Date
 
@@ -81,10 +84,12 @@ public enum AutoSwitchPolicy {
         guard s.enabled, s.autoSwitch else { return .stay(.off) }
         guard !input.swapToolRunning else { return .stay(.swapToolManages) }
         guard let active = input.accounts.first(where: { $0.id == input.activeID }) else { return .stay(.noActiveAccount) }
-        if input.activeLoginRefused {
+        if input.activeLoginRefused || !active.loginLasts(AccountEngine.switchMargin, from: now) {
             // Nothing runs on it any more: any account with room is better, now.
-            guard let best = pick(candidates(input), strategy: rules.strategy) ?? candidates(input, anyAge: true).first else { return .stay(.noCandidate) }
-            return .switchTo(best.account.id, .loginRefused)
+            guard let next = pick(candidates(input), strategy: rules.strategy)?.account ?? candidates(input, anyAge: true).first?.account
+                ?? input.accounts.first(where: { mayBeUsed($0, input) && $0.usage == nil })
+                ?? pick(candidates(input, anyAge: true, overLines: true), strategy: .mostRoom)?.account else { return .stay(.noCandidate) }
+            return .switchTo(next.id, .loginRefused)
         }
         guard let usage = active.usage, isFresh(usage, rules: rules, now: now) else { return .stay(.unknownUsage) }
         let activeRoom = usage.roomLeft(at: now, lines: lines)
@@ -105,7 +110,7 @@ public enum AutoSwitchPolicy {
             return .stay(.coolingDown(until: last.at.addingTimeInterval(rules.cooldown)))
         }
         guard let best = pick(candidates.filter { $0.room >= activeRoom + rules.minimumGain }, strategy: rules.strategy) else {
-            let others = input.accounts.filter { $0.id != active.id && $0.inRotation && !$0.needsSignIn }
+            let others = input.accounts.filter { $0.id != active.id && canServe($0, at: now) }
             if exhausted, others.allSatisfy({ $0.usage?.isExhausted(at: now) ?? false }) {
                 let back = ([usage] + others.compactMap(\.usage)).compactMap { $0.usableAgainAt(now) }.min()
                 return .stay(.allExhausted(until: back))
@@ -120,13 +125,23 @@ public enum AutoSwitchPolicy {
         now.timeIntervalSince(usage.fetchedAt) <= rules.staleAfter
     }
 
+    /// In auto-switch, signed in, and its login lasts long enough to move work to it.
+    private static func canServe(_ account: Account, at now: Date) -> Bool {
+        account.inRotation && !account.needsSignIn && account.loginLasts(AccountEngine.switchMargin, from: now)
+    }
+
+    /// Auto-switch may move to this account now, its usage aside.
+    private static func mayBeUsed(_ account: Account, _ input: Input) -> Bool {
+        account.id != input.activeID && canServe(account, at: input.now) && !input.setAside.contains(account.id)
+    }
+
     /// Every account auto-switch may move to now, in the list's order. `anyAge`: an old reading counts too, as far as it
-    /// goes (usage only grows until its window resets, so one that left no room then leaves none now).
-    static func candidates(_ input: Input, anyAge: Bool = false) -> [Candidate] {
+    /// goes (usage only grows until its window resets, so one that left no room then leaves none now). `overLines`: also one
+    /// that is over a line but not at its limit; its room is negative.
+    static func candidates(_ input: Input, anyAge: Bool = false, overLines: Bool = false) -> [Candidate] {
         let rules = input.settings.rules, now = input.now
         return input.accounts.enumerated().compactMap { rank, account -> Candidate? in
-            guard account.id != input.activeID, account.inRotation, !account.needsSignIn, !input.setAside.contains(account.id),
-                  let u = account.usage else { return nil }
+            guard mayBeUsed(account, input), let u = account.usage else { return nil }
             // Old readings count only when every window it has has reset since: those are empty now whatever they said. A
             // reading without any window says nothing that resets: it counts only while fresh.
             let resetSince = !u.hasNoLimit && u.kinds.allSatisfy { kind in u.window(kind)?.resetsAt.map { $0 <= now } ?? false }
@@ -134,7 +149,7 @@ public enum AutoSwitchPolicy {
             // The account just left: what it said before it was left is not what it says now.
             if !anyAge, let last = input.lastSwitch, last.from == account.id, u.fetchedAt <= last.at, !resetSince { return nil }
             let room = u.roomLeft(at: now, lines: rules.lines)
-            guard room > 0 else { return nil }
+            guard room > 0 || overLines && !u.isExhausted(at: now) else { return nil }
             return Candidate(account: account, room: room, rank: rank)
         }
     }
@@ -204,7 +219,7 @@ public enum AutoSwitchPolicy {
     private static func next(_ input: Input) -> Forecast {
         let decision = decide(input)
         // Nowhere to go because no other account may be used (left out, signed out), rather than because none has room.
-        let usable = input.accounts.contains { $0.id != input.activeID && $0.inRotation && !$0.needsSignIn }
+        let usable = input.accounts.contains { $0.id != input.activeID && canServe($0, at: input.now) }
         let activeHasNoLimit = input.accounts.first { $0.id == input.activeID }?.usage?.hasNoLimit == true
         switch decision {
         case .stay(.noCandidate), .stay(.underLine):

@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil può conservare gli accessi di più account Claude e far passare Claude Code dall’uno all’altro, a mano o da solo prima di un limite di utilizzo. Mostra quanto è stato usato del limite di 5 ore e di quello settimanale di ogni account, nella barra dei menu, nel notch e nella finestra delle impostazioni.
@@ -75,7 +77,7 @@ Dopo un cambio, il notch dice **Ora in uso: …** per qualche secondo. Fai clic 
 Attiva **Cambio automatico** nel pannello, nella scheda **Cambio automatico** di Impostazioni → **Account Claude** o nel menu del notch (è disattivato in modo predefinito). Quando l’account attivo raggiunge la sua soglia, Zembil passa all’account successivo che:
 
 - ha **Usa nel cambio automatico** attivo (**Nel cambio auto** sulle card della finestra delle impostazioni; ogni account parte con questa opzione attiva),
-- ha un accesso attivo,
+- ha un accesso attivo, non scaduto,
 - ha una lettura recente e
 - ha chiaramente più margine dell’account attivo.
 
@@ -111,8 +113,20 @@ Prima di cambiare, Zembil controlla l’accesso dell’account presso Anthropic,
 
 - **L’accesso dell’account è scaduto:** Zembil passa subito all’account successivo adatto e te lo dice: "Ora in uso: Personal · Work richiede di accedere di nuovo".
 - **Il controllo non riesce per un altro motivo**, come la mancanza di connessione o un server sovraccarico: Zembil riprova una volta con lo stesso account dopo due secondi, poi passa al successivo. A quell’account torna più tardi, all’inizio dopo 30 secondi e al massimo dopo 10 minuti.
-- **L’accesso dell’account in uso smette di funzionare:** Zembil lascia anche quell’account, senza aspettare che raggiunga una soglia. Se esci tu con `/logout`, Zembil non cambia nulla.
+- **L’accesso dell’account in uso scade o smette di funzionare:** Zembil lascia anche quell’account, senza aspettare che raggiunga una soglia. Quando tutti gli altri account sono oltre la loro soglia, prende quello con più margine che non è ancora al limite. Se esci tu con `/logout`, Zembil non cambia nulla.
 - **Nessun altro account è utilizzabile:** Zembil resta dov’è e dice **Nessun altro account può essere usato**.
+
+## Quanto dura un accesso
+
+Un accesso Claude scade circa 30 giorni dopo che lo hai effettuato. Usare Claude Code non lo fa durare di più; serve accedere di nuovo ([Anthropic lo spiega qui](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Per questo la card di ogni account, nella finestra delle impostazioni e nel pannello degli account, dice quanto dura ancora il suo accesso, per esempio **Accesso: scade tra 24 giorni**. Tieni il puntatore su questa riga per vedere la data. Claude può terminare l’accesso qualche giorno prima. Se un accesso non dice quando scade, la card dice **Accesso: scadenza ignota**; la data compare dopo il prossimo accesso.
+
+- **Negli ultimi 3 giorni** la riga diventa un avviso con il pulsante **Rinnova accesso…**. (Nell’elenco del pannello, apri la card per vedere il pulsante.) Apre una nuova scheda con l’accesso per quell’account, proprio come **Accedi con un altro account**. Te lo dice anche il notch, una volta sola: **Accesso: scade tra 3 giorni**, con il nome dell’account. Non dice nulla di un account che non è in uso e ha **Usa nel cambio automatico** disattivato.
+- **Puoi accedere di nuovo anche prima.** Fai clic con il tasto destro sulla card dell’account nella finestra delle impostazioni e scegli **Rinnova accesso…**. Se è l’account in uso, Zembil passa subito il nuovo accesso a Claude Code.
+- **Quando un accesso è scaduto**, la card dice **Accesso scaduto** e mostra **Accedi di nuovo**. Non puoi passare a quell’account finché non accedi.
+
+Quando l’accesso dell’account in uso scade, **Cambio automatico** passa a un account con un accesso ancora valido. Se nessun account può subentrare, il notch dice **Accesso scaduto; nessun altro account libero**. Se **Cambio automatico** è disattivato, dice **Accesso scaduto; deve accedere di nuovo**.
 
 ## Cronologia
 
@@ -142,7 +156,7 @@ L’elemento degli account mostra una persona dentro un anello; la parte accesa 
 | **Barre** | Una minuscola barra per ogni limite |
 | **Icona** | Solo l’icona |
 
-**Mostra il nome dell’account** mette il nome dell’account attivo prima dei valori; un account che non hai mai rinominato mostra lì le sue iniziali. L’elemento diventa ambra quando l’account attivo raggiunge la sua soglia e rosso al 100%. Nel pannello l’utilizzo diventa ambra a 15 punti dalla soglia e corallo alla soglia.
+**Mostra il nome dell’account** mette il nome dell’account attivo prima dei valori. L’elemento diventa ambra quando l’account attivo raggiunge la sua soglia, e rosso al 100% o quando il suo accesso è scaduto. Nel pannello l’utilizzo diventa ambra a 15 punti dalla soglia e corallo alla soglia.
 
 ![L’elemento degli account nella barra dei menu in tutti i suoi aspetti](/img/docs/it/accounts-menubar.webp "L’elemento nella barra dei menu")
 
@@ -163,7 +177,7 @@ Se Anthropic risponde "troppe richieste", Zembil aspetta di più da solo prima d
 ## Dove sono i dati
 
 - **Accessi**: Zembil conserva le sue copie nel tuo portachiavi di login, un elemento tutto suo per ogni account salvato, e mai in un file proprio.
-- **Tutto il resto** (nomi, e-mail, piani, le ultime letture, l’ordine e lo stato delle regole) è in `~/Library/Application Support/Zembil/accounts.json`, leggibile solo da te. Non contiene né token né password.
+- **Tutto il resto** (nomi, e-mail, piani, le ultime letture, la scadenza di ogni accesso, l’ordine e lo stato delle regole) è in `~/Library/Application Support/Zembil/accounts.json`, leggibile solo da te. Non contiene né token né password.
 - **La cronologia** è in `~/Library/Application Support/Zembil/accounts-history.json`, leggibile solo da te: nomi degli account, orari, percentuali e motivi. Non contiene né token né password.
 - **I file di impostazioni** che esporti contengono l’interruttore e le regole, mai gli account.
 - **Rete**: Zembil chiede ad Anthropic l’utilizzo e il piano di ogni account salvato e rinnova l’accesso di un account salvato quando lo legge o ci passa. Nient’altro.

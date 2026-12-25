@@ -1,17 +1,19 @@
 import AccountKit
 import AppKit
 
-/// One account: who it is, its plan, how much of its 5-hour and weekly limits is used and when they reset, whether it
-/// is the one Claude Code uses, a switch button, and whether auto-switch may use it. Raised glass lit from above; the
-/// active account's edge takes the accent. Lifts a little under the pointer. A note that does not fit beside the
-/// footer's controls gets its own lines above them, and the card grows.
+/// One account: who it is, its plan, how much of its 5-hour and weekly limits is used and when they reset, how long its
+/// login lasts still, whether it is the one Claude Code uses, a switch button, and whether auto-switch may use it. Raised
+/// glass lit from above; the active account's edge takes the accent. Lifts a little under the pointer. A note that does not
+/// fit beside the footer's controls gets its own lines above them, and the card grows.
 @MainActor
 public final class AccountCardView: NSView {
     /// The height without a note of its own lines.
-    public static let height: CGFloat = 164
+    public static let height: CGFloat = 184
     static let pad: CGFloat = 14
     /// Where the bars end, from the top.
     static let barsBottom: CGFloat = 114
+    /// Over the login's line, and between it and the footer.
+    static let loginGap: CGFloat = 8
     static let noteLines = 3
 
     public private(set) var model: AccountCardModel
@@ -33,6 +35,8 @@ public final class AccountCardView: NSView {
     private let rotation: GlassSwitch, rotationLabel: Label
     private let switchButton: PillButton
     private let note: Label
+    /// How long the login lasts still, under the bars, always; "Renew sign-in…" at its end when it is time to.
+    let login: LoginLineView
     private let nameField = NSTextField()
     private var confirmRemove = false
     private let removeButton: PillButton, keepButton: PillButton
@@ -53,6 +57,7 @@ public final class AccountCardView: NSView {
         removeButton = PillButton(AccountStrings.remove, kind: .primary, style: style)
         keepButton = PillButton(AccountStrings.keep, kind: .plain, style: style)
         note = Label(font: AccountStyle.detail)
+        login = LoginLineView(style: style)
         super.init(frame: NSRect(x: 0, y: 0, width: 360, height: Self.height))
         wantsLayer = true
         guard let layer else { return }
@@ -70,7 +75,8 @@ public final class AccountCardView: NSView {
         layer.addSublayer(planChip)
         layer.addSublayer(activeMark)
         layer.addSublayer(activeDot)
-        for v in [monogram, name, email, plan, activeText, rotation, rotationLabel, switchButton, note, removeButton, keepButton] as [NSView] { addSubview(v) }
+        for v in [monogram, name, email, plan, activeText, login, rotation, rotationLabel, switchButton, note, removeButton, keepButton] as [NSView] { addSubview(v) }
+        login.onPress = { [weak self] in self?.renewSignIn() }
         rotation.label = AccountStrings.inAutoSwitch
         rotation.onChange = { [weak self] on in
             guard let self else { return }
@@ -116,13 +122,14 @@ public final class AccountCardView: NSView {
 
     /// The card's buttons take the keyboard from Tab outside the accounts panel too (the settings window).
     var takesKeyboard = false {
-        didSet { for b in [switchButton, removeButton, keepButton] { b.takesKeyboard = takesKeyboard } }
+        didSet { for b in [login.button, switchButton, removeButton, keepButton] { b.takesKeyboard = takesKeyboard } }
     }
 
-    /// What Tab reaches on the card, in reading order: the footer from left to right (the auto-switch switch, then the
-    /// button: Switch or Sign in again; while the removal question shows, Keep then Remove). Hidden or dimmed ones are left out.
+    /// What Tab reaches on the card, in reading order: "Renew sign-in…" while the login ends soon, then the footer from left
+    /// to right (the auto-switch switch, then the button: Switch or Sign in again; while the removal question shows, Keep
+    /// then Remove). Hidden or dimmed ones are left out.
     var keyViews: [NSView] {
-        ([rotation, switchButton, keepButton, removeButton] as [NSView]).filter { !$0.isHidden && $0.acceptsFirstResponder }
+        ([login.button, rotation, switchButton, keepButton, removeButton] as [NSView]).filter { !$0.isHidden && $0.acceptsFirstResponder }
     }
 
     func setStyle(theme: AccountTheme, options: DisplayOptions) {
@@ -173,27 +180,22 @@ public final class AccountCardView: NSView {
             switchButton.kind = .quiet
             switchButton.isBusy = false
         }
-        switchButton.isEnabled = model.phase == .needsSignIn || model.canSwitch
+        switchButton.isEnabled = model.phase == .needsSignIn ? model.canSignIn : model.canSwitch
+        login.set(model.login, action: model.login.tone == .soon ? AccountStrings.renewSignIn : nil, enabled: model.canSignIn)
         setAccessibilityLabel(model.accessibility)
+        setAccessibilityHelp(model.login.help)
         if wasActive != model.isActive { restyle(animated: animated) }
         updateVisibility()
         needsLayout = true
     }
 
-    /// What the note says: the removal question, a refused login, or how old the reading is.
+    /// What the note says: the removal question, or how old the reading is. (A login that is over says so on its own line.)
     private var noteText: String {
         if confirmRemove { return AccountStrings.removeQuestion(model.name) }
-        switch model.phase {
-        case .needsSignIn: return AccountStrings.needsSignIn
-        case .idle: return model.age ?? ""
-        case .switching: return ""
-        }
+        return model.phase == .idle ? model.age ?? "" : ""
     }
 
-    private var noteColor: NSColor {
-        if confirmRemove { return style.label }
-        return model.phase == .needsSignIn ? style.warning : style.label3
-    }
+    private var noteColor: NSColor { confirmRemove ? style.label : style.label3 }
 
     private func updateVisibility() {
         let active = model.isActive
@@ -248,6 +250,7 @@ public final class AccountCardView: NSView {
             row.bar.style = s
         }
         rotation.style = s
+        login.style = s
         switchButton.style = s
         removeButton.style = s
         keepButton.style = s
@@ -313,8 +316,7 @@ public final class AccountCardView: NSView {
             row.bar.frame = CGRect(x: p, y: y + 18, width: w - 2 * p, height: 7)
             y += 23 + 10
         }
-        if rows.isEmpty { y += 2 * 33 }
-        y += 2
+        login.frame = CGRect(x: p, y: Self.barsBottom + Self.loginGap, width: w - 2 * p, height: login.preferredHeight(width: w - 2 * p))
 
         // Footer: the rotation switch on the left, the action on the right. When they do not fit side by side the
         // switch gets a line of its own above, and a note that does not fit either gets lines above that.
@@ -374,13 +376,12 @@ public final class AccountCardView: NSView {
         return plan
     }
 
-    /// The height this card wants at a width: the usual one, or more for a note or the rotation switch on lines of
-    /// their own.
+    /// The height this card wants at a width: the usual one, or more for a note, the rotation switch or "Renew sign-in…" on
+    /// lines of their own.
     public func preferredHeight(width: CGFloat) -> CGFloat {
         let plan = footerPlan(width: width)
         let stacked = (plan.rotationOwnLine ? 26 : 0) + (plan.noteBlock > 0 ? plan.noteBlock + 6 : 0)
-        guard stacked > 0 else { return Self.height }
-        return max(Self.height, Self.barsBottom + 9 + stacked + 24 + Self.pad)
+        return Self.height + login.preferredHeight(width: width - 2 * Self.pad) - LoginLineView.height + stacked
     }
 
     // MARK: pointer
@@ -404,11 +405,19 @@ public final class AccountCardView: NSView {
         let rename = NSMenuItem(title: AccountStrings.rename, action: #selector(beginRename), keyEquivalent: "")
         rename.target = self
         menu.addItem(rename)
+        menu.autoenablesItems = false
+        // Always there, however long the login lasts still: signing in again starts its time anew.
+        let renew = NSMenuItem(title: model.phase == .needsSignIn ? AccountStrings.signInAgain : AccountStrings.renewSignIn, action: #selector(renewSignIn), keyEquivalent: "")
+        renew.target = self
+        renew.isEnabled = model.canSignIn
+        menu.addItem(renew)
         let remove = NSMenuItem(title: AccountStrings.removeAccount, action: #selector(askRemove), keyEquivalent: "")
         remove.target = self
         menu.addItem(remove)
         return menu
     }
+
+    @objc private func renewSignIn() { onSignInAgain?(model.id) }
 
     @objc func beginRename() {
         nameField.stringValue = model.name
@@ -449,19 +458,25 @@ public final class AccountCardView: NSView {
         // l10n-scan: off (a test description, not UI)
         var lines = ["\(model.name) <\(model.email)> \(model.plan ?? "-")\(model.isActive ? " [active]" : "")"]
         for (row, w) in zip(rows, model.windows) { lines.append(w.hasLimit ? "  \(row.label.stringValue): \(row.figure.stringValue)" : "  \(row.label.stringValue)") }
+        lines.append("  \(model.login.text) (\(model.login.help.replacingOccurrences(of: "\n", with: " · ")))\(login.offers ? ", button \(login.button.text)" : "")")
         lines.append("  rotation \(rotation.isOn ? "on" : "off"), button \(switchButton.isHidden ? "-" : switchButton.text)\(switchButton.isEnabled ? "" : " (off)")")
         // l10n-scan: on
         return lines.joined(separator: "\n")
     }
 
-    /// The note's words and whether they sit on lines of their own; for tests.
+    /// The note's words and whether they sit on lines of their own; for tests. A login that is over is said on its own line.
     public var noteForTesting: (text: String, ownLines: Bool)? {
-        note.isHidden ? nil : (note.stringValue, footerPlan(width: bounds.width).noteBlock > 0)
+        if note.isHidden { return model.login.tone == .ended ? (login.label.stringValue, true) : nil }
+        return (note.stringValue, footerPlan(width: bounds.width).noteBlock > 0)
     }
     public var noteFrameForTesting: CGRect? { note.isHidden ? nil : note.frame }
     /// Frames of the footer's parts, to check that nothing overlaps; for tests.
     public var footerFramesForTesting: [CGRect] {
-        ([rotationLabel, note] + footerButtons as [NSView]).filter { !$0.isHidden }.map(\.frame)
+        ([rotationLabel, note] + footerButtons as [NSView]).filter { !$0.isHidden }.map(\.frame) + loginFramesForTesting
+    }
+    /// The login's words and its button, in the card's coordinates; for tests.
+    var loginFramesForTesting: [CGRect] {
+        ([login.label] + (login.button.isHidden ? [] : [login.button]) as [NSView]).map { convert($0.frame, from: login) }
     }
     public var isRotationEnabledForTesting: Bool { rotation.isEnabled }
     public func askRemoveForTesting() { askRemove() }

@@ -136,8 +136,8 @@ enum WindowPictures {
         (try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))) != nil
     }
 
-    /// The accounts the pictures show. `three`: Work active with room, Personal near the line of its 5 hours, Spare signed
-    /// out (accounts-demo's made-up accounts); `empty`: the feature on, no account yet.
+    /// The accounts the pictures show. `three`: Work active with room, Personal near the line of its 5 hours and with a login that
+    /// ends in two days, Spare signed out (accounts-demo's made-up accounts); `empty`: the feature on, no account yet.
     enum AccountScene: Sendable { case three, empty }
 
     /// Made-up accounts in memory (`AccountScene`); auto-switch on. Nothing is read or written outside this process.
@@ -152,8 +152,11 @@ enum WindowPictures {
         state.settings.enabled = true
         state.settings.autoSwitch = true
         // Made-up names and addresses for the pictures. l10n-scan: off
+        // Their logins: weeks left, the last days (it can be renewed from its card), over.
+        let loginDays = ["Work": 24.0, "Personal": 2, "Spare": -1]
         state.accounts = [("Work", "work@company.example", Plan.Kind.max20x), ("Personal", "me@personal.example", .pro), ("Spare", "spare@personal.example", .max5x)].map {
-            Account(id: AccountID("demo-" + $0.0.lowercased()), name: $0.0, identity: AccountIdentity(email: $0.1), plan: Plan(kind: $0.2), needsSignIn: $0.0 == "Spare")
+            Account(id: AccountID("demo-" + $0.0.lowercased()), name: $0.0, identity: AccountIdentity(email: $0.1), plan: Plan(kind: $0.2), needsSignIn: $0.0 == "Spare",
+                    loginEndsAt: loginDays[$0.0].map { now.addingTimeInterval($0 * 86400 + 60) })
         }
         // l10n-scan: on
         if scene == .empty { state.accounts = [] }

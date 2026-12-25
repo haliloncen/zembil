@@ -155,6 +155,8 @@ public final class AccountsSectionView: NSView {
             _ = service.swapToolRunning
             _ = service.activity
             _ = service.notice
+            // The active login may be refused without anything else changing.
+            _ = service.activeID.map { service.loginTime(of: $0) }
         } onChange: { [weak self] in
             DispatchQueue.main.async {
                 guard let self else { return }
@@ -214,7 +216,7 @@ public final class AccountsSectionView: NSView {
         }
         for account in enabled ? s.accounts : [] {
             let model = AccountCardModel.make(account, activeID: s.activeID, activity: s.activity, canSwitch: s.canSwitch, settings: s.settings,
-                                              swapToolRunning: s.swapToolRunning, now: now)
+                                              swapToolRunning: s.swapToolRunning, login: s.loginTime(of: account.id, now: now), now: now)
             if let card = cards[account.id] {
                 card.apply(model, animated: animated)
             } else {
@@ -230,9 +232,9 @@ public final class AccountsSectionView: NSView {
                     guard let self else { return }
                     Task { await self.service.remove(id) }
                 }
-                card.onSignInAgain = { [weak self] _ in
+                card.onSignInAgain = { [weak self] id in
                     // As "Sign in another account": nothing runs the sign-in without the app, so it is not begun.
-                    guard let self, let onSignIn = self.onSignIn, let launch = self.service.beginSignIn() else { return }
+                    guard let self, let onSignIn = self.onSignIn, let launch = self.service.beginSignIn(for: id) else { return }
                     onSignIn(launch)
                 }
                 card.onHeightChange = { [weak self] in self?.relayout(animated: true) }
@@ -349,10 +351,11 @@ public final class AccountsSectionView: NSView {
     }
 
     /// A switch in one notice, for the panel and the island. An account that has to sign in again is what the person can
-    /// do something about, so it takes the place of why the switch came.
+    /// do something about, so it takes the place of why the switch came; a login that ended is such an account itself.
     static func switched(_ from: String?, _ to: String, _ trigger: SwitchRecord.Trigger, signedOut: [String]) -> String {
+        if trigger == .loginRefused, let from { return joined(AccountStrings.leftEnded(from, to), signedOut: signedOut.filter { $0 != from }) }
         guard trigger != .manual, signedOut.isEmpty, let from else { return joined(AccountStrings.switched(to), signedOut: signedOut) }
-        return trigger == .loginRefused ? AccountStrings.leftRefused(from, to) : AccountStrings.autoSwitched(from, to)
+        return AccountStrings.autoSwitched(from, to)
     }
 
     private static func joined(_ text: String, signedOut: [String]) -> String {
@@ -378,6 +381,9 @@ public final class AccountsSectionView: NSView {
         case let .needsSignIn(id): return (AccountStrings.needsSignInNotice(name(id)), true)
         case let .added(id): return (AccountStrings.saved(name(id)), false)
         case let .refreshed(id): return (AccountStrings.refreshed(name(id)), false)
+        // Another account than the card said: what was kept, and which one, but never as if it had gone as asked.
+        case let .signedInAs(id, other, added):
+            return (AccountStrings.signedInAs(name(id), insteadOf: name(other)) + " · " + (added ? AccountStrings.saved(name(id)) : AccountStrings.refreshed(name(id))), true)
         case .rescuedLogin: return (AccountStrings.rescued, false)
         case .notSignedIn: return (AccountStrings.notSignedIn, true)
         case .apiKeyLogin: return (AccountStrings.apiKey, true)

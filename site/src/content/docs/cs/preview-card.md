@@ -23,7 +23,8 @@ Jak se cesty hledají a ověřují a jaké nápovědy uvidíte, když na někter
 | Soubor | Na kartě |
 |---|---|
 | Kód a text | Text s čísly řádků, kód barevně. Když příkaz uvedl řádek (`app.ts:45`), je ten řádek označený. |
-| Markdown, CSV a TSV | **Zobrazení** ukazuje vykreslenou podobu (CSV a TSV jako tabulku s nejvýš 1 000 řádky). **Zdroj** ukazuje text. |
+| Markdown | **Zobrazení** ukazuje vykreslenou podobu, kterou můžete posouvat a vybírat v ní text. **Zdroj** ukazuje text. Soubor Markdown nad 2 MB se otevře jako text. |
+| CSV a TSV | **Zobrazení** ukazuje tabulku s nejvýš 1 000 řádky. **Zdroj** ukazuje text. |
 | Soubory nad 12 MB | Posledních 5 000 řádků, nebo 5 000 řádků kolem uvedeného řádku. Jen ke čtení. |
 | Obrázky | Obrázek na šířku karty. |
 | Video a zvuk | Přehrávač s tlačítkem přehrávání, časem, posuvníkem, na který můžete kliknout nebo ho přetáhnout, a ztlumením. Nic se nepřehrává, dokud přehrávání nespustíte. |
@@ -34,6 +35,8 @@ Jak se cesty hledají a ověřují a jaké nápovědy uvidíte, když na někter
 
 Karta nosí motiv a písmo vašeho terminálu.
 
+Některé náhledy vznikají mimo Zembil: kreslí je rozšíření Rychlého náhledu z macOS nebo z jiné aplikace, například u písem, archivů nebo 3D souborů. Na kartě je posouvat nejde. Když to zkusíte, karta ukáže **Tady nelze posouvat · Zobrazit ve Finderu**: klikněte v záhlaví karty na **Zobrazit ve Finderu** a soubor otevřete odtud.
+
 ## Video a zvuk
 
 Kliknutím na tlačítko přehrávání nebo na obraz přehrávání spustíte, dalším kliknutím ho pozastavíte. Jakmile má karta klávesy, <kbd>Space</kbd> přehrává a pozastavuje, <kbd>←</kbd> a <kbd>→</kbd> posouvají o 5 sekund zpět a vpřed a <kbd>M</kbd> ztlumí zvuk.
@@ -41,6 +44,15 @@ Kliknutím na tlačítko přehrávání nebo na obraz přehrávání spustíte, 
 Video nikdy nehraje, když ho nevidíte. Když skryjete okno, pozastaví se, a až se okno vrátí, bude na stejném místě. Zavřením karty přehrávání skončí, a stejně tak přechodem na jiný panel.
 
 Formáty, které macOS přehrát neumí, například WebM a MKV, ukážou místo toho náhled z Rychlého náhledu.
+
+## Markdown
+
+Soubory Markdown kreslí Zembil sám. Text posouváte kolečkem myši a trackpadem, a jakmile má karta klávesy, i klávesami uvedenými níže.
+
+- **Obrázky** z vašeho Macu, na které text odkazuje, se ukážou na svém místě. U obrázků z internetu karta ukáže **Tato stránka načítá obsah z internetu**; dokud nekliknete na **Načíst**, uvidíte místo nich jejich popisy.
+- **Odkazy** na webové adresy se otevřou v prohlížeči. Odkaz na jiný soubor na vašem disku se otevře na kartě.
+- **Bloky kódu**, které uvádějí svůj jazyk, jsou barevné. Diagramy, například Mermaid, a vzorce se nekreslí: uvidíte jejich kód.
+- **Hledání textu** pomocí <kbd>⌘</kbd><kbd>F</kbd> funguje v zobrazení **Zdroj**.
 
 ## Webové stránky
 
@@ -108,7 +120,7 @@ Agenti často zapisují do souboru, na který se právě díváte. Karta drží 
 - **Přesto stisknete Uložit:** Zembil novější soubor nepřepíše. Karta ukáže **Neuloženo: na disku je novější verze**. Načtěte soubor znovu a změnu udělejte ještě jednou.
 - **Soubor byl smazán nebo přesunut:** karta ukáže **Soubor zmizel**.
 
-Změněná webová stránka, PDF nebo video se načte znovu a zůstane na stejném místě.
+Vykreslený Markdown, webová stránka, PDF nebo video po změně ukáže novou verzi a zůstane na stejném místě.
 
 Soubory nad 12 MB se nesledují. Nové řádky uvidíte, když kartu otevřete znovu.
 

@@ -5,8 +5,9 @@ import Foundation
 /// 1. Read the target's login from the vault, the live login, and the global config.
 /// 2. Back the live login up into the saved account it belongs to, or keep it as a rescued copy when it belongs to
 ///    none. This step is never undone: the live login is that account's newest copy. A live login without a refresh token
-///    (Claude Code gave it up) never replaces a saved copy that has one, nor does a refused one replace a new sign-in
-///    (`Request.revives`).
+///    (Claude Code gave it up) never replaces a saved copy that has one, nor does the old login replace a new sign-in
+///    that Claude Code was not given yet (`Request.revives`, `ClaudeCredential.staysOver`). One that Claude Code emptied
+///    after its end has nothing to back up.
 /// 3. Write the target's login where Claude Code reads it, with the Mac's own entries (MCP sign-ins) carried over.
 /// 4. Put the target's `oauthAccount` into the global config, every other byte unchanged.
 /// 5. Read both back. Any failure in 3–5 restores the live login and the config as they were.
@@ -34,8 +35,8 @@ public struct AccountSwitcher: Sendable {
         public var liveOwnerUUID: String?
         /// What Zembil decided this on; nil when the person chose the account.
         public var decided: Decided?
-        /// The target is the live account, and the person has just signed in to it again as its login was refused: the saved
-        /// copy is the newer one and takes the live login's place.
+        /// The target is the live account, and the person has signed in to it again (its login was over or near its end): the
+        /// saved copy is the newer one and takes the live login's place.
         public var revives: Bool
         public var now: Date
 
@@ -54,12 +55,15 @@ public struct AccountSwitcher: Sendable {
     public struct Decided: Sendable, Equatable {
         /// The account Claude Code was signed in as.
         public var account: AccountIdentity
-        /// The refused access token's one-way name, when that is why it is left: a new one is none to leave.
-        public var refusedMark: String?
+        /// It is left because it is over. Then only that very login is left, told by its access token's one-way name (nil: it
+        /// had none, Claude Code emptied it): one with another token is new, and none to leave.
+        public var isOver = false
+        public var mark: String?
 
+        /// A sign-out takes the login's entry or the account's name away; an entry without tokens is a login that ended.
         func holds(_ login: ClaudeCredential?, _ identity: AccountIdentity?) -> Bool {
-            guard let login, login.hasLogin, let identity, identity.isSameAccount(as: account) else { return false }
-            return refusedMark == nil || refusedMark == login.accessMark
+            guard let login, login.hasEntry, let identity, identity.isSameAccount(as: account) else { return false }
+            return !isOver || mark == login.accessMark
         }
     }
 
@@ -72,8 +76,10 @@ public struct AccountSwitcher: Sendable {
         /// Vault name of a live login that belonged to no saved account.
         public var rescued: String?
         /// The live login already was the target's; nothing but the vault copy (and perhaps the config) changed, or its
-        /// saved copy took the place of the login Claude Code had given up or the server refused.
+        /// saved copy, a new sign-in, took the place of the login Claude Code had.
         public var alreadyActive: Bool
+        /// Claude Code was given the target's saved copy.
+        public var gaveSaved: Bool
     }
 
     public enum Failure: Error, Equatable, Sendable {
@@ -145,7 +151,7 @@ public struct AccountSwitcher: Sendable {
         var owner: Account?
         var backup = Outcome.Backup.none
         var rescued: String?
-        if let login = current.credential, login.hasLogin, !login.isAPIKey {
+        if let login = current.credential, login.hasEntry, !login.isAPIKey {
             let lineage = login.lineage
             let byLineage = lineage == nil ? nil : request.saved.first { account in
                 (try? vault.read(account.id))?.login.lineage == lineage
@@ -165,9 +171,9 @@ public struct AccountSwitcher: Sendable {
                     ownIdentity = Data("{}".utf8)
                 }
                 let previous = try? vault.read(owner.id)
-                if login.refreshToken == nil || request.revives && owner.id == request.target, previous?.login.refreshToken != nil {
-                    // Claude Code empties the refresh token of a login it gave up; the saved copy may still renew. A new
-                    // sign-in is newer than the refused login it is there to replace.
+                if login.isEmptied || previous?.login.staysOver(login, newSignIn: owner.newSignIn) == true
+                    || request.revives && owner.id == request.target && previous?.login.refreshToken != nil {
+                    // The saved copy may still renew, or is a new sign-in, there to replace this login.
                     backup = .unchanged
                 } else if previous?.login != login || previous?.oauthAccountData != ownIdentity {
                     do { try vault.write(AccountVault.Entry(credential: login, oauthAccount: ownIdentity), for: owner.id) } catch let k as KeychainError {
@@ -177,7 +183,7 @@ public struct AccountSwitcher: Sendable {
                 } else {
                     backup = .unchanged
                 }
-            } else {
+            } else if !login.isEmptied {
                 rescued = try rescue(login, identity: liveIdentity?.raw, at: request.now)
             }
         } else if let login = current.credential, !login.text.isEmpty {
@@ -193,7 +199,7 @@ public struct AccountSwitcher: Sendable {
         let isLive = owner?.id == request.target && !revives
         if isLive {
             if let id = liveIdentity, let target = request.saved.first(where: { $0.id == request.target }), target.identity.isSameAccount(as: id.identity) {
-                return Outcome(from: request.target, to: request.target, backup: backup, rescued: rescued, alreadyActive: true)
+                return Outcome(from: request.target, to: request.target, backup: backup, rescued: rescued, alreadyActive: true, gaveSaved: false)
             }
         }
 
@@ -220,7 +226,7 @@ public struct AccountSwitcher: Sendable {
             guard rollBack(done) else { throw .rollbackFailed }
             throw .rolledBack(step)
         }
-        return Outcome(from: owner?.id, to: request.target, backup: backup, rescued: rescued, alreadyActive: revives)
+        return Outcome(from: owner?.id, to: request.target, backup: backup, rescued: rescued, alreadyActive: revives, gaveSaved: !isLive)
     }
 
     private struct VerifyFailed: Error {}

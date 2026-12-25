@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Yolların nasıl bulunup denetlendiği ve birinin üzerine geldiğinizde gördü
 | Dosya | Kartta |
 |---|---|
 | Kod ve metin | Satır numaralarıyla metin, kod renkli. Komut bir satır söylediyse (`app.ts:45`) o satır işaretlenir. |
-| Markdown, CSV ve TSV | **Görünüm** onu işlenmiş olarak gösterir (CSV ve TSV, en fazla 1.000 satırlık bir tablo olarak). **Kaynak** metni gösterir. |
+| Markdown | **Görünüm** onu işlenmiş olarak gösterir; kaydırabilir ve metin seçebilirsiniz. **Kaynak** metni gösterir. 2 MB'tan büyük bir Markdown dosyası metin olarak açılır. |
+| CSV ve TSV | **Görünüm** en fazla 1.000 satırlık bir tablo gösterir. **Kaynak** metni gösterir. |
 | 12 MB'tan büyük dosyalar | Son 5.000 satır ya da söylenen satırın çevresindeki 5.000 satır. Salt okunur. |
 | Resimler | Resim, kartın genişliğinde. |
 | Video ve ses | Oynat düğmesi, süre, tıklayabileceğiniz ya da sürükleyebileceğiniz bir zaman çubuğu ve sessize alma düğmesi olan bir oynatıcı. Siz oynat düğmesine basana kadar hiçbir şey oynamaz. |
@@ -40,6 +41,8 @@ Yolların nasıl bulunup denetlendiği ve birinin üzerine geldiğinizde gördü
 
 Kart, terminalinizin temasını ve yazı tipini kullanır.
 
+Bazı önizlemeleri Zembil değil, macOS'un ya da başka bir uygulamanın Hızlı Bakış eklentisi çizer; örneğin yazı tiplerinde, arşivlerde ya da 3B dosyalarda. Bunlar kartta kaydırılamaz. Kaydırmayı denediğinizde kart **Burada kaydırılamıyor · Finder’da göster** der: kartın başlığındaki **Finder’da göster**'e tıklayın ve dosyayı oradan açın.
+
 ## Video ve ses
 
 Oynatmak için oynat düğmesine ya da görüntüye tıklayın, duraklatmak için yeniden tıklayın. Tuşlar karta geçince <kbd>Space</kbd> oynatır ve duraklatır, <kbd>←</kbd> ve <kbd>→</kbd> 5 saniye geri ve ileri sarar, <kbd>M</kbd> sesi kapatır.
@@ -47,6 +50,15 @@ Oynatmak için oynat düğmesine ya da görüntüye tıklayın, duraklatmak içi
 Bir video siz görmezken asla oynamaz. Paneli gizlediğinizde duraklar, panel geri geldiğinde kaldığı yerdedir. Kartı kapatmak ya da başka bir sekmeye geçmek videoyu durdurur.
 
 WebM ve MKV gibi macOS'un oynatamadığı biçimlerde bunun yerine bir Hızlı Bakış önizlemesi görünür.
+
+## Markdown
+
+Markdown dosyalarını Zembil kendisi çizer. Metin fare tekerleğiyle ve izleme dörtgeniyle, tuşlar karta geçince de aşağıdaki tuşlarla kayar.
+
+- Metinde adı geçen ve Mac'inizde duran **resimler** yerlerinde görünür. İnternetteki resimler için kart **Bu sayfa internetten içerik yüklüyor** der; siz **Yükle**'ye tıklayana kadar resimlerin yerinde açıklamalarını görürsünüz.
+- Web adreslerine giden **bağlantılar** tarayıcınızda açılır. Diskinizdeki başka bir dosyaya giden bağlantı kartta açılır.
+- Dilini belirten **kod blokları** renklidir. Mermaid gibi diyagramlar ve formüller çizilmez, kodlarını görürsünüz.
+- <kbd>⌘</kbd><kbd>F</kbd> ile **metin aramak** için **Kaynak**'a geçin.
 
 ## Web sayfaları
 
@@ -114,7 +126,7 @@ Ajanlar çoğu zaman baktığınız dosyaya yazar. Kart buna ayak uydurur:
 - **Yine de Kaydet'e basarsanız:** Zembil daha yeni dosyanın üzerine yazmaz. Kart **Kaydedilmedi: diskte daha yeni sürüm var** der. Yeniden yükleyin, sonra değişikliğinizi yeniden yapın.
 - **Dosya silindiyse ya da taşındıysa:** kart **Dosya artık yok** der.
 
-Değişen bir web sayfası, PDF ya da video yeniden yüklenir ve aynı yerde kalır.
+İşlenmiş Markdown, web sayfası, PDF ya da video değişince yeni hali görünür ve aynı yerde kalır.
 
 12 MB'tan büyük dosyalar izlenmez. Yeni satırları görmek için kartı yeniden açın.
 

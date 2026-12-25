@@ -98,8 +98,8 @@ struct PanelShapeTests {
     }
 
     /// The accounts panel as the app makes it (feat/v2-compact-cards in pack9): its one-line cards and the add button lie
-    /// whole inside the round clip, closed and with a card open; a card that opens grows the panel at once, and the window
-    /// server is asked to cut the shadow again from the taller shape; the shorter panel after it closes is cut again too.
+    /// whole inside the round clip, closed and with a card open; a card that opens grows the panel (at once here, where no display
+    /// gives frames; `PanelMotionTests` has the way there), and the window server is asked to cut the shadow again from the taller shape; the shorter panel after it closes is cut again too.
     @Test func theCompactCardsSitInsideTheClipAndTheShadowFollowsAnOpenCard() async throws {
         let rig = PanelToggleTests.Rig()
         defer { rig.close() }
@@ -116,7 +116,7 @@ struct PanelShapeTests {
         expectInside(view.addButton, of: view, "the add button")
 
         // At rest at the page's height, the opening's two refreshes done (on screen, after the fade-in).
-        func atRest() -> Bool { !rig.panel.isWaitingToShrink && view.secondsUntilStill == 0 && abs(window.frame.height - view.preferredHeight()) < 0.5 }
+        func atRest() -> Bool { !view.motion.isMoving && abs(window.frame.height - view.preferredHeight()) < 0.5 }
         await until { atRest() && window.shadowRefreshes >= 2 }
         #expect(atRest())
         let before = window.shadowRefreshes, height = window.frame.height
@@ -124,16 +124,13 @@ struct PanelShapeTests {
         #expect(window.frame.height > height + 30 && abs(window.frame.height - view.preferredHeight()) < 0.5, "taller at once (\(height) → \(window.frame.height))")
         await until { window.shadowRefreshes > before }
         #expect(window.shadowRefreshes > before, "the shadow follows the open card")
-        // At rest after the open card's spring.
-        await until { atRest() }
         view.layoutSubtreeIfNeeded()
         for id in ids { expectInside(try #require(view.rowView(id)), of: view, "card \(id) with Personal open") }
         expectInside(view.addButton, of: view, "the add button under the open card")
 
-        // Closed again: shorter once the springs rest, and the shadow is cut again then.
+        // Closed again: shorter, and the shadow is cut again.
         let tall = window.shadowRefreshes, open = window.frame.height
         view.toggleExpanded(AccountID("personal"))
-        await until { window.frame.height < open - 30 }
         #expect(window.frame.height < open - 30 && abs(window.frame.height - view.preferredHeight()) < 0.5, "\(open) → \(window.frame.height)")
         await until { window.shadowRefreshes > tall }
         #expect(window.shadowRefreshes > tall, "the shadow follows the shorter panel")

@@ -181,7 +181,7 @@ public struct PanelHistory: Equatable, Sendable {
             case .weekly: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyWeeklyAt(percent(fromUsage?.weekly))]
             case .exhausted: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyLimitReached]
             case .priority: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyBackToPriority]
-            case .loginRefused: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyLoginRefused]
+            case .loginRefused: reasons = [AccountStrings.historyAutomatic, AccountStrings.historyLoginEnded]
             // A reason a newer build wrote: what is known of it.
             case nil: reasons = [AccountStrings.historyAutomatic]
             }

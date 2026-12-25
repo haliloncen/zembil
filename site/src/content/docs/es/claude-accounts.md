@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil puede guardar los inicios de sesión de varias cuentas de Claude y cambiar Claude Code de una a otra, a mano o por sí solo antes de llegar a un límite de uso. Muestra cuánto se ha usado del límite de 5 horas y del semanal de cada cuenta, en la barra de menús, en la muesca y en la ventana de ajustes.
@@ -75,7 +77,7 @@ Tras un cambio, la muesca dice **Se ha cambiado a …** durante unos segundos. H
 Activa **Cambio automático** en el panel de cuentas, en la tarjeta **Cambio automático** de Ajustes → **Cuentas de Claude** o en el menú de la muesca (está desactivado por omisión). Cuando la cuenta activa llega a su umbral, Zembil cambia a la siguiente cuenta que:
 
 - tenga activado **Usar en cambio automático** (**En cambio automático** en las tarjetas de la ventana de ajustes; todas las cuentas empiezan con él activado),
-- tenga la sesión iniciada,
+- tenga la sesión iniciada y sin caducar,
 - tenga una lectura reciente, y
 - tenga claramente más margen que la cuenta activa.
 
@@ -111,8 +113,20 @@ Antes de cambiar, Zembil comprueba con Anthropic el inicio de sesión de la cuen
 
 - **El inicio de sesión de la cuenta ha caducado:** Zembil pasa directamente a la siguiente cuenta que cumpla las condiciones y te avisa: «Se ha cambiado a Personal · Work debe volver a iniciar sesión».
 - **La comprobación falla por otro motivo**, como la falta de conexión o un servidor saturado: Zembil prueba la misma cuenta otra vez a los dos segundos y luego pasa a la siguiente. Más tarde vuelve a intentarlo con esa cuenta: al principio a los 30 segundos y, como mucho, a los 10 minutos.
-- **El inicio de sesión de la cuenta en uso deja de funcionar:** Zembil también deja esa cuenta, sin esperar a que llegue a un umbral. Si cierras tú la sesión con `/logout`, Zembil no cambia nada.
+- **El inicio de sesión de la cuenta en uso caduca o deja de funcionar:** Zembil también deja esa cuenta, sin esperar a que llegue a un umbral. Cuando todas las demás cuentas han pasado su umbral, elige la que tenga más margen y aún no esté en su límite. Si cierras tú la sesión con `/logout`, Zembil no cambia nada.
 - **No se puede usar ninguna otra cuenta:** Zembil se queda donde está y dice **No se ha podido usar ninguna otra cuenta**.
+
+## Cuánto dura un inicio de sesión
+
+Un inicio de sesión de Claude caduca unos 30 días después de iniciar la sesión. Usar Claude Code no lo alarga; solo lo hace volver a iniciar sesión ([Anthropic lo explica aquí](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Por eso la tarjeta de cada cuenta, en la ventana de ajustes y en el panel de cuentas, dice cuánto le queda a su inicio de sesión, por ejemplo **Sesión: caduca en 24 días**. Deja el puntero sobre esta línea para ver la fecha. Claude puede cerrar la sesión unos días antes. Si un inicio de sesión no dice cuándo caduca, la tarjeta dice **Sesión: fin desconocido**; la fecha aparece después del siguiente inicio de sesión.
+
+- **En los últimos 3 días**, la línea se convierte en un aviso con el botón **Renovar sesión…**. (En la lista del panel, abre la tarjeta para ver el botón.) Abre una pestaña nueva con el inicio de sesión de esa cuenta, igual que **Iniciar sesión con otra cuenta**. La muesca también te avisa, una sola vez: **Sesión: caduca en 3 días**, con el nombre de la cuenta. No dice nada de una cuenta que no está en uso y tiene **Usar en cambio automático** desactivado.
+- **También puedes iniciar sesión antes.** Haz clic derecho en la tarjeta de la cuenta en la ventana de ajustes y elige **Renovar sesión…**. Si es la cuenta en uso, Zembil pasa enseguida el nuevo inicio de sesión a Claude Code.
+- **Cuando un inicio de sesión ha caducado**, la tarjeta dice **Sesión caducada** y muestra **Volver a iniciar sesión**. No puedes cambiar a esa cuenta hasta que inicies sesión.
+
+Cuando caduca el inicio de sesión de la cuenta en uso, **Cambio automático** pasa a una cuenta cuyo inicio de sesión siga vigente. Si ninguna cuenta puede tomar el relevo, la muesca dice **Sesión caducada; no hay otra cuenta disponible**. Si **Cambio automático** está desactivado, dice **Sesión caducada; debe volver a iniciar sesión**.
 
 ## Historial
 
@@ -142,7 +156,7 @@ El icono de las cuentas muestra una persona dentro de un anillo; la parte ilumin
 | **Barras** | Una barra diminuta por cada límite |
 | **Icono** | Solo el icono |
 
-**Mostrar el nombre de la cuenta** pone el nombre de la cuenta activa delante de las cifras; una cuenta que nunca renombraste muestra ahí sus iniciales. El icono se vuelve ámbar cuando la cuenta activa llega a su umbral y rojo al 100 %. En el panel de cuentas, el uso se vuelve ámbar a 15 puntos del umbral y coral al llegar a él.
+**Mostrar el nombre de la cuenta** pone el nombre de la cuenta activa delante de las cifras. El icono se vuelve ámbar cuando la cuenta activa llega a su umbral, y rojo al 100 % o cuando su inicio de sesión ha caducado. En el panel de cuentas, el uso se vuelve ámbar a 15 puntos del umbral y coral al llegar a él.
 
 ![El icono de las cuentas en la barra de menús con cada uno de sus aspectos](/img/docs/es/accounts-menubar.webp "El icono de la barra de menús")
 
@@ -163,7 +177,7 @@ Si Anthropic responde «demasiadas peticiones», Zembil espera más por sí solo
 ## Dónde están los datos
 
 - **Inicios de sesión**: Zembil guarda sus copias en tu llavero de inicio de sesión, un ítem propio por cada cuenta guardada, y nunca en un archivo propio.
-- **Todo lo demás** (nombres, correos, planes, las últimas lecturas, el orden y el estado de las reglas) está en `~/Library/Application Support/Zembil/accounts.json`, que solo puedes leer tú. No contiene ningún token ni contraseña.
+- **Todo lo demás** (nombres, correos, planes, las últimas lecturas, cuándo caduca cada inicio de sesión, el orden y el estado de las reglas) está en `~/Library/Application Support/Zembil/accounts.json`, que solo puedes leer tú. No contiene ningún token ni contraseña.
 - **El historial** está en `~/Library/Application Support/Zembil/accounts-history.json`, que solo puedes leer tú: nombres de cuentas, horas, porcentajes y motivos. No contiene ningún token ni contraseña.
 - **Los archivos de ajustes** que exportas llevan el interruptor de activación y las reglas, nunca las cuentas.
 - **Red**: Zembil pide a Anthropic el uso y el plan de cada cuenta guardada, y renueva el inicio de sesión de una cuenta guardada cuando la lee o cambia a ella. Nada más.

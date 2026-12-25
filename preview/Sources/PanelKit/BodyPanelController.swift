@@ -213,6 +213,8 @@ public final class BodyPanelController: NSObject {
     }
 
     public var isVisible: Bool { panel.isVisible }
+    /// A hand holds the panel by an edge or its top bar.
+    public var isHeld: Bool { pull != nil }
     /// The panel is being carried: `onSizeChange` tells of its place, not of a new size.
     public var isCarried: Bool { pull?.way.grip == .body }
     /// The sheet is moving or held by the pointer.
@@ -364,7 +366,9 @@ public final class BodyPanelController: NSObject {
 
     public func toggle() { wantShown ? hide() : show() }
 
-    public func show(makeKey: Bool = true) {
+    /// `behind`: a window of ours that has the keyboard and stays in front. The sheet comes down behind it, not raised above
+    /// the menu bar on its way.
+    public func show(makeKey: Bool = true, behind front: NSWindow? = nil) {
         let thawed = frozenProgress != nil
         frozenProgress = nil
         let wasHidden = !panel.isVisible
@@ -391,8 +395,8 @@ public final class BodyPanelController: NSObject {
             onWillShow?()
         }
         wantShown = true
-        raise(true)  // above the menu bar while it leaves the notch
-        if makeKey { takeKeyboard() } else { panel.orderFrontRegardless() }
+        raise(front == nil)  // above the menu bar while it leaves the notch
+        if makeKey { takeKeyboard() } else if let front { panel.order(.below, relativeTo: front.windowNumber) } else { panel.orderFrontRegardless() }
         shadow.follow(panel, shown: true)
         a.animate(to: 1, response: 0.26 * animationScale, damping: 0.88)
         b.animate(to: 1, response: 0.31 * animationScale, damping: 0.80)

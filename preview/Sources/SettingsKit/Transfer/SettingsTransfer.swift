@@ -453,6 +453,8 @@ extension SettingsTransfer {
         // feat/session-restore: the switch travels; the tabs themselves belong to this Mac.
         case .restoreTabs:
             return flag(setting, "restoreTabs", \.restoreTabs)
+        case .hideOnFocusLoss:
+            return flag(setting, "hideOnFocusLoss", \.hideOnFocusLoss)
         }
     }
 

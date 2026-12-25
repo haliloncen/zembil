@@ -231,6 +231,8 @@ public struct ZembilMenuAccounts: Equatable, Sendable {
     /// The window the glyph's ring fills with, as on the accounts' item (`MenuBarContent.ringKind`): the 5 hours, the
     /// week for an account with only that limit, none for an account without any.
     public var ringKind: UsageWindowKind?
+    /// The active account's login is over: the glyph's whole ring is red, as on the accounts' item.
+    public var loginEnded = false
     /// The second line: both windows, or why there are none.
     public var usage: String
     /// What VoiceOver says.
@@ -249,12 +251,13 @@ public struct ZembilMenuAccounts: Equatable, Sendable {
     }
 
     /// The ring's tone: the worse of the two windows (a full week is never calm), as on the accounts' item.
-    public var ringTone: MenuBarContent.Tone { max(fiveTone, weekTone) }
+    public var ringTone: MenuBarContent.Tone { loginEnded ? .full : max(fiveTone, weekTone) }
 
     /// 0…1 the glyph's ring fills to: the window of `ringKind` (the 5 hours, or the week for an account that has only that
     /// window); nil (a quiet ring) without a figure or without any limit.
     public var ring: Double? {
-        ringKind.flatMap { $0 == .fiveHour ? fiveHour : weekly }.map { $0 / 100 }
+        if loginEnded { return 1 }
+        return ringKind.flatMap { $0 == .fiveHour ? fiveHour : weekly }.map { $0 / 100 }
     }
 
     /// A window's figure as the accounts' menus write it: "–" for a window not read yet, "no limit" for a window the
@@ -286,9 +289,13 @@ public struct ZembilMenuAccounts: Equatable, Sendable {
         let five = content.fiveHour, week = content.weekly
         // Not read yet: no figure at all. Read: every window it lacks is a limit it does not have (fix/v2-accounts-menubar).
         let read = account.usage != nil
-        let usage = read ? AccountStrings.menuUsage(figure(five, read: true), figure(week, read: true)) : AccountStrings.usageUnknown
-        return ZembilMenuAccounts(name: account.name, fiveHour: five, weekly: week, fiveTone: content.fiveTone, weekTone: content.weekTone,
-                                  ringKind: content.ringKind, usage: usage, spoken: content.accessibility)
+        // A login that is over is what matters: its figures say nothing of what the account can do.
+        let usage = content.loginEnded ? AccountStrings.loginEnded
+            : read ? AccountStrings.menuUsage(figure(five, read: true), figure(week, read: true)) : AccountStrings.usageUnknown
+        var accounts = ZembilMenuAccounts(name: account.name, fiveHour: five, weekly: week, fiveTone: content.fiveTone, weekTone: content.weekTone,
+                                          ringKind: content.ringKind, usage: usage, spoken: content.accessibility)
+        accounts.loginEnded = content.loginEnded
+        return accounts
     }
 }
 

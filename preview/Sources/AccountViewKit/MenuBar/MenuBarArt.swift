@@ -124,7 +124,8 @@ public enum MenuBarArt {
         let ringColor = template ? nil : warningColor(content.ringTone, dark: dark)
         func tone(_ kind: UsageWindowKind) -> NSColor? { template ? nil : warningColor(kind == .fiveHour ? content.fiveTone : content.weekTone, dark: dark) }
         func value(_ kind: UsageWindowKind) -> Double? { kind == .fiveHour ? content.fiveHour : content.weekly }
-        let ringFill = content.hasActive ? content.ringKind.flatMap(value).map { $0 / 100 } : nil
+        // A login that is over: the whole ring in red, however little of the limit is used.
+        let ringFill = content.loginEnded ? 1 : content.hasActive ? content.ringKind.flatMap(value).map { $0 / 100 } : nil
         glyph(in: glyphRect, fill: ringFill, ink: ink, accent: ringColor)
         guard content.hasActive else { return }
         var x = glyphRect.maxX + gap

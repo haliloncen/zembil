@@ -109,7 +109,7 @@ import TestWaits
             let link = AccountsLink(service: service, mayRun: false)
             let both = link.islandNotice(for: .switched(from: nil, to: personal, trigger: .fiveHour, signedOut: [work]))
             #expect(both?.text == "Switched to Personal · Work has to sign in again" && both?.problem == false)
-            #expect(link.islandNotice(for: .switched(from: work, to: personal, trigger: .loginRefused))?.text == "The login of Work was refused; switched to Personal")
+            #expect(link.islandNotice(for: .switched(from: work, to: personal, trigger: .loginRefused))?.text == "The login of Work ended; switched to Personal")
             service.setNoticeForTesting(.noneUsable(signedOut: [personal]))
             #expect(link.islandNotice(for: .switchFailed(personal))?.text == "No other account could be used · Personal has to sign in again")
             #expect(link.islandNotice(for: .switchFailed(personal, again: true)) == nil)

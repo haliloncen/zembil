@@ -76,6 +76,7 @@ final class SettingsTransferTests {
         m.soundAccountSwitched = EventSound(isOn: true, name: "Purr")
         m.soundUpdateReady = EventSound(isOn: false, name: "Submarine")
         m.restoreTabs = false
+        m.hideOnFocusLoss = true
         return m
     }
 
@@ -124,7 +125,8 @@ final class SettingsTransferTests {
                                         "accountsMenuBarName", "accountsFiveHourLine", "accountsWeeklyLine", "accountsStrategy", "accountsReturnToPriority", "accountsMinimumGain",
                                         "accountsPauseMinutes", "accountsStaleMinutes", "smartLinks", "smartEditor", "smartHints", "smartFolderAction",
                                         "agentsTab", "sounds", "soundVolume", "soundsWhenLooking", "soundNeedsYou", "soundAgentFinished", "soundCommandFinished",
-                                        "soundCommandFailed", "soundBell", "soundAccountSwitched", "soundUpdateReady", "restoreTabs"])
+                                        "soundCommandFailed", "soundBell", "soundAccountSwitched", "soundUpdateReady", "restoreTabs",
+                                        "hideOnFocusLoss"])
     }
 
     @Test func theFileHasEverySettingAndNothingAboutThePerson() throws {

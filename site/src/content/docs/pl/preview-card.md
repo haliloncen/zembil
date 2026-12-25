@@ -23,7 +23,8 @@ Jak ścieżki są wyszukiwane i sprawdzane oraz jakie wskazówki widzisz po naje
 | Plik | W karcie |
 |---|---|
 | Kod i tekst | Tekst z numerami wierszy, kod w kolorze. Gdy polecenie podało wiersz (`app.ts:45`), jest on wyróżniony. |
-| Markdown, CSV i TSV | **Widok** pokazuje wersję sformatowaną (CSV i TSV jako tabelę do 1000 wierszy). **Źródło** pokazuje tekst. |
+| Markdown | **Widok** pokazuje wersję sformatowaną, którą możesz przewijać i w której możesz zaznaczać tekst. **Źródło** pokazuje tekst. Plik Markdown powyżej 2 MB otwiera się jako tekst. |
+| CSV i TSV | **Widok** pokazuje tabelę do 1000 wierszy. **Źródło** pokazuje tekst. |
 | Pliki powyżej 12 MB | Ostatnie 5000 wierszy albo 5000 wierszy wokół podanego wiersza. Tylko do odczytu. |
 | Obrazki | Obrazek na szerokość karty. |
 | Wideo i dźwięk | Odtwarzacz z przyciskiem odtwarzania, czasem, paskiem do klikania lub przeciągania i wyciszaniem. Nic nie gra, dopóki nie włączysz odtwarzania. |
@@ -34,6 +35,8 @@ Jak ścieżki są wyszukiwane i sprawdzane oraz jakie wskazówki widzisz po naje
 
 Karta używa motywu i czcionki twojego terminalu.
 
+Niektóre podglądy powstają poza Zembilem: rysuje je rozszerzenie Szybkiego przeglądu z macOS albo z innej aplikacji, na przykład dla czcionek, archiwów lub plików 3D. Nie można ich przewijać w karcie. Gdy spróbujesz, karta mówi **Tu nie można przewijać · Pokaż w Finderze**: kliknij **Pokaż w Finderze** w nagłówku karty i otwórz plik stamtąd.
+
 ## Wideo i dźwięk
 
 Kliknij przycisk odtwarzania albo obraz, aby odtworzyć, i jeszcze raz, aby wstrzymać. Gdy karta ma klawisze, <kbd>Space</kbd> odtwarza i wstrzymuje, <kbd>←</kbd> i <kbd>→</kbd> przewijają o 5 sekund wstecz i do przodu, a <kbd>M</kbd> wycisza.
@@ -41,6 +44,15 @@ Kliknij przycisk odtwarzania albo obraz, aby odtworzyć, i jeszcze raz, aby wstr
 Wideo nigdy nie odtwarza się, gdy go nie widzisz. Gdy ukryjesz panel, wstrzymuje się, a gdy panel wróci, czeka w tym samym miejscu. Zamknięcie karty podglądu kończy odtwarzanie, tak samo jak przejście do innej karty terminalu.
 
 Formaty, których macOS nie odtwarza, np. WebM i MKV, pokazują zamiast tego podgląd z Szybkiego przeglądu.
+
+## Markdown
+
+Pliki Markdown Zembil rysuje sam. Tekst przewijasz kółkiem myszy i gładzikiem, a gdy karta ma klawisze, także klawiszami opisanymi niżej.
+
+- **Obrazki** z twojego Maca, do których odwołuje się tekst, pokazują się na swoim miejscu. Przy obrazkach z internetu karta mówi **Ta strona wczytuje treści z internetu**; dopóki nie klikniesz **Wczytaj**, zamiast nich widzisz ich opisy.
+- **Łącza** do adresów internetowych otwierają się w przeglądarce. Łącze do innego pliku na twoim dysku otwiera się w karcie.
+- **Bloki kodu** z podanym językiem są w kolorze. Diagramy, np. Mermaid, i wzory nie są rysowane: widzisz ich kod.
+- **Szukanie tekstu** za pomocą <kbd>⌘</kbd><kbd>F</kbd> działa w widoku **Źródło**.
 
 ## Strony internetowe
 
@@ -108,7 +120,7 @@ Agenci często zapisują plik, który właśnie oglądasz. Karta nadąża:
 - **Mimo to naciskasz Zachowaj:** Zembil nie nadpisuje nowszego pliku. Karta mówi **Nie zachowano: na dysku jest nowsza wersja**. Wczytaj plik ponownie i wprowadź zmianę jeszcze raz.
 - **Plik został usunięty lub przeniesiony:** karta mówi **Pliku już nie ma**.
 
-Zmieniona strona internetowa, PDF lub wideo wczytuje się ponownie i zostaje w tym samym miejscu.
+Sformatowany Markdown, strona internetowa, PDF lub wideo po zmianie pokazuje nową wersję i zostaje w tym samym miejscu.
 
 Pliki powyżej 12 MB nie są śledzone. Otwórz kartę ponownie, aby zobaczyć nowe wiersze.
 

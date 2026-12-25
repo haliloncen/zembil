@@ -54,7 +54,7 @@ makes the rest (the made-up project folders and the plate behind on-screen windo
 | `tool-marks.webp` | ai-agents | 920 × 120 | `tools-demo marks OUT`: the 32 pt marks on dark (`-crop 920x120+1128+602`): Claude Code, Codex, Gemini CLI, OpenCode, Cursor |
 | `L/agents-summary.webp` | agents-dashboard | 1960 × 1280 | `agents-demo render OUT --size 980x640 --tools 5 --tab summary --locale L -AppleLanguages '(L)' -AppleLocale LOC` |
 | `L/agents-claude.webp` | agents-dashboard | 1960 × 1280 | as agents-summary with `--tab claude` |
-| `L/accounts-list.webp` | claude-accounts | 952 × ~1828 | `accounts-pictures panel OUT --theme dark --scene list --accounts 4 --expand 1 …` (demopkg, 2026-12-19) |
+| `L/accounts-list.webp` | claude-accounts | 952 × ~1828 | `accounts-pictures panel OUT --theme dark --scene list --accounts 4 --expand 1 …` (demopkg, 2026-12-25) |
 | `L/accounts-history.webp` (+ `L/accounts-history.light.webp`) | claude-accounts | 952 × ~2200 | `accounts-demo history OUT --theme dark\|light -AppleLanguages '(L)' -AppleLocale LOC` (2026-12-19, `feat/v2-pack9` cfd0cd9, debug build): the panel's History page over the demo's made-up night (Work, Personal, Spare, a removed Old laptop): switches by hand and automatic with the figures then, two failed switches, two logins changed outside Zembil, every account at its limit, the days before. WebP q80, 78–96 KB |
 | `L/accounts-menubar.webp` | claude-accounts | ~1648 × 424 | `accounts-demo menubar OUT --theme dark …`: every menu bar mode (rows: Auto, 5 h, Week, 5 h + week, Bars, Icon) in every state (columns) |
 | `L/menu-panel.webp` | menu-bar | 784 × 950 | `zembilmenu-demo panel OUT --theme dark --lang L --tabs 3 --accounts --sounds on --update none` |

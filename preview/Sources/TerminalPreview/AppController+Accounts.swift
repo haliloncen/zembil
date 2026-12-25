@@ -114,8 +114,11 @@ extension AppController {
     private func accountsEvent(_ event: AccountService.Event) {
         Log.life("accounts event: \(event)")
         accountsSound(event)
-        guard let notice = accounts.islandNotice(for: event) else { return }
-        island.show(notice.problem ? .failed : .done, tab: Self.accountsNoticeTab, name: AccountStrings.title, text: "", headline: notice.text)
+        if let notice = accounts.islandNotice(for: event) { showAccountsNotice(notice) }
+    }
+
+    private func showAccountsNotice(_ notice: AccountsLink.IslandNotice) {
+        island.show(notice.problem ? .failed : .done, tab: Self.accountsNoticeTab, name: notice.account ?? AccountStrings.title, text: "", headline: notice.text)
         accountsNoticeTask?.cancel()
         accountsNoticeTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(Self.accountsNoticeSeconds))
@@ -167,7 +170,12 @@ extension AppController {
     func signInCommandEnded(in pane: PaneID) {
         guard pane == signInPane else { return }
         signInPane = nil
-        Task { [weak self] in _ = await self?.accounts.service.finishSignIn() }
+        Task { [weak self] in
+            guard let self else { return }
+            await accounts.service.finishSignIn()
+            // Signed in as somebody else than the card said: the panel or the page that says so may be away.
+            if let notice = accounts.signInNotice() { showAccountsNotice(notice) }
+        }
     }
 
     /// Its pane went away before the command ended: nothing to collect.

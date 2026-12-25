@@ -23,7 +23,8 @@ Wie Pfade gefunden und geprüft werden und welche Hinweise du siehst, wenn du au
 | Datei | In der Karte |
 |---|---|
 | Code und Text | Der Text mit Zeilennummern, Code in Farbe. Hat der Befehl eine Zeile genannt (`app.ts:45`), ist diese Zeile markiert. |
-| Markdown, CSV und TSV | **Ansicht** zeigt sie gerendert (CSV und TSV als Tabelle mit bis zu 1.000 Zeilen). **Quelltext** zeigt den Text. |
+| Markdown | **Ansicht** zeigt es gerendert, zum Scrollen und Auswählen von Text. **Quelltext** zeigt den Text. Eine Markdown-Datei über 2 MB öffnet sich als Text. |
+| CSV und TSV | **Ansicht** zeigt eine Tabelle mit bis zu 1.000 Zeilen. **Quelltext** zeigt den Text. |
 | Dateien über 12 MB | Die letzten 5.000 Zeilen oder die 5.000 Zeilen um die genannte Zeile. Nur lesen. |
 | Bilder | Das Bild, in der Breite der Karte. |
 | Video und Audio | Ein Player mit Wiedergabetaste, Zeitanzeige, einer Leiste zum Klicken oder Ziehen und Stummschaltung. Nichts wird abgespielt, bevor du die Wiedergabe startest. |
@@ -34,6 +35,8 @@ Wie Pfade gefunden und geprüft werden und welche Hinweise du siehst, wenn du au
 
 Die Karte trägt das Theme und die Schrift deines Terminals.
 
+Manche Vorschauen entstehen außerhalb von Zembil, in einer Übersicht-Erweiterung von macOS oder einer anderen App, etwa für Schriften, Archive oder 3D-Dateien. Sie lassen sich in der Karte nicht scrollen. Versuchst du es, sagt die Karte **Scrollen geht hier nicht · Im Finder anzeigen**: Klick in der Kopfzeile der Karte auf **Im Finder anzeigen** und öffne die Datei von dort.
+
 ## Video und Audio
 
 Klick auf die Wiedergabetaste oder ins Bild, um abzuspielen, und noch einmal, um anzuhalten. Sobald die Karte die Tasten hat, startet und pausiert <kbd>Space</kbd> die Wiedergabe, <kbd>←</kbd> und <kbd>→</kbd> springen 5 Sekunden zurück und vor, und <kbd>M</kbd> schaltet stumm.
@@ -41,6 +44,15 @@ Klick auf die Wiedergabetaste oder ins Bild, um abzuspielen, und noch einmal, um
 Ein Video läuft nie im Verborgenen weiter. Blendest du das Panel aus, pausiert es, und wenn das Panel zurückkommt, steht es an derselben Stelle. Schließt du die Karte oder wechselst du zu einem anderen Tab, stoppt es.
 
 Formate, die macOS nicht abspielen kann, etwa WebM und MKV, zeigen stattdessen eine Vorschau aus der Übersicht.
+
+## Markdown
+
+Markdown-Dateien stellt Zembil selbst dar. Der Text scrollt mit dem Mausrad und dem Trackpad und, sobald die Karte die Tasten hat, mit den Tasten weiter unten.
+
+- **Bilder** auf deinem Mac, die der Text nennt, erscheinen an ihrer Stelle. Bei Bildern aus dem Internet sagt die Karte **Diese Seite lädt Inhalte aus dem Internet**; bis du auf **Laden** klickst, siehst du stattdessen ihre Beschreibungen.
+- **Links** zu Webadressen öffnen sich in deinem Browser. Ein Link zu einer anderen Datei auf deiner Festplatte öffnet sich in der Karte.
+- **Codeblöcke**, die ihre Sprache nennen, sind in Farbe. Diagramme, etwa Mermaid, und Formeln werden nicht gezeichnet: Du siehst ihren Code.
+- **Text suchen** mit <kbd>⌘</kbd><kbd>F</kbd> geht im **Quelltext**.
 
 ## Webseiten
 
@@ -108,7 +120,7 @@ Agenten schreiben oft in die Datei, die du gerade ansiehst. Die Karte hält Schr
 - **Du drückst trotzdem auf Sichern:** Zembil überschreibt die neuere Datei nicht. Die Karte sagt **Nicht gesichert: neuere Version vorhanden**. Lade neu und nimm deine Änderung dann noch einmal vor.
 - **Die Datei wurde gelöscht oder verschoben:** Die Karte sagt **Die Datei existiert nicht mehr**.
 
-Eine Webseite, ein PDF oder ein Video wird nach einer Änderung neu geladen und bleibt an derselben Stelle.
+Gerendertes Markdown, eine Webseite, ein PDF oder ein Video zeigt nach einer Änderung die neue Version und bleibt an derselben Stelle.
 
 Dateien über 12 MB werden nicht verfolgt. Öffne die Karte erneut, um neue Zeilen zu sehen.
 

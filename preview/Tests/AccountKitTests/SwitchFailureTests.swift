@@ -53,8 +53,14 @@ struct SwitchFailureTests {
         #expect(AutoSwitchPolicy.decide(input(gain, last: last)) == .stay(.underLine))
         #expect(AutoSwitchPolicy.decide(input(gain, refused: true, last: last)) == .switchTo(AccountID("home"), .loginRefused))
         #expect(AutoSwitchPolicy.decide(input([account("work", five: 60, age: 9000), account("home", five: 0)], refused: true)) == .switchTo(AccountID("home"), .loginRefused))
-        // Not to one at its own line, nor to nobody.
-        #expect(AutoSwitchPolicy.decide(input([account("work", five: 60), account("home", five: 95)], refused: true)) == .stay(.noCandidate))
+        // To one over its own line when nobody is under theirs, the roomiest first: it still works. Not to one at its limit, nor
+        // to nobody.
+        let work = account("work", five: 60)
+        #expect(AutoSwitchPolicy.decide(input([work, account("home", five: 95)], refused: true)) == .switchTo(AccountID("home"), .loginRefused))
+        #expect(AutoSwitchPolicy.decide(input([work, account("home", five: 97), account("side", five: 92)], refused: true)) == .switchTo(AccountID("side"), .loginRefused))
+        #expect(AutoSwitchPolicy.decide(input([work, account("home", five: 92), account("side", five: 85)], refused: true)) == .switchTo(AccountID("side"), .loginRefused))
+        #expect(AutoSwitchPolicy.decide(input([work, account("home", five: 100)], refused: true)) == .stay(.noCandidate))
+        #expect(AutoSwitchPolicy.decide(input([account("work", five: 95), account("home", five: 92)])) == .stay(.noCandidate))
         #expect(AutoSwitchPolicy.decide(input([account("work", five: 60)], refused: true)) != .stay(.underLine))
     }
 

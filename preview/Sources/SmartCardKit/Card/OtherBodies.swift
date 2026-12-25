@@ -12,6 +12,11 @@ final class QuickLookBody: NSView, CardBody {
     /// Pictures without a screen: Quick Look draws in another process, so a capture made without one gets this instead.
     private let still = NSImageView()
     var onRefresh: (() -> Void)?
+    /// The wheel was turned over a preview that another process draws. Once: the next turn says nothing new.
+    var onLostWheel: (() -> Void)?
+    private var turned: CGFloat = 0
+    /// Whether a view stands for another process: such a view comes from ViewBridge.
+    static var isRemote: (NSView) -> Bool = { Bundle(for: type(of: $0)).bundleIdentifier == "com.apple.ViewBridge" }
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -66,6 +71,26 @@ final class QuickLookBody: NSView, CardBody {
         super.layout()
         preview?.frame = bounds
         if !still.isHidden { still.frame = bounds.insetBy(dx: 14, dy: 14) }
+    }
+
+    /// Quick Look draws some kinds in the process of an extension. The wheel comes to ours, QLPreviewView keeps it from the
+    /// view that stands for the other process, and there is no public way to hand it on: it ends up here. A preview drawn
+    /// in this process (Word, plain text) uses its wheel itself, and it never comes this far.
+    override func scrollWheel(with event: NSEvent) {
+        super.scrollWheel(with: event)
+        guard let onLostWheel, abs(event.scrollingDeltaY) > abs(event.scrollingDeltaX) else { return }
+        // A brush of the trackpad is no wish to scroll.
+        turned += abs(event.scrollingDeltaY) * (event.hasPreciseScrollingDeltas ? 1 : 12)
+        guard turned >= 24, isDrawnElsewhere else { return }
+        self.onLostWheel = nil
+        onLostWheel()
+    }
+
+    /// An icon with the file's name and size, which is what Quick Look draws here for a kind it does not know, has nothing
+    /// to scroll.
+    private var isDrawnElsewhere: Bool {
+        func holds(_ view: NSView) -> Bool { Self.isRemote(view) || view.subviews.contains(where: holds) }
+        return preview.map(holds) ?? false
     }
 
     /// A QLPreviewView that is not closed leaks (its header says so).

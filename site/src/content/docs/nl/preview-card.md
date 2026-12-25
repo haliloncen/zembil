@@ -23,7 +23,8 @@ Hoe paden gevonden en gecontroleerd worden, en welke hints je ziet als je er een
 | Bestand | In de kaart |
 |---|---|
 | Code en tekst | De tekst met regelnummers, code in kleur. Noemde de opdracht een regel (`app.ts:45`), dan is die regel gemarkeerd. |
-| Markdown, CSV en TSV | **Weergave** toont het opgemaakt (CSV en TSV als tabel van maximaal 1.000 rijen). **Bron** toont de tekst. |
+| Markdown | **Weergave** toont het opgemaakt, om te scrollen en tekst te selecteren. **Bron** toont de tekst. Een Markdown-bestand boven 2 MB opent als tekst. |
+| CSV en TSV | **Weergave** toont een tabel van maximaal 1.000 rijen. **Bron** toont de tekst. |
 | Bestanden boven 12 MB | De laatste 5.000 regels, of de 5.000 regels rond de genoemde regel. Alleen-lezen. |
 | Afbeeldingen | De afbeelding, op de breedte van de kaart. |
 | Video en audio | Een speler met een afspeelknop, de tijd, een balk om op te klikken of te slepen, en een knop om het geluid uit te zetten. Er speelt niets tot je op afspelen drukt. |
@@ -34,6 +35,8 @@ Hoe paden gevonden en gecontroleerd worden, en welke hints je ziet als je er een
 
 De kaart gebruikt het thema en het lettertype van je terminal.
 
+Sommige voorvertoningen worden buiten Zembil getekend, door een Snelle weergave-extensie van macOS of van een andere app, bijvoorbeeld voor lettertypen, archieven of 3D-bestanden. In de kaart kun je daar niet doorheen scrollen. Probeer je het toch, dan zegt de kaart **Scrollen kan hier niet · Toon in Finder**: klik op **Toon in Finder** in de kop van de kaart en open het bestand van daaruit.
+
 ## Video en audio
 
 Klik op de afspeelknop of op het beeld om af te spelen, en nog een keer om te pauzeren. Zodra de kaart de toetsen heeft, start en pauzeer je met <kbd>Space</kbd>, spring je met <kbd>←</kbd> en <kbd>→</kbd> 5 seconden terug en vooruit, en zet je met <kbd>M</kbd> het geluid uit.
@@ -41,6 +44,15 @@ Klik op de afspeelknop of op het beeld om af te spelen, en nog een keer om te pa
 Een video speelt nooit door als je hem niet ziet. Verberg je het paneel, dan pauzeert hij, en als het paneel terugkomt, staat hij nog op dezelfde plek. Sluit je de kaart of ga je naar een ander tabblad, dan stopt hij.
 
 Van formaten die macOS niet kan afspelen, zoals WebM en MKV, zie je een voorvertoning van Snelle weergave.
+
+## Markdown
+
+Markdown-bestanden tekent Zembil zelf. De tekst scrolt met het muiswiel en het trackpad en, zodra de kaart de toetsen heeft, met de toetsen verderop.
+
+- **Afbeeldingen** op je Mac die de tekst noemt, staan op hun plek. Bij afbeeldingen op internet zegt de kaart **Deze pagina laadt inhoud van internet**; tot je op **Laad** klikt, zie je in plaats daarvan hun beschrijving.
+- **Links** naar webadressen openen in je browser. Een link naar een ander bestand op je schijf opent in de kaart.
+- **Codeblokken** die hun taal noemen, zijn in kleur. Diagrammen, zoals Mermaid, en formules worden niet getekend: je ziet de code ervan.
+- **Tekst zoeken** met <kbd>⌘</kbd><kbd>F</kbd> werkt in **Bron**.
 
 ## Webpagina's
 
@@ -108,7 +120,7 @@ Agents schrijven vaak in het bestand waar jij naar kijkt. De kaart houdt bij:
 - **Je drukt toch op Bewaar:** Zembil schrijft het nieuwere bestand niet over. De kaart zegt **Niet bewaard: nieuwere versie op schijf**. Laad opnieuw en breng je wijziging nog een keer aan.
 - **Het bestand is verwijderd of verplaatst:** de kaart zegt **Het bestand is weg**.
 
-Een webpagina, pdf of video die veranderd is, wordt opnieuw geladen en blijft op dezelfde plek staan.
+Opgemaakte Markdown, een webpagina, pdf of video die veranderd is, toont de nieuwe versie en blijft op dezelfde plek staan.
 
 Bestanden boven 12 MB worden niet gevolgd. Open de kaart opnieuw om nieuwe regels te zien.
 

@@ -10,7 +10,9 @@ Writer notes (not shown on the page).
 Sources in the app repository: docs/v2/agents.md (what is read, the index); docs/v2/accounts.md (storage, keychain, usage
 endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.md (menubar.log); preview/bundle/Info.plist
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
-preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift.
+preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
+RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -35,38 +37,53 @@ Hanya tiga hal, dan dua yang terakhir hanya jika kamu memintanya.
 **Akun Claude**, hanya selama kamu menyalakannya di Pengaturan → **Akun Claude**. Zembil lalu bertanya kepada Anthropic, dengan login milik setiap akun tersimpan:
 
 - `api.anthropic.com` untuk batas pemakaian dan paket setiap akun,
-- `platform.claude.com` untuk memperbarui login akun tersimpan yang tidak sedang dipakai, saat pemakaiannya dibaca atau kamu beralih ke akun itu.
+- `platform.claude.com` untuk memperbarui login akun tersimpan yang tidak sedang dipakai, saat pemakaiannya dibaca atau sebelum Zembil beralih ke akun itu.
 
 Zembil tidak pernah memperbarui login yang sedang dipakai Claude Code; Claude Code melakukannya sendiri. Dengan Akun Claude mati, Zembil tidak membaca login apa pun dan tidak mengirim apa pun ke Anthropic. Lihat [Akun Claude](/id/docs/claude-accounts/).
 
-**Halaman web di kartu pratinjau**, hanya setelah kamu mengklik **Muat**. File HTML yang kamu buka di [kartu pratinjau](/id/docs/preview-card/) tidak bisa mengakses internet dengan sendirinya. Jika file itu merujuk ke internet, kartu memberitahumu, dan **Muat** mengizinkan halaman yang satu ini mengambil apa yang dimintanya sampai kamu menutup kartu.
+**Halaman web dan file Markdown di kartu pratinjau**, hanya setelah kamu mengklik **Muat**. File HTML atau Markdown yang kamu buka di [kartu pratinjau](/id/docs/preview-card/) tidak bisa mengakses internet dengan sendirinya. Jika file itu merujuk ke internet, kartu memberitahumu, dan **Muat** mengizinkan halaman yang satu ini mengambil apa yang dimintanya sampai kamu menutup kartu; file Markdown hanya mengambil gambar-gambarnya.
 
 Semua hal lain yang kamu lihat di Zembil, seperti notch, dasbor, dan bagian lain dari kartu pratinjau, dibuat di Mac-mu.
 
 ## Yang dibaca Zembil di Mac-mu
 
-- **Apa yang berjalan di terminal**, untuk menampilkannya dan untuk mengetahui apa yang sedang dikerjakan sebuah tab: teksnya, perintah yang berjalan, foldernya, dan kapan perintah itu berakhir. Zembil memulai zsh dengan integrasi kecil miliknya sendiri yang melaporkan hal-hal ini; file zsh-mu sendiri dibaca seperti biasa dan tidak diubah. Tidak ada yang ditulis ke disk atau dicatat di log.
+- **Apa yang berjalan di terminal**, untuk menampilkannya dan untuk mengetahui apa yang sedang dikerjakan sebuah tab: teksnya, perintah yang berjalan, foldernya, dan kapan perintah itu berakhir. Zembil memulai zsh dengan integrasi kecil miliknya sendiri yang melaporkan hal-hal ini; file zsh-mu sendiri dibaca seperti biasa dan tidak diubah. Tidak ada yang dicatat di log. Semua ini ditulis ke disk hanya untuk memulihkan tab-tabmu saat Zembil dibuka lagi: lihat “Tab-tabmu dan yang ditampilkannya” di bawah.
 - **File sesi agen**, untuk [dasbor agen](/id/docs/agents-dashboard/), dan hanya selama dasbor tampil di layar: Claude Code (`~/.claude/projects`), Codex (`~/.codex/sessions`), OpenCode (`~/.local/share/opencode`), Gemini CLI (`~/.gemini/tmp`), dan Cursor Agent (`~/.cursor/chats`). Zembil hanya mengambil angka dari file-file itu: token, waktu, nama model, id sesi, dan folder proyek. Zembil melewati teks percakapanmu: teks itu tidak pernah didekode, disimpan, atau ditampilkan.
 - **Daftar proses yang berjalan**, untuk menunjukkan sesi agen mana yang sedang berjalan dan apa yang dipakai perintah sebuah tab (CPU, memori).
-- **File dan folder yang muncul di terminal**, saat kamu mengarahkan penunjuk ke sana: apakah ada dan jenisnya apa, serta, untuk daftar <kbd>⌘</kbd><kbd>Y</kbd>, kapan terakhir berubah. Isi file hanya dibaca saat kamu membukanya di [kartu pratinjau](/id/docs/preview-card/). Lihat [Jalur dan tautan pintar](/id/docs/smart-paths/).
-- **Dengan Akun Claude menyala**: login Claude Code di rantai kuncimu (atau di `~/.claude/.credentials.json`, jika Claude Code menyimpannya di sana) dan akun yang dipakainya untuk masuk di `~/.claude.json`, untuk menyimpan akun dan, saat kamu beralih, untuk mengubahnya.
+- **File dan folder yang muncul di terminal**, saat kamu mengarahkan penunjuk ke sana: apakah ada dan jenisnya apa, serta, untuk daftar <kbd>⌘</kbd><kbd>Y</kbd>, kapan terakhir berubah dan paling banyak 8 KB pertamanya, untuk membedakan teks dari file lain. Sisa isi file hanya dibaca saat kamu membukanya di [kartu pratinjau](/id/docs/preview-card/), dan untuk halaman web atau file Markdown juga apa yang dipakainya: file di folder halaman itu, atau gambar yang disebut teksnya. Lihat [Jalur dan tautan pintar](/id/docs/smart-paths/).
+- **Dengan Akun Claude menyala**: login Claude Code di rantai kuncimu (atau di `~/.claude/.credentials.json`, jika Claude Code menyimpannya di sana) dan akun yang dipakainya untuk masuk di `~/.claude.json`, untuk menyimpan akun dan, saat beralih atau saat ada login baru, untuk mengubahnya.
 
 ## Yang disimpan Zembil
 
 | Apa | Di mana |
 |---|---|
 | Pengaturanmu | `~/Library/Preferences/works.halil.zembil.plist` |
+| Dengan **Pulihkan tab saat Zembil dibuka** menyala (awalnya menyala): tab-tabmu dan, sejak Zembil ditutup sampai dibuka lagi, teks yang ditampilkannya. Selengkapnya di bawah | `~/Library/Application Support/Zembil/Session` |
 | Indeks dasbor: sejauh mana setiap file agen sudah dibaca dan angka-angkanya, tidak pernah teks | `~/Library/Application Support/Zembil/agents-index.plist` |
-| Dengan Akun Claude menyala: nama, alamat e-mail, paket, pembacaan pemakaian, dan urutan akun, tidak pernah login | `~/Library/Application Support/Zembil/accounts.json` |
+| Dengan Akun Claude menyala: nama, alamat e-mail, id dari Anthropic untuk akun dan organisasinya, nama organisasi, paket, pembacaan pemakaian, kapan setiap login berakhir, dan urutan akun. Setelah login baru, juga tanda pendek satu arah dari login yang sebelumnya dipakai Claude Code; tidak ada login yang bisa dibuat dari tanda itu. File ini tidak pernah berisi login | `~/Library/Application Support/Zembil/accounts.json` |
 | Dengan Akun Claude menyala: riwayat akun (peralihan beserta waktu, alasan, dan persentase), tidak pernah login | `~/Library/Application Support/Zembil/accounts-history.json` |
-| Dengan Akun Claude menyala: login akun-akun tersimpanmu | Rantai kunci login-mu, satu item per akun di bawah `works.halil.zembil.accounts` |
+| Dengan Akun Claude menyala: login akun-akun tersimpanmu, dan salinan login yang ditemukan Zembil yang bukan milik akun tersimpan mana pun | Rantai kunci login-mu, satu item per login di bawah `works.halil.zembil.accounts` |
 | Klik pada ikon bar menu, untuk menemukan masalah bar menu: waktu, posisi di layar, dan apa yang diputuskan Zembil, tidak pernah judul tab, jalur, akun, atau teks yang diketik | `~/Library/Logs/Zembil/menubar.log`, paling besar 64 KB ditambah satu file lama |
+| Salinan gambar yang kamu seret ke terminal dari aplikasi lain, seperti browser, agar program di terminal bisa membukanya | `ghostty-paste` di folder sementaramu; salinan yang lebih lama dari sehari dihapus saat kamu menyeret gambar lagi |
 | Pembaruan yang diunduh sampai dipasang | `~/Library/Caches/works.halil.zembil` |
 | File kosong yang mencegah salinan kedua Zembil berjalan | `~/Library/Application Support/Zembil/running.lock` |
 
 macOS mungkin juga menyimpan cache web kecil untuk pemeriksaan pembaruan di `~/Library/HTTPStorages/works.halil.zembil`. Zembil menulis beberapa baris tentang dirinya sendiri ke log sistem macOS, seperti kapan ia mulai dan tombol global mana yang diambilnya, tidak pernah apa yang terjadi di shell.
 
-Untuk menghapus semuanya, lihat [Menghapus instalan](/id/docs/uninstall/).
+### Tab-tabmu dan yang ditampilkannya
+
+**Pulihkan tab saat Zembil dibuka** di Pengaturan → **Umum** awalnya menyala. Selama menyala, Zembil menyimpan di `~/Library/Application Support/Zembil/Session`:
+
+- **Tab-tabmu**: urutan dan split-nya, folder setiap bagian, nama yang kamu berikan pada tab, dan di bagian mana Claude Code sedang berjalan. Zembil menulisnya sesaat setelah ada yang berubah dan saat kamu keluar.
+- **Yang ditampilkan bagian-bagiannya**: saat Zembil ditutup, teks setiap bagian, dengan warnanya dan apa yang masih bisa kamu gulir ke atas. Paling banyak 10.000 baris terakhir (4 MB) per bagian dan 32 MB seluruhnya. Layar program layar penuh, seperti vim, tidak disertakan.
+
+Teks ini bisa berisi apa saja yang dicetak perintah-perintahmu, termasuk kata sandi atau kunci. File-filenya tidak dienkripsi, tetapi hanya akun penggunamu yang bisa membacanya, dan folder ini tidak ikut dalam cadangan Time Machine.
+
+Saat dibuka lagi, Zembil menampilkan kembali teksnya dan menghapus file-file ini. Daftar tab tetap ada selama sakelarnya menyala.
+
+Agar tidak ada yang disimpan, matikan sakelarnya: Zembil langsung menghapus tab dan teksnya. Pertanyaan yang muncul saat kamu keluar sementara masih ada perintah berjalan juga punya sakelar yang sama.
+
+Untuk menghapus semua yang disimpan Zembil, lihat [Menghapus instalan](/id/docs/uninstall/).
 
 ## Situs web ini
 
