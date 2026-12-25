@@ -77,6 +77,7 @@ final class SettingsTransferTests {
         m.soundUpdateReady = EventSound(isOn: false, name: "Submarine")
         m.restoreTabs = false
         m.hideOnFocusLoss = true
+        m.edgeOnFocusLoss = false
         return m
     }
 
@@ -126,7 +127,7 @@ final class SettingsTransferTests {
                                         "accountsPauseMinutes", "accountsStaleMinutes", "smartLinks", "smartEditor", "smartHints", "smartFolderAction",
                                         "agentsTab", "sounds", "soundVolume", "soundsWhenLooking", "soundNeedsYou", "soundAgentFinished", "soundCommandFinished",
                                         "soundCommandFailed", "soundBell", "soundAccountSwitched", "soundUpdateReady", "restoreTabs",
-                                        "hideOnFocusLoss"])
+                                        "hideOnFocusLoss", "edgeOnFocusLoss"])
     }
 
     @Test func theFileHasEverySettingAndNothingAboutThePerson() throws {
@@ -217,6 +218,22 @@ final class SettingsTransferTests {
         for raw in ["icon", "both", "bars", "weekly", "automatic"] {
             let r = try read(json(#""accountsMenuBarShows": "\#(raw)""#), into: freshModel()).get()
             #expect(r.after == r.before || r.changes.map(\.to) == [MenuBarDisplay(rawValue: raw)!.label], "\(raw)")
+        }
+    }
+
+    /// A file from before the edge holds only `hideOnFocusLoss`: it says nothing about the edge, so this Mac's own answer to
+    /// that stays, whichever it is.
+    @Test func aFileFromBeforeTheEdgeLeavesItAsItIs() throws {
+        for edge in [true, false] {
+            let model = freshModel()
+            model.edgeOnFocusLoss = edge
+            let old = json(#""hideOnFocusLoss": true"#)
+            let file = try read(old, into: model).get()
+            #expect(file.changes.map(\.setting) == [.hideOnFocusLoss] && file.ignored == 0 && file.remarks.isEmpty)
+            let (transfer, _) = state(model)
+            transfer.read(try temporaryFile(old))
+            transfer.apply()
+            #expect(model.hideOnFocusLoss && model.edgeOnFocusLoss == edge && model.onFocusLoss == (edge ? .edge : .hide))
         }
     }
 

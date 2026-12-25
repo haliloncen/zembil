@@ -184,7 +184,7 @@ extension AppController {
         case .sounds, .soundVolume, .soundsWhenLooking, .soundNeedsYou, .soundAgentFinished, .soundCommandFinished, .soundCommandFailed, .soundBell,
              .soundAccountSwitched, .soundUpdateReady: soundSettingsChanged()
         case .restoreTabs: restoreSettingChanged()
-        case .hideOnFocusLoss: focusSettingChanged()
+        case .hideOnFocusLoss, .edgeOnFocusLoss: focusSettingChanged()
         }
         if !change.isDragging { settings.store(change.setting) }
     }

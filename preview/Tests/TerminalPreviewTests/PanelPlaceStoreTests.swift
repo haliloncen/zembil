@@ -34,7 +34,8 @@ struct PanelPlaceStoreTests {
         #expect(Settings(defaults: defaults).model.sizes[.free] == nil)
     }
 
-    /// "Hide when you switch to another app" is off until it was turned on, and stays as it was left.
+    /// The panel stays when another app gets the keyboard until its user chose otherwise, and the choice stays as it was left.
+    /// Turned on by a version that knew no edge (its one stored value), it is "Leave an edge".
     @Test func theLeavingPanelIsStored() throws {
         let name = "zembil.tests.leaving.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: name))
@@ -45,6 +46,15 @@ struct PanelPlaceStoreTests {
             settings.model.setSilently { $0.hideOnFocusLoss = on }
             settings.store(.hideOnFocusLoss)
             #expect(Settings(defaults: defaults).model.hideOnFocusLoss == on)
+        }
+        #expect(settings.model.edgeOnFocusLoss)
+        defaults.set(true, forKey: "hideOnFocusLoss")
+        #expect(defaults.object(forKey: "edgeOnFocusLoss") == nil && Settings(defaults: defaults).model.onFocusLoss == .edge)
+        for edge in [false, true] {
+            settings.model.setSilently { $0.edgeOnFocusLoss = edge }
+            settings.store(.edgeOnFocusLoss)
+            let again = Settings(defaults: defaults).model
+            #expect(again.edgeOnFocusLoss == edge && again.onFocusLoss == (edge ? .edge : .hide))
         }
     }
 }

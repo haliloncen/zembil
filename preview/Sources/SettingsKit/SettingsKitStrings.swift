@@ -204,6 +204,11 @@ public enum SettingsKitStrings {
                comment: "Line under the switch “Hide when you switch to another app” in Settings → Panel while the user's shortcut does not work: the first sentence of “Clicking another window hides it too. %@ brings it back.”")
     }
 
+    static var edgeOnFocusLoss: String {
+        String(localized: "Leave an edge on screen", bundle: bundle, locale: locale,
+               comment: "A setting's name in a settings file's preview (on or off): when the terminal panel hides because the user switched to another app, a narrow strip of it stays in sight at the side of the screen. Sentence case, short.")
+    }
+
     // MARK: General: open at login
 
     static var openAtLogin: String { String(localized: "Open at login", bundle: bundle, locale: locale, comment: "Switch in Settings → General: Zembil starts by itself when the user logs in to the Mac. Use macOS’s own words for its Dock menu item Options → Open at Login, in sentence case.") }
@@ -442,6 +447,7 @@ public enum SettingsKitStrings {
         case .soundUpdateReady: fileSound(name(of: .updateReady))
         case .restoreTabs: restoreTabs
         case .hideOnFocusLoss: hideOnFocusLoss
+        case .edgeOnFocusLoss: edgeOnFocusLoss
         }
     }
 }
