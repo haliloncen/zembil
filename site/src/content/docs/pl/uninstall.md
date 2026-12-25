@@ -27,7 +27,7 @@ Jeśli zainstalowałeś go przez Homebrew, uruchom zamiast tego:
 brew uninstall --cask zembil
 ```
 
-W obu przypadkach twoje ustawienia, indeks panelu agentów i zapisane konta Claude zostają na Macu, więc Zembil znów je przejmie, jeśli zainstalujesz go później.
+W obu przypadkach twoje ustawienia, indeks panelu agentów, zapisane konta Claude i twoje karty, z tekstem, który pokazywały przy ostatnim zakończeniu Zembila, zostają na Macu, więc Zembil znów je przejmie, jeśli zainstalujesz go później. Jeśli nie chcesz zostawiać żadnych kart ani tekstu, wyłącz **Przywracaj karty po otwarciu Zembil** w Ustawieniach → **Ogólne**, zanim ostatni raz zakończysz działanie Zembila.
 
 ## Usuń wszystko, co przechowywał Zembil
 
@@ -41,9 +41,10 @@ To przenosi do Kosza:
 
 | Gdzie | Co |
 |---|---|
-| `~/Library/Application Support/Zembil` | Indeks panelu agentów oraz nazwy, adresy e-mail i ustawienia zapisanych kont Claude (bez logowań) |
+| `~/Library/Application Support/Zembil` | Indeks panelu agentów, nazwy, adresy e-mail, ustawienia i historia zapisanych kont Claude (bez logowań) oraz twoje karty z tekstem, który pokazywały przy ostatnim zakończeniu Zembila |
 | `~/Library/Preferences/<bundle id>.plist` | Twoje ustawienia |
 | `~/Library/Caches/<bundle id>` i `~/Library/HTTPStorages/<bundle id>` | Pobrane uaktualnienia i to, co przechowuje sprawdzanie uaktualnień |
+| `~/Library/Logs/Zembil` | Mały log twoich kliknięć ikon Zembila na pasku menu (najwyżej dwa pliki po 64 KB), przechowywany na potrzeby zgłoszeń błędów |
 
 `<bundle id>` to identyfikator Zembila. To polecenie go pokazuje (jeśli już przeniosłeś Zembila do Kosza, wpisz `~/.Trash/Zembil.app` zamiast `/Applications/Zembil.app`):
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Jeśli nie używałeś Homebrew, przenieś te same foldery i pliki do Kosza samodzielnie. W Finderze wybierz **Idź → Idź do folderu…** i wpisz ścieżkę.
 
-`--zap` pomija dwie rzeczy. Usuń je ręcznie, jeśli chcesz się ich pozbyć:
-
-- **Folder logów** `~/Library/Logs/Zembil`. Zawiera mały log twoich kliknięć ikon Zembila na pasku menu (najwyżej dwa pliki po 64 KB), przechowywany na potrzeby zgłoszeń błędów.
-- **Twoje zapisane logowania Claude.** Są w pęku kluczy logowania, a nie w pliku. Zobacz niżej.
+`--zap` pomija **twoje zapisane logowania Claude**. Są w pęku kluczy logowania, a nie w pliku. Jeśli chcesz się ich pozbyć, usuń je ręcznie: zobacz niżej.
 
 ## Usuń zapisane logowania Claude
 

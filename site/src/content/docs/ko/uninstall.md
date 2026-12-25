@@ -27,7 +27,7 @@ Homebrew로 설치했다면 대신 다음을 실행하세요.
 brew uninstall --cask zembil
 ```
 
-어느 방법이든 설정, 에이전트 대시보드 색인, 저장된 Claude 계정은 Mac에 남으므로, 나중에 다시 설치하면 Zembil이 그대로 이어받습니다.
+어느 방법이든 설정, 에이전트 대시보드 색인, 저장된 Claude 계정, 그리고 탭과 마지막으로 종료할 때 탭에 보이던 텍스트는 Mac에 남으므로, 나중에 다시 설치하면 Zembil이 그대로 이어받습니다. 탭과 텍스트를 남기지 않으려면 마지막으로 종료하기 전에 설정 → **일반**에서 **Zembil을 열 때 탭 복원**을 끄세요.
 
 ## Zembil이 보관한 모든 것 지우기
 
@@ -41,9 +41,10 @@ brew uninstall --cask --zap zembil
 
 | 어디 | 무엇 |
 |---|---|
-| `~/Library/Application Support/Zembil` | 에이전트 대시보드 색인, 저장된 Claude 계정의 이름, 이메일 주소, 설정(로그인은 없음) |
+| `~/Library/Application Support/Zembil` | 에이전트 대시보드 색인, 저장된 Claude 계정의 이름, 이메일 주소, 설정, 기록(로그인은 없음), 그리고 탭과 마지막으로 종료할 때 탭에 보이던 텍스트 |
 | `~/Library/Preferences/<bundle id>.plist` | 설정 |
 | `~/Library/Caches/<bundle id>`와 `~/Library/HTTPStorages/<bundle id>` | 다운로드된 업데이트와 업데이트 확인이 보관하는 것 |
+| `~/Library/Logs/Zembil` | Zembil 메뉴 막대 아이콘 클릭에 대한 작은 로그(최대 64KB 파일 두 개). 버그 보고에 도움이 되도록 보관합니다 |
 
 `<bundle id>`는 Zembil의 식별자입니다. 다음 명령으로 확인할 수 있습니다(Zembil을 이미 휴지통으로 옮겼다면 `/Applications/Zembil.app` 대신 `~/.Trash/Zembil.app`을 쓰세요).
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Homebrew를 쓰지 않았다면 같은 폴더와 파일을 직접 휴지통으로 옮기세요. Finder에서 <strong>이동 → 폴더로 이동…</strong>을 선택하고 경로를 입력하면 됩니다.
 
-`--zap`이 빠뜨리는 것이 두 가지 있습니다. 지우고 싶다면 직접 지우세요.
-
-- **로그 폴더** `~/Library/Logs/Zembil`. 버그 보고에 도움이 되도록 Zembil 메뉴 막대 아이콘 클릭에 대한 작은 로그(최대 64KB 파일 두 개)가 들어 있습니다.
-- **저장된 Claude 로그인.** 파일이 아니라 로그인 키체인에 있습니다. 아래를 참고하세요.
+`--zap`은 **저장된 Claude 로그인**을 지우지 않습니다. 파일이 아니라 로그인 키체인에 있기 때문입니다. 지우고 싶다면 직접 지우세요. 방법은 아래를 참고하세요.
 
 ## 저장된 Claude 로그인 지우기
 

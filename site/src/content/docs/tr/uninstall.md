@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ Homebrew ile kurduysanız bunun yerine şunu çalıştırın:
 brew uninstall --cask zembil
 ```
 
-İki durumda da ayarlarınız, ajan panosunun dizini ve kayıtlı Claude hesaplarınız Mac'inizde kalır; böylece Zembil'i sonra yeniden kurarsanız onları yeniden bulur.
+İki durumda da ayarlarınız, ajan panosunun dizini, kayıtlı Claude hesaplarınız ve sekmeleriniz, son çıkışınızda gösterdikleri metinle birlikte Mac'inizde kalır; böylece Zembil'i sonra yeniden kurarsanız onları yeniden bulur. Geride sekme ve metin kalmasın istiyorsanız, son kez çıkmadan önce Ayarlar → **Genel** bölümünde **Zembil açılınca sekmeleri geri getir**'i kapatın.
 
 ## Zembil'in sakladığı her şeyi kaldırın
 
@@ -54,9 +55,10 @@ Bu, şunları Çöp Sepeti'ne taşır:
 
 | Nerede | Ne |
 |---|---|
-| `~/Library/Application Support/Zembil` | Ajan panosunun dizini ve kayıtlı Claude hesaplarınızın adları, e-posta adresleri ve ayarları (girişler değil) |
+| `~/Library/Application Support/Zembil` | Ajan panosunun dizini, kayıtlı Claude hesaplarınızın adları, e-posta adresleri, ayarları ve geçmişi (girişler değil) ve son çıkışınızda gösterdikleri metinle birlikte sekmeleriniz |
 | `~/Library/Preferences/<bundle id>.plist` | Ayarlarınız |
 | `~/Library/Caches/<bundle id>` ve `~/Library/HTTPStorages/<bundle id>` | İndirilmiş güncellemeler ve güncelleme denetimlerinin sakladıkları |
+| `~/Library/Logs/Zembil` | Zembil'in menü çubuğu simgelerine yaptığınız tıklamaların, hata raporlarına yardım etmek için tutulan küçük bir günlüğü (en fazla iki tane 64 KB'lık dosya) |
 
 `<bundle id>`, Zembil'in tanımlayıcısıdır. Şu komut onu gösterir (Zembil'i zaten Çöp Sepeti'ne taşıdıysanız `/Applications/Zembil.app` yerine `~/.Trash/Zembil.app` yazın):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Homebrew kullanmadıysanız aynı klasörleri ve dosyaları Çöp Sepeti'ne kendiniz taşıyın. Finder'da **Git → Klasöre Git…**'i seçin ve yolu yazın.
 
-`--zap` iki şeyi dışarıda bırakır. Gitmelerini istiyorsanız onları elle kaldırın:
-
-- **Günlük klasörü** `~/Library/Logs/Zembil`. Zembil'in menü çubuğu simgelerine yaptığınız tıklamaların, hata raporlarına yardım etmek için tutulan küçük bir günlüğünü içerir (en fazla iki tane 64 KB'lık dosya).
-- **Kayıtlı Claude girişleriniz.** Bir dosyada değil, giriş anahtar zincirinizdedir. Aşağıya bakın.
+`--zap` **kayıtlı Claude girişlerinizi** dışarıda bırakır. Bunlar bir dosyada değil, giriş anahtar zincirinizdedir. Gitmelerini istiyorsanız elle kaldırın: aşağıya bakın.
 
 ## Kayıtlı Claude girişlerini kaldırın
 

@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil birden çok Claude hesabının girişini tutabilir ve Claude Code'u bunlar arasında, elle ya da bir kullanım sınırına gelmeden kendiliğinden geçirebilir. Her hesabın 5 saatlik ve haftalık sınırının ne kadarının kullanıldığını menü çubuğunda, çentikte ve ayarlar penceresinde gösterir.
@@ -75,7 +77,7 @@ Bir geçişten sonra çentik birkaç saniyeliğine **… hesabına geçildi** de
 Panelde, Ayarlar → **Claude hesapları** bölümündeki **Otomatik geçiş** kartında ya da çentiğin menüsünde **Otomatik geçiş**'i açın (varsayılan olarak kapalıdır). Etkin hesap sınırına gelince Zembil şu koşulları sağlayan sıradaki hesaba geçer:
 
 - **Otomatik geçişte kullan** açık olan (ayarlar penceresindeki kartlarda **Otomatik geçişe dahil**; her hesapta başta açıktır),
-- girişi açık olan,
+- girişi açık olan ve süresi bitmemiş olan,
 - yeni bir ölçümü olan ve
 - etkin hesaptan açıkça daha fazla boşluğu kalan.
 
@@ -111,8 +113,20 @@ Zembil geçmeden önce hesabın girişini Anthropic'te denetler; böylece otomat
 
 - **Hesabın girişi geçerliliğini yitirdiyse:** Zembil hemen uygun olan sıradaki hesaba geçer ve bunu size söyler: "Personal hesabına geçildi · Work için yeniden giriş gerekiyor".
 - **Denetim başka bir nedenle yapılamazsa**, örneğin bağlantı yoksa ya da sunucu yoğunsa: Zembil aynı hesabı iki saniye sonra bir kez daha dener, sonra sıradakine geçer. O hesabı daha sonra yeniden dener: önce 30 saniye sonra, ardından giderek daha uzun aralarla, en çok 10 dakika.
-- **Kullanılan hesabın girişi çalışmaz olursa:** Zembil bir sınıra gelmeyi beklemeden o hesaptan da çıkar. `/logout` ile kendiniz çıkış yaparsanız Zembil hiçbir şeyi değiştirmez.
+- **Kullanılan hesabın girişi sona ererse ya da çalışmaz olursa:** Zembil bir sınıra gelmeyi beklemeden o hesaptan da çıkar. Diğer hesapların hepsi sınırını aşmışsa, henüz %100'e gelmemiş olanlardan en çok boşluğu kalana geçer. `/logout` ile kendiniz çıkış yaparsanız Zembil hiçbir şeyi değiştirmez.
 - **Kullanılabilecek başka hesap yoksa:** Zembil olduğu yerde kalır ve **Başka hiçbir hesap kullanılamadı** der.
+
+## Bir giriş ne kadar sürer
+
+Bir Claude girişi, giriş yaptıktan yaklaşık 30 gün sonra sona erer. Claude Code'u kullanmak bu süreyi uzatmaz; yalnız yeniden giriş yapmak uzatır ([Anthropic burada anlatıyor](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Bu yüzden her hesabın kartı, hem ayarlar penceresinde hem hesaplar panelinde, girişin daha ne kadar süreceğini söyler, örneğin **Giriş: 24 gün kaldı**. Tarihi görmek için imleci bu satırın üzerinde bekletin. Claude girişi bu tarihten birkaç gün önce de bitirebilir. Bir girişin ne zaman biteceği belli değilse kartta **Girişin bitişi bilinmiyor** yazar; tarih bir sonraki girişten sonra görünür.
+
+- **Son 3 günde** satır bir uyarıya dönüşür ve **Girişi yenile…** düğmesi çıkar. (Panelin listesinde düğmeyi görmek için kartı açın.) Düğme, tıpkı **Başka bir hesapla giriş yap** gibi, o hesabın girişini yeni bir sekmede açar. Çentik de bir kez haber verir: hesabın adıyla birlikte **Giriş: 3 gün kaldı**. Kullanmadığınız ve **Otomatik geçişte kullan** seçeneği kapalı olan bir hesap için haber vermez.
+- **Daha erken de giriş yapabilirsiniz.** Ayarlar penceresinde hesabın kartına sağ tıklayıp **Girişi yenile…**'yi seçin. Bu, kullandığınız hesapsa Zembil yeni girişi Claude Code'a hemen verir.
+- **Bir giriş sona erince** kartta **Giriş sona erdi** yazar ve **Yeniden giriş yap** görünür. Giriş yapana kadar o hesaba geçemezsiniz.
+
+Kullanılan hesabın girişi sona erince **Otomatik geçiş**, girişi süren bir hesaba geçer. Geçilebilecek hesap yoksa çentik **Giriş sona erdi; geçilecek başka hesap yok** der. **Otomatik geçiş** kapalıysa **Giriş sona erdi; yeniden giriş gerekiyor** der.
 
 ## Geçmiş
 
@@ -142,7 +156,7 @@ Hesapların öğesi bir halkanın içinde bir kişi gösterir; halkanın yanan k
 | **Çubuklar** | Her sınır için küçük bir çubuk |
 | **Simge** | Yalnız simge |
 
-**Hesap adını göster**, etkin hesabın adını değerlerin önüne koyar; hiç yeniden adlandırmadığınız bir hesap orada baş harflerini gösterir. Etkin hesap sınırına gelince öğe kehribar rengine, %100'de kırmızıya döner. Panelde kullanım, sınıra 15 puan kalınca kehribar, sınırda mercan rengine döner.
+**Hesap adını göster**, etkin hesabın adını değerlerin önüne koyar; hiç yeniden adlandırmadığınız bir hesap orada baş harflerini gösterir. Etkin hesap sınırına gelince öğe kehribar rengine, %100'de ya da girişi sona erince kırmızıya döner. Panelde kullanım, sınıra 15 puan kalınca kehribar, sınırda mercan rengine döner.
 
 ![Menü çubuğundaki hesaplar öğesinin bütün görünümleri](/img/docs/tr/accounts-menubar.webp "Menü çubuğu öğesi")
 
@@ -163,7 +177,7 @@ Anthropic "çok fazla istek" (too many requests) cevabı verirse Zembil yeniden 
 ## Veriler nerede
 
 - **Girişler**: Zembil kopyalarını giriş anahtar zincirinizde, kayıtlı her hesap için kendine ait bir öğe olarak tutar; hiçbir zaman kendi dosyasında tutmaz.
-- **Geri kalan her şey** (adlar, e-postalar, planlar, son ölçümler, sıra ve kuralların durumu) `~/Library/Application Support/Zembil/accounts.json` içindedir ve yalnız sizin tarafınızdan okunabilir. Token ya da parola içermez.
+- **Geri kalan her şey** (adlar, e-postalar, planlar, son ölçümler, her girişin ne zaman biteceği, sıra ve kuralların durumu) `~/Library/Application Support/Zembil/accounts.json` içindedir ve yalnız sizin tarafınızdan okunabilir. Token ya da parola içermez.
 - **Geçmiş** `~/Library/Application Support/Zembil/accounts-history.json` içindedir ve yalnız sizin tarafınızdan okunabilir: hesap adları, saatler, yüzdeler ve nedenler. Token ya da parola içermez.
 - Dışa aktardığınız **ayar dosyaları** açma/kapama anahtarını ve kuralları taşır, hesapları asla.
 - **Ağ**: Zembil Anthropic'ten kayıtlı her hesabın kullanımını ve planını ister, kayıtlı bir hesabın girişini de onu okurken ya da ona geçerken yeniler. Başka hiçbir şey yapmaz.

@@ -58,7 +58,7 @@ Po przełączeniu notch przez kilka sekund pokazuje **Przełączono na …**. Kl
 Włącz **Automatyczne przełączanie** w panelu, na karcie **Automatyczne przełączanie** w Ustawieniach → **Konta Claude** albo w menu notcha (domyślnie jest wyłączone). Gdy aktywne konto osiągnie swój próg, Zembil przełącza na następne konto, które:
 
 - ma włączone **Używaj w auto-przełączaniu** (na kartach w oknie ustawień **W auto-przełączaniu**; każde konto ma to na początku włączone),
-- jest zalogowane,
+- jest zalogowane, a jego logowanie nie wygasło,
 - ma świeży odczyt i
 - ma wyraźnie więcej zapasu niż aktywne konto.
 
@@ -94,8 +94,20 @@ Przed przełączeniem Zembil sprawdza logowanie konta w Anthropic, więc automat
 
 - **Logowanie konta wygasło:** Zembil od razu przechodzi do następnego pasującego konta i informuje cię: „Przełączono na Personal · Work wymaga ponownego logowania”.
 - **Sprawdzenie nie udaje się z innego powodu**, np. przez brak połączenia albo przeciążony serwer: po dwóch sekundach Zembil próbuje jeszcze raz z tym samym kontem, a potem przechodzi do następnego. Do pominiętego konta wraca później: najpierw po 30 sekundach, potem po coraz dłuższej przerwie, najwyżej 10 minut.
-- **Logowanie używanego konta przestaje działać:** Zembil opuszcza też to konto, nie czekając, aż dojdzie ono do progu. Jeśli sam wylogujesz się poleceniem `/logout`, Zembil niczego nie zmienia.
+- **Logowanie używanego konta wygasa lub przestaje działać:** Zembil opuszcza też to konto, nie czekając, aż dojdzie ono do progu. Gdy wszystkie inne konta przekroczyły swój próg, wybiera spośród tych, które nie są jeszcze na limicie, to z największym zapasem. Jeśli sam wylogujesz się poleceniem `/logout`, Zembil niczego nie zmienia.
 - **Nie można użyć żadnego innego konta:** Zembil zostaje tam, gdzie jest, i mówi **Nie udało się użyć żadnego innego konta**.
+
+## Jak długo działa logowanie
+
+Logowanie Claude wygasa około 30 dni po zalogowaniu. Używanie Claude Code go nie przedłuża; robi to tylko ponowne zalogowanie ([Anthropic wyjaśnia to tutaj](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Dlatego karta każdego konta, w oknie ustawień i w panelu kont, mówi, jak długo jego logowanie będzie jeszcze działać, na przykład **Logowanie: jeszcze 24 dni**. Zatrzymaj wskaźnik na tym wierszu, aby zobaczyć datę. Claude może zakończyć logowanie kilka dni wcześniej. Jeśli nie wiadomo, kiedy logowanie się kończy, karta mówi **Logowanie: koniec nieznany**; data pojawi się po następnym zalogowaniu.
+
+- **W ostatnich 3 dniach** wiersz zmienia się w ostrzeżenie z przyciskiem **Odnów logowanie…**. (Na liście w panelu otwórz kartę konta, aby zobaczyć przycisk). Otwiera on nową kartę terminalu z logowaniem na to konto, tak samo jak **Zaloguj inne konto**. Notch też ci o tym powie, jeden raz: **Logowanie: jeszcze 3 dni**, z nazwą konta. Nie mówi nic o koncie, które nie jest w użyciu i ma wyłączone **Używaj w auto-przełączaniu**.
+- **Możesz też zalogować się wcześniej.** Kliknij kartę konta w oknie ustawień prawym przyciskiem i wybierz **Odnów logowanie…**. Jeśli to konto jest w użyciu, Zembil od razu przekazuje nowe logowanie do Claude Code.
+- **Gdy logowanie wygasło**, karta mówi **Logowanie wygasło** i pokazuje **Zaloguj ponownie**. Dopóki się nie zalogujesz, nie możesz przełączyć na to konto.
+
+Gdy wygaśnie logowanie używanego konta, **Automatyczne przełączanie** przechodzi na konto, którego logowanie jeszcze działa. Jeśli żadne konto nie może go zastąpić, notch mówi **Logowanie wygasło; brak innego wolnego konta**. Jeśli **Automatyczne przełączanie** jest wyłączone, mówi **Logowanie wygasło; wymaga ponownego logowania**.
 
 ## Historia
 
@@ -125,7 +137,7 @@ Element kont pokazuje postać w pierścieniu; podświetlona część pierścieni
 | **Paski** | Mały pasek dla każdego limitu |
 | **Ikona** | Samą ikonę |
 
-**Pokaż nazwę konta** umieszcza nazwę aktywnego konta przed wartościami; konto, którego nigdy nie przemianowałeś, pokazuje tam swoje inicjały. Element robi się bursztynowy, gdy aktywne konto osiągnie swój próg, i czerwony przy 100%. W panelu użycie robi się bursztynowe 15 punktów przed progiem i koralowe na progu.
+**Pokaż nazwę konta** umieszcza nazwę aktywnego konta przed wartościami; konto, którego nigdy nie przemianowałeś, pokazuje tam swoje inicjały. Element robi się bursztynowy, gdy aktywne konto osiągnie swój próg, i czerwony przy 100% albo gdy jego logowanie wygasło. W panelu użycie robi się bursztynowe 15 punktów przed progiem i koralowe na progu.
 
 ![Element kont na pasku menu w każdym z wariantów](/img/docs/pl/accounts-menubar.webp "Element na pasku menu")
 
@@ -146,7 +158,7 @@ Jeśli Anthropic odpowie „zbyt wiele zapytań”, Zembil sam poczeka dłużej,
 ## Gdzie są dane
 
 - **Logowania**: Zembil przechowuje swoje kopie w twoim pęku kluczy logowania, po jednym własnym elemencie na zapisane konto, i nigdy we własnym pliku.
-- **Wszystko inne** (nazwy, adresy e-mail, plany, ostatnie odczyty, kolejność i stan reguł) jest w `~/Library/Application Support/Zembil/accounts.json`, czytelnym tylko dla ciebie. Nie zawiera żadnego tokenu ani hasła.
+- **Wszystko inne** (nazwy, adresy e-mail, plany, ostatnie odczyty, terminy wygaśnięcia logowań, kolejność i stan reguł) jest w `~/Library/Application Support/Zembil/accounts.json`, czytelnym tylko dla ciebie. Nie zawiera żadnego tokenu ani hasła.
 - **Historia** jest w `~/Library/Application Support/Zembil/accounts-history.json`, czytelnym tylko dla ciebie: nazwy kont, godziny, procenty i powody. Nie zawiera żadnego tokenu ani hasła.
 - **Eksportowane pliki ustawień** zawierają przełącznik włączenia i reguły, nigdy konta.
 - **Sieć**: Zembil pyta Anthropic o użycie i plan każdego zapisanego konta i odnawia logowanie zapisanego konta, gdy je odczytuje albo na nie przełącza. Nic więcej.

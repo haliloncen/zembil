@@ -27,7 +27,7 @@ Heb je het met Homebrew geïnstalleerd, voer dan in plaats daarvan dit uit:
 brew uninstall --cask zembil
 ```
 
-Hoe je het ook doet, je instellingen, de index van het agentsdashboard en je bewaarde Claude-accounts blijven op je Mac, dus Zembil pakt ze weer op als je het later opnieuw installeert.
+Hoe je het ook doet, je instellingen, de index van het agentsdashboard, je bewaarde Claude-accounts en je tabbladen, met de tekst die ze toonden toen je Zembil het laatst stopte, blijven op je Mac, dus Zembil pakt ze weer op als je het later opnieuw installeert. Wil je geen tabbladen en geen tekst achterlaten, zet dan **Zet tabbladen terug als Zembil opent** uit in Instellingen → **Algemeen** voordat je Zembil voor het laatst stopt.
 
 ## Alles verwijderen wat Zembil bewaarde
 
@@ -41,9 +41,10 @@ Dit verplaatst het volgende naar de prullenmand:
 
 | Waar | Wat |
 |---|---|
-| `~/Library/Application Support/Zembil` | De index van het agentsdashboard, en de namen, e-mailadressen en instellingen van je bewaarde Claude-accounts (geen logins) |
+| `~/Library/Application Support/Zembil` | De index van het agentsdashboard, de namen, e-mailadressen, instellingen en geschiedenis van je bewaarde Claude-accounts (geen logins), en je tabbladen met de tekst die ze toonden toen je Zembil het laatst stopte |
 | `~/Library/Preferences/<bundle id>.plist` | Je instellingen |
 | `~/Library/Caches/<bundle id>` en `~/Library/HTTPStorages/<bundle id>` | Gedownloade updates en wat de updatecontroles bewaren |
+| `~/Library/Logs/Zembil` | Een klein logboek van je klikken op de menubalksymbolen van Zembil (hoogstens twee bestanden van 64 KB), bewaard om te helpen bij foutmeldingen |
 
 `<bundle id>` is de identificatie van Zembil. Deze opdracht toont hem (heb je Zembil al naar de prullenmand verplaatst, schrijf dan `~/.Trash/Zembil.app` in plaats van `/Applications/Zembil.app`):
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Heb je Homebrew niet gebruikt, verplaats dan zelf dezelfde mappen en bestanden naar de prullenmand. Kies in Finder **Ga → Ga naar map…** en typ het pad.
 
-`--zap` slaat twee dingen over. Verwijder ze met de hand als je ze kwijt wilt:
-
-- **De logmap** `~/Library/Logs/Zembil`. Daarin staat een klein logboek van je klikken op de menubalksymbolen van Zembil (hoogstens twee bestanden van 64 KB), bewaard om te helpen bij foutmeldingen.
-- **Je bewaarde Claude-logins.** Die staan in je inlogsleutelhanger, niet in een bestand. Zie hieronder.
+`--zap` slaat **je bewaarde Claude-logins** over. Die staan in je inlogsleutelhanger, niet in een bestand. Wil je ze kwijt, verwijder ze dan met de hand: zie hieronder.
 
 ## Bewaarde Claude-logins verwijderen
 

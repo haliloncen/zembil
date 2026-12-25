@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil bisa menyimpan login beberapa akun Claude dan mengalihkan Claude Code di antaranya, secara manual atau dengan sendirinya sebelum batas pemakaian tercapai. Zembil menunjukkan berapa banyak batas 5 jam dan batas mingguan setiap akun yang sudah terpakai, di bar menu, di notch, dan di jendela pengaturan.
@@ -75,7 +77,7 @@ Setelah peralihan, notch menampilkan **Beralih ke …** selama beberapa detik. K
 Nyalakan **Beralih otomatis** di panel, di kartu **Beralih otomatis** di Pengaturan → **Akun Claude**, atau di menu notch (bawaannya mati). Saat akun aktif mencapai batasnya, Zembil beralih ke akun berikutnya yang:
 
 - menyalakan **Ikut beralih otomatis** (di panel dan di kartu-kartu jendela pengaturan; setiap akun awalnya menyala),
-- sudah masuk,
+- sudah masuk, dengan login yang belum kedaluwarsa,
 - punya pembacaan yang masih baru, dan
 - jelas punya ruang tersisa lebih banyak daripada akun aktif.
 
@@ -111,8 +113,20 @@ Sebelum beralih, Zembil memeriksa login akun itu di Anthropic. Jadi, peralihan o
 
 - **Login akun itu sudah kedaluwarsa:** Zembil langsung melanjutkan ke akun berikutnya yang memenuhi syarat dan memberitahumu: "Beralih ke Personal · Work harus masuk lagi".
 - **Pemeriksaan gagal karena alasan lain**, misalnya tidak ada koneksi atau server sedang sibuk: Zembil mencoba sekali lagi akun yang sama setelah dua detik, lalu melanjutkan ke akun berikutnya. Akun tadi dicoba lagi nanti, mula-mula setelah 30 detik dan paling lama setelah 10 menit.
-- **Login akun yang sedang dipakai berhenti berfungsi:** Zembil juga meninggalkan akun itu, tanpa menunggu batas tercapai. Jika kamu sendiri yang keluar dengan `/logout`, Zembil tidak mengubah apa pun.
+- **Login akun yang sedang dipakai kedaluwarsa atau berhenti berfungsi:** Zembil juga meninggalkan akun itu, tanpa menunggu batas tercapai. Jika semua akun lain sudah melewati batas yang kamu atur, Zembil memilih akun dengan ruang tersisa terbanyak yang jatah pemakaiannya belum habis. Jika kamu sendiri yang keluar dengan `/logout`, Zembil tidak mengubah apa pun.
 - **Tidak ada akun lain yang bisa dipakai:** Zembil tetap di tempatnya dan menampilkan **Tidak ada akun lain yang dapat digunakan**.
+
+## Berapa lama login berlaku
+
+Login Claude berakhir sekitar 30 hari setelah kamu masuk. Memakai Claude Code tidak memperpanjangnya; hanya masuk lagi yang memperpanjangnya ([Anthropic menjelaskannya di sini, dalam bahasa Inggris](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Karena itu kartu setiap akun, di jendela pengaturan dan di panel akun, menunjukkan berapa lama lagi login-nya berlaku, misalnya **Login: sisa 24 hari**. Arahkan penunjuk ke baris ini untuk melihat tanggalnya. Claude bisa saja mengakhiri login beberapa hari lebih cepat dari itu. Jika tidak diketahui kapan sebuah login berakhir, kartu bertuliskan **Login: akhir tidak diketahui**; tanggalnya muncul setelah kamu masuk lagi.
+
+- **Dalam 3 hari terakhir** baris itu berubah menjadi peringatan dengan tombol **Perbarui login…**. (Di daftar pada panel, buka kartunya untuk melihat tombol itu.) Tombol ini membuka tab baru untuk masuk ke akun tersebut, sama seperti **Masuk ke akun lain**. Notch juga memberitahumu, satu kali: **Login: sisa 3 hari**, beserta nama akunnya. Notch tidak memberi tahu soal akun yang tidak sedang dipakai dan yang setelan **Ikut beralih otomatis**-nya mati.
+- **Kamu juga bisa masuk lebih awal.** Klik kanan kartu akun di jendela pengaturan lalu pilih **Perbarui login…**. Jika itu akun yang sedang dipakai, Zembil langsung menyerahkan login baru ke Claude Code.
+- **Saat login sudah berakhir**, kartu bertuliskan **Login kedaluwarsa** dan menampilkan **Masuk lagi**. Kamu tidak bisa beralih ke akun itu sampai kamu masuk.
+
+Saat login akun yang sedang dipakai berakhir, **Beralih otomatis** pindah ke akun yang login-nya masih berlaku. Jika tidak ada akun yang bisa menggantikan, notch bertuliskan **Login kedaluwarsa; tidak ada akun lain**. Jika **Beralih otomatis** mati, tulisannya **Login kedaluwarsa; harus masuk lagi**.
 
 ## Riwayat
 
@@ -142,7 +156,7 @@ Item akun menampilkan sosok orang di dalam cincin; bagian cincin yang menyala ad
 | **Batang** | Batang kecil untuk setiap batas |
 | **Ikon** | Ikonnya saja |
 
-**Tampilkan nama akun** menaruh nama akun aktif sebelum angka-angkanya; akun yang tidak pernah kamu ganti namanya menampilkan inisialnya di sana. Item berubah kuning tua saat akun aktif mencapai batasnya dan merah pada 100%. Di panel, pemakaian berubah kuning tua dalam 15 poin dari batas dan merah koral saat mencapai batas.
+**Tampilkan nama akun** menaruh nama akun aktif sebelum angka-angkanya; akun yang tidak pernah kamu ganti namanya menampilkan inisialnya di sana. Item berubah kuning tua saat akun aktif mencapai batasnya, dan merah pada 100% atau saat login-nya sudah kedaluwarsa. Di panel, pemakaian berubah kuning tua dalam 15 poin dari batas dan merah koral saat mencapai batas.
 
 ![Item akun di bar menu dalam setiap tampilannya](/img/docs/id/accounts-menubar.webp "Item bar menu")
 
@@ -163,7 +177,7 @@ Jika Anthropic menjawab "too many requests", Zembil dengan sendirinya menunggu l
 ## Tempat data disimpan
 
 - **Login**: Zembil menyimpan salinannya di rantai kunci login-mu, satu item miliknya sendiri per akun tersimpan, dan tidak pernah di file miliknya sendiri.
-- **Semua yang lain** (nama, e-mail, paket, pembacaan terakhir, urutan, dan keadaan aturan) ada di `~/Library/Application Support/Zembil/accounts.json`, yang hanya bisa dibaca olehmu. File ini tidak berisi token atau kata sandi.
+- **Semua yang lain** (nama, e-mail, paket, pembacaan terakhir, kapan setiap login berakhir, urutan, dan keadaan aturan) ada di `~/Library/Application Support/Zembil/accounts.json`, yang hanya bisa dibaca olehmu. File ini tidak berisi token atau kata sandi.
 - **Riwayat** ada di `~/Library/Application Support/Zembil/accounts-history.json`, yang hanya bisa dibaca olehmu: nama akun, waktu, persentase, dan alasan. File ini tidak berisi token atau kata sandi.
 - **File pengaturan** yang kamu ekspor membawa sakelar nyala/mati dan aturannya, tidak pernah akunnya.
 - **Jaringan**: Zembil bertanya kepada Anthropic tentang pemakaian dan paket setiap akun tersimpan, dan memperbarui login akun tersimpan saat membacanya atau beralih ke akun itu. Tidak ada yang lain.

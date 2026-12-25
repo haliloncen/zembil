@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ How paths are found and checked, and the hints you see when you point at one: [S
 | File | In the card |
 |---|---|
 | Code and text | The text with line numbers, code in colour. When the command named a line (`app.ts:45`), that line is marked. |
-| Markdown, CSV and TSV | **View** shows it rendered (CSV and TSV as a table of up to 1,000 rows). **Source** shows the text. |
+| Markdown | **View** shows it rendered, to scroll and select text in. **Source** shows the text. A Markdown file over 2 MB opens as text. |
+| CSV and TSV | **View** shows a table of up to 1,000 rows. **Source** shows the text. |
 | Files over 12 MB | The last 5,000 lines, or the 5,000 lines around the line that was named. Read-only. |
 | Pictures | The picture, at the card's width. |
 | Video and sound | A player with a play button, the time, a track to click or drag, and mute. Nothing plays until you press play. |
@@ -40,6 +41,8 @@ How paths are found and checked, and the hints you see when you point at one: [S
 
 The card wears your terminal's theme and font.
 
+Some previews are drawn outside Zembil, by a Quick Look extension of macOS or of another app, for example for fonts, archives or 3D files. They cannot be scrolled in the card. When you try, the card says **Can't scroll here · Show in Finder**: click **Show in Finder** in the card's header and open the file from there.
+
 ## Video and sound
 
 Click the play button or the picture to play, and again to pause. Once the card has the keys, <kbd>Space</kbd> plays and pauses, <kbd>←</kbd> and <kbd>→</kbd> move 5 seconds back and forward, and <kbd>M</kbd> mutes.
@@ -47,6 +50,15 @@ Click the play button or the picture to play, and again to pause. Once the card 
 A video never plays out of sight. When you hide the panel it pauses, and it is at the same place when the panel comes back. Closing the card stops it, and so does going to another tab.
 
 Formats that macOS cannot play, such as WebM and MKV, show a Quick Look preview instead.
+
+## Markdown
+
+Zembil draws Markdown files itself. The text scrolls with the mouse wheel and the trackpad and, once the card has the keys, with the keys below.
+
+- **Pictures** on your Mac that the text names show in their place. For pictures on the internet the card says **This page loads content from the internet**; until you click **Load** you see their descriptions instead.
+- **Links** to web addresses open in your browser. A link to another file on your disk opens in the card.
+- **Code blocks** that name their language are in colour. Diagrams, such as Mermaid, and formulas are not drawn: you see their code.
+- **Finding text** with <kbd>⌘</kbd><kbd>F</kbd> works in **Source**.
 
 ## Web pages
 
@@ -114,7 +126,7 @@ Agents often write to the file you are looking at. The card keeps up:
 - **You press Save anyway:** Zembil does not write over the newer file. The card says **Not saved: newer version on disk**. Reload, then make your change again.
 - **The file was deleted or moved:** the card says **The file is gone**.
 
-A web page, a PDF or a video that changed is loaded again and stays at the same place.
+Rendered Markdown, a web page, a PDF or a video that changed shows its new version and stays at the same place.
 
 Files over 12 MB are not followed. Open the card again to see new lines.
 

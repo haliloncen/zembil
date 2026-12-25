@@ -27,7 +27,7 @@ Hast du es mit Homebrew installiert, führ stattdessen das aus:
 brew uninstall --cask zembil
 ```
 
-So oder so bleiben deine Einstellungen, der Index der Agentenübersicht und deine gesicherten Claude-Accounts auf deinem Mac. Installierst du Zembil später wieder, übernimmt es sie.
+So oder so bleiben deine Einstellungen, der Index der Agentenübersicht, deine gesicherten Claude-Accounts und deine Tabs, mit dem Text, den sie beim letzten Beenden gezeigt haben, auf deinem Mac. Installierst du Zembil später wieder, übernimmt es sie. Sollen keine Tabs und kein Text zurückbleiben, schalte **Tabs beim Öffnen von Zembil wiederherstellen** in Einstellungen → **Allgemein** aus, bevor du Zembil zum letzten Mal beendest.
 
 ## Alles entfernen, was Zembil gespeichert hat
 
@@ -41,9 +41,10 @@ Das legt Folgendes in den Papierkorb:
 
 | Wo | Was |
 |---|---|
-| `~/Library/Application Support/Zembil` | Der Index der Agentenübersicht und Namen, E-Mail-Adressen und Einstellungen deiner gesicherten Claude-Accounts (keine Anmeldungen) |
+| `~/Library/Application Support/Zembil` | Der Index der Agentenübersicht, Namen, E-Mail-Adressen, Einstellungen und Verlauf deiner gesicherten Claude-Accounts (keine Anmeldungen) und deine Tabs mit dem Text, den sie beim letzten Beenden gezeigt haben |
 | `~/Library/Preferences/<bundle id>.plist` | Deine Einstellungen |
 | `~/Library/Caches/<bundle id>` und `~/Library/HTTPStorages/<bundle id>` | Geladene Updates und was die Update-Suche aufbewahrt |
+| `~/Library/Logs/Zembil` | Ein kleines Protokoll deiner Klicks auf die Menüleistensymbole von Zembil (höchstens zwei Dateien zu 64 KB), das bei Fehlerberichten hilft |
 
 `<bundle id>` ist die Kennung von Zembil. Dieser Befehl zeigt sie (hast du Zembil schon in den Papierkorb gelegt, schreib `~/.Trash/Zembil.app` statt `/Applications/Zembil.app`):
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Hast du Homebrew nicht genutzt, leg dieselben Ordner und Dateien selbst in den Papierkorb. Wähle im Finder **Gehe zu › Gehe zum Ordner …** und tipp den Pfad ein.
 
-`--zap` lässt zwei Dinge aus. Entferne sie von Hand, wenn du sie loswerden willst:
-
-- **Den Log-Ordner** `~/Library/Logs/Zembil`. Er enthält ein kleines Protokoll deiner Klicks auf die Menüleistensymbole von Zembil (höchstens zwei Dateien zu 64 KB), das bei Fehlerberichten hilft.
-- **Deine gesicherten Claude-Anmeldungen.** Sie liegen in deinem Anmeldeschlüsselbund, nicht in einer Datei. Siehe unten.
+`--zap` lässt **deine gesicherten Claude-Anmeldungen** aus. Sie liegen in deinem Anmeldeschlüsselbund, nicht in einer Datei. Willst du sie loswerden, entferne sie von Hand: siehe unten.
 
 ## Gesicherte Claude-Anmeldungen entfernen
 

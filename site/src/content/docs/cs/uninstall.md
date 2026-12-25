@@ -27,7 +27,7 @@ Pokud jste ho instalovali přes Homebrew, spusťte místo toho:
 brew uninstall --cask zembil
 ```
 
-V obou případech na vašem Macu zůstane vaše nastavení, index přehledu agentů a vaše uložené účty Claude, takže je Zembil znovu převezme, pokud ho později nainstalujete.
+V obou případech na vašem Macu zůstane vaše nastavení, index přehledu agentů, vaše uložené účty Claude a vaše panely s textem, který ukazovaly při posledním ukončení, takže je Zembil znovu převezme, pokud ho později nainstalujete. Pokud po sobě nechcete nechat žádné panely ani text, vypněte v Nastavení → **Obecné** volbu **Obnovit panely při otevření Zembilu**, než Zembil naposledy ukončíte.
 
 ## Odstranění všeho, co si Zembil uložil
 
@@ -41,9 +41,10 @@ Tím se do koše přesune toto:
 
 | Kde | Co |
 |---|---|
-| `~/Library/Application Support/Zembil` | Index přehledu agentů a názvy, e-mailové adresy a nastavení vašich uložených účtů Claude (žádná přihlášení) |
+| `~/Library/Application Support/Zembil` | Index přehledu agentů, názvy, e-mailové adresy, nastavení a historie vašich uložených účtů Claude (žádná přihlášení) a vaše panely s textem, který ukazovaly při posledním ukončení |
 | `~/Library/Preferences/<bundle id>.plist` | Vaše nastavení |
 | `~/Library/Caches/<bundle id>` a `~/Library/HTTPStorages/<bundle id>` | Stažené aktualizace a to, co si ukládají kontroly aktualizací |
+| `~/Library/Logs/Zembil` | Malý log vašich kliknutí na ikony Zembilu v řádku nabídek (nejvýš dva soubory po 64 KB), který pomáhá při hlášení chyb |
 
 `<bundle id>` je identifikátor Zembilu. Ukáže ho tento příkaz (pokud jste Zembil už přesunuli do koše, napište místo `/Applications/Zembil.app` cestu `~/.Trash/Zembil.app`):
 
@@ -53,10 +54,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Pokud jste Homebrew nepoužili, přesuňte stejné složky a soubory do koše sami. Ve Finderu zvolte **Otevřít → Přejít do složky…** a napište cestu.
 
-`--zap` vynechá dvě věci. Pokud je chcete pryč, odstraňte je ručně:
-
-- **Složku s logy** `~/Library/Logs/Zembil`. Obsahuje malý log vašich kliknutí na ikony Zembilu v řádku nabídek (nejvýš dva soubory po 64 KB), který pomáhá při hlášení chyb.
-- **Vaše uložená přihlášení Claude.** Jsou ve vaší přihlašovací Klíčence, ne v souboru. Viz níže.
+`--zap` vynechá **vaše uložená přihlášení Claude**. Jsou ve vaší přihlašovací Klíčence, ne v souboru. Pokud je chcete pryč, odstraňte je ručně: viz níže.
 
 ## Odstranění uložených přihlášení Claude
 

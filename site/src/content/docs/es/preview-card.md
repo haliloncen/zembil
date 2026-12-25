@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Cómo se encuentran y comprueban las rutas, y qué pistas ves al apuntar a una: 
 | Archivo | En la tarjeta |
 |---|---|
 | Código y texto | El texto con números de línea, el código en color. Cuando el comando indicó una línea (`app.ts:45`), esa línea aparece marcada. |
-| Markdown, CSV y TSV | **Vista** lo muestra con formato (CSV y TSV como una tabla de hasta 1000 filas). **Código** muestra el texto. |
+| Markdown | **Vista** lo muestra con formato, para desplazarte y seleccionar texto. **Código** muestra el texto. Un archivo Markdown de más de 2 MB se abre como texto. |
+| CSV y TSV | **Vista** muestra una tabla de hasta 1000 filas. **Código** muestra el texto. |
 | Archivos de más de 12 MB | Las últimas 5000 líneas, o las 5000 líneas alrededor de la línea indicada. Solo lectura. |
 | Imágenes | La imagen, al ancho de la tarjeta. |
 | Vídeo y sonido | Un reproductor con botón de reproducción, el tiempo, una barra para hacer clic o arrastrar, y un botón para silenciar. Nada se reproduce hasta que tú lo inicias. |
@@ -40,6 +41,8 @@ Cómo se encuentran y comprueban las rutas, y qué pistas ves al apuntar a una: 
 
 La tarjeta usa el tema y el tipo de letra de tu terminal.
 
+Algunas vistas previas se dibujan fuera de Zembil, con una extensión de Vista rápida de macOS o de otra app, por ejemplo las de tipos de letra, archivos comprimidos o archivos 3D. No puedes desplazarte por ellas en la tarjeta. Si lo intentas, la tarjeta dice **Aquí no se puede desplazar · Mostrar en el Finder**: haz clic en **Mostrar en el Finder** en la cabecera de la tarjeta y abre el archivo desde allí.
+
 ## Vídeo y sonido
 
 Haz clic en el botón de reproducción o en la imagen para reproducir, y otra vez para poner en pausa. Cuando la tarjeta tiene las teclas, <kbd>Space</kbd> reproduce y pone en pausa, <kbd>←</kbd> y <kbd>→</kbd> retroceden y avanzan 5 segundos, y <kbd>M</kbd> silencia.
@@ -47,6 +50,15 @@ Haz clic en el botón de reproducción o en la imagen para reproducir, y otra ve
 Un vídeo nunca sigue en marcha sin que lo veas. Cuando ocultas el panel se pone en pausa, y sigue en el mismo punto cuando el panel vuelve. Se detiene al cerrar la tarjeta y también al ir a otra pestaña.
 
 Los formatos que macOS no puede reproducir, como WebM y MKV, muestran en su lugar una vista previa de Vista rápida.
+
+## Markdown
+
+Zembil dibuja los archivos Markdown por sí mismo. El texto se desplaza con la rueda del ratón y el trackpad y, cuando la tarjeta tiene las teclas, con las teclas de más abajo.
+
+- **Las imágenes** de tu Mac que nombra el texto aparecen en su sitio. Si hay imágenes de internet, la tarjeta dice **Esta página carga contenido de internet**; hasta que haces clic en **Cargar**, ves en su lugar sus descripciones.
+- **Los enlaces** a direcciones web se abren en tu navegador. Un enlace a otro archivo de tu disco se abre en la tarjeta.
+- **Los bloques de código** que indican su lenguaje salen en color. Los diagramas, como los de Mermaid, y las fórmulas no se dibujan: ves su código.
+- **Buscar texto** con <kbd>⌘</kbd><kbd>F</kbd> funciona en **Código**.
 
 ## Páginas web
 
@@ -114,7 +126,7 @@ Los agentes a menudo escriben en el archivo que estás mirando. La tarjeta se ma
 - **Si pulsas Guardar de todos modos:** Zembil no sobrescribe el archivo más reciente. La tarjeta dice **No guardado: hay una versión más reciente en el disco**. Vuelve a cargar y repite tu cambio.
 - **Si el archivo se borró o se movió:** la tarjeta dice **El archivo ya no está**.
 
-Si cambia una página web, un PDF o un vídeo, se vuelve a cargar y se queda en el mismo punto.
+Si cambia un Markdown con formato, una página web, un PDF o un vídeo, la tarjeta muestra la versión nueva y se queda en el mismo punto.
 
 Los archivos de más de 12 MB no se siguen. Vuelve a abrir la tarjeta para ver las líneas nuevas.
 

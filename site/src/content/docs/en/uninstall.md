@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ If you installed it with Homebrew, run this instead:
 brew uninstall --cask zembil
 ```
 
-Either way, your settings, the agents dashboard's index and your saved Claude accounts stay on your Mac, so Zembil picks them up again if you install it later.
+Either way, your settings, the agents dashboard's index, your saved Claude accounts and your tabs, with the text they showed when you last quit, stay on your Mac, so Zembil picks them up again if you install it later. To leave no tabs and no text behind, turn off **Bring back tabs when Zembil opens** in Settings → **General** before you quit for the last time.
 
 ## Remove everything Zembil kept
 
@@ -54,9 +55,10 @@ This moves these to the Trash:
 
 | Where | What |
 |---|---|
-| `~/Library/Application Support/Zembil` | The agents dashboard's index, and your saved Claude accounts' names, e-mail addresses and settings (no logins) |
+| `~/Library/Application Support/Zembil` | The agents dashboard's index, your saved Claude accounts' names, e-mail addresses, settings and history (no logins), and your tabs with the text they showed when you last quit |
 | `~/Library/Preferences/<bundle id>.plist` | Your settings |
 | `~/Library/Caches/<bundle id>` and `~/Library/HTTPStorages/<bundle id>` | Downloaded updates and what the update checks keep |
+| `~/Library/Logs/Zembil` | A small log of your clicks on Zembil's menu bar icons (at most two files of 64 KB), kept to help with bug reports |
 
 `<bundle id>` is Zembil's identifier. This command shows it (if you already moved Zembil to the Trash, write `~/.Trash/Zembil.app` instead of `/Applications/Zembil.app`):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 If you did not use Homebrew, move the same folders and files to the Trash yourself. In Finder, choose **Go → Go to Folder…** and type the path.
 
-`--zap` leaves out two things. Remove them by hand if you want them gone:
-
-- **The log folder** `~/Library/Logs/Zembil`. It holds a small log of your clicks on Zembil's menu bar icons (at most two files of 64 KB), kept to help with bug reports.
-- **Your saved Claude logins.** They are in your login keychain, not in a file. See below.
+`--zap` leaves out **your saved Claude logins**. They are in your login keychain, not in a file. If you want them gone, remove them by hand: see below.
 
 ## Remove saved Claude logins
 

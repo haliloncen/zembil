@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil có thể giữ thông tin đăng nhập của nhiều tài khoản Claude và chuyển Claude Code giữa chúng, thủ công hoặc tự động trước khi chạm giới hạn mức dùng. Nó cho biết giới hạn 5 giờ và giới hạn tuần của mỗi tài khoản đã dùng bao nhiêu, trên thanh menu, ở tai thỏ và trong cửa sổ Cài đặt.
@@ -75,7 +77,7 @@ Sau khi chuyển, tai thỏ hiện **Đã chuyển sang …** trong vài giây. 
 Bật **Tự động chuyển** trong bảng tài khoản, trên thẻ **Tự động chuyển** trong Cài đặt → **Tài khoản Claude** hoặc trong menu của tai thỏ (mặc định tắt). Khi tài khoản đang dùng chạm ngưỡng của nó, Zembil chuyển sang tài khoản kế tiếp mà:
 
 - đang bật **Dùng khi tự chuyển** (trên các thẻ trong cửa sổ Cài đặt cũng là **Dùng khi tự chuyển**; mọi tài khoản ban đầu đều bật),
-- đã đăng nhập,
+- đã đăng nhập, và lần đăng nhập đó chưa hết hạn,
 - có số đo mới, và
 - còn dư rõ ràng nhiều hơn tài khoản đang dùng.
 
@@ -111,8 +113,20 @@ Trước khi chuyển, Zembil kiểm tra thông tin đăng nhập của tài kho
 
 - **Thông tin đăng nhập của tài khoản đã hết hạn:** Zembil chuyển luôn sang tài khoản phù hợp kế tiếp và báo cho bạn: "Đã chuyển sang Personal · Work cần đăng nhập lại".
 - **Việc kiểm tra thất bại vì lý do khác**, như mất kết nối hoặc máy chủ đang bận: Zembil thử lại chính tài khoản đó một lần nữa sau hai giây, rồi sang tài khoản kế tiếp. Nó sẽ quay lại thử tài khoản đó sau, lúc đầu là sau 30 giây và lâu nhất là 10 phút.
-- **Thông tin đăng nhập của tài khoản đang dùng không còn hiệu lực:** Zembil cũng rời tài khoản đó, không đợi đến khi chạm ngưỡng. Nếu bạn tự đăng xuất bằng `/logout`, Zembil không thay đổi gì.
+- **Thông tin đăng nhập của tài khoản đang dùng hết hạn hoặc không còn hiệu lực:** Zembil cũng rời tài khoản đó, không đợi đến khi chạm ngưỡng. Khi mọi tài khoản khác đều đã vượt ngưỡng, nó chọn tài khoản còn dư nhiều nhất trong số chưa chạm giới hạn. Nếu bạn tự đăng xuất bằng `/logout`, Zembil không thay đổi gì.
 - **Không còn tài khoản nào khác dùng được:** Zembil giữ nguyên và báo **Không dùng được tài khoản nào khác**.
+
+## Một lần đăng nhập dùng được bao lâu
+
+Một lần đăng nhập Claude hết hạn sau khoảng 30 ngày. Dùng Claude Code không kéo dài thời hạn đó; chỉ đăng nhập lại mới kéo dài được ([Anthropic giải thích ở đây, bằng tiếng Anh](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Vì vậy thẻ của mọi tài khoản, trong cửa sổ Cài đặt và trong bảng tài khoản, đều cho biết lần đăng nhập còn dùng được bao lâu, ví dụ **Đăng nhập: còn 24 ngày**. Đặt con trỏ lên dòng này để xem ngày hết hạn. Claude có thể kết thúc lần đăng nhập sớm hơn vài ngày. Nếu không biết khi nào lần đăng nhập hết hạn, thẻ ghi **Đăng nhập: chưa rõ hạn**; ngày sẽ hiện sau lần đăng nhập tiếp theo.
+
+- **Trong 3 ngày cuối**, dòng này trở thành cảnh báo kèm nút **Gia hạn đăng nhập…**. (Trong danh sách của bảng, hãy mở thẻ để thấy nút.) Nút này mở một tab mới để đăng nhập tài khoản đó, giống như **Đăng nhập tài khoản khác**. Tai thỏ cũng báo cho bạn một lần: **Đăng nhập: còn 3 ngày**, kèm tên tài khoản. Tai thỏ không báo gì về tài khoản bạn không dùng và đã tắt **Dùng khi tự chuyển**.
+- **Bạn cũng có thể đăng nhập lại sớm hơn.** Bấm chuột phải vào thẻ của tài khoản trong cửa sổ Cài đặt và chọn **Gia hạn đăng nhập…**. Nếu đó là tài khoản đang dùng, Zembil đưa ngay thông tin đăng nhập mới cho Claude Code.
+- **Khi đã hết hạn**, thẻ ghi **Đăng nhập đã hết hạn** và hiện **Đăng nhập lại**. Bạn không thể chuyển sang tài khoản đó cho đến khi đăng nhập.
+
+Khi đăng nhập của tài khoản đang dùng hết hạn, **Tự động chuyển** sẽ đổi sang một tài khoản có đăng nhập còn hạn. Nếu không có tài khoản nào thay được, tai thỏ báo **Đăng nhập đã hết hạn; không còn tài khoản khác**. Nếu **Tự động chuyển** đang tắt, tai thỏ báo **Đăng nhập đã hết hạn; cần đăng nhập lại**.
 
 ## Lịch sử
 
@@ -142,7 +156,7 @@ Mục tài khoản hiện hình một người trong một vòng tròn; phần s
 | **Thanh** | Một thanh nhỏ cho mỗi giới hạn |
 | **Biểu tượng** | Chỉ biểu tượng |
 
-**Hiện tên tài khoản** đặt tên tài khoản đang dùng trước các con số; tài khoản bạn chưa từng đổi tên sẽ hiện chữ cái viết tắt ở đó. Mục chuyển sang màu hổ phách khi tài khoản đang dùng chạm ngưỡng và màu đỏ ở 100%. Trong bảng, mức dùng chuyển sang màu hổ phách khi còn cách ngưỡng 15 điểm và màu san hô khi chạm ngưỡng.
+**Hiện tên tài khoản** đặt tên tài khoản đang dùng trước các con số; tài khoản bạn chưa từng đổi tên sẽ hiện chữ cái viết tắt ở đó. Mục chuyển sang màu hổ phách khi tài khoản đang dùng chạm ngưỡng, và màu đỏ ở 100% hoặc khi đăng nhập của nó đã hết hạn. Trong bảng, mức dùng chuyển sang màu hổ phách khi còn cách ngưỡng 15 điểm và màu san hô khi chạm ngưỡng.
 
 ![Mục tài khoản trên thanh menu ở từng kiểu hiển thị](/img/docs/vi/accounts-menubar.webp "Mục trên thanh menu")
 
@@ -163,7 +177,7 @@ Nếu Anthropic trả lời "quá nhiều yêu cầu", Zembil tự chờ lâu h�
 ## Dữ liệu nằm ở đâu
 
 - **Thông tin đăng nhập**: Zembil giữ các bản sao trong chuỗi khóa đăng nhập của bạn, mỗi tài khoản đã lưu một mục riêng của nó, và không bao giờ lưu trong tệp riêng nào.
-- **Mọi thứ khác** (tên, e-mail, gói, các số đo gần nhất, thứ tự và trạng thái của quy tắc) nằm trong `~/Library/Application Support/Zembil/accounts.json`, chỉ mình bạn đọc được. Tệp này không chứa token hay mật khẩu nào.
+- **Mọi thứ khác** (tên, e-mail, gói, các số đo gần nhất, thời điểm mỗi lần đăng nhập hết hạn, thứ tự và trạng thái của quy tắc) nằm trong `~/Library/Application Support/Zembil/accounts.json`, chỉ mình bạn đọc được. Tệp này không chứa token hay mật khẩu nào.
 - **Lịch sử** nằm trong `~/Library/Application Support/Zembil/accounts-history.json`, chỉ mình bạn đọc được: tên tài khoản, thời gian, phần trăm và lý do. Tệp này không chứa token hay mật khẩu nào.
 - **Tệp cài đặt** bạn xuất ra mang theo công tắc bật/tắt và các quy tắc, không bao giờ mang theo tài khoản.
 - **Mạng**: Zembil hỏi Anthropic mức dùng và gói của từng tài khoản đã lưu, và làm mới thông tin đăng nhập của tài khoản đã lưu khi đọc hoặc chuyển sang nó. Ngoài ra không có gì khác.

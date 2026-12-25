@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil can keep the logins of several Claude accounts and switch Claude Code between them, by hand or by itself before a usage limit. It shows how much of each account's 5-hour and weekly limit is used, in the menu bar, in the notch and in the settings window.
@@ -75,7 +77,7 @@ After a switch, the notch says **Switched to …** for a few seconds. Click it t
 Turn on **Auto-switch** in the panel, on the **Auto-switch** card in Settings → **Claude accounts**, or in the notch's menu (it is off by default). When the active account reaches its line, Zembil switches to the next account that:
 
 - has **Use in auto-switch** on (**In auto-switch** on the cards in the settings window; every account starts with it on),
-- is signed in,
+- is signed in, with a login that has not ended,
 - has a fresh reading, and
 - has clearly more room left than the active account.
 
@@ -111,8 +113,20 @@ Before it switches, Zembil checks the account's login with Anthropic, so auto-sw
 
 - **The account's login has run out:** Zembil goes straight on to the next account that fits and tells you: "Switched to Personal · Work has to sign in again".
 - **The check fails for another reason**, such as no connection or a busy server: Zembil tries the same account once more after two seconds, then goes on to the next one. It comes back to that account later: after 30 seconds at first, then after longer waits, 10 minutes at most.
-- **The login of the account in use stops working:** Zembil leaves that account too, without waiting for it to reach its line. If you sign out yourself with `/logout`, Zembil changes nothing.
+- **The login of the account in use ends or stops working:** Zembil leaves that account too, without waiting for it to reach its line. When every other account is over its line, it takes the one with the most room left that is not at its limit yet. If you sign out yourself with `/logout`, Zembil changes nothing.
 - **No other account can be used:** Zembil stays where it is and says **No other account could be used**.
+
+## How long a login lasts
+
+A Claude login ends about 30 days after you sign in. Using Claude Code does not make it last longer; only signing in again does ([Anthropic explains it here](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+So every account's card, in the settings window and in the accounts panel, says how long its login still lasts, for example **Login: 24 days left**. Rest the pointer on this line to see the date. Claude may end the login a few days sooner than that. If a login does not say when it ends, the card says **Login end not known**; the date shows after the next sign-in.
+
+- **In the last 3 days** the line becomes a warning with a **Renew sign-in…** button. (In the panel's list, open the card to see the button.) It opens a new tab with the sign-in for that account, just like **Sign in another account**. The notch tells you too, once: **Login: 3 days left**, with the account's name. It says nothing about an account that is not in use and has **Use in auto-switch** off.
+- **You can also sign in earlier.** Right-click the account's card in the settings window and choose **Renew sign-in…**. If it is the account in use, Zembil hands the new login to Claude Code at once.
+- **When a login has ended**, the card says **Login ended** and shows **Sign in again**. You cannot switch to that account until you sign in.
+
+When the login of the account in use ends, **Auto-switch** moves to an account whose login still lasts. If no account can take over, the notch says **Login ended; no other account can take over**. If **Auto-switch** is off, it says **Login ended; it has to sign in again**.
 
 ## History
 
@@ -142,7 +156,7 @@ The accounts' item shows a person inside a ring; the lit part of the ring is the
 | **Bars** | A tiny bar for each limit |
 | **Icon** | The icon alone |
 
-**Show account name** puts the active account's name before the figures; an account you never renamed shows its initials there. The item turns amber when the active account reaches its line and red at 100%. In the panel, usage turns amber within 15 points of the line and coral at the line.
+**Show account name** puts the active account's name before the figures; an account you never renamed shows its initials there. The item turns amber when the active account reaches its line, and red at 100% or when its login has ended. In the panel, usage turns amber within 15 points of the line and coral at the line.
 
 ![The accounts item in the menu bar in each of its looks](/img/docs/en/accounts-menubar.webp "The menu bar item")
 
@@ -163,7 +177,7 @@ If Anthropic answers "too many requests", Zembil waits longer by itself before i
 ## Where the data is
 
 - **Logins**: Zembil keeps its copies in your login keychain, one item of its own per saved account, and never in a file of its own.
-- **Everything else** (names, e-mails, plans, the last readings, the order and the rules' state) is in `~/Library/Application Support/Zembil/accounts.json`, readable only by you. It holds no token or password.
+- **Everything else** (names, e-mails, plans, the last readings, when each login ends, the order and the rules' state) is in `~/Library/Application Support/Zembil/accounts.json`, readable only by you. It holds no token or password.
 - **History** is in `~/Library/Application Support/Zembil/accounts-history.json`, readable only by you: account names, times, percentages and reasons. It holds no token or password.
 - **Settings files** you export carry the on/off switch and the rules, never the accounts.
 - **Network**: Zembil asks Anthropic for each saved account's usage and plan, and renews a saved account's login when it reads or switches to it. Nothing else.

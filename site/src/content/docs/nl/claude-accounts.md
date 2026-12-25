@@ -58,7 +58,7 @@ Na een wissel zegt de notch een paar seconden **Gewisseld naar …**. Klik erop 
 Zet **Automatisch wisselen** aan in het paneel, op de kaart **Automatisch wisselen** in Instellingen → **Claude-accounts** of in het menu van de notch (standaard staat het uit). Bereikt het actieve account zijn grens, dan wisselt Zembil naar het volgende account dat:
 
 - **Gebruiken bij auto-wissel** aan heeft (**In auto-wissel** op de kaarten in het instellingenvenster; bij elk account staat het in het begin aan),
-- ingelogd is,
+- ingelogd is, met een login die niet verlopen is,
 - een verse meting heeft, en
 - duidelijk meer ruimte over heeft dan het actieve account.
 
@@ -94,8 +94,20 @@ Voor elke wissel controleert Zembil de login van het account bij Anthropic. Zo k
 
 - **De login van het account is verlopen:** Zembil gaat meteen door naar het volgende geschikte account en laat je dat weten: "Gewisseld naar Personal · Work moet opnieuw inloggen".
 - **De controle mislukt om een andere reden**, bijvoorbeeld omdat er geen verbinding is of de server het te druk heeft: Zembil probeert hetzelfde account na twee seconden nog een keer en gaat dan door naar het volgende. Later komt het op dat account terug, eerst na 30 seconden en uiteindelijk hooguit na 10 minuten.
-- **De login van het actieve account werkt niet meer:** Zembil verlaat ook dat account, zonder te wachten tot het een grens bereikt. Log je zelf uit met `/logout`, dan verandert Zembil niets.
+- **De login van het actieve account verloopt of werkt niet meer:** Zembil verlaat ook dat account, zonder te wachten tot het een grens bereikt. Zitten alle andere accounts over hun grens, dan neemt het het account met de meeste ruimte dat nog niet aan zijn limiet zit. Log je zelf uit met `/logout`, dan verandert Zembil niets.
 - **Geen enkel ander account is bruikbaar:** Zembil blijft waar het is en zegt **Geen ander account kon worden gebruikt**.
+
+## Hoe lang een login meegaat
+
+Een Claude-login verloopt ongeveer 30 dagen nadat je inlogt. Claude Code gebruiken maakt dat niet langer; alleen opnieuw inloggen doet dat ([Anthropic legt het hier uit](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+Daarom zegt de kaart van elk account, in het instellingenvenster en in het accountpaneel, hoe lang de login nog meegaat, bijvoorbeeld **Login: nog 24 dagen**. Houd de aanwijzer op deze regel om de datum te zien. Claude kan de login een paar dagen eerder beëindigen. Zegt een login niet wanneer hij verloopt, dan staat er **Login: einde onbekend** op de kaart; de datum verschijnt nadat je de volgende keer inlogt.
+
+- **In de laatste 3 dagen** wordt de regel een waarschuwing met een knop **Login vernieuwen…**. (Open in de lijst van het paneel de kaart om de knop te zien.) Die opent een nieuw tabblad waarin je voor dat account inlogt, net als **Log in met nog een account**. De notch zegt het je ook, één keer: **Login: nog 3 dagen**, met de naam van het account. Over een account dat niet actief is en waarbij **Gebruiken bij auto-wissel** uit staat, zegt hij niets.
+- **Je kunt ook eerder inloggen.** Klik in het instellingenvenster met rechts op de kaart van het account en kies **Login vernieuwen…**. Is het het actieve account, dan geeft Zembil de nieuwe login meteen door aan Claude Code.
+- **Is een login verlopen**, dan zegt de kaart **Login verlopen** en toont hij **Log opnieuw in**. Je kunt pas naar dat account wisselen als je hebt ingelogd.
+
+Verloopt de login van het actieve account, dan gaat **Automatisch wisselen** naar een account waarvan de login nog geldig is. Kan geen enkel account het overnemen, dan zegt de notch **Login verlopen; geen ander account beschikbaar**. Staat **Automatisch wisselen** uit, dan zegt hij **Login verlopen; moet opnieuw inloggen**.
 
 ## Geschiedenis
 
@@ -125,7 +137,7 @@ Het onderdeel van de accounts toont een poppetje in een ring; het verlichte deel
 | **Balken** | Een piepklein balkje voor elke limiet |
 | **Symbool** | Alleen het symbool |
 
-**Accountnaam tonen** zet de naam van het actieve account vóór de getallen; een account dat je nooit een andere naam gaf, toont daar zijn initialen. Het onderdeel wordt amber als het actieve account zijn grens bereikt, en rood bij 100%. In het paneel wordt het gebruik amber binnen 15 punten van de grens en koraalrood op de grens.
+**Accountnaam tonen** zet de naam van het actieve account vóór de getallen; een account dat je nooit een andere naam gaf, toont daar zijn initialen. Het onderdeel wordt amber als het actieve account zijn grens bereikt, en rood bij 100% of als de login verlopen is. In het paneel wordt het gebruik amber binnen 15 punten van de grens en koraalrood op de grens.
 
 ![Het accountonderdeel in de menubalk in elk van zijn vormen](/img/docs/nl/accounts-menubar.webp "Het menubalkonderdeel")
 
@@ -146,7 +158,7 @@ Antwoordt Anthropic met "te veel verzoeken", dan wacht Zembil vanzelf langer voo
 ## Waar de gegevens staan
 
 - **Logins**: Zembil bewaart zijn kopieën in je inlogsleutelhanger, één eigen onderdeel per bewaard account, en nooit in een eigen bestand.
-- **Al het andere** (namen, e-mailadressen, abonnementen, de laatste metingen, de volgorde en de stand van de regels) staat in `~/Library/Application Support/Zembil/accounts.json`, alleen door jou leesbaar. Er staat geen token of wachtwoord in.
+- **Al het andere** (namen, e-mailadressen, abonnementen, de laatste metingen, wanneer elke login verloopt, de volgorde en de stand van de regels) staat in `~/Library/Application Support/Zembil/accounts.json`, alleen door jou leesbaar. Er staat geen token of wachtwoord in.
 - **De geschiedenis** staat in `~/Library/Application Support/Zembil/accounts-history.json`, alleen door jou leesbaar: accountnamen, tijden, percentages en redenen. Er staat geen token of wachtwoord in.
 - **Instellingenbestanden** die je exporteert, bevatten de aan/uit-schakelaar en de regels, nooit de accounts.
 - **Netwerk**: Zembil vraagt Anthropic naar het gebruik en het abonnement van elk bewaard account, en vernieuwt de login van een bewaard account als het dat account meet of ernaar wisselt. Verder niets.

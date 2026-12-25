@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ Jika kamu memasangnya dengan Homebrew, jalankan ini sebagai gantinya:
 brew uninstall --cask zembil
 ```
 
-Dengan cara mana pun, pengaturanmu, indeks dasbor agen, dan akun Claude yang kamu simpan tetap ada di Mac-mu, jadi Zembil akan memakainya lagi jika kamu memasangnya kemudian.
+Dengan cara mana pun, pengaturanmu, indeks dasbor agen, akun Claude yang kamu simpan, dan tab-tabmu, beserta teks yang ditampilkannya saat kamu terakhir keluar, tetap ada di Mac-mu, jadi Zembil akan memakainya lagi jika kamu memasangnya kemudian. Agar tidak ada tab dan teks yang tertinggal, matikan **Pulihkan tab saat Zembil dibuka** di Pengaturan → **Umum** sebelum kamu keluar untuk terakhir kalinya.
 
 ## Menghapus semua yang disimpan Zembil
 
@@ -54,9 +55,10 @@ Perintah ini memindahkan yang berikut ke Tong Sampah:
 
 | Di mana | Apa |
 |---|---|
-| `~/Library/Application Support/Zembil` | Indeks dasbor agen, serta nama, alamat e-mail, dan pengaturan akun Claude yang kamu simpan (tanpa login) |
+| `~/Library/Application Support/Zembil` | Indeks dasbor agen, nama, alamat e-mail, pengaturan, dan riwayat akun Claude yang kamu simpan (tanpa login), serta tab-tabmu beserta teks yang ditampilkannya saat kamu terakhir keluar |
 | `~/Library/Preferences/<bundle id>.plist` | Pengaturanmu |
 | `~/Library/Caches/<bundle id>` dan `~/Library/HTTPStorages/<bundle id>` | Pembaruan yang diunduh dan yang disimpan oleh pemeriksaan pembaruan |
+| `~/Library/Logs/Zembil` | Log kecil klikmu pada ikon bar menu Zembil (paling banyak dua file 64 KB), disimpan untuk membantu laporan bug |
 
 `<bundle id>` adalah pengenal Zembil. Perintah ini menampilkannya (jika kamu sudah memindahkan Zembil ke Tong Sampah, tulis `~/.Trash/Zembil.app` alih-alih `/Applications/Zembil.app`):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Jika kamu tidak memakai Homebrew, pindahkan sendiri folder dan file yang sama ke Tong Sampah. Di Finder, pilih **Pergi → Pergi ke Folder…** lalu ketik jalurnya.
 
-`--zap` tidak menyertakan dua hal. Hapus secara manual jika kamu ingin keduanya hilang:
-
-- **Folder log** `~/Library/Logs/Zembil`. Folder ini berisi log kecil klikmu pada ikon bar menu Zembil (paling banyak dua file 64 KB), disimpan untuk membantu laporan bug.
-- **Login Claude yang kamu simpan.** Login itu ada di rantai kunci login-mu, bukan di file. Lihat di bawah.
+`--zap` tidak menghapus **login Claude yang kamu simpan**. Login itu ada di rantai kunci login-mu, bukan di file. Jika kamu ingin login itu hilang, hapus secara manual: lihat di bawah.
 
 ## Menghapus login Claude yang tersimpan
 

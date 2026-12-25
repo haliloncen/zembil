@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ Se l’hai installato con Homebrew, esegui invece questo:
 brew uninstall --cask zembil
 ```
 
-In entrambi i casi le tue impostazioni, l’indice della dashboard degli agenti e i tuoi account Claude salvati restano sul Mac, così Zembil li ritrova se lo reinstalli più avanti.
+In entrambi i casi le tue impostazioni, l’indice della dashboard degli agenti, i tuoi account Claude salvati e le tue schede, con il testo che mostravano l’ultima volta che sei uscito, restano sul Mac, così Zembil li ritrova se lo reinstalli più avanti. Per non lasciare né schede né testo, disattiva **Riapri le schede all’apertura di Zembil** in Impostazioni → **Generali** prima di uscire per l’ultima volta.
 
 ## Rimuovi tutto ciò che Zembil ha conservato
 
@@ -54,9 +55,10 @@ Questo sposta nel Cestino:
 
 | Dove | Cosa |
 |---|---|
-| `~/Library/Application Support/Zembil` | L’indice della dashboard degli agenti e nomi, indirizzi e-mail e impostazioni dei tuoi account Claude salvati (nessun accesso) |
+| `~/Library/Application Support/Zembil` | L’indice della dashboard degli agenti, nomi, indirizzi e-mail, impostazioni e cronologia dei tuoi account Claude salvati (nessun accesso) e le tue schede con il testo che mostravano l’ultima volta che sei uscito |
 | `~/Library/Preferences/<bundle id>.plist` | Le tue impostazioni |
 | `~/Library/Caches/<bundle id>` e `~/Library/HTTPStorages/<bundle id>` | Gli aggiornamenti scaricati e ciò che conservano i controlli degli aggiornamenti |
+| `~/Library/Logs/Zembil` | Un piccolo log dei tuoi clic sulle icone di Zembil nella barra dei menu (al massimo due file da 64 KB), conservato per aiutare con le segnalazioni di bug |
 
 `<bundle id>` è l’identificativo di Zembil. Questo comando lo mostra (se hai già spostato Zembil nel Cestino, scrivi `~/.Trash/Zembil.app` al posto di `/Applications/Zembil.app`):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Se non hai usato Homebrew, sposta tu nel Cestino le stesse cartelle e gli stessi file. Nel Finder scegli **Vai → Vai alla cartella…** e digita il percorso.
 
-`--zap` lascia fuori due cose. Rimuovile a mano se vuoi eliminarle:
-
-- **La cartella dei log** `~/Library/Logs/Zembil`. Contiene un piccolo log dei tuoi clic sulle icone di Zembil nella barra dei menu (al massimo due file da 64 KB), conservato per aiutare con le segnalazioni di bug.
-- **I tuoi accessi Claude salvati.** Sono nel portachiavi di login, non in un file. Vedi sotto.
+`--zap` lascia fuori **i tuoi accessi Claude salvati**. Sono nel portachiavi di login, non in un file. Se vuoi eliminarli, rimuovili a mano: vedi sotto.
 
 ## Rimuovi gli accessi Claude salvati
 

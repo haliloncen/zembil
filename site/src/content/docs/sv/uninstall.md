@@ -10,7 +10,8 @@ Writer notes (not shown on the page).
 Sources in the app repository: preview/packaging/homebrew/zembil.rb (zap); docs/v2/accounts.md (keychain items); preview/Sources/LoginItemKit.
 Checked in the code (v2-pack9): Quit in the menu bar panel's foot (⌘Q while that panel is open) and "Quit Zembil" in the classic menu;
 running commands ask first ("Quitting Zembil stops what’s running.", Quit Anyway); the cask's zap removes Application Support/Zembil and
-the Caches, HTTPStorages and Preferences entries of the bundle id, but not ~/Library/Logs/Zembil or the keychain items; keychain items use
+the Caches, HTTPStorages and Preferences entries of the bundle id and ~/Library/Logs/Zembil, but not the keychain items; Application Support/Zembil also
+holds Session, the tabs to bring back and what they showed (RestoreKit/SessionStore.swift); keychain items use
 the service and label works.halil.zembil.accounts (AccountVault.standardService, SystemKeychain); removing an account deletes its item;
 Remove Account is only in the menu of a card in Settings → Claude accounts (AccountCardView; the dashboard's cards until feat/acct-settings), the accounts panel's card has Rename only (PanelListCard);
 menubar.log is turned over at 64 KB into menubar.1.log (MenuBarTrace.fileLimit);
@@ -40,7 +41,7 @@ Om du installerade det med Homebrew kör du det här i stället:
 brew uninstall --cask zembil
 ```
 
-Hur du än gör finns dina inställningar, agentöversiktens index och dina sparade Claude-konton kvar på din Mac, så Zembil hittar dem igen om du installerar det senare.
+Hur du än gör finns dina inställningar, agentöversiktens index, dina sparade Claude-konton och dina flikar, med texten de visade när du senast avslutade, kvar på din Mac, så Zembil hittar dem igen om du installerar det senare. Om du inte vill lämna kvar några flikar eller någon text stänger du av **Återställ flikar när Zembil öppnas** i Inställningar → **Allmänt** innan du avslutar för sista gången.
 
 ## Ta bort allt som Zembil har sparat
 
@@ -54,9 +55,10 @@ Det här flyttar följande till papperskorgen:
 
 | Var | Vad |
 |---|---|
-| `~/Library/Application Support/Zembil` | Agentöversiktens index, och dina sparade Claude-kontons namn, e-postadresser och inställningar (inga inloggningar) |
+| `~/Library/Application Support/Zembil` | Agentöversiktens index, dina sparade Claude-kontons namn, e-postadresser, inställningar och historik (inga inloggningar), och dina flikar med texten de visade när du senast avslutade |
 | `~/Library/Preferences/<bundle id>.plist` | Dina inställningar |
 | `~/Library/Caches/<bundle id>` och `~/Library/HTTPStorages/<bundle id>` | Hämtade uppdateringar och det som uppdateringssökningarna sparar |
+| `~/Library/Logs/Zembil` | En liten logg över dina klick på Zembils symboler i menyraden (högst två filer på 64 kB), som sparas för att hjälpa till med felrapporter |
 
 `<bundle id>` är Zembils identifierare. Det här kommandot visar den (om du redan har flyttat Zembil till papperskorgen skriver du `~/.Trash/Zembil.app` i stället för `/Applications/Zembil.app`):
 
@@ -66,10 +68,7 @@ plutil -extract CFBundleIdentifier raw /Applications/Zembil.app/Contents/Info.pl
 
 Om du inte använde Homebrew flyttar du samma mappar och filer till papperskorgen själv. I Finder väljer du **Gå → Gå till mapp…** och skriver sökvägen.
 
-`--zap` utelämnar två saker. Ta bort dem för hand om du vill bli av med dem:
-
-- **Loggmappen** `~/Library/Logs/Zembil`. Den innehåller en liten logg över dina klick på Zembils symboler i menyraden (högst två filer på 64 kB), som sparas för att hjälpa till med felrapporter.
-- **Dina sparade Claude-inloggningar.** De finns i din inloggningsnyckelring, inte i en fil. Se nedan.
+`--zap` utelämnar **dina sparade Claude-inloggningar**. De finns i din inloggningsnyckelring, inte i en fil. Om du vill bli av med dem tar du bort dem för hand: se nedan.
 
 ## Ta bort sparade Claude-inloggningar
 

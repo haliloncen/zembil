@@ -7,7 +7,7 @@ order: 5
 
 <!--
 Writer notes (not shown on the page).
-Sources in the app repository: docs/v2/smartcard.md; preview/Sources/SmartCardKit; preview/Sources/smart-demo/main.swift.
+Sources in the app repository: docs/v2/smartcard.md ("Films and sounds", "PDF and web pages", "Markdown", "Every file in Finder"); preview/Sources/SmartCardKit; preview/Sources/MarkdownKit; preview/Sources/smart-demo/main.swift.
 Pictures: smart-card (how to make them: site/PICTURES.md).
 -->
 
@@ -29,7 +29,8 @@ Comment les chemins sont trouvés et vérifiés, et les indices que vous voyez e
 | Fichier | Dans l’aperçu |
 |---|---|
 | Code et texte | Le texte avec les numéros de ligne, le code en couleur. Quand la commande a indiqué une ligne (`app.ts:45`), cette ligne est repérée. |
-| Markdown, CSV et TSV | **Rendu** l’affiche mis en forme (CSV et TSV sous forme de tableau, jusqu’à 1 000 lignes). **Source** affiche le texte. |
+| Markdown | **Rendu** l’affiche mis en forme ; vous pouvez faire défiler et sélectionner le texte. **Source** affiche le texte. Un fichier Markdown de plus de 2 Mo s’ouvre en texte. |
+| CSV et TSV | **Rendu** affiche un tableau, jusqu’à 1 000 lignes. **Source** affiche le texte. |
 | Fichiers de plus de 12 Mo | Les 5 000 dernières lignes, ou les 5 000 lignes autour de la ligne indiquée. En lecture seule. |
 | Images | L’image, à la largeur de l’aperçu. |
 | Vidéo et audio | Un lecteur avec un bouton de lecture, le temps, une barre pour se déplacer d’un clic ou en glissant, et un bouton pour couper le son. Rien ne démarre tant que vous ne lancez pas la lecture. |
@@ -40,6 +41,8 @@ Comment les chemins sont trouvés et vérifiés, et les indices que vous voyez e
 
 L’aperçu reprend le thème et la police de votre terminal.
 
+Certains aperçus sont dessinés hors de Zembil, par une extension Coup d’œil de macOS ou d’une autre app, par exemple pour les polices, les archives ou les fichiers 3D. Vous ne pouvez pas les faire défiler ici. Si vous essayez, l’aperçu affiche **Défilement impossible ici · Afficher dans le Finder** : cliquez sur **Afficher dans le Finder** dans l’en-tête de l’aperçu et ouvrez le fichier de là.
+
 ## Vidéo et audio
 
 Cliquez sur le bouton de lecture ou sur l’image pour lancer la lecture, et de nouveau pour la mettre en pause. Une fois que l’aperçu a les touches, <kbd>Space</kbd> lance la lecture ou la met en pause, <kbd>←</kbd> et <kbd>→</kbd> reculent et avancent de 5 secondes, et <kbd>M</kbd> coupe le son.
@@ -47,6 +50,15 @@ Cliquez sur le bouton de lecture ou sur l’image pour lancer la lecture, et de 
 Une vidéo ne continue jamais quand vous ne la voyez pas. Quand vous masquez le panneau, elle se met en pause, et vous la retrouvez au même endroit quand le panneau revient. Fermer l’aperçu l’arrête, passer à un autre onglet aussi.
 
 Les formats que macOS ne sait pas lire, comme WebM et MKV, s’affichent dans un aperçu de Coup d’œil.
+
+## Markdown
+
+Zembil dessine lui-même les fichiers Markdown. Le texte défile avec la molette de la souris et le trackpad et, une fois que l’aperçu a les touches, avec les touches indiquées plus bas.
+
+- **Les images** de votre Mac que le texte cite s’affichent à leur place. Pour les images sur Internet, l’aperçu affiche **Cette page charge du contenu depuis Internet** ; tant que vous ne cliquez pas sur **Charger**, vous voyez leur description à la place.
+- **Les liens** vers des adresses web s’ouvrent dans votre navigateur. Un lien vers un autre fichier de votre disque s’ouvre dans l’aperçu.
+- **Les blocs de code** qui indiquent leur langage sont en couleur. Les diagrammes, comme Mermaid, et les formules ne sont pas dessinés : vous voyez leur code.
+- **La recherche de texte** avec <kbd>⌘</kbd><kbd>F</kbd> marche dans **Source**.
 
 ## Pages web
 
@@ -114,7 +126,7 @@ Les agents écrivent souvent dans le fichier que vous regardez. L’aperçu suit
 - **Vous appuyez quand même sur Enregistrer :** Zembil n’écrase pas le fichier plus récent. L’aperçu affiche **Non enregistré : version plus récente sur le disque**. Rechargez, puis refaites votre modification.
 - **Le fichier a été supprimé ou déplacé :** l’aperçu affiche **Le fichier a disparu**.
 
-Une page web, un PDF ou une vidéo qui a changé se recharge et reste au même endroit.
+Un fichier Markdown mis en forme, une page web, un PDF ou une vidéo qui a changé affiche sa nouvelle version et reste au même endroit.
 
 Les fichiers de plus de 12 Mo ne sont pas suivis. Rouvrez l’aperçu pour voir les nouvelles lignes.
 

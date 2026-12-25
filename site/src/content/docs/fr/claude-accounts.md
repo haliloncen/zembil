@@ -19,7 +19,9 @@ in 5-60 min, priority, return on), Account.inRotation (on), AccountViewKitString
 Show accounts…, Rules and order…), AppController+Accounts (Show accounts… and a click on the notch's accounts notice open Settings → Claude accounts),
 AccountsSectionView .settingsWindow (Change order… from two accounts, opens the accounts panel), PanelListCard (right-click Rename,
 empty name = default), AccountCardView (the settings window's cards: double-click rename, right-click Rename and Remove Account),
-accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json).
+accounts.md (switch transaction, immediate even during a turn, sign-in in a scratch folder, claude-swap, accounts.json),
+How long a login lasts: AccountViewKit/LoginLine.swift, AccountsLink.islandNotice, AccountMenu.rows; AccountKit Account.loginTime (soon = 3 days), AutoSwitchPolicy, AccountService (sayLoginEnds, finishSignIn);
+the 30 days and "using Claude Code does not extend it": code.claude.com/docs/en/authentication and accounts.md, "The end of a login".
 -->
 
 Zembil peut garder les connexions de plusieurs comptes Claude et faire passer Claude Code de l’un à l’autre, à la main ou de lui-même avant une limite d’usage. Il montre quelle part de la limite de 5 heures et de la limite hebdomadaire de chaque compte est utilisée, dans la barre des menus, dans l’encoche et dans la fenêtre des réglages.
@@ -75,7 +77,7 @@ Après un changement, l’encoche affiche **Passage à …** pendant quelques se
 Activez **Changement auto** dans le panneau, sur la carte **Changement auto** de Réglages → **Comptes Claude** ou dans le menu de l’encoche (désactivé par défaut). Quand le compte actif atteint son seuil, Zembil passe au compte suivant qui :
 
 - a **Utiliser en changement auto** activé (**Changement auto** sur les cartes de la fenêtre des réglages ; tous les comptes démarrent avec ce réglage activé),
-- est connecté,
+- est connecté, avec une connexion qui n’a pas expiré,
 - a une mesure récente, et
 - a nettement plus de marge que le compte actif.
 
@@ -111,8 +113,20 @@ Avant de changer, Zembil vérifie la connexion du compte auprès d’Anthropic. 
 
 - **La connexion du compte a expiré :** Zembil passe directement au compte suivant qui convient et vous le dit : « Passage à Personal · Work doit se reconnecter ».
 - **La vérification échoue pour une autre raison**, comme une coupure réseau ou un serveur surchargé : Zembil réessaie le même compte une fois au bout de deux secondes, puis passe au suivant. Il revient à ce compte plus tard, d’abord après 30 secondes, puis à intervalles plus longs, de 10 minutes au plus.
-- **La connexion du compte actif cesse de marcher :** Zembil quitte aussi ce compte, sans attendre qu’un seuil soit atteint. Si vous vous déconnectez vous-même avec `/logout`, Zembil ne change rien.
+- **La connexion du compte actif expire ou cesse de marcher :** Zembil quitte aussi ce compte, sans attendre qu’un seuil soit atteint. Quand tous les autres comptes ont dépassé leur seuil, il prend celui qui a le plus de marge et qui n’est pas encore à sa limite. Si vous vous déconnectez vous-même avec `/logout`, Zembil ne change rien.
 - **Aucun autre compte n’est utilisable :** Zembil reste où il est et affiche **Aucun autre compte n’a pu être utilisé**.
+
+## Combien de temps dure une connexion
+
+Une connexion Claude expire environ 30 jours après que vous vous êtes connecté. Utiliser Claude Code ne la prolonge pas ; il faut se reconnecter ([Anthropic l’explique ici](https://code.claude.com/docs/en/authentication#check-when-a-stored-login-ends)).
+
+La carte de chaque compte, dans la fenêtre des réglages et dans le panneau des comptes, indique donc combien de temps sa connexion dure encore, par exemple **Connexion : encore 24 jours**. Placez le pointeur sur cette ligne pour voir la date. Claude peut mettre fin à la connexion quelques jours plus tôt. Si une connexion n’indique pas sa fin, la carte affiche **Connexion : fin inconnue** ; la date apparaît après la prochaine connexion.
+
+- **Les 3 derniers jours**, la ligne devient un avertissement avec un bouton **Renouveler la connexion…**. (Dans la liste du panneau, ouvrez la carte pour voir le bouton.) Il ouvre un nouvel onglet pour connecter ce compte, tout comme **Connecter un autre compte**. L’encoche vous prévient aussi, une seule fois : **Connexion : encore 3 jours**, avec le nom du compte. Elle ne dit rien d’un compte qui n’est pas actif et pour lequel **Utiliser en changement auto** est désactivé.
+- **Vous pouvez aussi vous reconnecter plus tôt.** Faites un clic droit sur la carte du compte dans la fenêtre des réglages et choisissez **Renouveler la connexion…**. Si c’est le compte actif, Zembil transmet aussitôt la nouvelle connexion à Claude Code.
+- **Quand une connexion a expiré**, la carte affiche **Connexion expirée** et propose **Se reconnecter**. Vous ne pouvez pas passer à ce compte tant que vous ne vous êtes pas reconnecté.
+
+Quand la connexion du compte actif expire, **Changement auto** passe à un compte dont la connexion est encore valable. Si aucun compte ne peut prendre le relais, l’encoche affiche **Connexion expirée ; aucun autre compte possible**. Si **Changement auto** est désactivé, elle affiche **Connexion expirée ; il faut se reconnecter**.
 
 ## Historique
 
@@ -142,7 +156,7 @@ L’icône des comptes montre une personne dans un anneau ; la partie éclairée
 | **Barres** | Une minuscule barre par limite |
 | **Icône** | L’icône seule |
 
-**Afficher le nom du compte** place le nom du compte actif avant les chiffres ; un compte que vous n’avez jamais renommé y montre ses initiales. L’icône passe à l’orange quand le compte actif atteint son seuil et au rouge à 100 %. Dans le panneau, l’usage passe à l’orange à moins de 15 points du seuil et au corail au seuil.
+**Afficher le nom du compte** place le nom du compte actif avant les chiffres ; un compte que vous n’avez jamais renommé y montre ses initiales. L’icône passe à l’orange quand le compte actif atteint son seuil, et au rouge à 100 % ou quand sa connexion a expiré. Dans le panneau, l’usage passe à l’orange à moins de 15 points du seuil et au corail au seuil.
 
 ![L’icône des comptes dans la barre des menus, sous chacun de ses aspects](/img/docs/fr/accounts-menubar.webp "L’icône de la barre des menus")
 
@@ -163,7 +177,7 @@ Si Anthropic répond « trop de requêtes », Zembil attend de lui-même plus lo
 ## Où sont les données
 
 - **Connexions** : Zembil garde ses copies dans votre trousseau de session, un élément à lui par compte enregistré, et jamais dans un fichier à lui.
-- **Tout le reste** (noms, e-mails, forfaits, dernières mesures, ordre et état des règles) se trouve dans `~/Library/Application Support/Zembil/accounts.json`, lisible par vous seul. Il ne contient aucun token ni mot de passe.
+- **Tout le reste** (noms, e-mails, forfaits, dernières mesures, fin de chaque connexion, ordre et état des règles) se trouve dans `~/Library/Application Support/Zembil/accounts.json`, lisible par vous seul. Il ne contient aucun token ni mot de passe.
 - **L’historique** se trouve dans `~/Library/Application Support/Zembil/accounts-history.json`, lisible par vous seul : noms des comptes, heures, pourcentages et raisons. Il ne contient aucun token ni mot de passe.
 - **Les fichiers de réglages** que vous exportez contiennent l’interrupteur et les règles, jamais les comptes.
 - **Réseau** : Zembil demande à Anthropic l’usage et le forfait de chaque compte enregistré, et renouvelle la connexion d’un compte enregistré quand il le mesure ou passe dessus. Rien d’autre.
