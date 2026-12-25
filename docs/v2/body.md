@@ -37,7 +37,7 @@ public var wantsShadow, pacesDisplay, resizesWindowEveryFrame   // the last two 
 public var isCarried: Bool                         // held by the top bar: its place changes, not its size
 public var isHeld: Bool                            // a hand has an edge or the top bar
 public func hide(byItself: Bool = false)           // byItself: nobody sent it away; with leavesEdge it leaves an edge
-public var leavesEdge: Bool                        // off by default
+public var leavesEdge: Bool                        // off until the app turns it on, from the setting
 public var isEdgeOut: Bool; public var edgeSide: EdgePlace.Side?   // the edge stands; for everything else the panel is hidden
 public var isFullScreen: (CGRect) -> Bool          // an app has this display for itself: no edge there
 public func clickEdge(); public func pointAtEdge(_ over: Bool)     // synthetic pointer, the edge's window only
@@ -78,6 +78,8 @@ went down in another app, and the list of windows on the screen with their owner
 (`docs/m0/panel.md`, Q4).
 
 `FocusAway` is the rule, events in and an action out; `FocusWatch` hears macOS and carries the answer out.
+`AppController.focusSettingChanged` hands the two values on: the first turns the watch on, both together the edge
+(`BodyPanelController.leavesEdge`).
 
 | The keyboard goes, and … | The panel |
 |---|---|
@@ -100,8 +102,9 @@ went down in another app, and the list of windows on the screen with their owner
   stands, the windows are looked at as in the table.
 - **The hotkey at that moment** (also the island and the menu, `AppController.togglePanel`) does nothing for 0.3 s after the
   panel began to go by itself: it meant the same.
-- **Coming back** is the hotkey's, the menu's and the island's, as ever. Only when the panel went by itself while the settings
-  window was open does it come back with that window, behind it and without the keyboard, so that a setting is seen at work.
+- **Coming back** is the hotkey's, the menu's and the island's, as ever, and the edge's where one stands. Only when the panel
+  went by itself while the settings window was open does it come back with that window, behind it and without the keyboard, so
+  that a setting is seen at work.
 - **What stands there** are windows that came since the panel got the keyboard. Banners, the volume and an input method's
   windows do not count: they come and go without taking the keyboard. A click says more than the look, so after a click in a
   helper's window nobody looks. The menu bar, Control Center's items in it, the Dock and the desktop's widgets are no helpers
@@ -117,12 +120,12 @@ Finder. Where macOS leaves the keyboard with the panel, the panel stays.
 What it cannot tell apart: an app in front already that is opened again through Spotlight looks like Spotlight closed with Esc,
 and the panel stays until the next click. The same goes for ⌘-Tab from a menu bar app's own window back to the app from before.
 
-In an agent run: `ctl … focus on`, `show nokey`, then `focus taken`, `focus lost`, `focus pressed [helper]`,
-`focus released [here]`, `focus front PID`, and with the edge there `focus edge press`, `focus edge over`, `focus edge away`; each
-answers with the state and the edge's side. `state` has `edge` and `slide`. Tests: `FocusAwayTests` (the rule as a table),
-`FocusWatchTests` (a made-up Mac), `PanelEdgeTests`, `NotchKitTests/FullScreenTests`,
-`SettingsWindowSectionsTests.theLeavingRowIsTheSetting`. Pictures of the edge and the way there:
-`ZEMBIL_EDGE_ART=/tmp/edge swift test --filter PanelEdgeArt`.
+In an agent run: `ctl … focus on|off` and `focus edge on|off` are the two values; `show nokey`, then `focus taken`, `focus lost`,
+`focus pressed [helper]`, `focus released [here]`, `focus front PID`, and with the edge there `focus edge press`, `focus edge over`,
+`focus edge away`; each answers with the state and the edge's side. `state` has `edge` and `slide`. Tests: `FocusAwayTests` (the
+rule as a table), `FocusWatchTests` (a made-up Mac), `PanelEdgeTests`, `NotchKitTests/FullScreenTests`,
+`SettingsWindowSectionsTests.theLeavingRowIsTheSetting`, `FocusWiringTests` (from the values to the panel). Pictures of the edge
+and the way there: `ZEMBIL_EDGE_ART=/tmp/edge swift test --filter PanelEdgeArt`.
 
 ### The edge it leaves
 

@@ -149,10 +149,9 @@ Per section (✓ = done):
   across the pane would be 356 pt tall at the laptop's 1.55 ratio. One column under 520 pt (the miniature across the
   column, the sliders under it). Last, across the pane, the caption "When you switch to another app" over one choice of
   three, "Stay open", "Leave an edge" and "Hide" (`SettingsModel.onFocusLoss`, 2026-12-25; `docs/v2/body.md`, "Leaving with
-  the keyboard"). The app keeps it as two flags: `hideOnFocusLoss`, off by default, and `edgeOnFocusLoss`, on by default, so
-  whoever had the panel hide before there was an edge gets one. "Stay open" leaves the second as it was. At the right of
-  the caption stands "F1 brings it back" with the user's own shortcut, not for "Stay open" and only while the shortcut is
-  Zembil's alone. It is one control because a second switch does not fit: the page
+  the keyboard", has the two values behind it). Whoever had the panel hide before there was an edge gets one; "Stay open"
+  leaves the edge's value as it was. At the right of the caption stands "F1 brings it back" with the user's own shortcut,
+  not for "Stay open" and only while the shortcut is Zembil's alone. One choice and not two switches: with two the page
   would scroll. No scrolling at 820 × 600 with the opacity row (lowest control 568 of 580, with 72 pt swatches) in 20
   languages and the pseudo one, on both screens; at 660 the three answers and the caption with a long shortcut still
   stand on one line each (`theLeavingRowFitsTheNarrowestColumn`). The page is full: another row does not fit.

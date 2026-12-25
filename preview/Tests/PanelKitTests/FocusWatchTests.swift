@@ -2,8 +2,8 @@ import AppKit
 import Testing
 @testable import PanelKit
 
-/// The watch around `FocusAway`, with a made-up Mac: the panel hides the way it always does, nothing is watched while the
-/// switch is off or the panel is away. The panel rests far from every display and never takes the keyboard.
+/// The watch around `FocusAway`, with a made-up Mac: the panel hides the way it always does, nothing is watched while it
+/// is off or the panel is away. The panel rests far from every display and never takes the keyboard.
 @MainActor @Suite(.serialized) struct FocusWatchTests {
     @MainActor private final class Mac {
         var front = FocusAway.Front.regular(10)

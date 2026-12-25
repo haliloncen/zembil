@@ -14,9 +14,10 @@ import ZembilMenuKit
 /// Panel and tabs: show [nokey] | hide | toggle | tab N | newtab | closetab [N] | movetab A B | preset ust|orta|tam | state | quit
 /// Restoring:      session state | session text [TAB [PANE]] (the session as it would be kept; a pane's text, plain) |
 ///                 session alert quit|restart [LANG] | session alert close (the warning ordered in for a picture, agent runs)
-/// Leaving:        focus [state] | focus on|off ("Hide when you switch to another app") | focus taken | lost | pressed [helper] |
-///                 released [here] | front [PID] | settings (made-up events for its rule: the keyboard, a click in another app or
-///                 in a helper's window, a drop into the panel, an app in front; AppController+Focus) |
+/// Leaving:        focus [state] | focus on|off (the panel goes when another app gets the keyboard) | focus edge on|off (it leaves
+///                 an edge then) | focus taken | lost | pressed [helper] | released [here] | front [PID] | settings (made-up events
+///                 for its rule: the keyboard, a click in another app or in a helper's window, a drop into the panel, an app in
+///                 front; AppController+Focus) |
 ///                 focus edge press|over|away (the edge the panel left, through its own handlers)
 /// Panes:          split right|bottom|left|top | closepane | pane EDGE | nudge EDGE | zoom | equalize | agents open|close|toggle|menu|state
 /// Smart:          smart state | smart click TEXT (a synthetic ⌘-click on TEXT in the focused pane) | smart open PATH |

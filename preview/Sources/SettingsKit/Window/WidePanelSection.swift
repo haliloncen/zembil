@@ -144,9 +144,9 @@ struct WidePanelSection: View {
         }
     }
 
-    /// What the panel does when another app gets the keyboard: one choice of three, because a second switch under the first
-    /// makes the page scroll. The way back stands on the caption's line, and only while there is something to bring back and
-    /// the shortcut is wholly Zembil's.
+    /// What the panel does when another app gets the keyboard: one choice of three, because two switches make the page scroll.
+    /// The way back stands on the caption's line, and only while there is something to bring back and the shortcut is wholly
+    /// Zembil's.
     private var leaving: some View {
         let S = SettingsKitStrings.self
         let key = context.hotKeyStatus.shownLabel(for: model.hotKey)
