@@ -96,29 +96,36 @@ final class MascotEnvironment {
 
     static func isFullScreen(on screen: CGRect) -> Bool { windows().map { !menuBarWindow(on: screen, $0) && isCovered(screen, $0) } ?? false }
 
-    /// The same question while the terminal panel is out. Its shadow is a window over the whole display, so `isCovered` says yes
-    /// on every Mac whose menu bar hides itself. What the app in front asked for tells the two apart.
+    /// The same question while the terminal panel is out. Its shadow is a window over the whole display, so `isCovered` alone says
+    /// yes on every Mac whose menu bar hides itself.
     static func isTakenByAnApp(_ screen: CGRect) -> Bool {
         guard let options = NSApp?.currentSystemPresentationOptions, let windows = windows() else { return false }
         return isTakenByAnApp(screen, options, windows)
     }
 
-    /// The options speak of the app in front, wherever it is: a menu bar on this display says it is on another one.
+    /// The options speak of the app in front, wherever it is: a menu bar on this display says it is on another one. Where menu
+    /// bars hide themselves none says so, and only a window over this display tells that it is here. The panel's shadow does not
+    /// count, nor does the Dock's window, which is as large as the display too.
     static func isTakenByAnApp(_ screen: CGRect, _ options: NSApplication.PresentationOptions, _ windows: [[String: Any]]) -> Bool {
-        !options.isDisjoint(with: [.fullScreen, .hideMenuBar]) && !menuBarWindow(on: screen, windows)
+        guard !options.isDisjoint(with: [.fullScreen, .hideMenuBar]), !menuBarWindow(on: screen, windows) else { return false }
+        let apps = windows.filter {
+            ($0[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value != getpid() && $0[kCGWindowLayer as String] as? Int != Int(CGWindowLevelForKey(.dockWindow))
+        }
+        return isCovered(screen, apps, below: 40) // on a display with a notch, full screen begins under it
     }
 
     private static func bounds(_ w: [String: Any]) -> CGRect? {
         (w[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
     }
 
-    /// An app's window that reaches from the very top of the display to its bottom: nothing but full screen does that.
-    static func isCovered(_ screen: CGRect, _ windows: [[String: Any]]) -> Bool {
+    /// An app's window that reaches from the very top of the display, or less than `below` under it, to its bottom: nothing but
+    /// full screen does that.
+    static func isCovered(_ screen: CGRect, _ windows: [[String: Any]], below: CGFloat = 1) -> Bool {
         guard let main = NSScreen.screens.first else { return false }
         let area = CGRect(x: screen.minX, y: main.frame.maxY - screen.maxY, width: screen.width, height: screen.height)
         return windows.contains { w in
             guard let layer = w[kCGWindowLayer as String] as? Int, layer >= 0, layer < Int(CGWindowLevelForKey(.mainMenuWindow)), let b = bounds(w) else { return false }
-            return abs(b.minY - area.minY) < 1 && b.maxY >= area.maxY - 1 && b.intersection(area).width > area.width / 4
+            return b.minY > area.minY - 1 && b.minY < area.minY + below && b.maxY >= area.maxY - 1 && b.intersection(area).width > area.width / 4
         }
     }
 
