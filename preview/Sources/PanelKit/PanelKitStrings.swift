@@ -1,4 +1,4 @@
-// Every word the panel's chrome, tab strip, tab list and resource card show. English source, translations in
+// Every word the panel's chrome, its edge, tab strip, tab list and resource card show. English source, translations in
 // Resources/Localizable.xcstrings (docs/v2/i18n.md).
 
 import Foundation
@@ -48,6 +48,12 @@ enum PanelKitStrings {
 
     static var agents: String {
         String(localized: "Agents", bundle: bundle, comment: "Agents button in the panel's top bar, until the app gives its own words: tip and VoiceOver name. Keep short.")
+    }
+
+    // MARK: the edge the panel leaves
+
+    static var showZembil: String {
+        String(localized: "Show Zembil", bundle: bundle, comment: "The edge the panel leaves at the side of the display: its tip and VoiceOver name. A click on it brings the panel back. The same words as the menu bar panel's large button. Keep short.")
     }
 
     // MARK: positions

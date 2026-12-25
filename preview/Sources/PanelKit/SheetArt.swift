@@ -87,11 +87,17 @@ enum SheetArt {
 
     // MARK: shadow
 
+    /// How far the close shadow alone reaches.
+    static let closeReach: CGFloat = 40
+
     /// A deep soft shadow, a close one and a hairline around the sheet (design B `#sheet` box-shadow). The inside is cut out,
     /// so nothing darkens the blur or the glass above it.
-    static func shadow(radius: CGFloat, dark: Bool, contrast: Bool) -> Slice? {
-        cached("shadow", radius, dark: dark, contrast: contrast) {
-            let outset: CGFloat = 124, inner = max(cap(radius), 92), side = outset + inner
+    ///
+    /// Not `deep`: only the close one and the hairline, for what is left of the sheet at the side of the display. Without the
+    /// hairline a light edge on a white page would have no outline.
+    static func shadow(radius: CGFloat, dark: Bool, contrast: Bool, deep: Bool = true) -> Slice? {
+        cached(deep ? "shadow" : "close", radius, dark: dark, contrast: contrast) {
+            let outset = deep ? 124 : closeReach, inner = max(cap(radius), deep ? 92 : 40), side = outset + inner
             let size = CGSize(width: 2 * side + 2, height: 2 * side + 2)
             let box = CGRect(origin: .zero, size: size).insetBy(dx: outset, dy: outset)
             let shape = outline(box, radius: radius)
@@ -105,7 +111,7 @@ enum SheetArt {
                     context.fillPath()
                     context.restoreGState()
                 }
-                cast(blur: 90, drop: 34, alpha: dark ? 0.46 : 0.28)
+                if deep { cast(blur: 90, drop: 34, alpha: dark ? 0.46 : 0.28) }
                 cast(blur: 26, drop: 8, alpha: dark ? 0.26 : 0.14)
                 context.setStrokeColor(gray(0, contrast ? 0.9 : (dark ? 0.55 : 0.20)))
                 context.setLineWidth(1)

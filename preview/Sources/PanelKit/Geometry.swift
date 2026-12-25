@@ -54,6 +54,8 @@ public enum PanelMetrics {
 public struct ScreenGeometry: Sendable, Equatable {
     public let index: Int
     public let name: String
+    /// Two displays of one make share a name, never this. 0 when macOS tells none.
+    public let id: CGDirectDisplayID
     public let frame: CGRect
     public let menuBarHeight: CGFloat
     public let dock: DockRoom
@@ -65,6 +67,7 @@ public struct ScreenGeometry: Sendable, Equatable {
     public init(screen: NSScreen) {
         index = NSScreen.screens.firstIndex(of: screen) ?? 0
         name = screen.localizedName
+        id = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
         frame = screen.frame
         maxFPS = screen.maximumFramesPerSecond
         scale = screen.backingScaleFactor
@@ -80,9 +83,10 @@ public struct ScreenGeometry: Sendable, Equatable {
     }
 
     /// For tests.
-    init(index: Int = 0, name: String = "test", frame: CGRect, menuBarHeight: CGFloat, dock: DockRoom = .none, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
+    init(index: Int = 0, name: String = "test", id: CGDirectDisplayID = 0, frame: CGRect, menuBarHeight: CGFloat, dock: DockRoom = .none, notchRect: CGRect?, maxFPS: Int = 120, scale: CGFloat = 2) {
         self.index = index
         self.name = name
+        self.id = id
         self.frame = frame
         self.menuBarHeight = menuBarHeight
         self.dock = dock
