@@ -258,7 +258,7 @@ import TestWaits
         rig.leave()
         rig.said = []
         rig.panel.hide()
-        #expect(!rig.panel.isEdgeOut && rig.said.isEmpty)
+        #expect(!rig.panel.isEdgeOut && rig.edge.isVisible && rig.said.isEmpty, "it fades")
         // Out of the notch again, as ever.
         rig.panel.show(makeKey: false)
         #expect(rig.sheet.width <= 200 && rig.level == .statusBar)
@@ -584,7 +584,7 @@ import TestWaits
         rig.leave()
         rig.said = []
         rig.panel.leavesEdge = false
-        #expect(!rig.panel.isEdgeOut && rig.said.isEmpty)
+        #expect(!rig.panel.isEdgeOut && rig.edge.isVisible && rig.said.isEmpty)
         rig.panel.clickEdge()
         #expect(!rig.panel.wantShown, "fading it takes no click")
         await until { !rig.edge.isVisible }
@@ -618,7 +618,7 @@ import TestWaits
         rig.frame = rig.frame.offsetBy(dx: 4000, dy: 0)
         rig.said = []
         rig.panel.show(makeKey: false)
-        #expect(!rig.panel.isEdgeOut && rig.edge.frame == there, "it fades out where it is")
+        #expect(!rig.panel.isEdgeOut && rig.edge.isVisible && rig.edge.frame == there, "it fades out where it is")
         #expect(rig.sheet.width <= 200 && abs(rig.sheet.maxY - rig.frame.maxY) < 1 && rig.level == .statusBar, "out of the notch, \(rig.sheet)")
         rig.settle { #expect(rig.panel.sheet.plainSheet.isHidden) }
         #expect(rig.sheet == rig.panel.restingRect && rig.said == ["willShow", "rests"])
@@ -663,11 +663,11 @@ import TestWaits
         rig.panel.hide(byItself: true)
         #expect(rig.level == .floating)
         rig.settle { if rig.panel.isVisible { #expect(rig.sheet == home && rig.panel.sheet.plainSheet.isHidden && !rig.edge.isVisible) } }
-        #expect(rig.panel.isEdgeOut && rig.edge.isVisible && rig.said == ["willHide", "gone"])
+        #expect(rig.panel.isEdgeOut && rig.edge.isVisible && rig.edge.alphaValue < 1 && rig.said == ["willHide", "gone"])
         await until { rig.edge.alphaValue == 1 }
         #expect(rig.edge.alphaValue == 1)
         rig.panel.show(makeKey: false)
-        #expect(!rig.panel.isEdgeOut && rig.panel.panel.alphaValue == 0 && rig.sheet == home && rig.level == .floating)
+        #expect(!rig.panel.isEdgeOut && rig.edge.isVisible && rig.panel.panel.alphaValue == 0 && rig.sheet == home && rig.level == .floating)
         rig.settle { #expect(rig.sheet == home) }
         await until { !rig.edge.isVisible }
         #expect(!rig.edge.isVisible && rig.panel.panel.alphaValue == 1 && rig.said == ["willHide", "gone", "willShow", "rests"])
