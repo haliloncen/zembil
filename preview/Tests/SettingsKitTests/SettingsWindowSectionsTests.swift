@@ -83,7 +83,8 @@ import Testing
     /// Panel at 820 × 600 in every shipped language and the pseudo one: no scrolling with the opacity row shown (the
     /// tallest page), every control inside the column, the miniature larger than the surface's both ways on the laptop and
     /// on the HP (the pane's width bounds a wide screen's: 323 × 182 against 312 × 176), and the words whole: the slider labels beside their values (pseudo at the label's least size, 0.8), Top/Center/Full at 95 %
-    /// or more, the background caption beside the contrast, the swatches' names.
+    /// or more, the background caption beside the contrast, the swatches' names. The last row with each of its three answers:
+    /// the two that hide the panel also say how it comes back.
     @Test(arguments: AppLanguages.codes + ["pseudo"]) func panelFitsTheFirstSize(language code: String) throws {
         try SettingsRig.inLanguage(code) {
             let width = SettingsWindowMetrics.defaultSize.width
@@ -92,7 +93,7 @@ import Testing
             for screen in code == "en" ? [SettingsRig.screen, Self.hp] : [SettingsRig.screen] {
                 let (view, window) = window(.panel, language: code, screen: screen) {
                     $0.backdrop = .glass
-                    $0.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.control, .option]) // a long name for the last row's line
+                    $0.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.control, .option]) // a long name for the last row's caption
                 }
                 defer { window.close() }
                 let note: Comment = "\(code) \(screen.size)"
@@ -106,6 +107,14 @@ import Testing
                 }
                 for title in [SettingsKitStrings.width, SettingsKitStrings.height, SettingsKitStrings.corners, SettingsKitStrings.opacity] {
                     #expect(control(title, in: view) != nil, "\(note): \(title)")
+                }
+                #expect(view.model.onFocusLoss == .stay, note)
+                for answer in [SettingsFocusLoss.edge, .hide] {
+                    view.model.onFocusLoss = answer
+                    settle(view) { view.textFramesForTesting().count == 3 }
+                    SettingsRig.expectNoScrolling(view, "\(note) \(answer)")
+                    SettingsRig.expectInsideTheColumn(view, "\(note) \(answer)")
+                    try expectTheLeavingRowWhole(view, "\(note) \(answer)")
                 }
             }
             let columns = WidePanelSection.columns(width: column, screen: SettingsRig.screen)
@@ -276,7 +285,7 @@ import Testing
             defer { a.close() }
             let panelOrder = panel.focusOrder().compactMap { $0.accessibilityLabel() }
             #expect(panelOrder == [S.sidebarSections, S.panelPlaceAndSize, S.position, S.typeValue(S.width), S.width, S.typeValue(S.height), S.height,
-                                   S.typeValue(S.corners), S.corners, S.typeValue(S.opacity), S.opacity, S.background, S.hideOnFocusLoss, S.export, S.import, S.tour],
+                                   S.typeValue(S.corners), S.corners, S.typeValue(S.opacity), S.opacity, S.background, S.whenYouSwitchApps, S.export, S.import, S.tour],
                     "\(width): \(panelOrder)")
             let (shortcuts, b) = window(.shortcuts, size: size)
             defer { b.close() }
@@ -315,36 +324,103 @@ import Testing
         }
     }
 
-    /// "Hide when you switch to another app" is the model's `hideOnFocusLoss`: off at first, shown as it is, turned by its
-    /// switch, and its line names the user's own shortcut while it works. With `ZEMBIL_SETTINGS_PICTURES=<folder>`: Panel at 820 × 600 in
-    /// Turkish and German, dark and light, as `panel-leaves-<lang>-<dark|light>.png`.
+    /// "When you switch to another app" is the model's `hideOnFocusLoss` and `edgeOnFocusLoss`: "Stay open" at first, each of
+    /// the three answers shown as it is and written by its press, "Stay open" without touching the edge. The caption names
+    /// the user's own shortcut while the panel goes and the shortcut works: not for "Stay open", and not F1, which is another
+    /// app's here (`Tallest`). With `ZEMBIL_SETTINGS_PICTURES=<folder>`: Panel at 820 × 600 with each answer in Turkish and
+    /// German, dark and light, as `panel-leaves-<lang>-<stay|edge|hide>.png`.
     @Test func theLeavingRowIsTheSetting() throws {
-        #expect(!SettingsModel().hideOnFocusLoss)
+        let S = SettingsKitStrings.self
+        #expect(SettingsModel().onFocusLoss == .stay)
+        let answers: [(answer: SettingsFocusLoss, hides: Bool, leavesEdge: Bool)] = [(.stay, false, true), (.edge, true, true), (.hide, true, false)]
         for code in ["tr", "de"] {
             try SettingsRig.inLanguage(code) {
-                for on in [true, false] {
+                let labels = [S.stayOpen, S.leaveAnEdge, S.hideOnSwitch]
+                #expect(Set(labels).count == 3, "\(code): \(labels)")
+                for start in answers {
                     var shown: SettingsModel?
                     let (view, window) = window(.panel, language: code, model: {
-                        $0.hideOnFocusLoss = on
+                        $0.hideOnFocusLoss = start.hides
+                        $0.edgeOnFocusLoss = start.leavesEdge
                         $0.hotKey = .f2
                         $0.backdrop = .glass
                         shown = $0
                     })
                     defer { window.close() }
                     let model = try #require(shown)
-                    let row = try #require(view.focusOrder().first { $0.accessibilityLabel() == SettingsKitStrings.hideOnFocusLoss }, "\(code)")
-                    #expect(row.accessibilityValue() as? Int == (on ? 1 : 0), "\(code) \(on)")
-                    #expect(row.accessibilityHelp()?.contains(HotKeyCombo.f2.label) == true, "\(code): \(row.accessibilityHelp() ?? "-")")
-                    // F1 is another app's here (`Tallest`): a key that may do nothing is not offered.
-                    #expect(!SettingsKitStrings.hideOnFocusLossDetail(HotKeyStatus(problem: HotKeyProblem(combo: .f1, failure: .inUse)).shownLabel(for: .f1)).contains("F1"))
-                    view.appearance = NSAppearance(named: on ? .darkAqua : .aqua)
+                    let row = try #require(view.focusOrder().first { $0.accessibilityLabel() == S.whenYouSwitchApps }, "\(code)")
+                    #expect(row.accessibilityRole() == .radioGroup, "\(code)")
+                    // The words on the caption's line, and the answer the row has lit.
+                    @MainActor func expectShown(_ answer: SettingsFocusLoss, key: String?, _ note: Comment) throws {
+                        let line = key.map { [S.whenYouSwitchApps, S.bringsItBack($0)] } ?? [S.whenYouSwitchApps]
+                        let words = Set([SettingsWindowSection.panel.title] + line)
+                        settle(view) { Set(view.textFramesForTesting().keys) == words }
+                        #expect(Set(view.textFramesForTesting().keys) == words, note)
+                        let choices = try #require(row.accessibilityChildren() as? [NSAccessibilityElement], note)
+                        #expect(choices.map { $0.accessibilityLabel() } == labels, note)
+                        #expect(choices.map { $0.accessibilityValue() as? Int } == answers.map { $0.answer == answer ? 1 : 0 }, note)
+                        #expect(row.accessibilityValue() as? String == labels[try #require(answers.firstIndex { $0.answer == answer })], note)
+                    }
+                    try expectShown(start.answer, key: start.hides ? HotKeyCombo.f2.label : nil, "\(code): opened with \(start.answer)")
+                    view.appearance = NSAppearance(named: code == "tr" ? .darkAqua : .aqua)
                     settleNew(view)
-                    try Pictures.write(view, name: "panel-leaves-\(code)-\(on ? "dark" : "light")")
-                    #expect(row.accessibilityPerformPress())
-                    #expect(model.hideOnFocusLoss == !on, "\(code)")
+                    try Pictures.write(view, name: "panel-leaves-\(code)-\(start.answer)")
+                    var edge = start.leavesEdge
+                    for (i, next) in answers.enumerated() {
+                        let choices = try #require(row.accessibilityChildren() as? [NSAccessibilityElement], "\(code)")
+                        #expect(choices[i].accessibilityPerformPress())
+                        if next.hides { edge = next.leavesEdge }
+                        let note: Comment = "\(code): \(next.answer) after \(start.answer)"
+                        #expect(model.hideOnFocusLoss == next.hides && model.edgeOnFocusLoss == edge, note)
+                        try expectShown(next.answer, key: next.hides ? HotKeyCombo.f2.label : nil, note)
+                    }
+                    // The panel hides now; its key may do nothing, so it is not offered.
+                    model.hotKey = .f1
+                    try expectShown(.hide, key: nil, "\(code): F1 is another app's")
                 }
             }
         }
+    }
+
+    /// The same row in the narrowest window with a long shortcut, in every shipped language and the pseudo one: the three
+    /// answers in one row, and the caption with the way back on one line. No word is cut but the pseudo language's way back:
+    /// beside a caption 40 % longer than English it has no room there and is not asked.
+    @Test(arguments: AppLanguages.codes + ["pseudo"]) func theLeavingRowFitsTheNarrowestColumn(language code: String) throws {
+        try SettingsRig.inLanguage(code) {
+            let size = CGSize(width: SettingsWindowMetrics.minimumSize.width, height: SettingsWindowMetrics.defaultSize.height)
+            let (view, window) = window(.panel, size: size, language: code) {
+                $0.onFocusLoss = .edge
+                $0.hotKey = HotKeyCombo(keyCode: 49, modifiers: [.control, .option])
+            }
+            defer { window.close() }
+            try expectTheLeavingRowWhole(view, "\(code) at \(size.width)", wayBack: code != "pseudo")
+        }
+    }
+
+    /// The row as the page shows it, measured on the real views: the caption at its full size, the answers and (`wayBack`)
+    /// the words at its right at 95 % or more, both on one line inside the column.
+    private func expectTheLeavingRowWhole(_ view: SettingsWindowView, _ note: Comment, wayBack: Bool = true) throws {
+        let S = SettingsKitStrings.self
+        let left = SettingsWindowMetrics.columnLeft(window: view.bounds.width), right = left + SettingsWindowMetrics.contentWidth(window: view.bounds.width)
+        let row = try #require(view.focusOrder().first { $0.accessibilityLabel() == S.whenYouSwitchApps }, note)
+        let choices = try #require(row.accessibilityChildren() as? [NSAccessibilityElement], note)
+        let labels = SettingsFocusLoss.allCases.map(\.label)
+        #expect(choices.map { $0.accessibilityLabel() } == labels, note)
+        let fit = SegmentFit(labels: SegmentFit.measure(labels, size: 12.5), width: row.bounds.width)
+        #expect(fit.scale >= 0.95, "\(note): the answers at \(fit.scale)")
+        // Each label, a weight heavier than drawn, clear of the lens's mask.
+        for ((label, heavy), choice) in zip(zip(labels, SegmentFit.measure(labels, size: 12.5, weight: .semibold)), choices) {
+            let slot = choice.accessibilityFrame().width
+            #expect(heavy * fit.scale + 2 * (SegmentFit.mask + 2) <= slot + 0.5, "\(note): \(label) \(heavy * fit.scale) in \(slot)")
+        }
+        let key = view.model.hotKey.label
+        let words = view.textFramesForTesting()
+        let caption = try #require(words[S.whenYouSwitchApps], note), back = try #require(words[S.bringsItBack(key)], note)
+        let captionNeeds = Self.measure(S.whenYouSwitchApps, 12, .semibold), backNeeds = Self.measure(S.bringsItBack(key), 12 * 0.95, .medium)
+        #expect(caption.width >= captionNeeds - 1, "\(note): \(S.whenYouSwitchApps) \(captionNeeds) in \(caption)")
+        #expect(!wayBack || back.width >= backNeeds - 1, "\(note): \(S.bringsItBack(key)) \(backNeeds) in \(back)")
+        #expect(caption.height < 20 && back.minY >= caption.minY - 1 && back.maxY <= caption.maxY + 1, "\(note): \(caption) and \(back)")
+        #expect(caption.minX >= left - 1 && caption.maxX + 8 <= back.minX + 0.5 && back.maxX <= right + 1, "\(note): \(caption) and \(back) in \(left)…\(right)")
     }
 
     // MARK: the window's frame

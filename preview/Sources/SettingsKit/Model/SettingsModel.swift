@@ -64,6 +64,14 @@ public enum SettingsTabTitle: String, CaseIterable, Sendable {
 /// Panel section asks for.
 public enum SettingsFocusLoss: CaseIterable, Sendable {
     case stay, edge, hide
+
+    public var label: String {
+        switch self {
+        case .stay: SettingsKitStrings.stayOpen
+        case .edge: SettingsKitStrings.leaveAnEdge
+        case .hide: SettingsKitStrings.hideOnSwitch
+        }
+    }
 }
 
 /// The agents dashboard's tab chosen last (feat/v2-agent-tabs). The raw values are those of AgentPanelKit's `DashboardTab`:
