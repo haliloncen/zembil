@@ -96,6 +96,18 @@ final class MascotEnvironment {
 
     static func isFullScreen(on screen: CGRect) -> Bool { windows().map { !menuBarWindow(on: screen, $0) && isCovered(screen, $0) } ?? false }
 
+    /// The same question while the terminal panel is out. Its shadow is a window over the whole display, so `isCovered` says yes
+    /// on every Mac whose menu bar hides itself. What the app in front asked for tells the two apart.
+    static func isTakenByAnApp(_ screen: CGRect) -> Bool {
+        guard let options = NSApp?.currentSystemPresentationOptions, let windows = windows() else { return false }
+        return isTakenByAnApp(screen, options, windows)
+    }
+
+    /// The options speak of the app in front, wherever it is: a menu bar on this display says it is on another one.
+    static func isTakenByAnApp(_ screen: CGRect, _ options: NSApplication.PresentationOptions, _ windows: [[String: Any]]) -> Bool {
+        !options.isDisjoint(with: [.fullScreen, .hideMenuBar]) && !menuBarWindow(on: screen, windows)
+    }
+
     private static func bounds(_ w: [String: Any]) -> CGRect? {
         (w[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
     }
