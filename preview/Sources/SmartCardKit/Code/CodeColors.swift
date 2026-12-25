@@ -20,7 +20,7 @@ final class CodeColors {
     }
 
     /// First match wins: from the narrow scope to the wide one.
-    private static let table: [(Scope, Int)] = [
+    private nonisolated static let table: [(Scope, Int)] = [
         ("comment", 8), ("constant.character.escape", 14), ("string.regexp", 14), ("support.type.property-name", 4), ("string", 2),
         ("constant.numeric", 3), ("constant", 11), ("keyword.operator", 7), ("keyword", 5), ("storage.modifier.attribute", 13), ("storage", 5),
         ("entity.name.function", 4), ("support.function", 12), ("entity.name.tag", 1), ("entity.other.attribute-name", 3), ("entity.name", 6), ("support.type", 6),
@@ -28,9 +28,12 @@ final class CodeColors {
         ("markup.quote", 8), ("punctuation.definition.list", 5), ("markup.inserted", 2), ("markup.deleted", 1), ("markup.changed", 3), ("meta.diff", 6), ("invalid", 1),
     ]
 
+    /// Which of the terminal's 16 colours a scope has; nil: the ink.
+    nonisolated static func index(of scope: Scope) -> Int? { table.first { scope.isWithin($0.0) }?.1 }
+
     func color(_ scope: Scope) -> NSColor? {
         if let known = cache[scope.id] { return known }
-        let found = Self.table.first { scope.isWithin($0.0) }.map { ansi[$0.1] }
+        let found = Self.index(of: scope).map { ansi[$0] }
         cache[scope.id] = found
         return found
     }

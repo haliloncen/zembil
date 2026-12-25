@@ -28,6 +28,9 @@ public struct AboutCredit: Equatable, Sendable {
         AboutCredit(name: "SwiftHighlight", role: AboutKitStrings.highlightRole,
                     link: AboutLink("github.com/CreatureSurvive/SwiftHighlight", "https://github.com/CreatureSurvive/SwiftHighlight", spoken: "SwiftHighlight, GitHub"),
                     file: "swifthighlight", package: "swifthighlight"),
+        AboutCredit(name: "swift-cmark", role: AboutKitStrings.markdownRole,
+                    link: AboutLink("github.com/swiftlang/swift-cmark", "https://github.com/swiftlang/swift-cmark", spoken: "swift-cmark, GitHub"),
+                    file: "swift-cmark", package: "swift-cmark"),
         AboutCredit(name: "Sparkle", role: AboutKitStrings.updaterRole,
                     link: AboutLink("sparkle-project.org", "https://sparkle-project.org", spoken: "Sparkle, sparkle-project.org"),
                     file: "sparkle", package: "sparkle"),
@@ -46,8 +49,12 @@ public struct AboutCredit: Equatable, Sendable {
     /// "MIT" and "© 2024 Mitchell Hashimoto, Ghostty contributors", from the file.
     public var notice: (licence: String, holder: String)? { text.flatMap { Self.notice(in: $0, marker: marker) } }
 
-    /// What the page shows under this work: its own part of the licence file, as running text.
-    public var shownText: String? { text.map { Self.reflow(Self.section(of: $0, marker: marker)) } }
+    /// What the page shows under this work: its own part of the licence file, as running text. A file that is one work's
+    /// alone is shown whole, with what it says about the works inside it (cmark's has some under MIT).
+    public var shownText: String? {
+        let isShared = Self.all.count { $0.file == file } > 1
+        return text.map { Self.reflow(isShared ? Self.section(of: $0, marker: marker) : $0) }
+    }
 
     /// A line of dashes parts the works of a file that holds several.
     static func isSeparator<S: StringProtocol>(_ line: S) -> Bool {
@@ -89,9 +96,12 @@ public struct AboutCredit: Equatable, Sendable {
         // A file that holds one work names its licence on the first line; a list names it on the work's own line.
         let named = marker == nil ? lines.prefix(start + 1).joined(separator: "\n") : lines[start]
         // Licence names, as the files and the page write them. l10n-scan: off
-        // A file of one work may only quote the MIT grant (Sparkle's names its holders first, then the grant).
-        let mitGrant = marker == nil && text.contains("Permission is hereby granted, free of charge, to any person obtaining a copy")
-        let licence = named.contains("MIT License") || mitGrant ? "MIT" : named.contains("Apache License") ? "Apache 2.0" : nil
+        // A file of one work may only quote the grant (Sparkle's names its holders first, then the grant). The first counts:
+        // what comes after it belongs to works inside this one.
+        let mit = marker == nil ? text.range(of: "Permission is hereby granted, free of charge, to any person obtaining a copy")?.lowerBound : nil
+        let bsd = marker == nil ? text.range(of: "Redistribution and use in source and binary forms")?.lowerBound : nil
+        let isBSD = bsd.map { b in mit.map { b < $0 } ?? true } ?? false
+        let licence = isBSD ? "BSD 2-Clause" : named.contains("MIT License") || mit != nil ? "MIT" : named.contains("Apache License") ? "Apache 2.0" : nil
         // l10n-scan: on
         guard let licence, let range = lines[start].range(of: "Copyright (c)") else { return nil }
         var holder = lines[start][range.upperBound...].trimmingCharacters(in: .whitespaces)

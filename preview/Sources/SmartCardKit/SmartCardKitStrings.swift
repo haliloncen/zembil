@@ -50,6 +50,10 @@ enum Strings {
     static var load: String { String(localized: "Load", bundle: bundle, comment: "Button beside \"This page loads content from the internet\": load that content now, for this page only") }
 
     // MARK: capsule
+    /// `action`: the title of the card's button that leads to the whole file.
+    static func cannotScroll(_ action: String) -> String {
+        String(localized: "Can't scroll here · \(action)", bundle: bundle, comment: "Short note at the foot of the card, after the wheel was turned over a preview that the system draws in another process: it cannot be scrolled in this card. The argument is the title of the card's button that leads to the whole file (Show in Finder, Open in Preview). Keep it short")
+    }
     static func updated(line: Int) -> String {
         String(localized: "Updated · line \(line)", bundle: bundle, comment: "Short note in the card: the file changed on disk and the view followed; the number is the first changed line")
     }

@@ -7,6 +7,9 @@ The name "Zembil", the app icon and the mascot characters and their artwork (Yar
 bat, Tekir the cat, Alev the flame and Zembil the basket) are not licensed under the Apache
 License; the source code that draws the mascots is. See TRADEMARKS.md.
 
+preview/Sources/MarkdownKit/ comes from Dikiz (https://github.com/haliloncen/dikiz), by the
+same author and under the same license.
+
 ------------------------------------------------------------------------------------------
 Third-party software
 ------------------------------------------------------------------------------------------
@@ -78,6 +81,12 @@ SwiftHighlight, syntax highlighting in the preview card
   https://github.com/CreatureSurvive/SwiftHighlight
   Copyright (c) 2026 CreatureSurvive
   MIT License (preview/Sources/AboutKit/Licenses/swifthighlight.txt)
+
+swift-cmark (cmark-gfm), reads Markdown for the preview card
+  https://github.com/swiftlang/swift-cmark
+  Copyright (c) 2014, John MacFarlane, and the holders named in its license file
+  BSD 2-Clause License, with parts under the MIT License
+  (preview/Sources/AboutKit/Licenses/swift-cmark.txt)
 
 Sparkle, the updater (Sparkle.framework is embedded in the app)
   https://sparkle-project.org

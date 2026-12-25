@@ -81,6 +81,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
     private var showSource = false
     /// "Load" was pressed on this card's page: it may use the network, until the card shows something else.
     private var pageIsOnline = false
+    /// The words of the note that a preview cannot be scrolled, until a key is pressed.
+    private var passingNote: String?
     /// The part of the page a link named (`#…`).
     private var pageAnchor: String?
     /// Edit was asked for before the text was read: the line, once it is.
@@ -300,7 +302,7 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         case .code, .bigText:
             body = codeBody(target, big: facts.kind == .bigText)
         case .markdown:
-            if showSource { body = codeBody(target, big: facts.size > TextFile.editLimit) } else { body = quickLook(target) }
+            if showSource { body = codeBody(target, big: facts.size > TextFile.editLimit) } else { body = page(target, as: .markdown) }
         case .table:
             if showSource {
                 body = codeBody(target, big: facts.size > TextFile.editLimit)
@@ -343,6 +345,16 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         let body = QuickLookBody()
         body.show(target.url)
         if stillGlass { body.showStill(true) }
+        // A picture is there whole.
+        if let kind = facts?.kind, kind != .image {
+            body.onLostWheel = { [weak self, weak body] in
+                guard let self, let body, let card = self.card, card.body === body, card.noteText == nil else { return }
+                let words = Strings.cannotScroll(kind == .pdf ? Strings.openInPreview : Strings.showInFinder)
+                card.note(words, for: 5)
+                self.passingNote = words
+                NSAccessibility.post(element: card, notification: .announcementRequested, userInfo: [.announcement: words, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+            }
+        }
         return body
     }
 
@@ -380,8 +392,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         return body
     }
 
-    private func page(_ target: SmartTarget) -> PageBody {
-        let body = PageBody(url: target.url, anchor: pageAnchor, networkIsOpen: pageIsOnline, style: style)
+    private func page(_ target: SmartTarget, as source: PageBody.Source = .html) -> PageBody {
+        let body = PageBody(url: target.url, as: source, anchor: pageAnchor, networkIsOpen: pageIsOnline, style: style)
         if stillGlass { body.showStill(true) }
         let mine = { [weak self] (body: PageBody?) -> SmartCardView? in
             guard let body, let card = self?.card, card.body === body else { return nil }
@@ -399,6 +411,12 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         body.onBrowser = { [weak self] in self?.browse($0) }
         body.onGone = { [weak body] in mine(body)?.note(Strings.gone) }
         body.onFailure = { [weak self, weak body] in if mine(body) != nil { self?.setSource(true) } }
+        body.onNoText = { [weak self, weak body] in
+            guard let self, let card = mine(body) else { return }
+            // As any file of a kind nobody here knows: there is no source to see and nothing to edit.
+            self.facts?.kind = .other
+            self.quickLookInstead(card, for: target) { (try? TextFile.read(target.url)) != nil }
+        }
         body.onStuck = { [weak self, weak body] in
             guard let self, let card = mine(body), let target = self.target else { return }
             self.build(card, for: target)
@@ -430,8 +448,8 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
         act(.openInBrowser, SmartTarget(url: url, screenRect: .zero, sourcePaneID: target?.sourcePaneID ?? ""))
     }
 
-    /// What AVFoundation cannot play or PDFKit cannot read is Quick Look's, as every kind it knows. A file still being
-    /// written is tried again at each change (`isWhole`).
+    /// What AVFoundation cannot play or PDFKit cannot read is Quick Look's, as every kind it knows, and so is a Markdown file
+    /// that is no text. A file still being written is tried again at each change (`isWhole`).
     private func quickLookInstead(_ card: SmartCardView, for target: SmartTarget, until isWhole: @escaping @Sendable () async -> Bool) {
         let body = quickLook(target)
         var trying: Task<Void, Never>?
@@ -1127,6 +1145,11 @@ public final class SmartCardPresenter: NSObject, SmartPresenter {
             return false
         }
         guard event.type == .keyDown, let window, event.window === window || event.window == nil else { return false }
+        // The note that a preview cannot be scrolled goes with the next key, wherever that key goes.
+        if let passing = passingNote {
+            passingNote = nil
+            if card?.noteText == passing { card?.hideNote() }
+        }
         // A held Esc does one thing, at its first press (leave editing, cancel the question, close the card or the list):
         // its repeats do nothing more, neither here nor, once the card is gone, in the program.
         if event.keyCode == 53, event.isARepeat, escapeHeld || listHasKeys || cardHasKeys { return true }
