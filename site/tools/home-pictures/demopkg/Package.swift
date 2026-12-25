@@ -2,7 +2,7 @@
 // Four of the app's demos with the site's own made-up data: the same code, the same kits, other sample words.
 // `prepare.zsh` fills `Sources/` in a scratch copy: the app's kits by symlink, the demos' files copied and patched (see
 // there). Nothing of the app is changed.
-//   accounts-pictures  accounts-demo, with Work's and Personal's e-mails made neutral (no person's name)
+//   accounts-pictures  accounts-demo, as it is
 //   smart-pictures     smart-demo, with an English sample project and an English Claude Code session behind the card
 //   tabs-pictures      tabs-demo, with an English page behind the resources card and the first tab called "catalog"
 //   split-pictures     split-demo, with the second tab's progress as a number (the app writes the percent in the
@@ -28,6 +28,7 @@ let package = Package(
         .package(path: checkouts + "/libghostty-spm"),
         .package(path: checkouts + "/DisplayLink"),
         .package(path: checkouts + "/SwiftHighlight"),
+        .package(path: checkouts + "/swift-cmark"),
     ],
     targets: [
         .target(name: "SideChannel"),
@@ -50,7 +51,8 @@ let package = Package(
         .target(name: "AccountKit"),
         .target(name: "AccountViewKit", dependencies: ["AccountKit", "LocaleKit"], resources: [.process("Resources")]),
         .target(name: "SmartKit", dependencies: ["GhosttyTerminalFixed", "EngineKit", "PtyKit", "ResourceKit", "SideChannel", "LocaleKit"], resources: [.process("Resources")]),
-        .target(name: "SmartCardKit", dependencies: ["SmartKit", "PanelKit", "LocaleKit", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
+        .target(name: "MarkdownKit", dependencies: [.product(name: "cmark-gfm", package: "swift-cmark"), .product(name: "cmark-gfm-extensions", package: "swift-cmark")]),
+        .target(name: "SmartCardKit", dependencies: ["SmartKit", "PanelKit", "LocaleKit", "SideChannel", "MarkdownKit", .product(name: "SwiftHighlight", package: "SwiftHighlight")],
                 resources: [.process("Resources")]),
         .executableTarget(name: "accounts-pictures", dependencies: ["AccountKit", "AccountViewKit", "NotchKit"], linkerSettings: plist("accounts-pictures")),
         .executableTarget(name: "smart-pictures", dependencies: ["SmartCardKit", "SmartKit", "PanelKit"], linkerSettings: plist("smart-pictures")),

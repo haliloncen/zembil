@@ -37,15 +37,9 @@ def plist(demo, exe):
     (out / 'plists' / f'{exe}.plist').write_bytes(plistlib.dumps(p))
 
 
-# accounts-demo: Work's and Personal's made-up addresses carried a person's name.
-for f in ['main.swift', 'OnScreen.swift']:
-    t = (src / 'accounts-demo' / f).read_text()
-    if f == 'main.swift':
-        t = swap(t, '"halil@work.example"', '"work@company.example"', 2, f)
-        t = swap(t, '"halil@personal.example"', '"me@personal.example"', 2, f)
-    if 'halil@' in t:
-        sys.exit(f'accounts {f}: a name is left')
-    put('accounts-pictures', f, t)
+# accounts-demo: as it is, its made-up accounts carry no person's name.
+for f in sorted((src / 'accounts-demo').glob('*.swift')):
+    put('accounts-pictures', f.name, f.read_text())
 plist('accounts-demo', 'accounts-pictures')
 
 # smart-demo: an English project and session (english/), the rest as it is.
