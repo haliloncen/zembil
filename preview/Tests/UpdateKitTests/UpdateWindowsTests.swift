@@ -50,8 +50,12 @@ import TestWaits
             for window in [panel, settings] { show(window) }
         }
 
-        func show(_ window: NSWindow) {
+        /// Far from every display. A titled window that is given to a window controller is moved onto one, whatever its own
+        /// `constrainFrameRect` says, so it is put away again just before it comes up.
+        func show(_ window: NSWindow, at place: SourceLocation = #_sourceLocation) {
+            window.setFrameOrigin(CGPoint(x: -30000, y: -30000))
             window.orderFrontRegardless()
+            #expect(!NSScreen.screens.contains { $0.frame.intersects(window.frame) }, "\(window.frame)", sourceLocation: place)
             shown.append(window)
         }
 
@@ -168,7 +172,6 @@ import TestWaits
         defer { observation.invalidate() }
         for (name, window) in [("delegate", byDelegate), ("content", byContent), ("observed controller", observed.window!), ("own class", FarWindow())] {
             window.isReleasedWhenClosed = false
-            window.setFrameOrigin(CGPoint(x: -30000, y: -30000))
             rig.show(window)
             #expect(window.level == .floating, "\(name)")
             rig.expect("\(name)") { $0.first === window }
