@@ -147,11 +147,15 @@ Per section (✓ = done):
   Russian "Непрозрачность" is whole at full size); under both, across the pane, the three backgrounds with the text's
   contrast on their caption's line. "Twice the surface's" (about 480 × 280) does not fit at 820 × 600: a miniature
   across the pane would be 356 pt tall at the laptop's 1.55 ratio. One column under 520 pt (the miniature across the
-  column, the sliders under it). Last, across the pane, the switch "Hide when you switch to another app"
-  (`hideOnFocusLoss`, 2026-12-24; `docs/v2/body.md`, "Leaving with the keyboard"), its line naming the shortcut while that is
-  Zembil's alone. No scrolling at 820 × 600 with the opacity row (lowest control 543 of 580, with one line under the
-  switch; the swatches gave 4 pt, 72 now, so that two lines fit too: a long shortcut in German) in 20
-  languages and the pseudo one, on both screens. The page is full: another row does not fit.
+  column, the sliders under it). Last, across the pane, the caption "When you switch to another app" over one choice of
+  three, "Stay open", "Leave an edge" and "Hide" (`SettingsModel.onFocusLoss`, 2026-12-25; `docs/v2/body.md`, "Leaving with
+  the keyboard"). The app keeps it as two flags: `hideOnFocusLoss`, off by default, and `edgeOnFocusLoss`, on by default, so
+  whoever had the panel hide before there was an edge gets one. "Stay open" leaves the second as it was. At the right of
+  the caption stands "F1 brings it back" with the user's own shortcut, not for "Stay open" and only while the shortcut is
+  Zembil's alone. It is one control because a second switch does not fit: the page
+  would scroll. No scrolling at 820 × 600 with the opacity row (lowest control 568 of 580, with 72 pt swatches) in 20
+  languages and the pseudo one, on both screens; at 660 the three answers and the caption with a long shortcut still
+  stand on one line each (`theLeavingRowFitsTheNarrowestColumn`). The page is full: another row does not fit.
 - **Shortcuts ✓** (`WideShortcutsSection`): the global key's card across the pane (the key cap large, its notice and
   ways out under it, as in the surface), then the app's twelve shortcuts as two columns of six with their key caps
   (the first half on the left; Tab and VoiceOver read the left column, then the right). A name takes up to three lines
