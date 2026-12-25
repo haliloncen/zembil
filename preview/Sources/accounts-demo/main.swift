@@ -222,13 +222,15 @@ func listService(_ count: Int, long: Bool = false) -> AccountService {
     var state = AccountsState()
     state.settings.enabled = true
     state.settings.autoSwitch = true
+    // Days their logins still last; a minute more, as a login's time is rounded down.
+    let left = ["Work": 24.0, "Personal": 11, "Spare": 19, "Side": 6, "Lab": 27]
     state.accounts = all.prefix(max(1, min(6, count))).map { a in
         // l10n-scan: off (made-up account and plan names)
         let name = long && a.0 == "Personal" ? "Company work account (shared)" : a.0
         let plan = long && a.0 == "Spare" ? Plan(kind: .other, serverName: "Claude Max 20x (annual)") : Plan(kind: a.2)
         // l10n-scan: on
         return Account(id: AccountID("demo-" + a.0.lowercased().replacingOccurrences(of: " ", with: "-")), name: name, identity: AccountIdentity(email: a.1),
-                       plan: plan, inRotation: a.0 != "Old laptop", needsSignIn: a.6)
+                       plan: plan, inRotation: a.0 != "Old laptop", needsSignIn: a.6, loginEndsAt: left[a.0].map { now.addingTimeInterval($0 * 86400 + 60) })
     }
     service.setStateForTesting(state)
     for (account, a) in zip(state.accounts, all) {
