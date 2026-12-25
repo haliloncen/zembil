@@ -23,8 +23,11 @@ public final class ZembilMenuView: NSView {
     public var stillGlass = false { didSet { glass.apply(look, still: stillGlass) } }
     /// A choice was made; the controller closes the panel and hands it to the app.
     public var onAction: ((ZembilMenuAction) -> Void)?
-    /// The preferred height changed (rows came or went).
-    public var onHeightChange: ((CGFloat) -> Void)?
+    /// The preferred height changed (rows came or went), and how the panel's parts go to their new places. Called just before
+    /// they start.
+    public var onHeightChange: ((CGFloat, PanelMotion.Pace) -> Void)?
+    /// What moves here, and with it the window's height (which the controller sends on its way): as in the accounts panel.
+    public private(set) lazy var motion = PanelMotion(view: self)
     /// A key came up (the controller waits for the key whose press closed the panel).
     public var onKeyUp: ((UInt16) -> Void)?
     /// While a key's press chooses: that key (its release is still to come), for `onAction`.
@@ -35,7 +38,7 @@ public final class ZembilMenuView: NSView {
     let name = MenuLabel(ZembilMenuStrings.appName, font: PanelLook.titleFont)
     private let version = MenuLabel(font: NSFont.systemFont(ofSize: 11))
     private let hint = MenuLabel(font: PanelLook.detailFont)
-    private let header = MenuFlippedView()
+    let header = MenuFlippedView()
     /// The sounds' speaker at the header's right; hidden in a copy without sounds.
     let sound: SoundButton
     let notice: NoticeBox
@@ -49,11 +52,13 @@ public final class ZembilMenuView: NSView {
     let list = MenuListScroll()
     /// Holds the list; its mask fades the list's edge where more rows lie beyond it.
     private let listHolder = NSView()
+    /// The height the list has, or is on its way to.
+    private var listHeight: CGFloat = 0
     private let fadeMask = CAGradientLayer()
     private let listContent = MenuFlippedView()
     private(set) var rows: [String: TabRowView] = [:]
     private(set) var accountsRow: AccountsRowView?
-    private let hairline = MenuFlippedView()
+    let hairline = MenuFlippedView()
     /// "Check for Updates…"; hidden where nothing checks for updates and while an update waits.
     let check: CheckRow
     let footer: [FooterButton]
@@ -123,6 +128,7 @@ public final class ZembilMenuView: NSView {
     public func apply(_ new: ZembilMenuState, animated: Bool) {
         let animated = animated && !look.reducedMotion
         state = new
+        var absent: [NSView] = [notice, update, check].filter(\.isHidden)
         if let v = new.version, !v.isEmpty {
             version.stringValue = v
             header.setAccessibilityLabel(ZembilMenuStrings.spokenHeader(v))
@@ -179,11 +185,14 @@ public final class ZembilMenuView: NSView {
                 wire(row)
                 addSubview(row)
                 accountsRow = row
+                absent.append(row)
             }
         } else if let row = accountsRow {
             row.removeFromSuperview()
             accountsRow = nil
         }
+
+        for v in absent where animated && !v.isHidden { PanelMotion.fadeIn(v) }
 
         let was = focus.current
         focus.update(lines: new.lines)
@@ -424,45 +433,38 @@ public final class ZembilMenuView: NSView {
     public func preferredHeight(width: CGFloat = ZembilMenuView.width) -> CGFloat { plan(width: width).height }
 
     private func relayout(animated: Bool) {
-        layoutParts(animated: animated)
+        let pace = animated ? PanelMotion.Pace.parts : .atOnce
         let h = preferredHeight(width: bounds.width)
         if abs(h - lastHeight) > 0.5 {
             lastHeight = h
-            onHeightChange?(h)
+            onHeightChange?(h, pace)
         }
+        layoutParts(pace)
     }
 
     override public func layout() {
         super.layout()
-        layoutParts(animated: false)
+        // On the way to a new height the parts have their places already: a frame moves the edge alone.
+        if motion.isStepping { glass.frame = bounds } else { layoutParts(.atOnce) }
     }
 
-    private func layoutParts(animated: Bool) {
+    private func layoutParts(_ pace: PanelMotion.Pace) {
         let w = bounds.width
         let p = plan(width: w)
         glass.frame = bounds
-        for (v, r) in p.frames { v.frame = r }
         listHolder.isHidden = state.rows.isEmpty
-        list.frame = listHolder.bounds
-        listContent.frame = CGRect(x: 0, y: 0, width: list.frame.width, height: max(p.listContentHeight, list.frame.height))
-        for (row, r) in p.rowFrames {
-            if animated, row.frame != .zero, row.frame.size == r.size, row.frame.origin != r.origin {
-                let from = row.layer?.presentation()?.position ?? row.layer?.position
-                row.frame = r
-                if let layer = row.layer, let from {
-                    let a = CASpringAnimation(keyPath: "position")
-                    a.fromValue = NSValue(point: from)
-                    a.toValue = NSValue(point: layer.position)
-                    a.damping = 24
-                    a.stiffness = 260
-                    a.duration = a.settlingDuration
-                    layer.add(a, forKey: "slide")
-                }
-            } else {
-                row.frame = r
-            }
+        if listHolder.isHidden { motion.stop(list) }
+        for (v, r) in p.frames {
+            if v === listHolder { placeList(r, pace) } else { motion.place(v, at: r, pace) }
         }
-        hairline.frame = CGRect(x: Self.pad, y: p.hairlineY, width: w - 2 * Self.pad, height: 1 / max(1, window?.backingScaleFactor ?? 2))
+        motion.forgetHidden(in: self)
+        list.hasVerticalScroller = p.listContentHeight > listHeight
+        listContent.frame = CGRect(x: 0, y: 0, width: list.frame.width, height: max(p.listContentHeight, listHeight))
+        for (row, r) in p.rowFrames {
+            motion.place(row, at: r, pace)
+        }
+        let line = CGRect(x: Self.pad, y: p.hairlineY, width: w - 2 * Self.pad, height: 1 / max(1, window?.backingScaleFactor ?? 2))
+        motion.place(hairline, at: line, pace)
         // Header inside.
         bat.frame = CGRect(x: 0, y: 4, width: 30, height: 27)
         let nw = name.fittingWidth
@@ -476,12 +478,27 @@ public final class ZembilMenuView: NSView {
         updateFades()
     }
 
+    /// The list grows and shrinks with what lies under it, so a row that comes shows as far as there is room for it.
+    private func placeList(_ frame: CGRect, _ pace: PanelMotion.Pace) {
+        let from = listHolder.frame.height, to = frame.height
+        let pace = from > 0 ? pace : .atOnce
+        motion.place(listHolder, at: CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: from), pace)
+        guard to != listHeight || from == 0 else { return }
+        listHeight = to
+        motion.grow(list, in: listHolder, from: from, to: to, pace) { [weak self] height in
+            guard let self else { return }
+            self.listHolder.setFrameSize(CGSize(width: frame.width, height: height ?? to))
+            self.list.frame = self.listHolder.bounds
+            self.updateFades()
+        }
+    }
+
     /// Where more rows lie beyond the list's edge (scrolled away above, or below the last row shown), that edge fades out:
     /// with 12 tabs the eye sees that the list goes on.
     private func updateFades() {
         let visible = list.contentView.bounds
         let above = visible.minY > 0.5
-        let below = listContent.frame.height - visible.maxY > 0.5
+        let below = list.hasVerticalScroller && listContent.frame.height - visible.maxY > 0.5
         fades = (above, below)
         guard let layer = listHolder.layer else { return }
         guard above || below, listHolder.bounds.height > 0 else {

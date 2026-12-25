@@ -282,15 +282,19 @@ struct CompactCardsTests {
         defer { window.contentView = nil; window.close() }
         window.contentView = view
         settle(view)
+        view.motion.followsDisplay = false
         let card = try #require(view.rowView(ids[1])), under = try #require(view.rowView(ids[2]))
+        let line = card.frame.maxY
         view.toggleExpanded(ids[1])
         settle(view)
-        let springs = (card.layer?.sublayers ?? []).flatMap { $0.animationKeys() ?? [] } + (under.layer?.animationKeys() ?? [])
         if reduced {
-            #expect(!springs.contains("bounds") && !springs.contains("position") && !springs.contains("slide"), "\(springs)")
+            #expect(!view.motion.isMoving && card.plateHeight == card.preferredHeight && under.frame.minY == card.frame.maxY + AccountsPanelView.rowGap)
             #expect(card.details.layer?.animation(forKey: "opacity") != nil, "a short fade")
         } else {
-            #expect(springs.contains("bounds") && under.layer?.animation(forKey: "slide") != nil, "\(springs)")
+            #expect(view.motion.isMoving && card.plateHeight == PanelRowView.collapsedHeight && under.frame.minY == line + AccountsPanelView.rowGap,
+                    "they start from where they stood")
+            view.motion.finish()
+            #expect(card.plateHeight == card.preferredHeight && under.frame.minY == card.frame.maxY + AccountsPanelView.rowGap)
         }
         #expect(card.isExpanded && !card.details.isHidden && card.details.layer?.opacity == 1)
         view.toggleExpanded(ids[1])
@@ -634,65 +638,6 @@ struct CompactCardsCheckTests {
         let inside = order[(at + 1)...].prefix { ($0 as? NSView)?.isDescendant(of: personal) == true }
         #expect(inside.contains { $0 === personal.rotation } && inside.contains { $0 === personal.switchButton }, "\(order.map { type(of: $0) })")
         #expect(!order.contains { ($0 as? NSView)?.isHiddenOrHasHiddenAncestor == true })
-    }
-
-    // MARK: the panel's height
-
-    /// A card that closes: the panel keeps its height while what lies under the card springs up into place, then gets
-    /// shorter (the checker: it got shorter at once and the bottom rows rose from under its edge). Taller is at once; a
-    /// card opened again while it waits keeps it tall; with Reduce Motion shorter is at once too.
-    @Test func thePanelGetsShorterWhenTheSpringsRest() async throws {
-        let rig = PanelToggleTests.Rig()
-        defer { rig.close() }
-        // No reading changes the page's own height meanwhile.
-        rig.service.stop()
-        rig.panel.visibleFrame = { _ in NSRect(x: -31000, y: -2000, width: 4000, height: 4000) }
-        rig.clickItem()
-        let view = rig.panel.view
-        view.setDisplayOptions(contrast: false, transparency: false, motion: false)
-        let window = try #require(rig.panel.windowForTesting)
-        #expect(abs(window.frame.height - view.preferredHeight()) < 0.5)
-        let personal = AccountID("personal")
-        let before = view.preferredHeight()
-        view.toggleExpanded(personal)
-        #expect(view.preferredHeight() > before + 60 && abs(window.frame.height - view.preferredHeight()) < 0.5, "taller at once")
-        await until { view.secondsUntilStill == 0 }
-        let open = window.frame.height
-        view.toggleExpanded(personal)
-        #expect(view.preferredHeight() < open - 60)
-        // (On a slow machine the rows may already stand still here.)
-        #expect(rig.panel.isWaitingToShrink ? abs(window.frame.height - open) < 0.5 : view.secondsUntilStill == 0, "the old height while the rows rise")
-        #expect(view.secondsUntilStill < 0.7, "\(view.secondsUntilStill)")
-        // The lowest row is inside the window all the while; a slow machine may be past the wait before the fourth look.
-        let add = view.addButton
-        for _ in 0 ..< 4 {
-            try await Task.sleep(for: .milliseconds(80))
-            guard rig.panel.isWaitingToShrink else { break }
-            // A view's layer stands at its frame's origin (anchor 0, 0; the page is flipped).
-            let y = add.layer?.presentation()?.position.y ?? add.frame.minY
-            #expect(y + add.frame.height <= window.frame.height + 0.5, "\(y) in \(window.frame.height)")
-        }
-        await until { !rig.panel.isWaitingToShrink }
-        #expect(abs(window.frame.height - view.preferredHeight()) < 0.5 && !rig.panel.isWaitingToShrink, "\(window.frame.height) \(view.preferredHeight())")
-
-        // Opened again while it waits: tall at once, the wait forgotten. (A slow machine may need longer for these two
-        // turns than the rows for their springs; then there is nothing to wait for.)
-        view.toggleExpanded(personal)
-        let tall = window.frame.height
-        view.toggleExpanded(personal)
-        #expect(rig.panel.isWaitingToShrink ? abs(window.frame.height - tall) < 0.5 : view.secondsUntilStill == 0)
-        view.toggleExpanded(personal)
-        #expect(!rig.panel.isWaitingToShrink && abs(window.frame.height - view.preferredHeight()) < 0.5)
-        // The forgotten wait would be over by now: it must not make the panel shorter.
-        try await Task.sleep(for: .milliseconds(800))
-        #expect(abs(window.frame.height - view.preferredHeight()) < 0.5 && view.expandedID == personal)
-
-        // Reduce Motion: nothing moves, so shorter at once.
-        view.setDisplayOptions(contrast: false, transparency: false, motion: true)
-        let openRM = window.frame.height
-        view.toggleExpanded(personal)
-        #expect(!rig.panel.isWaitingToShrink && view.secondsUntilStill == 0)
-        #expect(window.frame.height < openRM - 60 && abs(window.frame.height - view.preferredHeight()) < 0.5)
     }
 
     // MARK: names and plans

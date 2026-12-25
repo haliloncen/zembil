@@ -286,8 +286,10 @@ struct SettingsSidebar: View {
             ForEach(all.indices, id: \.self) { index in
                 row(all[index], isSelected: index == selected, isHovered: hover == index)
                     .frame(width: width, height: SidebarMetrics.row, alignment: .leading)
-                    .offset(y: frames[index].minY)
+                    // Before the offset, as the lens: a scale's centre is the frame's, which an offset leaves at the list's top
+                    // (the text of a pressed row went up).
                     .scaleEffect(pressed == index && index != selected ? 0.98 : 1)
+                    .offset(y: frames[index].minY)
             }
             PointerSurface(
                 voice: ControlVoice(role: .tabGroup, label: SettingsKitStrings.sidebarSections, value: nav.section.title),

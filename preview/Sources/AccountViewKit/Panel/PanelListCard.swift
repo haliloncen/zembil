@@ -64,8 +64,9 @@ final class PanelRowView: FocusableControl {
     var columns = PanelColumns() { didSet { if columns != oldValue { needsLayout = true } } }
     var lifted = false { didSet { if lifted != oldValue { restyle() } } }
     private var hovering = false
-    /// The next layout opens or closes the card on a spring.
-    private var resizeNext = false
+    /// The next layout gives the plate the card's new height, this way.
+    var resizes: PanelMotion.Pace?
+    weak var motion: PanelMotion?
     var style: AccountStyle { didSet { restyle() } }
 
     var onSwitch: ((AccountID) -> Void)?
@@ -284,14 +285,14 @@ final class PanelRowView: FocusableControl {
         grip.set(n)
     }
 
-    /// Opens or closes the card: it grows downward on a gentle spring and its details are revealed from the top. With
+    /// Opens or closes the card: it grows downward on the panel's spring and its details are revealed from the top. With
     /// Reduce Motion nothing moves: opening fades the details in briefly; closing takes them away at once, as the cards
     /// under it take their places at once (a fade would draw the details over the card that now stands there).
     func setExpanded(_ open: Bool, animated: Bool) {
         guard open != isExpanded else { return }
         isExpanded = open
         chevron.set(open: open, animated: animated)
-        resizeNext = animated
+        resizes = animated ? .parts : .atOnce
         guard let layer = details.layer else { return }
         let reduced = style.reducedMotion
         if open {
@@ -398,8 +399,10 @@ final class PanelRowView: FocusableControl {
 
     // MARK: pointer
 
-    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed).
+    /// Clicks on the controls go to them; anywhere else the card is carried (or, without moving, opened and closed). While
+    /// the card opens, only as far as it shows: under that a click is for what still stands there.
     override func hitTest(_ point: NSPoint) -> NSView? {
+        if let shown = plate.shown, convert(point, from: superview).y >= shown { return nil }
         guard let hit = super.hitTest(point) else { return nil }
         for control in [rotation, switchButton, loginLine.button, chevron, renameButton, nameField] as [NSView]
             where !control.isHiddenOrHasHiddenAncestor && (hit === control || hit.isDescendant(of: control)) { return hit }
@@ -566,13 +569,6 @@ final class PanelRowView: FocusableControl {
     override func layout() {
         super.layout()
         let b = bounds, w = b.width, cy = Self.collapsedHeight / 2
-        let opening = resizeNext
-        if opening {
-            resizeNext = false
-            plate.resize(b, radius: 13, reduced: style.reducedMotion)
-        } else {
-            plate.layout(b, radius: 13)
-        }
         handle.frame = CGRect(x: 7, y: cy - 7, width: 9, height: 14)
         grip.frame = CGRect(x: 19, y: cy - 9, width: 20, height: 18)
         chevron.frame = CGRect(x: Self.chevronX(width: w), y: cy - Self.chevronSize / 2, width: Self.chevronSize, height: Self.chevronSize)
@@ -602,9 +598,24 @@ final class PanelRowView: FocusableControl {
         detailsMask.bounds.size.width = w
         detailsMask.position = CGPoint(x: w / 2, y: 0)
         CATransaction.commit()
-        // The details show from the top down as far as the card has opened.
-        let open = isExpanded ? d.height : 0
-        Spring.set(detailsMask, "bounds.size.height", to: open, animated: opening, reduced: style.reducedMotion, damping: 28, stiffness: 260)
+        if let pace = resizes {
+            resizes = nil
+            plate.resize(with: self, on: motion, style.reducedMotion ? .atOnce : pace) { [weak self] in self?.showPlate() }
+        } else {
+            showPlate()
+        }
+    }
+
+    /// How tall the card shows now, on its way too.
+    var plateHeight: CGFloat { plate.plate.frame.height }
+
+    /// The plate as tall as it shows now, and the details from the top down as far as it reaches.
+    private func showPlate() {
+        plate.layout(bounds, radius: 13)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        detailsMask.bounds.size.height = plate.shown.map { max(0, $0 - Self.collapsedHeight) } ?? (isExpanded ? details.frame.height : 0)
+        CATransaction.commit()
     }
 
     // l10n-scan: off (panel state for tests and the demo, not UI)
