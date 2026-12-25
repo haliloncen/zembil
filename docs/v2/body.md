@@ -36,7 +36,13 @@ public var isMoving: Bool; public var restingRect: CGRect
 public var wantsShadow, pacesDisplay, resizesWindowEveryFrame   // the last two only for measurements
 public var isCarried: Bool                         // held by the top bar: its place changes, not its size
 public var isHeld: Bool                            // a hand has an edge or the top bar
-public func show(makeKey: Bool = true, behind: NSWindow? = nil)   // behind: comes down under that window and is not raised
+public func hide(byItself: Bool = false)           // byItself: nobody sent it away; with leavesEdge it leaves an edge
+public var leavesEdge: Bool                        // off by default
+public var isEdgeOut: Bool; public var edgeSide: EdgePlace.Side?   // the edge stands; for everything else the panel is hidden
+public var isFullScreen: (CGRect) -> Bool          // an app has this display for itself: no edge there
+public func clickEdge(); public func pointAtEdge(_ over: Bool)     // synthetic pointer, the edge's window only
+public func show(makeKey: Bool = true, behind: NSWindow? = nil)   // behind: comes down under that window and is not raised;
+                                                                  // from the edge, if one stands on the display it goes to
 public func sendPull(_ phase: NSEvent.EventType, at: CGPoint, modifiers: …, clicks: Int)  // synthetic pointer, our window only
 PanelSize.clamped, PanelPreset.defaultSize, PanelArea (frame, grid, fitted, percent, points, grip …), PanelGrip, ResizeEdge, PanelPull
 PanelMetrics.concentric(_:inset:height:), cornerRadii
@@ -59,9 +65,10 @@ panel.setTheme(panelTheme); EngineAppearance.apply(theme: engineTheme, to: engin
 
 ## Leaving with the keyboard
 
-Settings → Panel, "Hide when you switch to another app" (`hideOnFocusLoss`, off by default, in settings files): the panel goes,
-as the hotkey would send it, when the keyboard goes to a regular app (`activationPolicy == .regular`). A user's wish,
-2026-12-24. Off, nothing is watched; on, only while the panel is out.
+Settings → Panel, "When you switch to another app": the panel stays open, leaves an edge, or hides. Two values say which, both in
+settings files: `hideOnFocusLoss` (off by default: it stays) and `edgeOnFocusLoss` (on by default: when it goes, it leaves an
+edge). It goes when the keyboard goes to a regular app (`activationPolicy == .regular`). A user's wish, 2026-12-24. While it is
+to stay, nothing is watched; else only while the panel is out.
 
 **What macOS tells** (27.3). The panel is non-activating, so the app in front stays the active one while the panel has the
 keyboard, and a click back into its window tells of no activation: the panel only stops being key. The same happens when
@@ -111,14 +118,74 @@ What it cannot tell apart: an app in front already that is opened again through 
 and the panel stays until the next click. The same goes for ⌘-Tab from a menu bar app's own window back to the app from before.
 
 In an agent run: `ctl … focus on`, `show nokey`, then `focus taken`, `focus lost`, `focus pressed [helper]`,
-`focus released [here]`, `focus front PID`; each answers with the state. Tests: `FocusAwayTests` (the rule as a table),
-`FocusWatchTests` (a made-up Mac), `SettingsWindowSectionsTests.theLeavingRowIsTheSetting`.
+`focus released [here]`, `focus front PID`, and with the edge there `focus edge press`, `focus edge over`, `focus edge away`; each
+answers with the state and the edge's side. `state` has `edge` and `slide`. Tests: `FocusAwayTests` (the rule as a table),
+`FocusWatchTests` (a made-up Mac), `PanelEdgeTests`, `NotchKitTests/FullScreenTests`,
+`SettingsWindowSectionsTests.theLeavingRowIsTheSetting`. Pictures of the edge and the way there:
+`ZEMBIL_EDGE_ART=/tmp/edge swift test --filter PanelEdgeArt`.
+
+### The edge it leaves
+
+Gone by the rule, the panel slides sideways until 12 pt of its own side are left at the side of its display, and a click on them
+slides it back with the keyboard (`PanelEdge.swift`). Sent away on purpose it goes whole into the notch.
+
+**An edge means that the panel is hidden.** `wantShown`, `onWillHide`, `onSettled(false)`, the sounds, the mascot, the menu's Show
+and the settings window all see a hidden panel, and none of them knows of the edge.
+
+| With the edge there | What happens |
+|---|---|
+| a click on it, the hotkey, the island, the menu, a new tab: any `show()` with the pointer on its display | the panel slides back from it |
+| the same with the pointer on another display | the panel drops from that display's notch, the edge fades out |
+| the settings window, open when the panel left, gets the keyboard | the panel slides back behind it, on the edge's display |
+| `hide()`, the last tab closed, "Hide" or "Stay open" chosen | the edge fades out; nobody hears of a second leaving |
+| the pointer over it | it comes out 4 pt, its grip gets stronger, its tip says "Show Zembil" |
+| the Dock, the panel's size, arrangement or font size, or the display's size change | it moves at once, the side is chosen again |
+| its display goes | it goes too |
+| an app in full screen | it is not over it, and a panel that leaves over one leaves none |
+
+- **Turned round.** A click on the sheet while it slides away, or the hotkey after its 0.3 s, brings it back from where it is.
+  Sent away while it slides in, it folds into the notch from there. The strip looks finished a moment before the edge's window is
+  there, so a press on the leaving panel is used up by this (`BodyPanel.onPressWhileLeaving`): else the panel would take the
+  keyboard and be gone.
+- **The side** (`EdgePlace.side`). The left. At the right there are the scroll bars of the windows behind it and the desktop's
+  icons. Only a panel whose middle lies in the right third of the display goes to the right. Never the Dock's side, also when the
+  Dock hides: it would come out over the strip just when the pointer goes for it. A hidden Dock takes no room, so its side comes
+  from its own preferences. A display beside this one changes nothing.
+- **A window of its own.** The panel's window is as wide as the display and is ordered out like any hidden panel; its engine rests.
+  The edge's is 16 pt wide and never moves for the pointer; the 4 pt it does not use are clear, so a click there is the app's
+  below.
+- **Opaque.** The theme's colour, whatever the backdrop and the opacity are: 12 pt of blur over a wallpaper look like dirt, and a
+  blur that is always there costs all the time. While it stands nothing in it runs.
+- **Becoming it.** From 70 % of the way on `PlainSheetView`, an opaque sheet with the grip on it, fades in over everything in the
+  panel, and the shadow turns into its close part. From 95 % on the sheet looks like the edge, so nothing of the text is ever in
+  the strip.
+- **The swap is one turn of the main loop.** The edge's window comes and the panel's goes, or the other way round, with nothing
+  that flushes between the two orderings: no `Task`, no delay, no `CATransaction.flush()`. Then no frame shows both or none of
+  them; with a flush or a wait every one did. The panel takes the keyboard after both.
+- **Its window's flags.** `.canJoinAllSpaces`, `.stationary`, `.ignoresCycle`, `.fullScreenNone`, level `.floating`, never key. Two
+  things must never be touched: `ignoresMouseEvents` (once true and then false, a window takes clicks in its clear parts too,
+  `docs/v2/capsule.md`), and the tight frame of its shadow, because the mascot takes a window over the whole display for an app in
+  full screen (`MascotEnvironment.isCovered`). For the same reason the panel asks `NotchIsland.isFullScreen(on:)`, which does not
+  look for covering windows: the panel's own shadow is one while it is out.
+- **Over an app in full screen the Dock is away**, and the edge is not seen. The Dock's room is not looked at then, or the edge
+  would be on the Dock's side when the user is back.
+- **Reduce Motion.** The panel fades out where it is, then the edge fades in, and back at the same time. Under the pointer only the
+  grip changes.
+- **Known limits.** With Stage Manager's hidden list the left side of the display calls that list too. A file dropped exactly on
+  the strip does not reach the app below.
 
 ## How the window moves
 
 The panel is as wide as the display and starts at its top edge. Its top left corner never moves, its bottom edge moves at most
 twice per movement (down before, up after). The sheet inside moves as layers. Our own shadow lies in a second window below, which
 ignores the mouse; the panel's empty pixels are fully transparent, so clicks beside the sheet go to whatever is there.
+
+Three motions combine: *rest*, the frame the open sheet has; *drop*, which unfolds it out of the notch; *slide*, which carries it to
+the side where its edge stays, and back. The slide moves the resting frame before the drop unfolds it, so a sheet that folds away
+in the middle of a slide needs no rule of its own. The sheet keeps its size on that way and the window's own end cuts it at the
+display's side. In a drop the panel is raised over the menu bar; in a slide it is not, or it would jump over the menu bar and the
+Dock just as the user moves on. A spring of 0.30 s with damping 0.90: over 1704 pt it is 95 % of the way after 200 ms, within a
+point after 325 ms and at rest after 492 ms.
 
 Compared with a window that is resized in every frame (`drag.sh`, `roomy off`, two runs each, three pulls and three glides per run,
 built-in display):
