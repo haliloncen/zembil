@@ -47,6 +47,8 @@ import AppKit
 //   accounts-demo describe [--scene …]
 //   accounts-demo screen <dir> [--theme dark|light|both] [--fill 0.5] [--layers]   ON THE SCREEN, under the shared screen lock: the real panel
 //       window over a plain white and a plain dark backdrop, captured with the window server's shadow (OnScreen.swift)
+//   accounts-demo motion <dir> [--accounts 2…6] [--transparency] [--pictures]   ON THE SCREEN, under the shared screen lock: how the panel's
+//       bottom edge moves with its cards and pages, frame by frame (Motion.swift)
 // Language: add `-AppleLanguages '(tr)'` for Turkish.
 
 func log(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }
@@ -66,6 +68,8 @@ struct Options {
     /// `screen`: a grey layer over the panel's whole rectangle (OnScreen.swift), and the layer tree in the log.
     var fill: CGFloat?
     var layers = false
+    /// `motion`: keeps the frames as pictures.
+    var pictures = false
 
     init(_ args: [String]) {
         var rest = args.makeIterator()
@@ -87,6 +91,7 @@ struct Options {
             case "--settings": settings = true
             case "--fill": fill = Double(rest.next() ?? "").map { CGFloat($0) }
             case "--layers": layers = true
+            case "--pictures": pictures = true
             case "-AppleLanguages", "-AppleLocale": _ = rest.next()
             default: positional.append(a)
             }
@@ -643,6 +648,13 @@ MainActor.assumeIsolated {
         app.setActivationPolicy(.accessory)
         let themes: [Bool] = options.theme == "both" ? [true, false] : [dark]
         let shots = OnScreenShots(dir: options.out ?? ".", themes: themes, service: service, fill: options.fill, layers: options.layers)
+        DispatchQueue.main.async { shots.start() }
+        app.run()
+    case "motion":
+        app.setActivationPolicy(.accessory)
+        let s = listService(min(4, options.accounts))
+        fillNight(s, many: false, skipped: false)
+        let shots = MotionShots(dir: options.out ?? ".", service: s, transparency: options.transparency, pictures: options.pictures)
         DispatchQueue.main.async { shots.start() }
         app.run()
     case "island":

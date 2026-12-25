@@ -41,8 +41,11 @@ public final class AccountsPanelView: NSView {
     public var onShowsName: ((Bool) -> Void)?
     public var onOpenSettings: (() -> Void)?
     public var onSignIn: ((AccountService.SignInLaunch) -> Void)?
-    /// The preferred height changed (a part opened, an account came).
-    public var onHeightChange: ((CGFloat) -> Void)?
+    /// The preferred height changed (a part opened, an account came), and how what shows goes to its new places. Called just
+    /// before it starts.
+    public var onHeightChange: ((CGFloat, PanelMotion.Pace) -> Void)?
+    /// What moves here, and with it the window's height (which the controller sends on its way).
+    public private(set) lazy var motion = PanelMotion(view: self)
 
     /// 412 since 2026-12-18 (was 384): "Next read 19:55:21" and the title side by side in every language, with room for
     /// wider digits (German needs 403).
@@ -118,11 +121,10 @@ public final class AccountsPanelView: NSView {
     public private(set) var expandedID: AccountID?
     /// The columns the cards share.
     private(set) var columns = PanelColumns()
+    /// The history shows its foot, and goes on showing it while the foot's height changes.
+    private var holdsFoot = false
     /// The order the window's key view loop was last built for: Tab walks the cards as they show (`recalculateKeyViewLoop`).
     private var keyLoopOrder: [AccountID]?
-    /// When the springs that move parts of the page (a card opening or closing, a card carried aside) come to rest, in
-    /// `CACurrentMediaTime`; the controller keeps the panel's height until then when it gets shorter.
-    private var slidesEnd: CFTimeInterval = 0
 
     public init(service: AccountService, theme: AccountTheme) {
         self.service = service
@@ -175,7 +177,9 @@ public final class AccountsPanelView: NSView {
             self.historyLimit += PanelHistoryView.pageSize
             self.updateHistory(animated: false)
         }
-        historyPage.onHeightChange = { [weak self] in self?.relayout(animated: false) }
+        historyPage.motion = motion
+        historyPage.onHeightChange = { [weak self] animated in self?.historyFootChanged(animated: animated) }
+        motion.onPageHeight = { [weak self] height in self?.keepScroll(within: height) }
         emptyTitle.alignment = .center
         emptyDetail.alignment = .center
         emptyDetail.maximumNumberOfLines = 4
@@ -257,8 +261,6 @@ public final class AccountsPanelView: NSView {
     /// keyboard follows a press from the keyboard: to Back on the history page, to the clock on the way back.
     public func showPage(_ new: Page, animated: Bool) {
         guard new != page else { return }
-        let from = (scroll.layer?.presentation()?.position.x ?? scroll.layer?.position.x,
-                    historyScroll.layer?.presentation()?.position.x ?? historyScroll.layer?.position.x)
         let keyboard = window.map { w in
             w.firstResponder === rules.historyButton || w.firstResponder === historyButton || historyPage.subviews.contains { $0 === w.firstResponder }
         } ?? false
@@ -270,30 +272,12 @@ public final class AccountsPanelView: NSView {
         }
         scroll.isHidden = false
         historyScroll.isHidden = false
-        let animated = animated && !style.reducedMotion
-        if animated { slidesEnd = max(slidesEnd, CACurrentMediaTime() + 0.45) }
-        relayout(animated: false)
-        let outgoing = new == .history ? scroll : historyScroll
+        relayout(animated && !style.reducedMotion ? .pages : .atOnce)
         if keyboard { window?.makeFirstResponder(new == .history ? historyPage.backButton : (historyButton.isHidden ? rules.historyButton : historyButton)) }
         NSAccessibility.post(element: self, notification: .layoutChanged)
-        guard animated, let a = from.0, let b = from.1 else {
-            outgoing.isHidden = true
-            if new == .accounts { dropHistoryRows() }
-            window?.recalculateKeyViewLoop()
-            return
-        }
-        for (view, x) in [(scroll as NSView, a), (historyScroll as NSView, b)] {
-            guard let layer = view.layer else { continue }
-            let spring = CASpringAnimation(keyPath: "position.x")
-            spring.fromValue = x
-            spring.toValue = layer.position.x
-            spring.damping = 26
-            spring.stiffness = 300
-            spring.duration = spring.settlingDuration
-            layer.add(spring, forKey: "page")
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-            guard let self, self.page == new else { return }
+        let outgoing = new == .history ? scroll : historyScroll
+        motion.whenThere(outgoing) { [weak self] in
+            guard let self else { return }
             outgoing.isHidden = true
             if new == .accounts { self.dropHistoryRows() }
             self.window?.recalculateKeyViewLoop()
@@ -330,7 +314,7 @@ public final class AccountsPanelView: NSView {
     }
 
     /// The history page's foot asks before it clears, as Clear… makes it (pictures, tests).
-    public func askToClearHistory() { historyPage.setConfirming(true, animated: false) }
+    public func askToClearHistory(animated: Bool = false) { historyPage.setConfirming(true, animated: animated) }
 
     /// What VoiceOver reads for each row the history page shows, top to bottom.
     public var historySentences: [String] { historyPage.shownRows.map(\.row.spoken) }
@@ -419,7 +403,9 @@ public final class AccountsPanelView: NSView {
         } else {
             bannerKind = .none
         }
+        let comes = banner.isHidden && bannerKind != .none
         banner.isHidden = bannerKind == .none
+        if comes, animated { PanelMotion.fadeIn(banner) }
 
         // The active account.
         if enabled, let h = PanelHero.make(s, now: now) {
@@ -460,6 +446,7 @@ public final class AccountsPanelView: NSView {
                     return true
                 }
                 row.offersSignIn = { [weak self] in self?.onSignIn != nil }
+                row.motion = motion
                 rows[account.id] = row
                 content.addSubview(row)
             }
@@ -856,60 +843,107 @@ public final class AccountsPanelView: NSView {
         page == .accounts ? plan(width: width).height : historyPage.preferredHeight(width: width)
     }
 
-    private func relayout(animated: Bool) {
+    private func relayout(_ pace: PanelMotion.Pace) {
         needsLayout = true
-        layoutParts(animated: animated)
+        followHeight(pace)
+        layoutParts(pace)
+        // A card that opens or closes lays itself out: now, so that it starts with what lies under it.
+        if pace == .parts { layoutSubtreeIfNeeded() }
+    }
+
+    private func relayout(animated: Bool) { relayout(animated ? .parts : .atOnce) }
+
+    /// Says when the shown page is taller or shorter than it was.
+    private func followHeight(_ pace: PanelMotion.Pace) {
         let h = preferredHeight(width: bounds.width)
-        if abs(h - lastHeight) > 0.5 {
-            lastHeight = h
-            onHeightChange?(h)
-        }
+        guard abs(h - lastHeight) > 0.5 else { return }
+        lastHeight = h
+        onHeightChange?(h, pace)
+    }
+
+    /// The history's foot asks, or has its answer. Where the screen has no more room the foot stays in sight: the question's
+    /// buttons are not left under the window's edge.
+    private func historyFootChanged(animated: Bool) {
+        let clip = historyScroll.contentView.bounds
+        let atFoot = page == .history && clip.maxY > historyPage.frame.height - 1
+        holdsFoot = atFoot
+        relayout(animated: animated)
+        guard atFoot, motion.height == nil else { return }
+        layoutSubtreeIfNeeded()
+        holdsFoot = true
+        keepScroll(within: lastHeight)
+        holdsFoot = false
+    }
+
+    /// A page taller than the screen has room for, on its way to another height: it is scrolled no further than it reaches
+    /// now, so its end comes up with its parts and does not jump.
+    private func keepScroll(within height: CGFloat) {
+        let s = page == .accounts ? scroll : historyScroll, at = s.contentView.bounds.minY
+        // The spring swings a little past its place: there the page's end lets go of the window's for a moment.
+        let most = max(0, (holdsFoot ? height : max(height, lastHeight)) - s.frame.height)
+        guard at > most || holdsFoot && at < most else { return }
+        s.contentView.scroll(to: NSPoint(x: 0, y: most))
+        s.reflectScrolledClipView(s.contentView)
     }
 
     override public func layout() {
         super.layout()
-        layoutParts(animated: false)
+        // On the way to a new height the page has its places already: a frame moves the edge alone.
+        if motion.isStepping { glass.frame = bounds } else { layoutParts(.atOnce) }
     }
 
-    private func layoutParts(animated: Bool) {
+    /// The page's parts and the pages in their places. While the pages turn, each page's own parts take theirs at once.
+    private func layoutParts(_ pace: PanelMotion.Pace) {
+        let parts = pace == .parts ? pace : .atOnce
         let w = bounds.width
         let p = plan(width: w)
         glass.frame = bounds
         glass.radius = 22
-        // The pages side by side, the shown one in the window.
+        let height = motion.height?.target ?? bounds.height, room = motion.height?.room ?? bounds.height
+        if motion.height == nil { holdsFoot = false }
+        // The pages side by side, the shown one in the window. On the way to a new height a page is as tall as it gets, in a
+        // scroll view with room for it: a page shorter than its view at every moment shows no scroller.
+        func tall(_ shown: Page, _ own: CGFloat) -> CGFloat { max(own, height, page == shown ? motion.height?.page ?? 0 : 0) }
         let shift: CGFloat = page == .accounts ? 0 : -w
-        scroll.frame = CGRect(x: shift, y: 0, width: w, height: bounds.height)
-        historyScroll.frame = CGRect(x: shift + w, y: 0, width: w, height: bounds.height)
-        content.frame = CGRect(x: 0, y: 0, width: w, height: max(p.height, bounds.height))
+        let views = {
+            for (s, x) in [(self.scroll, shift), (self.historyScroll, shift + w)] {
+                self.motion.place(s, at: CGRect(x: x, y: 0, width: w, height: room), pace == .pages ? pace : .atOnce)
+            }
+        }
+        if room > scroll.frame.height { views() }
+        content.frame = CGRect(x: 0, y: 0, width: w, height: tall(.accounts, p.height))
         // The history page is measured only while it shows or slides: out of sight it costs the accounts page nothing.
         if page == .history || !historyScroll.isHidden {
-            let hh = max(historyPage.preferredHeight(width: w), bounds.height)
-            if historyPage.frame.size != CGSize(width: w, height: hh) { historyPage.frame = CGRect(x: 0, y: 0, width: w, height: hh) }
+            let size = CGSize(width: w, height: tall(.history, historyPage.preferredHeight(width: w)))
+            // Leaving, it stays as it was.
+            if page == .history { historyPage.room = height }
+            if historyPage.frame.size != size { historyPage.frame = CGRect(origin: .zero, size: size) }
         }
-        for (v, r) in p.frames {
-            if let row = v as? PanelRowView, let carry, carry.id == row.row.id { continue }
-            if animated, v.frame != .zero, v.frame.size == r.size {
-                // What lies under a card that opened or closed (or a carried one) moves on a spring.
-                slide(v, to: r.origin, animated: true)
-            } else if animated, let row = v as? PanelRowView, row.frame != .zero, row.frame.width == r.width {
-                // A card that opens or closes: its plate and its details follow on their own springs.
-                slide(row, to: r.origin, animated: true)
-                row.setFrameSize(r.size)
-            } else {
-                v.frame = r
-            }
-        }
-        if let carry, let row = rows[carry.id] {
-            // The other cards make room where the carried one would land, and every number says the place it would have.
+        views()
+        // The other cards make room where a carried one would land, and every number says the place it would have.
+        var places: [AccountID: CGFloat] = [:]
+        if let carry, rows[carry.id] != nil {
             var ids = order.filter { $0 != carry.id }
             ids.insert(carry.id, at: min(carry.target, ids.count))
-            let places = tops(ids, from: p.rowTop)
-            for (i, id) in ids.enumerated() {
-                rows[id]?.showPriority(i + 1)
-                if id != carry.id, let other = rows[id], let y = places[id] { slide(other, to: CGPoint(x: Self.pad, y: y), animated: carry.moved) }
-            }
-            row.frame.size = CGSize(width: w - 2 * Self.pad, height: row.preferredHeight)
+            places = tops(ids, from: p.rowTop)
+            for (i, id) in ids.enumerated() { rows[id]?.showPriority(i + 1) }
         }
+        for (v, r) in p.frames {
+            guard let row = v as? PanelRowView else {
+                motion.place(v, at: r, parts)
+                continue
+            }
+            if let carry, carry.id == row.row.id {
+                row.setFrameSize(CGSize(width: r.width, height: row.preferredHeight))
+                continue
+            }
+            // What lies under a card that opens or closes moves on the spring; the card has its height at once, and its plate
+            // and its details follow on the spring (its own layout).
+            if row.frame.height != r.height { row.resizes = row.frame == .zero ? .atOnce : parts }
+            motion.place(row, at: CGRect(x: r.minX, y: places[row.row.id] ?? r.minY, width: r.width, height: r.height),
+                         carry?.moved == true && !style.reducedMotion ? .parts : parts)
+        }
+        motion.forgetHidden(in: content)
     }
 
     /// The cards' columns, shared so the list reads like a table.
@@ -919,38 +953,10 @@ public final class AccountsPanelView: NSView {
         for row in shown { row.columns = columns }
     }
 
-    /// Moves a card on a spring from where it shows now.
-    private func slide(_ view: NSView, to origin: CGPoint, animated: Bool) {
-        guard view.frame.origin != origin else { return }
-        let from = view.layer?.presentation()?.position ?? view.layer?.position
-        view.setFrameOrigin(origin)
-        guard animated, !style.reducedMotion, let layer = view.layer, let from else { return }
-        let a = CASpringAnimation(keyPath: "position")
-        a.fromValue = NSValue(point: from)
-        a.toValue = NSValue(point: layer.position)
-        a.damping = 24
-        a.stiffness = 260
-        a.mass = 1
-        a.duration = a.settlingDuration
-        layer.add(a, forKey: "slide")
-        slidesEnd = max(slidesEnd, CACurrentMediaTime() + Self.stillAfter(a, distance: hypot(layer.position.x - from.x, layer.position.y - from.y)))
-    }
-
-    /// How long a spring takes until what it moves is within a point of its place (its envelope, d·e^(−c/2m·t), with the
-    /// first swing's 1.5): the rest of `settlingDuration` is a wobble under a point.
-    static func stillAfter(_ a: CASpringAnimation, distance: CGFloat) -> CFTimeInterval {
-        let rate = Double(a.damping / (2 * a.mass))
-        guard rate > 0, distance > 1 else { return 0 }
-        return min(a.settlingDuration, log(1.5 * Double(distance)) / rate)
-    }
-
-    /// How long the page's parts keep moving; 0 when they are at rest (and always with Reduce Motion).
-    public var secondsUntilStill: TimeInterval { max(0, slidesEnd - CACurrentMediaTime()) }
-
     // MARK: carrying a card
 
     private func carry(_ row: PanelRowView, _ event: NSEvent, _ phase: PanelRowView.CarryPhase) {
-        let y = content.convert(event.locationInWindow, from: nil).y
+        let y = content.convert(pointer(event), from: nil).y
         switch phase {
         case .down:
             guard let index = order.firstIndex(of: row.row.id) else { return }
@@ -960,6 +966,7 @@ public final class AccountsPanelView: NSView {
             if !c.moved, abs(y - c.grab) < 4 { return }
             if !c.moved {
                 c.moved = true
+                motion.stop(row)
                 // An open card closes while it is carried (it opens again where it lands), so it is a line among lines.
                 if expandedID == c.id {
                     c.reopen = true
@@ -969,6 +976,8 @@ public final class AccountsPanelView: NSView {
                     // Taken by its details (under the line), the card is held by the middle of its line from now on, so
                     // the line stays under the pointer and lands where the pointer is.
                     c.start = Self.reanchor(start: c.start, grab: c.grab)
+                    // The list is a card's details shorter while it is carried, and the panel with it.
+                    followHeight(style.reducedMotion ? .atOnce : .parts)
                 }
                 row.lifted = true
                 content.addSubview(row, positioned: .above, relativeTo: nil)
@@ -983,13 +992,13 @@ public final class AccountsPanelView: NSView {
             row.setFrameOrigin(CGPoint(x: Self.pad, y: top))
             c.target = landing(c.id, top: top, rowTop: p.rowTop)
             carry = c
-            layoutParts(animated: true)
+            layoutParts(style.reducedMotion ? .atOnce : .parts)
         case .up:
             guard let c = carry, c.id == row.row.id else { return }
             carry = nil
             guard c.moved else {
                 // A click: on the line it opens or closes the card.
-                row.clicked(at: row.convert(event.locationInWindow, from: nil))
+                row.clicked(at: row.convert(pointer(event), from: nil))
                 return
             }
             row.lifted = false
@@ -997,6 +1006,13 @@ public final class AccountsPanelView: NSView {
             NSCursor.arrow.set()
             drop(c)
         }
+    }
+
+    /// Where the pointer is in the window. While the panel's edge moves the event's own answer counts from where the edge was
+    /// when the pointer moved, so it is asked of the screen: the card stays under the pointer.
+    private func pointer(_ event: NSEvent) -> NSPoint {
+        guard motion.height != nil, let window, let at = event.cgEvent?.location, let main = NSScreen.screens.first else { return event.locationInWindow }
+        return window.convertPoint(fromScreen: NSPoint(x: at.x, y: main.frame.maxY - at.y))
     }
 
     /// Where a carried card's top would have been when it was taken, so that the pointer holds its one line: unchanged when
@@ -1032,7 +1048,7 @@ public final class AccountsPanelView: NSView {
         let top = tops(ids, from: p.rowTop)[id] ?? row.frame.minY
         row.setFrameOrigin(CGPoint(x: Self.pad, y: top))
         carry?.target = landing(id, top: top, rowTop: p.rowTop)
-        layoutParts(animated: false)
+        layoutParts(.atOnce)
         c.target = carry?.target ?? from
         carry = nil
         if c.target != from { service.move(id, to: c.target) }
@@ -1058,7 +1074,7 @@ public final class AccountsPanelView: NSView {
         let top = tops(ids, from: p.rowTop)[id] ?? row.frame.minY
         row.setFrameOrigin(CGPoint(x: Self.pad, y: top))
         carry?.target = landing(id, top: top, rowTop: p.rowTop)
-        layoutParts(animated: false)
+        layoutParts(.atOnce)
         return true
     }
 

@@ -361,7 +361,7 @@ struct PanelHistoryTests {
         }
     }
 
-    @Test func reduceMotionTurnsThePageAtOnce() async {
+    @Test func reduceMotionTurnsThePageAtOnce() {
         let s = service()
         let still = panel(s, motion: true)
         still.showPage(.history, animated: true)
@@ -373,12 +373,13 @@ struct PanelHistoryTests {
         defer { window.close() }
         window.contentView = moving
         moving.layoutSubtreeIfNeeded()
+        moving.motion.followsDisplay = false
         moving.showPage(.history, animated: true)
-        #expect(moving.historyScroll.layer?.animation(forKey: "page") != nil)
+        #expect(moving.historyScroll.frame.minX == AccountsPanelView.width && moving.scroll.frame.minX == 0)
         // The accounts slide away first, then go.
         #expect(!moving.scroll.isHidden)
-        await until { moving.scroll.isHidden }
-        #expect(moving.scroll.isHidden)
+        moving.motion.finish()
+        #expect(moving.historyScroll.frame.minX == 0 && moving.scroll.isHidden)
     }
 
     /// Nothing on the page is cut short in any shipped language: the day headers, the times, every kind of row (they wrap

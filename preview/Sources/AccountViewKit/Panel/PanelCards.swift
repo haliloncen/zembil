@@ -131,6 +131,7 @@ final class CardPlate {
     func layout(_ bounds: CGRect, radius: CGFloat) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        let bounds = shown.map { CGRect(x: bounds.minX, y: bounds.minY, width: bounds.width, height: $0) } ?? bounds
         plate.frame = bounds
         plate.cornerRadius = radius
         sheen.frame = bounds
@@ -138,14 +139,18 @@ final class CardPlate {
         CATransaction.commit()
     }
 
-    /// A card that opens or closes: the plate grows or shrinks from where it shows now on a gentle spring, its top staying
-    /// put (at once with Reduce Motion).
-    func resize(_ bounds: CGRect, radius: CGFloat, reduced: Bool) {
-        for l in [plate, sheen] as [CALayer] {
-            l.cornerRadius = radius
-            Spring.set(l, "bounds", to: NSValue(rect: CGRect(origin: .zero, size: bounds.size)), animated: true, reduced: reduced, damping: 28, stiffness: 260)
-            Spring.set(l, "position", to: NSValue(point: CGPoint(x: bounds.midX, y: bounds.midY)), animated: true, reduced: reduced, damping: 28, stiffness: 260)
+    /// How tall it shows while it grows or shrinks, its card having its new height from the start; nil at rest.
+    private(set) var shown: CGFloat?
+
+    /// Its card's height changed: it grows or shrinks from where it shows now with what lies under the card. `show` lays out
+    /// the plate (`layout`) and what goes with it.
+    func resize(with card: NSView, on motion: PanelMotion?, _ pace: PanelMotion.Pace, show: @escaping () -> Void) {
+        func place(_ height: CGFloat?) {
+            shown = height
+            show()
         }
+        guard let motion else { return place(nil) }
+        motion.grow(self, in: card, from: plate.bounds.height, to: card.bounds.height, pace, place: place)
     }
 }
 

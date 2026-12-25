@@ -91,7 +91,7 @@ public final class ZembilMenuController {
         view = ZembilMenuView(state: ZembilMenuState(version: nil, hotKeyLabel: "", panelShown: false, rows: []),
                               look: look ?? PanelLook(theme: PanelLook.theme(for: NSAppearance(named: .darkAqua)!)))
         view.onAction = { [weak self] action in self?.chosen(action) }
-        view.onHeightChange = { [weak self] _ in self?.fit() }
+        view.onHeightChange = { [weak self] height, pace in self?.fit(height, pace) }
         view.onKeyUp = { [weak self] code in self?.keyCameUp(code) }
     }
 
@@ -110,6 +110,8 @@ public final class ZembilMenuController {
         self.panel = panel
         endHold()
         fading = false
+        // Opened again while it faded, its height still on its way: it opens in its own height, at once.
+        view.motion.finish()
         clicks.opened(during: currentEvent())
         note(.open, currentEvent(), open: isOpen, takeKey ? .opensWithKey : .opens)
         panel.ignoresMouseEvents = false
@@ -193,6 +195,7 @@ public final class ZembilMenuController {
         fading = false
         // Opened again while it faded: it stays.
         guard !isOpen, let panel else { return }
+        view.motion.finish()
         if holdingKey != nil {
             // Out of sight, but still holding the keyboard until the key comes up: ordered out now, the system would hand
             // the keyboard to the window behind, and the key's repeats with it.
@@ -288,14 +291,11 @@ public final class ZembilMenuController {
         view.apply(state(), animated: animated)
     }
 
-    private func fit() {
+    /// The panel follows its content's height, its top staying under the item, as the accounts panel does (`PanelMotion`).
+    private func fit(_ height: CGFloat, _ pace: PanelMotion.Pace) {
         guard isOpen, let panel else { return }
-        let top = panel.frame.maxY
         let visible = panel.screen?.visibleFrame ?? panel.frame.insetBy(dx: 0, dy: -2000)
-        let h = min(view.preferredHeight(), visible.height - 16)
-        guard abs(h - panel.frame.height) > 0.5 else { return }
-        panel.setFrame(NSRect(x: panel.frame.minX, y: top - h, width: panel.frame.width, height: h), display: true, animate: false)
-        view.frame = NSRect(origin: .zero, size: panel.frame.size)
+        view.motion.setHeight(height, limit: visible.height - 16, pace)
     }
 
     /// A choice that changes something the panel itself shows and leaves it open (owner, 2026-12-19: the speaker mutes or
