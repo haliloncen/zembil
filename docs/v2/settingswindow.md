@@ -86,6 +86,9 @@ uk "Розумні посилання" 127, es "Enlaces inteligentes" 127, vi "L
 ru "Аккаунты Claude" 112, pt-BR 112, de "Claude-Accounts" 110, nl 109, fr 108, en/tr/ja 106, sv 105, it 100, cs 92,
 id 84, zh 74, ko/hi 70. All fit at full size; a 0.85 minimum scale is only a safety net for future strings.
 
+**A press** makes a row a little smaller around its own middle, chosen or not (`SidebarPressTests`; until fix/panel-motion
+a row that was not chosen yet went up towards the top of the list, the more the lower it stood).
+
 ## The pane
 
 - **Title strip** 52 pt: the section's name (20 pt bold); dragging it moves the window, a double click zooms.
