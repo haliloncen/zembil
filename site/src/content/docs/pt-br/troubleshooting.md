@@ -21,7 +21,7 @@ O painel desce na tela em que está o ponteiro. Oculte-o, mova o ponteiro para a
 
 ## O painel não some quando clico em outro lugar
 
-É de propósito: o painel fica aberto até você ocultá-lo, para você acompanhar um comando enquanto trabalha em outro app. Pressione <kbd>F1</kbd> de novo ou clique em **Ocultar Zembil** no painel da barra de menus.
+É de propósito: o painel fica aberto até você ocultá-lo, para você acompanhar um comando enquanto trabalha em outro app. Pressione <kbd>F1</kbd> de novo ou clique em **Ocultar Zembil** no painel da barra de menus. Se você prefere que o painel saia da frente sozinho, veja [Mostrar e ocultar](/docs/panel/#mostrar-e-ocultar).
 
 O painel também some quando você fecha a última aba. Uma aba nova espera você na próxima vez que ele descer.
 

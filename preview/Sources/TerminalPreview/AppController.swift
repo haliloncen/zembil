@@ -40,7 +40,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     private let ctlTarget: String
     var nextPane = 1, nextTab = 1
     var engineController: EngineKitController!
-    private(set) var panel: BodyPanelController!
+    /// Made at launch; tests, which do not launch, put in one that nobody sees.
+    var panel: BodyPanelController!
     private(set) var island: NotchIsland!
     let statusMenu = StatusMenu()
     let content = TabHostView()
@@ -108,7 +109,7 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// The quit warning ordered in for a picture (ctl `session alert`, agent runs only).
     var pictureAlert: NSAlert?
     lazy var restore = SessionKeeper(store: Self.sessionFolder(agentRun: agentRun).map(SessionStore.init(folder:)), isOn: settings.model.restoreTabs)
-    /// "Hide when you switch to another app" (AppController+Focus).
+    /// "When you switch to another app" (AppController+Focus).
     lazy var focusWatch = FocusWatch(panel: panel)
     private var ctl: ControlChannel?
     private let clock = ContinuousClock()

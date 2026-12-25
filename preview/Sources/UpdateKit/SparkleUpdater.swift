@@ -11,6 +11,7 @@ import AppKit
 ///   stays open and nothing else is checked (`UpdateCoordinator.checkWhenFree` catches up after the restart).
 /// - With automatic installing off, a scheduled find is not shown in Sparkle's window either: the island tells it, and
 ///   "View Update" brings the window, now asked for.
+/// - Its windows stand in front of the settings window and the open quake panel (`UpdateWindows`).
 /// - Made only when `UpdateMode` is on: agent runs never create it (`made` stays 0).
 @MainActor
 public final class SparkleUpdater: NSObject, Updater {
@@ -26,6 +27,9 @@ public final class SparkleUpdater: NSObject, Updater {
     private let bundle: Bundle
     private var updater: SPUUpdater?
     private var driver: SPUStandardUserDriver?
+    private(set) var windows: UpdateWindows?
+    /// Starts Sparkle's check with its window. Tests record it instead: Sparkle would take the focus from whoever sits at the Mac.
+    var startCheck: @MainActor (SPUUpdater) -> Void = { $0.checkForUpdates() }
     private var router = UpdateRouter()
     private var installHandler: (() -> Void)?
     /// The development channel's loopback server (nil on the release channel).
@@ -59,6 +63,7 @@ public final class SparkleUpdater: NSObject, Updater {
         let updater = SPUUpdater(hostBundle: bundle, applicationBundle: bundle, userDriver: driver, delegate: self)
         self.driver = driver
         self.updater = updater
+        windows = UpdateWindows()
         do {
             try updater.start()
             log?("updates: \(configuration.channel.rawValue) channel, feed \(updater.feedURL?.absoluteString ?? "-"), automatic=\(updater.automaticallyDownloadsUpdates)")
@@ -91,7 +96,8 @@ public final class SparkleUpdater: NSObject, Updater {
     public func checkForUpdates() {
         guard let updater, state.isEnabled else { return }
         log?("updates: check (asked)")
-        updater.checkForUpdates()
+        windows?.comeForward()
+        startCheck(updater)
     }
 
     public func checkInBackground() {

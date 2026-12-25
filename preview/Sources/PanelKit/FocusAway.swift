@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Hide when you switch to another window" (docs/v2/body.md, "Leaving with the keyboard"): when the panel goes because the
+/// "When you switch to another app" (docs/v2/body.md, "Leaving with the keyboard"): when the panel goes because the
 /// keyboard went to another app, and when it comes back by itself. Only the decision: events in, an action out. What macOS
 /// tells comes from `FocusWatch`.
 ///

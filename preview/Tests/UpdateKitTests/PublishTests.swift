@@ -221,6 +221,14 @@ struct DevPublishTests {
         #expect(found?.build == "202612181000", "\(reason ?? "") \(lines)")
         #expect(found?.version == "0.3")
         #expect(updater.server?.answered.contains("200 /appcast.xml") == true)
+        // The same updater once more, for a check the user asks for: its windows are watched (`UpdateWindows`) and Zembil comes
+        // to the front before Sparkle shows one. Only recorded, nothing is shown or activated.
+        let windows = try #require(updater.windows)
+        var asked: [String] = []
+        windows.activate = { asked.append("activate") }
+        updater.startCheck = { _ in asked.append("check") }
+        updater.checkForUpdates()
+        #expect(asked == ["activate", "check"])
         updater.server?.stop()
     }
 

@@ -7,9 +7,10 @@ public enum AnimationStyle: String, Sendable { case transform, window }
 /// Owns the body panel: placement on the pointer's screen, positions and their sizes, resizing by hand, backdrop, theme,
 /// and every movement of the sheet.
 ///
-/// Two motions run on one display link and combine freely, so any of them can be interrupted by any other:
+/// Three motions run on one display link and combine freely, so any of them can be interrupted by any other:
 /// - *rest* is the frame the sheet has when it is open. A new position or size, or a hand on an edge, moves it.
 /// - *drop* (`a` width, `b` height and fall) unfolds that frame out of the notch and back.
+/// - *slide* carries it to a side of the display, where an edge of it stays when the panel left by itself, and back.
 ///
 /// The window is as wide as the display and begins at its top edge, so its top left corner never moves. Its bottom edge
 /// moves at most twice per motion: down before, up after. Where nothing is drawn, clicks fall through.
@@ -69,8 +70,27 @@ public final class BodyPanelController: NSObject {
 
     /// The panel has caught the middle of the display: a tick in the trackpad.
     var onCatch: () -> Void = { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
+    /// Tests answer in its place: their panels do not take the keyboard from whoever sits at the Mac.
+    var giveKeyboard: (BodyPanel) -> Void = { $0.makeKeyAndOrderFront(nil) }  // a non-activating panel: the app in front stays in front
     /// What a display looks like; tests put the panel where nobody sees it.
     var geometryOf: (NSScreen) -> ScreenGeometry = { ScreenGeometry(screen: $0) }
+
+    /// Gone by itself (`hide(byItself:)`), the panel leaves an edge at the side of its display that brings it back
+    /// (docs/v2/body.md, "The edge it leaves"). For everything else the panel is hidden then.
+    public var leavesEdge = false {
+        didSet {
+            guard !leavesEdge else { return }
+            edge.leave(fading: true)
+            if leavesByTheSide { hide() } // still on its way there: whole, then
+        }
+    }
+    /// The edge stands, and where.
+    public var isEdgeOut: Bool { edge.isStanding }
+    public var edgeSide: EdgePlace.Side? { edge.place?.side }
+    /// An app has this display for itself: the panel leaves nothing there. Asked when it leaves by itself.
+    public var isFullScreen: (CGRect) -> Bool = { _ in false }
+    /// The side of a Dock that hides itself; tests answer in its place.
+    var hiddenDockSide: () -> EdgePlace.Side? = { EdgePlace.hiddenDockSide() }
 
     /// Index into `NSScreen.screens`; nil = the screen that holds the pointer.
     public var forcedScreenIndex: Int?
@@ -149,7 +169,15 @@ public final class BodyPanelController: NSObject {
     private var rest = Rest()         // global coordinates
     private var a = Spring(0)         // drop: width and horizontal travel
     private var b = Spring(0)         // drop: height and fall
+    /// Points from its place, to the left below 0. The scale makes the last step a third of a point: nothing jumps when the
+    /// edge takes the sheet's place.
+    private var slide = Spring(0, response: 0.30, damping: 0.90, scale: 400)
     private var fade = Spring(1)      // Reduce Motion: opacity instead of movement
+    let edge = EdgeWindow()
+    /// Where the sheet slides to, or comes from.
+    private var aside: EdgePlace?
+    /// This way out ends at the side, with the edge in the panel's place.
+    private var leavesByTheSide = false
     private var pull: Pull?
     /// How the panel stood before it filled the display: a double click brings that back. nil after a launch in Tam; then it
     /// is the free panel, to which nothing else leads back.
@@ -200,6 +228,14 @@ public final class BodyPanelController: NSObject {
             guard let self else { return }
             preset = preset != .tam ? .tam : beforeFull ?? (sizes[.free] == nil ? .ust : .free)
         }
+        panel.onPressWhileLeaving = { [weak self] in
+            guard let self, leavesByTheSide else { return false }
+            show(makeKey: true, behind: nil, on: edgeScreen())
+            return true
+        }
+        edge.onPress = { [weak self] in self?.showFromEdge() }
+        edge.reducesMotion = { [weak self] in self?.reduceMotion ?? false }
+        dressEdge()
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(lookAtDock), name: NSWindow.didBecomeKeyNotification, object: panel)
@@ -272,6 +308,7 @@ public final class BodyPanelController: NSObject {
         updateContentSize()
         fitWindow()
         apply()
+        placeEdge()
         log("layout screen=\(g.index) \(g.name) notch=\(g.hasNotch) maxFPS=\(g.maxFPS) sheet=\(fmt(GlobalCoords.topLeft(frame))) window=\(fmt(GlobalCoords.topLeft(panel.frame)))")
     }
 
@@ -283,15 +320,19 @@ public final class BodyPanelController: NSObject {
             updateContentSize()
             fitWindow()
             apply()
+            placeEdge()
             return
         }
         if reduceMotion {
             rest.jump(to: frame)
-            fade.jump(to: 0.25)
-            fade.animate(to: 1, response: 0.22 * animationScale, damping: 1)
+            if wantShown { // else it goes on fading out
+                fade.jump(to: 0.25)
+                fade.animate(to: 1, response: 0.22 * animationScale, damping: 1)
+            }
         } else {
             rest.glide(to: frame, response: 0.34 * animationScale, damping: 0.84)
         }
+        placeEdge()
         updateContentSize()
         // l10n-scan: off (names of movements and log lines, not UI)
         start(label: "glide")
@@ -335,18 +376,31 @@ public final class BodyPanelController: NSObject {
     @objc private func screensChanged() {
         // A show in flight places itself again when it settles; geometry may still change after this one.
         log("screen parameters changed: rebuilding")
-        relayout(on: panel.isVisible ? currentScreenOrPointer() : targetScreen())
+        // The edge goes with its display, and so does a panel on its way there: it is not at the side of another one.
+        if edge.isStanding || leavesByTheSide, edgeScreen() == nil {
+            edge.leave(fading: false)
+            if leavesByTheSide {
+                leavesByTheSide = false
+                finish()
+            }
+        }
+        relayout(on: edge.isStanding ? edgeScreen() : panel.isVisible ? currentScreenOrPointer() : targetScreen())
     }
 
     /// macOS tells of a Dock that moves, grows or hides as of a changed display (`screensChanged`; tried on macOS 27.3), but
     /// does not promise it: a look also when the user comes back to the panel and when the space changes.
     @objc private func lookAtDock() {
-        guard panel.isVisible, wantShown, pull == nil, let old = geometry, let screen = currentScreenOrPointer() else { return }
+        let isOut = panel.isVisible && (wantShown || leavesByTheSide)
+        guard isOut || edge.isStanding, pull == nil, let old = geometry, let screen = edge.isStanding ? edgeScreen() : currentScreenOrPointer() else { return }
         let now = geometryOf(screen)
+        placeEdge() // a Dock that hides itself takes no room, before and after: only its side can have changed
         guard now.frame == old.frame, now.dock != old.dock else { return }
+        // Over an app in full screen the Dock is away and the edge not seen: it would be on the Dock's side when the user is back.
+        if edge.isStanding, isFullScreen(now.frame) { return }
         log("the Dock's room changed: \(old.dock) → \(now.dock)")
         geometry = now
         settleRest(animated: true)
+        placeEdge() // its side can change where the panel's place does not
     }
 
     /// On the way into a full-screen app the Dock's window is back for a tenth of a second just when the word comes
@@ -367,21 +421,38 @@ public final class BodyPanelController: NSObject {
     public func toggle() { wantShown ? hide() : show() }
 
     /// `behind`: a window of ours that has the keyboard and stays in front. The sheet comes down behind it, not raised above
-    /// the menu bar on its way.
+    /// the menu bar on its way; with an edge there it comes from the edge, wherever the pointer is.
     public func show(makeKey: Bool = true, behind front: NSWindow? = nil) {
+        show(makeKey: makeKey, behind: front, on: (front != nil && edge.isStanding ? edgeScreen() : nil) ?? targetScreen())
+    }
+
+    /// The edge was clicked, or pressed by VoiceOver with the pointer anywhere.
+    func showFromEdge() { show(makeKey: true, behind: nil, on: edgeScreen()) }
+
+    private func show(makeKey: Bool, behind front: NSWindow?, on screen: NSScreen?) {
         let thawed = frozenProgress != nil
         frozenProgress = nil
         let wasHidden = !panel.isVisible
+        // From the edge, if it stands on the display the panel is wanted on. On another one the panel comes out of the notch.
+        let back = wasHidden && edge.isStanding && screen.map { geometryOf($0).id == geometry?.id } ?? false
         if !wasHidden, wantShown, !isMoving, !thawed {
             if makeKey { takeKeyboard() }
             return  // already open and at rest
         }
         if wasHidden {
-            relayout(on: targetScreen())
+            if !back { edge.leave(fading: true) } // where it is, before the layout goes to the other display
+            relayout(on: screen)
+            aside = back ? edge.place : nil
+            sheet.plainSheet.isLit = back && edge.isLit
             if reduceMotion {
                 a.jump(to: 1)
                 b.jump(to: 1)
                 fade.jump(to: 0)
+            } else if let aside {
+                a.jump(to: 1)
+                b.jump(to: 1)
+                fade.jump(to: 1)
+                slide.jump(to: aside.slide(out: edge.out))
             } else {
                 a.jump(to: 0)
                 b.jump(to: 0)
@@ -395,9 +466,25 @@ public final class BodyPanelController: NSObject {
             onWillShow?()
         }
         wantShown = true
-        raise(front == nil)  // above the menu bar while it leaves the notch
-        if makeKey { takeKeyboard() } else if let front { panel.order(.below, relativeTo: front.windowNumber) } else { panel.orderFrontRegardless() }
-        shadow.follow(panel, shown: true)
+        leavesByTheSide = false
+        // Above the menu bar while it leaves the notch. On its way from or to the side it stays among the windows.
+        if back { raise(false) } else if front != nil || slide.value == 0 { raise(front == nil) }
+        func order() {
+            if let front { panel.order(.below, relativeTo: front.windowNumber) } else { panel.orderFrontRegardless() }
+        }
+        if back, !reduceMotion {
+            // Both windows in one turn of the main loop, and nothing that flushes between them: else there are frames with two
+            // of them or none. The keyboard comes after.
+            order()
+            shadow.follow(panel, shown: true)
+            edge.leave(fading: false)
+            if makeKey { takeKeyboard() }
+        } else {
+            if makeKey { takeKeyboard() } else { order() }
+            shadow.follow(panel, shown: true)
+            edge.leave(fading: true)
+        }
+        slide.animate(to: 0, response: 0.30 * animationScale, damping: 0.90)
         a.animate(to: 1, response: 0.26 * animationScale, damping: 0.88)
         b.animate(to: 1, response: 0.31 * animationScale, damping: 0.80)
         fade.animate(to: 1, response: 0.24 * animationScale, damping: 1)
@@ -407,27 +494,42 @@ public final class BodyPanelController: NSObject {
     }
 
     private func takeKeyboard() {
-        panel.makeKeyAndOrderFront(nil)  // a non-activating panel: the app in front stays in front
+        giveKeyboard(panel)
         if let view = focusView?() { panel.makeFirstResponder(view) }
     }
 
-    public func hide() {
+    /// `byItself`: nobody sent it away, the keyboard went to another app. With `leavesEdge` it slides to a side of its display
+    /// then and leaves an edge there. Sent away on purpose it goes whole, and an edge that is there goes too.
+    public func hide(byItself: Bool = false) {
         frozenProgress = nil
-        guard panel.isVisible else { wantShown = false; return }
+        guard panel.isVisible else {
+            wantShown = false
+            if !byItself { edge.leave(fading: true) }
+            return
+        }
+        if byItself, !wantShown { return } // on its way already
         endPull()
         if wantShown { onWillHide?() }
         if isMoving { logRetarget("hide") }
         wantShown = false
         sheet.chrome.setPositionMenu(open: false)
-        raise(true)
+        sheet.plainSheet.isLit = false
+        leavesByTheSide = byItself && leavesEdge && geometry.map { !isFullScreen($0.frame) } ?? false
+        if leavesByTheSide { aside = placeOfEdge() }
+        raise(!leavesByTheSide)  // the user has moved on: it must not jump over the menu bar and the Dock
         if reduceMotion {
             fade.animate(to: 0, response: 0.20 * animationScale, damping: 1)
+        } else if leavesByTheSide, let aside {
+            a.animate(to: 1)
+            b.animate(to: 1)
+            slide.animate(to: aside.travel, response: 0.30 * animationScale, damping: 0.90)
         } else {
             a.animate(to: 0, response: 0.21 * animationScale, damping: 1)
             b.animate(to: 0, response: 0.19 * animationScale, damping: 1)
+            slide.animate(to: 0, response: 0.21 * animationScale, damping: 1)
         }
         // l10n-scan: off (names of movements and log lines, not UI)
-        start(label: "hide")
+        start(label: leavesByTheSide ? "aside" : "hide")
         // l10n-scan: on
     }
 
@@ -436,10 +538,40 @@ public final class BodyPanelController: NSObject {
         shadow.level = panel.level
     }
 
+    // MARK: the edge it leaves
+
+    private func placeOfEdge() -> EdgePlace? {
+        guard let g = geometry else { return nil }
+        let dock = g.dock.left > 0 ? .left : g.dock.right > 0 ? .right : hiddenDockSide(), sheet = rest.target.integral
+        return EdgePlace(side: EdgePlace.side(for: sheet, on: g.frame, dock: dock), sheet: sheet, screen: g.frame)
+    }
+
+    /// The display the panel left, nil when it is not connected any more.
+    private func edgeScreen() -> NSScreen? { NSScreen.screens.first { geometryOf($0).id == geometry?.id } }
+
+    /// The panel's frame, its display or the Dock changed: the edge goes to its new place, and a panel on its way there too.
+    private func placeEdge() {
+        guard edge.isStanding || leavesByTheSide, let place = placeOfEdge() else { return }
+        if edge.isStanding { return edge.move(to: place) }
+        aside = place
+        if !fadesOut { slide.animate(to: place.travel) }
+    }
+
+    /// It leaves without moving. Reduce Motion says so when it sets out, not later: it can change on the way.
+    private var fadesOut: Bool { fade.target == 0 }
+
+    /// The edge under a made-up pointer, through its own handlers (`ctl`).
+    public func clickEdge() { edge.sendClick() }
+    public func pointAtEdge(_ over: Bool) { edge.sendHover(over) }
+
     /// Holds the sheet at a fixed progress (for mid-animation captures).
     public func freeze(_ q: Double, makeKey: Bool = false) {
         pacer.stop()
         sheet.grips.isDriven = false
+        edge.leave(fading: false)
+        slide.jump(to: 0)
+        aside = nil
+        leavesByTheSide = false
         if !panel.isVisible {
             relayout(on: targetScreen())
             onWillShow?()
@@ -458,7 +590,7 @@ public final class BodyPanelController: NSObject {
     /// Interruption keeps position and velocity; logged so tests can prove there is no jump.
     private func logRetarget(_ to: String) {
         // l10n-scan: off (names of movements and log lines, not UI)
-        log(String(format: "retarget → %@ at width=%.3f (v %.2f) drop=%.3f (v %.2f)", to, a.value, a.velocity, b.value, b.velocity))
+        log(String(format: "retarget → %@ at width=%.3f (v %.2f) drop=%.3f (v %.2f) slide=%.1f (v %.0f)", to, a.value, a.velocity, b.value, b.velocity, slide.value, slide.velocity))
         // l10n-scan: on
     }
 
@@ -565,12 +697,14 @@ public final class BodyPanelController: NSObject {
         guard !pacer.isRunning else { return }
         lastFrame = nil
         sheet.grips.isDriven = true
-        pacer.start(in: sheet, frame: expectedFrame, range: frameRateRange) { [weak self] time in self?.tick(time) }
+        // On the way to the side only the end of the sheet stays in the window.
+        let width = rest.target.width, end: ClosedRange<CGFloat>? = aside.map { $0.side == .left ? width - 10 ... width - 2 : 2 ... 10 }
+        pacer.start(in: sheet, frame: expectedFrame, range: frameRateRange, across: end ?? 40 ... 80) { [weak self] time in self?.tick(time) }
     }
 
     private var expectedFrame: Double { 1 / Double(max(1, geometry?.maxFPS ?? 60)) }
 
-    private func tick(_ time: CFTimeInterval) {
+    func tick(_ time: CFTimeInterval) {
         if primeLeft > 0, wantShown {
             primeLeft -= 1
             primedMs = (CACurrentMediaTime() - (stats?.startedAt ?? CACurrentMediaTime())) * 1000
@@ -586,7 +720,8 @@ public final class BodyPanelController: NSObject {
         live = b.step(dt) || live
         live = fade.step(dt) || live
         live = rest.step(dt) || live
-        if stats?.visualMs == nil, abs(a.target - a.value) < 0.01, abs(b.target - b.value) < 0.01,
+        live = slide.step(dt) || live
+        if stats?.visualMs == nil, abs(a.target - a.value) < 0.01, abs(b.target - b.value) < 0.01, abs(slide.target - slide.value) < 2,
            abs(rest.width.target - rest.width.value) < 2, abs(rest.height.target - rest.height.value) < 2, let s = stats {
             stats?.visualMs = (time - s.startedAt) * 1000
         }
@@ -610,15 +745,21 @@ public final class BodyPanelController: NSObject {
         stats = nil
         if wantShown {
             raise(false)
+            aside = nil
             fitWindow()
             apply()
             panel.invalidateCursorRects(for: sheet.grips)
             if pull == nil { onSettled?(true) }
         } else {
+            // First the edge, then the panel, in this one turn of the main loop: every frame has one of them, and only one.
+            if leavesByTheSide, let place = placeOfEdge() { edge.stand(at: place, fading: fadesOut, over: panel) }
+            leavesByTheSide = false
             panel.orderOut(nil)
             shadow.follow(panel, shown: false)
             a.jump(to: 0)
             b.jump(to: 0)
+            slide.jump(to: 0)
+            aside = nil
             fade.jump(to: 1)
             apply()
             onSettled?(false)
@@ -628,7 +769,18 @@ public final class BodyPanelController: NSObject {
     // MARK: drawing one state
 
     /// The frame on screen now (global): the resting frame, as far as it has come out of the notch (design B `drawSheet`).
-    private func currentRect() -> CGRect { Self.unfold(origin, rest.rect, CGFloat(a.value), CGFloat(b.value)) }
+    private func currentRect() -> CGRect { Self.unfold(origin, home, CGFloat(a.value), CGFloat(b.value)) }
+
+    /// The resting frame, as far as it has slid. The slide comes before `unfold`, so a sheet that folds away in the middle of it
+    /// needs no rule of its own.
+    private var home: CGRect { rest.rect.offsetBy(dx: slide.value, dy: 0) }
+
+    /// How far the sheet has turned into the edge. All of it a little before the end of the way: when the edge takes its place
+    /// both look the same, and no text is ever in the strip.
+    private var plain: CGFloat {
+        guard let aside, aside.travel != 0 else { return 0 }
+        return clamp01((slide.value / aside.travel - 0.70) / 0.25)
+    }
 
     nonisolated static func unfold(_ o: CGRect, _ f: CGRect, _ a: CGFloat, _ b: CGFloat) -> CGRect {
         let w = max(o.width, lerp(o.width, f.width, a))
@@ -647,13 +799,20 @@ public final class BodyPanelController: NSObject {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let q = CGFloat(progress)
-        let home = rest.rect
+        let home = home, plain = plain
         var rect = currentRect()
-        if !isMoving, q == 1 { rect = rect.integral }
+        if q == 1, !isMoving {
+            rect = rect.integral
+        } else if q == 1, aside != nil {
+            // The edge stands in whole points, and a cell can be half a one off: the sheet has the edge's height all the way.
+            let whole = rect.integral
+            rect = CGRect(x: rect.minX, y: whole.minY, width: rect.width, height: whole.height)
+        }
         sheet.frame = local(rect)
-        sheet.place(grid: contentSize, shift: home.minX - rect.minX, progress: q, cut: isMoving, inkTop: g.hasNotch ? 10 : nil)
+        sheet.place(grid: contentSize, shift: home.minX - rect.minX, progress: q, cut: isMoving, inkTop: g.hasNotch ? 10 : nil,
+                    plain: plain, side: aside?.side ?? .left)
         panel.alphaValue = clamp01(CGFloat(fade.value))
-        shadow.place(around: rect, on: g.frame, alpha: clamp01((q - 0.12) / 0.5) * clamp01(CGFloat(fade.value)))
+        shadow.place(around: rect, on: g.frame, alpha: clamp01((q - 0.12) / 0.5) * clamp01(CGFloat(fade.value)), closed: plain)
         CATransaction.commit()
     }
 
@@ -664,7 +823,17 @@ public final class BodyPanelController: NSObject {
     public var wantsShadow = true { didSet { updateShadowArt() } }
 
     private func updateShadowArt() {
-        shadow.slice = wantsShadow ? SheetArt.shadow(radius: sheet.cornerRadius, dark: sheet.theme.isDark, contrast: sheet.increaseContrast) : nil
+        shadow.slice = shadowArt(deep: true)
+        shadow.close = shadowArt(deep: false)
+        dressEdge()
+    }
+
+    private func shadowArt(deep: Bool) -> SheetArt.Slice? {
+        wantsShadow ? SheetArt.shadow(radius: sheet.cornerRadius, dark: sheet.theme.isDark, contrast: sheet.increaseContrast, deep: deep) : nil
+    }
+
+    private func dressEdge() {
+        edge.dress(theme: sheet.theme, radius: sheet.cornerRadius, contrast: sheet.increaseContrast, shadow: shadowArt(deep: false))
     }
 
     // MARK: test input
@@ -699,6 +868,8 @@ public final class BodyPanelController: NSObject {
             "alpha": panel.alphaValue,
             "progress": progress,
             "moving": isMoving,
+            "edge": edge.place.map { ["side": $0.side.rawValue, "stripTL": rectArray(GlobalCoords.topLeft($0.visible(out: edge.out))), "out": edge.out] as Any } ?? NSNull(),
+            "slide": round2(slide.value),
             "frozen": frozenProgress.map { $0 as Any } ?? NSNull(),
             "preset": preset.rawValue,
             "sizes": Dictionary(uniqueKeysWithValues: sizes.map { ($0.key.rawValue, [$0.value.width, $0.value.height, $0.value.place, $0.value.drop].map(round2)) }),

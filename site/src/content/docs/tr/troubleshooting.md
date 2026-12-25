@@ -26,7 +26,7 @@ Panel, imlecin bulunduğu ekrana iner. Paneli gizleyin, imleci istediğiniz ekra
 
 ## Başka bir yere tıklayınca panel kaybolmuyor
 
-Bu bilerek böyle: panel siz gizleyene kadar aşağıda kalır; böylece başka bir uygulamada çalışırken bir komutu izleyebilirsiniz. Yeniden <kbd>F1</kbd>'e basın ya da menü çubuğu panelinde **Zembil’i gizle**'ye tıklayın.
+Bu bilerek böyle: panel siz gizleyene kadar aşağıda kalır; böylece başka bir uygulamada çalışırken bir komutu izleyebilirsiniz. Yeniden <kbd>F1</kbd>'e basın ya da menü çubuğu panelinde **Zembil’i gizle**'ye tıklayın. Panelin kendiliğinden kenara çekilmesini isterseniz bkz. [Açın ve gizleyin](/tr/docs/panel/#açın-ve-gizleyin).
 
 Panel, son sekmesini kapattığınızda da kaybolur. Bir sonraki inişinde sizi yeni bir sekme bekler.
 

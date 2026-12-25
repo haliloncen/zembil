@@ -60,6 +60,20 @@ public enum SettingsTabTitle: String, CaseIterable, Sendable {
     }
 }
 
+/// What the panel does when another app gets the keyboard: `hideOnFocusLoss` and `edgeOnFocusLoss` as the one answer the
+/// Panel section asks for.
+public enum SettingsFocusLoss: CaseIterable, Sendable {
+    case stay, edge, hide
+
+    public var label: String {
+        switch self {
+        case .stay: SettingsKitStrings.stayOpen
+        case .edge: SettingsKitStrings.leaveAnEdge
+        case .hide: SettingsKitStrings.hideOnSwitch
+        }
+    }
+}
+
 /// The agents dashboard's tab chosen last (feat/v2-agent-tabs). The raw values are those of AgentPanelKit's `DashboardTab`:
 /// "summary", or the agent's own name as AgentKit's `AgentKind` has it.
 public enum SettingsAgentsTab: String, CaseIterable, Sendable {
@@ -123,6 +137,8 @@ public struct SettingsChange: Equatable, Sendable {
         case restoreTabs
         // 2026-12-24: the panel goes when another app gets the keyboard.
         case hideOnFocusLoss
+        // 2026-12-25: going that way, it leaves an edge on screen.
+        case edgeOnFocusLoss
     }
 
     public var setting: Setting
@@ -163,6 +179,9 @@ public final class SettingsModel {
     /// The panel goes when another app gets the keyboard (docs/v2/body.md, "Leaving with the keyboard"). Off by default: it
     /// stays until it is hidden.
     public var hideOnFocusLoss = false { didSet { changed(\.hideOnFocusLoss, .hideOnFocusLoss, hideOnFocusLoss != oldValue) } }
+    /// Going that way, the panel leaves an edge at the side of its display. Says nothing while `hideOnFocusLoss` is off. On by
+    /// default, so that a Mac that had the panel hide before there was an edge has one.
+    public var edgeOnFocusLoss = true { didSet { changed(\.edgeOnFocusLoss, .edgeOnFocusLoss, edgeOnFocusLoss != oldValue) } }
 
     // MARK: Kısayol
     /// F1 since 2026-12-18 (`HotKeyCombo.standard`); the app moves a stored plain F2 to it once (`HotKeyLaunch`).
@@ -284,6 +303,16 @@ public final class SettingsModel {
             if newValue.minimumGain != accountsMinimumGain { accountsMinimumGain = newValue.minimumGain }
             if newValue.cooldown / 60 != accountsPauseMinutes { accountsPauseMinutes = newValue.cooldown / 60 }
             if newValue.staleAfter / 60 != accountsStaleMinutes { accountsStaleMinutes = newValue.staleAfter / 60 }
+        }
+    }
+
+    /// `hideOnFocusLoss` and `edgeOnFocusLoss` as one answer. The edge is written first, so that the app never hears of a panel
+    /// that hides with the edge of the answer before. "Stay open" leaves the edge as it was.
+    public var onFocusLoss: SettingsFocusLoss {
+        get { !hideOnFocusLoss ? .stay : edgeOnFocusLoss ? .edge : .hide }
+        set {
+            if newValue != .stay { edgeOnFocusLoss = newValue == .edge }
+            hideOnFocusLoss = newValue != .stay
         }
     }
 

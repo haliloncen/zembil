@@ -5,7 +5,8 @@ import SwiftUI
 /// Panel in the settings window (feat/v2-sw-sections-a, docs/v2/settingswindow.md, "The pane"): the screen miniature as
 /// large as the column lets it be, with Top, Center and Full under it; the panel's width, height, corners and opacity
 /// beside it, each with its label and value above a track; under both, across the pane, the three kinds of background
-/// with the text's contrast on their caption's line, and when the panel goes by itself. The controls are the surface's own.
+/// with the text's contrast on their caption's line, and what the panel does when another app gets the keyboard. The
+/// controls are the surface's own.
 /// One column below `SettingsWindowMetrics.twoColumns`.
 struct WidePanelSection: View {
     @Environment(\.look) private var look
@@ -35,7 +36,7 @@ struct WidePanelSection: View {
     static let tallestMiniature: CGFloat = 250
     /// Between the sliders in their column.
     static let sliderGap: CGFloat = 10
-    /// Leaves the last row two lines under its name at the window's first height (a long shortcut in German).
+    /// No taller, so that the last row has its room at the window's first height (12 pt are left under it).
     static let swatchHeight: CGFloat = 72
 
     /// Where things stand at a pane of `width`: the miniature's size, the left column (the miniature and its margins, the
@@ -79,10 +80,7 @@ struct WidePanelSection: View {
                 sliders(screen: screen).padding(.top, 10).environment(\.readingGroup, .rightColumn)
             }
             background.padding(.top, columns.split ? 16 : 14).environment(\.readingGroup, .below)
-            GlassToggle(title: SettingsKitStrings.hideOnFocusLoss,
-                        detail: SettingsKitStrings.hideOnFocusLossDetail(context.hotKeyStatus.shownLabel(for: model.hotKey)),
-                        isOn: model.hideOnFocusLoss) { model.hideOnFocusLoss = $0 }
-                .padding(.top, 6).environment(\.readingGroup, .below)
+            leaving.environment(\.readingGroup, .below)
         }
         .frame(width: width, alignment: .leading)
         .animation(look.surface, value: model.backdrop == .opaque)
@@ -143,6 +141,22 @@ struct WidePanelSection: View {
             }
             .padding(.bottom, 10)
             BackdropSwatches(model: model, wallpaper: context.wallpaper, width: width, height: Self.swatchHeight)
+        }
+    }
+
+    /// What the panel does when another app gets the keyboard: one choice of three, because two switches make the page scroll.
+    /// The way back stands on the caption's line, and only while there is something to bring back and the shortcut is wholly
+    /// Zembil's.
+    private var leaving: some View {
+        let S = SettingsKitStrings.self
+        let key = context.hotKeyStatus.shownLabel(for: model.hotKey)
+        let wayBack = model.onFocusLoss == .stay || key.isEmpty ? nil : S.bringsItBack(key)
+        return VStack(alignment: .leading, spacing: 0) {
+            Caption(text: S.whenYouSwitchApps, trailing: wayBack, tells: true)
+                .padding(.top, 14).padding(.bottom, 6)
+            LensSegments(title: S.whenYouSwitchApps, choices: SettingsFocusLoss.allCases.map { ($0, $0.label) }, selection: model.onFocusLoss, help: wayBack) { choice in
+                withAnimation(look.settle) { model.onFocusLoss = choice }
+            }
         }
     }
 }

@@ -2,8 +2,8 @@ import AppKit
 import Testing
 @testable import PanelKit
 
-/// The watch around `FocusAway`, with a made-up Mac: the panel hides the way it always does, nothing is watched while the
-/// switch is off or the panel is away. The panel rests far from every display and never takes the keyboard.
+/// The watch around `FocusAway`, with a made-up Mac: the panel hides the way it always does, nothing is watched while it
+/// is off or the panel is away. The panel rests far from every display and never takes the keyboard.
 @MainActor @Suite(.serialized) struct FocusWatchTests {
     @MainActor private final class Mac {
         var front = FocusAway.Front.regular(10)
@@ -212,6 +212,29 @@ import Testing
         mac.watch.isOn = true
         mac.panel.hide()
         #expect(mac.watch.state["watching"] as? String == "nothing")
+    }
+
+    /// The rule's leaving is the panel's own: with the edge on it leaves one, and a hidden panel behind it. Sent away by
+    /// somebody it leaves none.
+    @Test func theRuleLeavesAnEdge() {
+        for leavesEdge in [true, false] {
+            let mac = Mac()
+            defer { mac.close() }
+            mac.panel.hiddenDockSide = { nil }
+            mac.panel.leavesEdge = leavesEdge
+            mac.watch.isOn = true
+            mac.show()
+            mac.press(.regularApp)
+            #expect(!mac.panel.wantShown)
+            mac.panel.finish()
+            #expect(mac.panel.isEdgeOut == leavesEdge && !mac.panel.isVisible && mac.watch.state["watching"] as? String == "nothing")
+            mac.hasKeyboard = true
+            mac.show()
+            #expect(!mac.panel.isEdgeOut && mac.panel.isVisible)
+            mac.panel.hide()
+            mac.panel.finish()
+            #expect(!mac.panel.isEdgeOut)
+        }
     }
 
     /// The panel that comes back with the settings window stays behind it, also once it rests.

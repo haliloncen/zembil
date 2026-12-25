@@ -1,4 +1,5 @@
 import AppKit
+import PanelKit
 
 /// Where the settings window keeps its size, place and section between openings. The app passes its defaults; demos,
 /// tests and agent runs keep them in memory, so they never touch the user's.
@@ -110,8 +111,6 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// The displays and the pointer; tests give made-up ones.
     var screens: @MainActor () -> [SettingsScreenArea] = { NSScreen.screens.map { SettingsScreenArea($0) } }
     var pointer: @MainActor () -> CGPoint = { NSEvent.mouseLocation }
-    /// The window server's number of the front window of the app now in front; nil when it cannot tell.
-    var frontWindow: @MainActor () -> Int? = { SettingsWindowController.frontAppWindow() }
     /// Puts the window in front: key and in front, or in front regardless (the activation was declined). Tests record it
     /// instead, so that no window comes on screen.
     var orderFront: @MainActor (_ window: NSWindow, _ regardless: Bool) -> Void = { window, regardless in
@@ -224,7 +223,8 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
         // A miniature in the Dock comes back where it was.
         if window.isMiniaturized { window.deminiaturize(nil) }
         activator?.activate()
-        followActivation(switched: false)
+        if isActive { awaitsActivation = false }
+        PanelPeers.shared.add(window, active: isActive)
         orderFront(window, false)
         // Activation is only a request from macOS 14 on, and a granted one arrives some turns later (`isActive` is still
         // false right after the call). When the system declines it, `makeKeyAndOrderFront` leaves the window behind the
@@ -310,31 +310,14 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     // MARK: level
 
-    /// Floating while Zembil is active, normal while another app is. A window whose level drops goes to the top of the
-    /// normal windows, over the app the user has just gone to (⌘-Tab, or System Settings opened from General): it goes
-    /// back under that app's front window, or under every window when the window server does not say which that is.
-    private func followActivation(switched: Bool = true) {
-        let active = activator?.isActive ?? NSApp.isActive
+    /// Floating while Zembil is active, normal while another app is, together with the updater's windows (`PanelPeers`).
+    private func followActivation() {
+        let active = isActive
         if active { awaitsActivation = false }
-        let level: NSWindow.Level = active ? .floating : .normal
-        guard window.level != level else { return }
-        window.level = level
-        guard switched, !active, window.isVisible else { return }
-        if let front = frontWindow() { window.order(.below, relativeTo: front) } else { window.orderBack(nil) }
+        PanelPeers.shared.follow(active: active)
     }
 
-    /// The front window of the app now in front: its first window in the normal layer, in the window server's list
-    /// (front to back). Numbers, owners and layers need no screen recording permission.
-    static func frontAppWindow() -> Int? {
-        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier, pid != ProcessInfo.processInfo.processIdentifier,
-              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return nil }
-        return topWindow(of: pid, in: list)
-    }
-
-    static func topWindow(of pid: pid_t, in list: [[String: Any]]) -> Int? {
-        let window = list.first { ($0[kCGWindowOwnerPID as String] as? Int) == Int(pid) && ($0[kCGWindowLayer as String] as? Int) == 0 }
-        return window?[kCGWindowNumber as String] as? Int
-    }
+    private var isActive: Bool { activator?.isActive ?? NSApp.isActive }
 
     // MARK: closing
 
@@ -358,7 +341,7 @@ public final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// not activate Zembil) leaves the keyboard where it is, with the app the user is typing in; the panel is not made key
     /// over it and nothing is deactivated.
     private func handBack() {
-        guard !window.isVisible, activator?.isActive ?? NSApp.isActive else { return }
+        guard !window.isVisible, isActive else { return }
         switch Self.handback(panelOnScreen: panelFrame?() != nil, otherWindowOnScreen: otherWindowOnScreen?() ?? false) {
         case .panel: focusPanel?()
         case .stay: break

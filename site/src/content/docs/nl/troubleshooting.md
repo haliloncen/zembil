@@ -21,7 +21,7 @@ Het paneel zakt naar beneden op het scherm waar de aanwijzer staat. Verberg het,
 
 ## Het paneel verdwijnt niet als ik ergens anders klik
 
-Dat is expres: het paneel blijft open tot je het verbergt, zodat je een opdracht in de gaten kunt houden terwijl je in een andere app werkt. Druk nog een keer op <kbd>F1</kbd>, of klik op **Verberg Zembil** in het menubalkpaneel.
+Dat is expres: het paneel blijft open tot je het verbergt, zodat je een opdracht in de gaten kunt houden terwijl je in een andere app werkt. Druk nog een keer op <kbd>F1</kbd>, of klik op **Verberg Zembil** in het menubalkpaneel. Wil je liever dat het paneel vanzelf opzij gaat, zie dan [Tonen en verbergen](/docs/panel/#tonen-en-verbergen).
 
 Het paneel verdwijnt ook als je het laatste tabblad sluit. De volgende keer dat het naar beneden zakt, staat er een nieuw tabblad klaar.
 

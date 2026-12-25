@@ -31,6 +31,12 @@ public final class BodyPanel: NSPanel {
     /// The panel's own shortcuts (tabs). Return true when the event was used.
     public var onShortcut: ((NSEvent) -> Bool)?
 
+    /// The left button went down on the panel. True when it was leaving by itself: the press turned it round and is used.
+    /// Else the panel would take the keyboard and be gone a moment later.
+    var onPressWhileLeaving: (() -> Bool)?
+    /// The rest of that click is used with it: the view under it has seen no button go down.
+    private var isPressUsed = false
+
     // Command keys arrive here first, before the terminal view can send them to the engine.
     public override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.type == .keyDown, onShortcut?(event) == true { return true }
@@ -39,6 +45,16 @@ public final class BodyPanel: NSPanel {
 
     // Control-Tab is not a key equivalent: AppKit hands it to the window as an ordinary key.
     public override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown:
+            isPressUsed = onPressWhileLeaving?() == true
+            if isPressUsed { return }
+        case .leftMouseDragged where isPressUsed: return
+        case .leftMouseUp where isPressUsed:
+            isPressUsed = false
+            return
+        default: break
+        }
         if event.type == .keyDown, event.modifierFlags.contains(.control), onShortcut?(event) == true { return }
         super.sendEvent(event)
     }
@@ -85,6 +101,7 @@ final class PanelRootView: NSView {
 /// The window behind the panel that holds only its shadow. It never takes a click and never becomes key.
 final class ShadowPanel: NSPanel {
     private let view = SliceView()
+    private let closeView = SliceView()
 
     init() {
         super.init(contentRect: CGRect(x: 0, y: 0, width: 100, height: 100), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -103,9 +120,13 @@ final class ShadowPanel: NSPanel {
         root.wantsLayer = true
         contentView = root
         root.addSubview(view)
+        root.addSubview(closeView)
     }
 
+    /// The whole shadow.
     var slice: SheetArt.Slice? { didSet { view.slice = slice } }
+    /// The one of a sheet of which only the edge is left.
+    var close: SheetArt.Slice? { didSet { closeView.slice = close } }
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
@@ -121,12 +142,17 @@ final class ShadowPanel: NSPanel {
         }
     }
 
-    /// `rect` is global. The window covers the display once, so only the image inside moves.
-    func place(around rect: CGRect, on screen: CGRect, alpha: CGFloat) {
+    /// `rect` is global. The window covers the display once, so only the image inside moves. `closed`: how far the whole shadow
+    /// has turned into the close one.
+    func place(around rect: CGRect, on screen: CGRect, alpha: CGFloat, closed: CGFloat = 0) {
         if frame != screen { setFrame(screen, display: false) }
-        guard let slice else { return view.isHidden = true }
-        view.isHidden = alpha <= 0
-        view.alphaValue = alpha
-        view.frame = rect.offsetBy(dx: -screen.minX, dy: -screen.minY).insetBy(dx: -slice.outset, dy: -slice.outset)
+        func put(_ view: SliceView, _ slice: SheetArt.Slice?, _ alpha: CGFloat) {
+            view.isHidden = slice == nil || alpha <= 0
+            guard let slice else { return }
+            view.alphaValue = alpha
+            view.frame = rect.offsetBy(dx: -screen.minX, dy: -screen.minY).insetBy(dx: -slice.outset, dy: -slice.outset)
+        }
+        put(view, slice, alpha * (1 - closed))
+        put(closeView, close, alpha * closed)
     }
 }

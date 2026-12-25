@@ -11,6 +11,8 @@ struct LensSegments<Choice: Hashable>: View {
     var choices: [(Choice, String)]
     /// nil, or none of the choices: no lens.
     var selection: Choice?
+    /// What VoiceOver reads after a pause.
+    var help: String?
     /// Medium weight; smaller only when the labels do not fit.
     var textSize: CGFloat = 12.5
     var height: CGFloat = 32
@@ -46,7 +48,7 @@ struct LensSegments<Choice: Hashable>: View {
                 .accessibilityHidden(true)
                 FocusHalo(shape: Capsule(), isOn: isFocused)
                 PointerSurface(
-                    voice: ControlVoice(role: .radioGroup, label: title, value: index.map { choices[$0].1 }),
+                    voice: ControlVoice(role: .radioGroup, label: title, value: index.map { choices[$0].1 }, help: help),
                     choices: choices.indices.map { i in
                         VoiceChoice(label: choices[i].1, isSelected: i == index, frame: CGRect(x: fit.minX(i), y: 0, width: fit.width(i), height: height))
                     },

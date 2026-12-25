@@ -21,7 +21,7 @@ Das Panel kommt auf dem Bildschirm herunter, auf dem der Zeiger ist. Blende es a
 
 ## Das Panel verschwindet nicht, wenn ich woanders klicke
 
-Das ist Absicht: Das Panel bleibt unten, bis du es ausblendest, damit du einen Befehl im Blick behalten kannst, während du in einer anderen App arbeitest. Drück wieder <kbd>F1</kbd> oder klick im Menüleisten-Panel auf **Zembil ausblenden**.
+Das ist Absicht: Das Panel bleibt unten, bis du es ausblendest, damit du einen Befehl im Blick behalten kannst, während du in einer anderen App arbeitest. Drück wieder <kbd>F1</kbd> oder klick im Menüleisten-Panel auf **Zembil ausblenden**. Soll das Panel lieber von selbst zur Seite gehen, siehe [Ein- und ausblenden](/docs/panel/#ein--und-ausblenden).
 
 Das Panel verschwindet auch, wenn du seinen letzten Tab schließt. Beim nächsten Herunterkommen wartet ein frischer Tab.
 

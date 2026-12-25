@@ -108,7 +108,7 @@ public final class FocusWatch {
         switch action {
         case .nothing: break
         case .hide:
-            panel.hide()
+            panel.hide(byItself: true)
             tell(.left(settingsOpen: settings().isOpen))
         case let .look(delay):
             looks += 1

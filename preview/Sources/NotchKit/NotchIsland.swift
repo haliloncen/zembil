@@ -384,6 +384,10 @@ public final class NotchIsland {
 
     // MARK: - Geometry
 
+    /// An app has this display for itself, in full screen or with the menu bar hidden. For the terminal panel, which leaves no
+    /// edge there; asked while it is out.
+    public static func isFullScreen(on display: CGRect) -> Bool { MascotEnvironment.isTakenByAnApp(display) }
+
     public static func geometry(for screen: NSScreen, forcePlain: Bool) -> ScreenGeometry {
         ScreenGeometry.make(frame: screen.frame, visibleFrame: screen.visibleFrame, safeTop: screen.safeAreaInsets.top, left: screen.auxiliaryTopLeftArea, right: screen.auxiliaryTopRightArea, forcePlain: forcePlain)
     }

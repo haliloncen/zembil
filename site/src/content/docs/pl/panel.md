@@ -14,7 +14,13 @@ Panel to okno Zembila: tafla szkła, która wysuwa się z góry ekranu razem z t
 
 Panel zostaje opuszczony, dopóki go nie ukryjesz. Kliknięcie innej aplikacji go nie ukrywa, a kliknięcie obok panelu trafia do okna pod spodem.
 
-Jeśli wolisz, żeby panel znikał, gdy przechodzisz do innej pracy, włącz **Ukrywaj po przejściu do innej aplikacji** w Ustawieniach → **Panel**. Panel ukryje się wtedy po kliknięciu innego okna lub przejściu do innej aplikacji, a <kbd>F1</kbd> przywróci go takim, jakim go zostawiono. Spotlight, pytania o hasło i własne okna Zembila go nie ukrywają, nadal też możesz przeciągnąć do niego plik z innej aplikacji.
+Jeśli wolisz, żeby panel nie zawadzał, gdy przechodzisz do innej pracy, otwórz Ustawienia → **Panel** i wybierz, co ma się z nim dziać **Po przejściu do innej aplikacji**:
+
+- **Zostaw otwarty** (wybrane na początku): panel zostaje tam, gdzie jest.
+- **Zostaw widoczną krawędź**: panel odsuwa się na bok ekranu i zostaje tam jego wąski pasek. Kliknij ten pasek albo naciśnij <kbd>F1</kbd>, a panel wróci taki, jakim go zostawiono, i od razu możesz pisać. Na pasku nie da się odczytać niczego z twojego terminalu. Nad aplikacją na pełnym ekranie pasek nie zostaje.
+- **Ukryj**: panel znika całkowicie, a <kbd>F1</kbd> przywraca go takim, jakim go zostawiono.
+
+Przy Spotlight, pytaniach o hasło i własnych oknach Zembila panel zostaje na miejscu, nadal też możesz przeciągnąć do niego plik z innej aplikacji. Gdy sam ukryjesz panel, pasek nie zostaje.
 
 Pokazanie panelu nie robi z Zembila aktywnej aplikacji. Panel przejmuje klawiaturę, ale aplikacja, w której pracowałeś, zostaje na wierzchu i zachowuje swój pasek menu.
 
@@ -60,7 +66,7 @@ Naciśnij <kbd>⌘</kbd><kbd>,</kbd> i wybierz **Panel**. Wszystko zmienia się 
 - **Położenie** ustawia panel w położeniu **Góra**, **Środek** albo **Pełny**. Żadne z nich nie jest wybrane, gdy panel stoi tam, gdzie go ręcznie ustawiłeś.
 - **Szerokość** i **Wysokość** pokazują rozmiar w punktach na tym ekranie. Zmieniają też rozmiar wybranego położenia. Lekko przyciągają do połowy rozmiaru, pełnego rozmiaru i rozmiaru początkowego danego położenia.
 - **Narożniki** ustawiają zaokrąglenie narożników panelu, od 14 do 34 pkt (na początku 26).
-- **Ukrywaj po przejściu do innej aplikacji** (na początku wyłączone): zobacz [Pokazywanie i ukrywanie](#pokazywanie-i-ukrywanie) powyżej.
+- **Po przejściu do innej aplikacji** (na początku **Zostaw otwarty**): zobacz [Pokazywanie i ukrywanie](#pokazywanie-i-ukrywanie) powyżej.
 
 > [!TIP]
 > Kliknij dwukrotnie suwak, aby przywrócić jego wartość początkową. Kliknij liczbę obok niego, aby wpisać wartość.

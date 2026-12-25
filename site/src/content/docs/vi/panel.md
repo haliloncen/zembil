@@ -20,7 +20,13 @@ Bảng là cửa sổ của Zembil: một tấm kính thả ra từ đỉnh màn
 
 Bảng ở lại cho đến khi bạn ẩn nó. Bấm vào ứng dụng khác không làm bảng ẩn đi, và một cú bấm bên cạnh bảng sẽ đến cửa sổ bên dưới.
 
-Nếu bạn muốn bảng tránh đi khi bạn chuyển sang làm việc khác, hãy bật **Ẩn khi chuyển sang ứng dụng khác** trong Cài đặt → **Bảng**. Khi đó bảng sẽ ẩn lúc bạn bấm vào cửa sổ khác hoặc chuyển sang ứng dụng khác, và <kbd>F1</kbd> đưa bảng trở lại đúng như bạn đã để. Spotlight, hộp hỏi mật khẩu và các cửa sổ của chính Zembil không làm bảng ẩn đi, và bạn vẫn có thể kéo tệp từ ứng dụng khác vào bảng.
+Nếu bạn muốn bảng tránh đi khi bạn chuyển sang làm việc khác, hãy mở Cài đặt → **Bảng** và chọn bảng sẽ làm gì **Khi chuyển sang ứng dụng khác**:
+
+- **Giữ mở** (ban đầu): bảng ở nguyên chỗ của nó.
+- **Để lộ một cạnh**: bảng trượt sang mép bên của màn hình và để lại một dải hẹp ở đó. Bấm vào dải này hoặc nhấn <kbd>F1</kbd>, bảng sẽ trở lại đúng như bạn đã để, sẵn sàng cho bạn gõ. Trên dải này không thể đọc được bất kỳ nội dung nào trong terminal của bạn. Trên ứng dụng đang toàn màn hình thì không có dải nào ở lại.
+- **Ẩn**: bảng biến mất hoàn toàn, và <kbd>F1</kbd> đưa bảng trở lại đúng như bạn đã để.
+
+Spotlight, hộp hỏi mật khẩu và các cửa sổ của chính Zembil không làm bảng tránh đi, và bạn vẫn có thể kéo tệp từ ứng dụng khác vào bảng. Khi bạn tự ẩn bảng, không có dải nào ở lại.
 
 Hiện bảng không làm Zembil thành ứng dụng đang hoạt động. Bảng nhận bàn phím, nhưng ứng dụng bạn đang làm việc vẫn ở phía trước và giữ thanh menu của nó.
 
@@ -66,7 +72,7 @@ Nhấn <kbd>⌘</kbd><kbd>,</kbd> và chọn **Bảng**. Mọi thứ thay đổi
 - **Vị trí** đưa bảng về **Trên**, **Giữa** hoặc **Toàn bộ**. Không vị trí nào được chọn khi bảng đang nằm ở chỗ bạn tự đặt bằng tay.
 - **Chiều rộng** và **Chiều cao** cho biết kích thước tính bằng point trên màn hình này. Chúng cũng thay đổi kích thước của vị trí đang chọn. Chúng hơi hút về nửa kích thước, toàn bộ kích thước và kích thước ban đầu của vị trí.
 - **Góc** đặt độ bo tròn của các góc bảng, từ 14 đến 34 pt (ban đầu là 26).
-- **Ẩn khi chuyển sang ứng dụng khác** (ban đầu tắt): xem [Hiện và ẩn](#hiện-và-ẩn) ở trên.
+- **Khi chuyển sang ứng dụng khác** (ban đầu là **Giữ mở**): xem [Hiện và ẩn](#hiện-và-ẩn) ở trên.
 
 > [!TIP]
 > Bấm hai lần vào thanh trượt để đưa nó về giá trị ban đầu. Bấm vào con số bên cạnh để nhập giá trị.

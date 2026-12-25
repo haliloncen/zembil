@@ -102,6 +102,9 @@ public final class SheetView: NSView {
     public let terminal: TerminalContainerView
     public let chrome: ChromeView
     let grips = ResizeOverlay()
+    /// Over everything that is in the sheet while it goes to the side of the display and comes back (docs/v2/body.md, "The
+    /// edge it leaves").
+    let plainSheet = PlainSheetView()
     private let rim = SliceView()
     private let ink = InkView()
     private var backdropView: NSView?
@@ -142,10 +145,12 @@ public final class SheetView: NSView {
         wantsLayer = true
         addSubview(terminal)
         addSubview(chrome)
+        addSubview(plainSheet)
         addSubview(rim)
         addSubview(grips)
         addSubview(ink)
         ink.isHidden = true
+        plainSheet.isHidden = true
         grips.chrome = chrome
         grips.terminal = terminal
         rebuildBackdrop()
@@ -167,7 +172,8 @@ public final class SheetView: NSView {
     ///   - shift: how far right of the margin the text starts.
     ///   - progress: 0 folded into the notch … 1 open.
     ///   - ink: the sheet comes out of a black notch.
-    func place(grid: CGSize, shift: CGFloat, progress q: CGFloat, cut: Bool, inkTop: CGFloat?) {
+    ///   - plain: 0 the sheet with all that is in it … 1 looks like the edge it becomes at `side`.
+    func place(grid: CGSize, shift: CGFloat, progress q: CGFloat, cut: Bool, inkTop: CGFloat?, plain: CGFloat = 0, side: EdgePlace.Side = .left) {
         let r = min(cornerRadius, min(bounds.width, bounds.height) / 2)
         terminal.frame = bounds
         terminal.background.cornerRadius = r
@@ -182,8 +188,16 @@ public final class SheetView: NSView {
         // Never quite gone: the first visible frame of glass costs 4 ms, and half way through the drop that is a late frame.
         chrome.frame = bounds
         chrome.alphaValue = max(0.004, clamp01((q - 0.45) / 0.5))
+        plainSheet.isHidden = plain <= 0
+        if plain > 0 {
+            plainSheet.frame = bounds
+            plainSheet.cornerRadius = r
+            plainSheet.side = side
+            plainSheet.alphaValue = plain
+        }
         rim.frame = bounds
         grips.frame = bounds
+        grips.isHidden = plain > 0
         // Design B: gone at 0.44 of the way in dark themes, at 0.34 in light ones; a display without a notch has none.
         let inkAlpha = inkTop == nil ? 0 : clamp01(1.15 - q * (theme.isDark ? 2.6 : 3.4))
         ink.isHidden = inkAlpha == 0
@@ -248,6 +262,7 @@ public final class SheetView: NSView {
 
     func applyColors() {
         terminal.background.color = NSColor(hex: theme.background, alpha: effectiveOpacity)
+        plainSheet.dress(theme: theme, contrast: increaseContrast)
         rim.slice = SheetArt.rim(radius: cornerRadius, dark: theme.isDark, contrast: increaseContrast)
     }
 }

@@ -455,6 +455,8 @@ extension SettingsTransfer {
             return flag(setting, "restoreTabs", \.restoreTabs)
         case .hideOnFocusLoss:
             return flag(setting, "hideOnFocusLoss", \.hideOnFocusLoss)
+        case .edgeOnFocusLoss:
+            return flag(setting, "edgeOnFocusLoss", \.edgeOnFocusLoss)
         }
     }
 

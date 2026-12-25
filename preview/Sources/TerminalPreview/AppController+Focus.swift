@@ -1,9 +1,10 @@
 import AppKit
+import NotchKit
 import PanelKit
 import SettingsKit
 
-/// "Hide when you switch to another app" (docs/v2/body.md, "Leaving with the keyboard"): the panel goes when another app
-/// gets the keyboard. Off by default, and then nothing here watches anything.
+/// "When you switch to another app" (docs/v2/body.md, "Leaving with the keyboard"): the panel stays, goes and leaves an edge at
+/// the side of its display that brings it back, or goes whole. It stays by default, and then nothing here watches anything.
 extension AppController {
     func setUpFocus() {
         focusWatch.log = { Log.life($0) }
@@ -28,10 +29,15 @@ extension AppController {
             settled?(shown)
             if shown { self?.focusWatch.panelRests() }
         }
+        panel.isFullScreen = { NotchIsland.isFullScreen(on: $0) }
         focusSettingChanged()
     }
 
-    func focusSettingChanged() { focusWatch.isOn = settings.model.hideOnFocusLoss }
+    func focusSettingChanged() {
+        let model = settings.model
+        focusWatch.isOn = model.hideOnFocusLoss
+        panel.leavesEdge = model.hideOnFocusLoss && model.edgeOnFocusLoss
+    }
 
     /// The hotkey, the island and the menu's Show and Hide. A panel that has just begun to go with the keyboard goes on: the
     /// key pressed at that moment, or the click that took the keyboard, meant to hide it too.
@@ -41,7 +47,8 @@ extension AppController {
     }
 
     /// `ctl <target> focus …`, agent runs only. The events are made up: a run without the keyboard tries the rule with them.
-    /// The answer is the watch's state.
+    /// `on` and `off`, `edge on` and `edge off` are the setting's two values. `edge press` clicks the edge the panel left,
+    /// `edge over` and `edge away` are the pointer. The answer is the watch's state and the side the edge stands at.
     func focusCommand(_ arg: String) -> String {
         let words = arg.split(separator: " ").map(String.init)
         let pid = words.dropFirst().first.flatMap(pid_t.init)
@@ -54,10 +61,17 @@ extension AppController {
         case "released": focusWatch.tell(.released(intoZembil: words.last == "here"))
         case "front": focusWatch.tell(.activated(pid.map(FocusAway.Front.regular) ?? .helper))
         case "settings": focusWatch.tell(.settingsTaken)
+        case "edge":
+            switch words.last {
+            case "on", "off": settings.model.edgeOnFocusLoss = words.last == "on"
+            case "press": panel.clickEdge()
+            case "over", "away": panel.pointAtEdge(words.last == "over")
+            default: break
+            }
         default: break
         }
         // l10n-scan: off (a line for the log, not UI)
-        let state = focusWatch.state.merging(["panelShown": panel.wantShown]) { $1 }
+        let state = focusWatch.state.merging(["panelShown": panel.wantShown, "edge": panel.edgeSide?.rawValue ?? "-"]) { $1 }
         return "focus " + state.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
         // l10n-scan: on
     }

@@ -26,7 +26,7 @@ The panel comes down on the display the pointer is on. Hide it, move the pointer
 
 ## The panel does not go away when I click elsewhere
 
-That is on purpose: the panel stays down until you hide it, so you can watch a command while you work in another app. Press <kbd>F1</kbd> again, or click **Hide Zembil** in the menu bar panel.
+That is on purpose: the panel stays down until you hide it, so you can watch a command while you work in another app. Press <kbd>F1</kbd> again, or click **Hide Zembil** in the menu bar panel. If you would rather have it step aside by itself, see [Show and hide](/docs/panel/#show-and-hide).
 
 The panel also goes away when you close its last tab. A fresh tab is waiting the next time it comes down.
 

@@ -189,16 +189,19 @@ struct Caption: View {
     var text: String
     var trailing: String?
     var warns = false
+    /// Both texts tell where they stand (`tellsWhere`).
+    var tells = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(look.label2).lineLimit(1).layoutPriority(1)
+            Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(look.label2).lineLimit(1).tellsWhere(tells ? text : nil).layoutPriority(1)
             Spacer(minLength: 8)
             if let trailing {
                 // In a long language the note on the right gets smaller rather than taking a second line.
                 Text(trailing).font(.system(size: 12, weight: .medium).monospacedDigit()).foregroundStyle(warns ? look.warning : look.label3)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
+                    .tellsWhere(tells ? trailing : nil)
             }
         }
         .accessibilityElement(children: .combine)

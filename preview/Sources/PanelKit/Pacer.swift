@@ -42,8 +42,9 @@ final class Pacer: NSObject {
         dot.zPosition = -1
     }
 
-    /// Calls `make` once per frame with the time of that frame, until `stop`.
-    func start(in view: NSView, frame: CFTimeInterval, range: CAFrameRateRange?, make: @escaping (CFTimeInterval) -> Void) {
+    /// Calls `make` once per frame with the time of that frame, until `stop`. `across`: where in the view the dot walks. It
+    /// must stay in the window all the time.
+    func start(in view: NSView, frame: CFTimeInterval, range: CAFrameRateRange?, across: ClosedRange<CGFloat> = 40 ... 80, make: @escaping (CFTimeInterval) -> Void) {
         guard link == nil else { return }
         self.make = make
         self.frame = frame
@@ -56,8 +57,8 @@ final class Pacer: NSObject {
         guard isEnabled else { return }
 
         let walk = CABasicAnimation(keyPath: "position.x")
-        walk.fromValue = 40
-        walk.toValue = 80
+        walk.fromValue = across.lowerBound
+        walk.toValue = across.upperBound
         walk.duration = 0.6
         walk.autoreverses = true
         walk.repeatCount = .infinity

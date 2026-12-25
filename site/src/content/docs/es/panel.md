@@ -20,7 +20,13 @@ El panel es la ventana de Zembil: una lámina de cristal que cae desde la parte 
 
 El panel se queda bajado hasta que lo ocultas. Hacer clic en otra app no lo oculta, y un clic fuera del panel va a la ventana que hay debajo.
 
-Si prefieres que se quite de en medio cuando sigues en otro sitio, activa **Ocultar al cambiar a otra app** en Ajustes → **Panel**. El panel se oculta entonces cuando haces clic en otra ventana o cambias a otra app, y <kbd>F1</kbd> lo trae de vuelta tal como lo dejaste. Spotlight, las peticiones de contraseña y las ventanas de Zembil no lo ocultan, y puedes seguir arrastrando a él un archivo desde otra app.
+Si prefieres que se quite de en medio cuando sigues trabajando en otra app, abre Ajustes → **Panel** y elige qué hace **Al cambiar a otra app**:
+
+- **Dejar abierto** (al principio): el panel se queda donde está.
+- **Dejar un borde visible**: el panel se desliza hacia un lado de la pantalla y allí queda una franja estrecha de él. Haz clic en la franja o pulsa <kbd>F1</kbd> y el panel vuelve tal como lo dejaste, listo para que escribas. En la franja no se puede leer nada de tu terminal. Sobre una app a pantalla completa no queda ninguna franja.
+- **Ocultar**: el panel desaparece por completo, y <kbd>F1</kbd> lo trae de vuelta tal como lo dejaste.
+
+Spotlight, las peticiones de contraseña y las ventanas de Zembil no hacen que el panel se vaya, y puedes seguir arrastrando a él un archivo desde otra app. Cuando ocultas tú el panel, no queda ninguna franja.
 
 Mostrar el panel no convierte a Zembil en la app activa. El panel recibe el teclado, pero la app en la que estabas trabajando sigue delante y conserva su barra de menús.
 
@@ -66,7 +72,7 @@ Pulsa <kbd>⌘</kbd><kbd>,</kbd> y elige **Panel**. Todo cambia al momento, mien
 - **Posición** lleva el panel a **Arriba**, **Centro** o **Completa**. Ninguna está seleccionada mientras el panel está donde lo has puesto a mano.
 - **Ancho** y **Alto** muestran el tamaño en puntos en esta pantalla. También cambian el tamaño de la posición seleccionada. Tienden suavemente hacia la mitad, el tamaño completo y el tamaño inicial de la posición.
 - **Esquinas** define lo redondeadas que son las esquinas del panel, de 14 a 34 pt (26 al principio).
-- **Ocultar al cambiar a otra app** (desactivado al principio): consulta [Mostrar y ocultar](#mostrar-y-ocultar) más arriba.
+- **Al cambiar a otra app** (**Dejar abierto** al principio): consulta [Mostrar y ocultar](#mostrar-y-ocultar) más arriba.
 
 > [!TIP]
 > Haz doble clic en un regulador para devolverlo a su valor inicial. Haz clic en el número que tiene al lado para escribir un valor.

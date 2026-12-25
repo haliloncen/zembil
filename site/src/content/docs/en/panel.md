@@ -20,7 +20,13 @@ The panel is Zembil's window: a sheet of glass that drops out of the top of the 
 
 The panel stays down until you hide it. Clicking another app does not hide it, and a click beside the panel goes to the window underneath.
 
-If you want the panel out of the way when you go on working in another app, turn on **Hide when you switch to another app** in Settings → **Panel**. The panel then hides when you click another window or switch to another app, and <kbd>F1</kbd> brings it back as you left it. Spotlight, password prompts and Zembil's own windows don't hide it, and you can still drag a file from another app into it.
+If you want the panel out of the way when you go on working in another app, open Settings → **Panel** and choose what it does **When you switch to another app**:
+
+- **Stay open** (at first): the panel stays where it is.
+- **Leave an edge**: the panel slides to the side of the screen, and a narrow strip of it stays there. Click the strip or press <kbd>F1</kbd>, and the panel comes back as you left it, ready for you to type. Nothing in your terminal can be read on the strip. Over an app in full screen no strip stays.
+- **Hide**: the panel goes away completely, and <kbd>F1</kbd> brings it back as you left it.
+
+Spotlight, password prompts and Zembil's own windows don't send the panel away, and you can still drag a file from another app into it. When you hide the panel yourself, no strip stays.
 
 Showing the panel does not make Zembil the active app. The panel takes the keyboard, but the app you were working in stays in front and keeps its menu bar.
 
@@ -66,7 +72,7 @@ Press <kbd>⌘</kbd><kbd>,</kbd> and choose **Panel**. Everything changes at onc
 - **Position** brings the panel to **Top**, **Center** or **Full**. None of them is selected while the panel stands where you put it by hand.
 - **Width** and **Height** show the size in points on this screen. They also change the size of the selected position. They pull gently toward half size, full size and the position's starting size.
 - **Corners** sets how round the panel's corners are, from 14 to 34 pt (26 at first).
-- **Hide when you switch to another app** (off at first): see [Show and hide](#show-and-hide) above.
+- **When you switch to another app** (**Stay open** at first): see [Show and hide](#show-and-hide) above.
 
 > [!TIP]
 > Double-click a slider to put it back to its starting value. Click the number beside it to type a value.
