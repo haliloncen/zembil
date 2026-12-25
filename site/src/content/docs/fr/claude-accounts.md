@@ -156,7 +156,7 @@ L’icône des comptes montre une personne dans un anneau ; la partie éclairée
 | **Barres** | Une minuscule barre par limite |
 | **Icône** | L’icône seule |
 
-**Afficher le nom du compte** place le nom du compte actif avant les chiffres ; un compte que vous n’avez jamais renommé y montre ses initiales. L’icône passe à l’orange quand le compte actif atteint son seuil, et au rouge à 100 % ou quand sa connexion a expiré. Dans le panneau, l’usage passe à l’orange à moins de 15 points du seuil et au corail au seuil.
+**Afficher le nom du compte** place le nom du compte actif avant les chiffres. L’icône passe à l’orange quand le compte actif atteint son seuil, et au rouge à 100 % ou quand sa connexion a expiré. Dans le panneau, l’usage passe à l’orange à moins de 15 points du seuil et au corail au seuil.
 
 ![L’icône des comptes dans la barre des menus, sous chacun de ses aspects](/img/docs/fr/accounts-menubar.webp "L’icône de la barre des menus")
 

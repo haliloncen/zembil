@@ -156,7 +156,7 @@ L’elemento degli account mostra una persona dentro un anello; la parte accesa 
 | **Barre** | Una minuscola barra per ogni limite |
 | **Icona** | Solo l’icona |
 
-**Mostra il nome dell’account** mette il nome dell’account attivo prima dei valori; un account che non hai mai rinominato mostra lì le sue iniziali. L’elemento diventa ambra quando l’account attivo raggiunge la sua soglia, e rosso al 100% o quando il suo accesso è scaduto. Nel pannello l’utilizzo diventa ambra a 15 punti dalla soglia e corallo alla soglia.
+**Mostra il nome dell’account** mette il nome dell’account attivo prima dei valori. L’elemento diventa ambra quando l’account attivo raggiunge la sua soglia, e rosso al 100% o quando il suo accesso è scaduto. Nel pannello l’utilizzo diventa ambra a 15 punti dalla soglia e corallo alla soglia.
 
 ![L’elemento degli account nella barra dei menu in tutti i suoi aspetti](/img/docs/it/accounts-menubar.webp "L’elemento nella barra dei menu")
 

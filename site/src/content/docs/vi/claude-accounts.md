@@ -156,7 +156,7 @@ Mục tài khoản hiện hình một người trong một vòng tròn; phần s
 | **Thanh** | Một thanh nhỏ cho mỗi giới hạn |
 | **Biểu tượng** | Chỉ biểu tượng |
 
-**Hiện tên tài khoản** đặt tên tài khoản đang dùng trước các con số; tài khoản bạn chưa từng đổi tên sẽ hiện chữ cái viết tắt ở đó. Mục chuyển sang màu hổ phách khi tài khoản đang dùng chạm ngưỡng, và màu đỏ ở 100% hoặc khi đăng nhập của nó đã hết hạn. Trong bảng, mức dùng chuyển sang màu hổ phách khi còn cách ngưỡng 15 điểm và màu san hô khi chạm ngưỡng.
+**Hiện tên tài khoản** đặt tên tài khoản đang dùng trước các con số. Mục chuyển sang màu hổ phách khi tài khoản đang dùng chạm ngưỡng, và màu đỏ ở 100% hoặc khi đăng nhập của nó đã hết hạn. Trong bảng, mức dùng chuyển sang màu hổ phách khi còn cách ngưỡng 15 điểm và màu san hô khi chạm ngưỡng.
 
 ![Mục tài khoản trên thanh menu ở từng kiểu hiển thị](/img/docs/vi/accounts-menubar.webp "Mục trên thanh menu")
 

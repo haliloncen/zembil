@@ -156,7 +156,7 @@ Item akun menampilkan sosok orang di dalam cincin; bagian cincin yang menyala ad
 | **Batang** | Batang kecil untuk setiap batas |
 | **Ikon** | Ikonnya saja |
 
-**Tampilkan nama akun** menaruh nama akun aktif sebelum angka-angkanya; akun yang tidak pernah kamu ganti namanya menampilkan inisialnya di sana. Item berubah kuning tua saat akun aktif mencapai batasnya, dan merah pada 100% atau saat login-nya sudah kedaluwarsa. Di panel, pemakaian berubah kuning tua dalam 15 poin dari batas dan merah koral saat mencapai batas.
+**Tampilkan nama akun** menaruh nama akun aktif sebelum angka-angkanya. Item berubah kuning tua saat akun aktif mencapai batasnya, dan merah pada 100% atau saat login-nya sudah kedaluwarsa. Di panel, pemakaian berubah kuning tua dalam 15 poin dari batas dan merah koral saat mencapai batas.
 
 ![Item akun di bar menu dalam setiap tampilannya](/img/docs/id/accounts-menubar.webp "Item bar menu")
 

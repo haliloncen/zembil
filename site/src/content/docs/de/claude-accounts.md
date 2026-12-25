@@ -137,7 +137,7 @@ Das Symbol der Accounts zeigt eine Person in einem Ring; der leuchtende Teil des
 | **Balken** | Einen winzigen Balken pro Limit |
 | **Symbol** | Nur das Symbol |
 
-**Account-Namen zeigen** setzt den Namen des aktiven Accounts vor die Werte; ein Account, den du nie umbenannt hast, zeigt dort seine Initialen. Das Symbol wird bernsteinfarben, wenn der aktive Account seine Grenze erreicht, und rot bei 100 % oder wenn seine Anmeldung abgelaufen ist. Im Panel wird die Nutzung 15 Punkte vor der Grenze bernsteinfarben und an der Grenze korallenrot.
+**Account-Namen zeigen** setzt den Namen des aktiven Accounts vor die Werte. Das Symbol wird bernsteinfarben, wenn der aktive Account seine Grenze erreicht, und rot bei 100 % oder wenn seine Anmeldung abgelaufen ist. Im Panel wird die Nutzung 15 Punkte vor der Grenze bernsteinfarben und an der Grenze korallenrot.
 
 ![Das Accounts-Symbol in der Menüleiste in jeder seiner Formen](/img/docs/de/accounts-menubar.webp "Das Menüleistensymbol")
 

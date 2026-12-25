@@ -137,7 +137,7 @@ O item das contas mostra uma pessoa dentro de um anel; a parte acesa do anel é 
 | **Barras** | Uma barrinha para cada limite |
 | **Ícone** | Só o ícone |
 
-**Mostrar o nome da conta** coloca o nome da conta ativa antes dos números; uma conta que você nunca renomeou mostra as iniciais ali. O item fica âmbar quando a conta ativa chega ao limiar dela, e vermelho em 100% ou quando o login dela expirou. No painel, o uso fica âmbar a 15 pontos do limiar e coral no limiar.
+**Mostrar o nome da conta** coloca o nome da conta ativa antes dos números. O item fica âmbar quando a conta ativa chega ao limiar dela, e vermelho em 100% ou quando o login dela expirou. No painel, o uso fica âmbar a 15 pontos do limiar e coral no limiar.
 
 ![O item de contas na barra de menus em cada uma das aparências](/img/docs/pt-br/accounts-menubar.webp "O item da barra de menus")
 

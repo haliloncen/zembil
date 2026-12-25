@@ -137,7 +137,7 @@ Element kont pokazuje postać w pierścieniu; podświetlona część pierścieni
 | **Paski** | Mały pasek dla każdego limitu |
 | **Ikona** | Samą ikonę |
 
-**Pokaż nazwę konta** umieszcza nazwę aktywnego konta przed wartościami; konto, którego nigdy nie przemianowałeś, pokazuje tam swoje inicjały. Element robi się bursztynowy, gdy aktywne konto osiągnie swój próg, i czerwony przy 100% albo gdy jego logowanie wygasło. W panelu użycie robi się bursztynowe 15 punktów przed progiem i koralowe na progu.
+**Pokaż nazwę konta** umieszcza nazwę aktywnego konta przed wartościami. Element robi się bursztynowy, gdy aktywne konto osiągnie swój próg, i czerwony przy 100% albo gdy jego logowanie wygasło. W panelu użycie robi się bursztynowe 15 punktów przed progiem i koralowe na progu.
 
 ![Element kont na pasku menu w każdym z wariantów](/img/docs/pl/accounts-menubar.webp "Element na pasku menu")
 

@@ -156,7 +156,7 @@ El icono de las cuentas muestra una persona dentro de un anillo; la parte ilumin
 | **Barras** | Una barra diminuta por cada límite |
 | **Icono** | Solo el icono |
 
-**Mostrar el nombre de la cuenta** pone el nombre de la cuenta activa delante de las cifras; una cuenta que nunca renombraste muestra ahí sus iniciales. El icono se vuelve ámbar cuando la cuenta activa llega a su umbral, y rojo al 100 % o cuando su inicio de sesión ha caducado. En el panel de cuentas, el uso se vuelve ámbar a 15 puntos del umbral y coral al llegar a él.
+**Mostrar el nombre de la cuenta** pone el nombre de la cuenta activa delante de las cifras. El icono se vuelve ámbar cuando la cuenta activa llega a su umbral, y rojo al 100 % o cuando su inicio de sesión ha caducado. En el panel de cuentas, el uso se vuelve ámbar a 15 puntos del umbral y coral al llegar a él.
 
 ![El icono de las cuentas en la barra de menús con cada uno de sus aspectos](/img/docs/es/accounts-menubar.webp "El icono de la barra de menús")
 

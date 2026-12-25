@@ -156,7 +156,7 @@ Kontoobjektet visar en person i en ring; den tända delen av ringen är det akti
 | **Staplar** | En liten stapel för varje gräns |
 | **Symbol** | Bara symbolen |
 
-**Visa kontonamn** sätter det aktiva kontots namn före siffrorna; ett konto som du aldrig har bytt namn på visar sina initialer där. Objektet blir bärnstensfärgat när det aktiva kontot når sin gräns och rött vid 100 % eller när dess inloggning har gått ut. I panelen blir användningen bärnstensfärgad inom 15 poäng från gränsen och korallröd vid gränsen.
+**Visa kontonamn** sätter det aktiva kontots namn före siffrorna. Objektet blir bärnstensfärgat när det aktiva kontot når sin gräns och rött vid 100 % eller när dess inloggning har gått ut. I panelen blir användningen bärnstensfärgad inom 15 poäng från gränsen och korallröd vid gränsen.
 
 ![Kontoobjektet i menyraden i vart och ett av sina utseenden](/img/docs/sv/accounts-menubar.webp "Objektet i menyraden")
 

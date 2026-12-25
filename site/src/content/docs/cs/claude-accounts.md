@@ -137,7 +137,7 @@ Položka účtů ukazuje postavu v kroužku; rozsvícená část kroužku je vyu
 | **Pruhy** | Drobný pruh pro každý limit |
 | **Ikona** | Jen ikonu |
 
-**Zobrazit název účtu** dá před hodnoty název aktivního účtu; účet, který jste nikdy nepřejmenovali, tam ukazuje své iniciály. Položka zjantarová, když aktivní účet dosáhne své hranice, a zčervená při 100 % nebo když jeho přihlášení vyprší. V panelu se využití zbarví jantarově 15 bodů před hranicí a korálově na hranici.
+**Zobrazit název účtu** dá před hodnoty název aktivního účtu. Položka zjantarová, když aktivní účet dosáhne své hranice, a zčervená při 100 % nebo když jeho přihlášení vyprší. V panelu se využití zbarví jantarově 15 bodů před hranicí a korálově na hranici.
 
 ![Položka účtů v řádku nabídek ve všech svých podobách](/img/docs/cs/accounts-menubar.webp "Položka v řádku nabídek")
 

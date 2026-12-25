@@ -137,7 +137,7 @@ Het onderdeel van de accounts toont een poppetje in een ring; het verlichte deel
 | **Balken** | Een piepklein balkje voor elke limiet |
 | **Symbool** | Alleen het symbool |
 
-**Accountnaam tonen** zet de naam van het actieve account vóór de getallen; een account dat je nooit een andere naam gaf, toont daar zijn initialen. Het onderdeel wordt amber als het actieve account zijn grens bereikt, en rood bij 100% of als de login verlopen is. In het paneel wordt het gebruik amber binnen 15 punten van de grens en koraalrood op de grens.
+**Accountnaam tonen** zet de naam van het actieve account vóór de getallen. Het onderdeel wordt amber als het actieve account zijn grens bereikt, en rood bij 100% of als de login verlopen is. In het paneel wordt het gebruik amber binnen 15 punten van de grens en koraalrood op de grens.
 
 ![Het accountonderdeel in de menubalk in elk van zijn vormen](/img/docs/nl/accounts-menubar.webp "Het menubalkonderdeel")
 

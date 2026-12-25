@@ -156,7 +156,7 @@ Hesapların öğesi bir halkanın içinde bir kişi gösterir; halkanın yanan k
 | **Çubuklar** | Her sınır için küçük bir çubuk |
 | **Simge** | Yalnız simge |
 
-**Hesap adını göster**, etkin hesabın adını değerlerin önüne koyar; hiç yeniden adlandırmadığınız bir hesap orada baş harflerini gösterir. Etkin hesap sınırına gelince öğe kehribar rengine, %100'de ya da girişi sona erince kırmızıya döner. Panelde kullanım, sınıra 15 puan kalınca kehribar, sınırda mercan rengine döner.
+**Hesap adını göster**, etkin hesabın adını değerlerin önüne koyar. Etkin hesap sınırına gelince öğe kehribar rengine, %100'de ya da girişi sona erince kırmızıya döner. Panelde kullanım, sınıra 15 puan kalınca kehribar, sınırda mercan rengine döner.
 
 ![Menü çubuğundaki hesaplar öğesinin bütün görünümleri](/img/docs/tr/accounts-menubar.webp "Menü çubuğu öğesi")
 

@@ -156,7 +156,7 @@ The accounts' item shows a person inside a ring; the lit part of the ring is the
 | **Bars** | A tiny bar for each limit |
 | **Icon** | The icon alone |
 
-**Show account name** puts the active account's name before the figures; an account you never renamed shows its initials there. The item turns amber when the active account reaches its line, and red at 100% or when its login has ended. In the panel, usage turns amber within 15 points of the line and coral at the line.
+**Show account name** puts the active account's name before the figures. The item turns amber when the active account reaches its line, and red at 100% or when its login has ended. In the panel, usage turns amber within 15 points of the line and coral at the line.
 
 ![The accounts item in the menu bar in each of its looks](/img/docs/en/accounts-menubar.webp "The menu bar item")
 
