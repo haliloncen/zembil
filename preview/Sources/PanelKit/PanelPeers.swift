@@ -4,23 +4,30 @@ import AppKit
 /// (docs/v2/settingswindow.md, "Level"). While Zembil is active they float, as the panel does; while another app is, they
 /// are normal windows again and go back under its front window.
 ///
-/// One list for all of them. A window whose level changes goes to the top of its new level, so each on its own they would
-/// change places whenever the user comes back to Zembil. Together, the rearmost first, they keep their order.
+/// One list for all of them, because a window whose level changes does not keep its place. On the way down it goes to the
+/// top of its new level; on the way up the window server puts it over the panel or under it, and both were seen. So the
+/// order is said each time: among themselves they keep the one they had, and the one the user came for goes over the panel.
 @MainActor
 public final class PanelPeers {
     public static let shared = PanelPeers()
 
     private let windows = NSHashTable<NSWindow>.weakObjects()
+    /// Asked for while Zembil was not active. The activation comes some turns after the window.
+    private let asked = NSHashTable<NSWindow>.weakObjects()
     /// The window server's number of the front window of the app now in front; nil when it cannot tell.
     var frontWindow: @MainActor () -> Int? = { PanelPeers.frontAppWindow() }
+    /// Our window with the keyboard. Tests answer in its place: none of theirs takes it.
+    var keyWindow: @MainActor () -> NSWindow? = { NSApp.keyWindow }
 
     public init() {}
 
     public func contains(_ window: NSWindow) -> Bool { windows.contains(window) }
 
-    /// `window` is one of them from now on, at the level that fits.
+    /// `window` is one of them from now on, at the level that fits. The user asked for it just now: if Zembil is not active
+    /// yet, it comes over the quake panel when it is.
     public func add(_ window: NSWindow, active: Bool) {
         windows.add(window)
+        if active { asked.remove(window) } else { asked.add(window) }
         let level = Self.level(active: active)
         if window.level != level { window.level = level }
     }
@@ -30,11 +37,16 @@ public final class PanelPeers {
     public func follow(active: Bool) {
         let level = Self.level(active: active), all = rearmostFirst
         guard all.contains(where: { $0.level != level }) else { return }
+        let shown = all.filter(\.isVisible), key = keyWindow()
+        // The user came for these: asked for on the way, clicked (it has the keyboard), or shown between the activation and
+        // the word of it, floating already.
+        let wanted = shown.filter { asked.contains($0) || $0 === key || $0.level == level }
         for window in all where window.level != level { window.level = level }
-        let shown = all.filter(\.isVisible)
         if active {
-            // One that floated already is now under those that came up to it.
             for (rear, front) in zip(shown, shown.dropFirst()) { front.order(.above, relativeTo: rear.windowNumber) }
+            // Not the others: with all of them a click on the panel would bring them over it.
+            for window in wanted { window.orderFrontRegardless() }
+            asked.removeAllObjects()
         } else if var above = frontWindow() {
             // On top of the normal windows they would cover the app the user has just gone to. Each under the one before:
             // all of them put right under another app's window are for a moment told in the wrong order.

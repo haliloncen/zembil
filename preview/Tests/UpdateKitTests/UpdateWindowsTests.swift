@@ -3,6 +3,7 @@ import ObjectiveC
 @testable import PanelKit
 import Sparkle
 import Testing
+import TestWaits
 @testable import UpdateKit
 
 /// Sparkle's windows in front of Zembil's (docs/v2/updates.md, "In front"). Sparkle itself shows nothing here: its windows
@@ -29,18 +30,23 @@ import Testing
 
     /// Zembil's two floating windows, on screen, and the watch over the updater's.
     @MainActor private final class Rig {
-        var isActive: Bool
-        let settings = FarWindow(), panel = BodyPanel(contentRect: CGRect(x: -30000, y: -30000, width: 900, height: 400))
+        var isActive = true
+        /// Of no class of this bundle: it is not the updater's.
+        let settings = NSWindow(contentRect: CGRect(x: -30000, y: -30000, width: 400, height: 300), styleMask: [.borderless], backing: .buffered, defer: false)
+        let panel = BodyPanel(contentRect: CGRect(x: -30000, y: -30000, width: 900, height: 400))
         let peers = PanelPeers()
-        private var windows: UpdateWindows?
+        private(set) var windows: UpdateWindows?
         private var shown: [NSWindow] = []
+        private(set) var activations = 0
 
-        init(active: Bool = true, framework: Bundle = Bundle(for: Controller.self)) {
-            isActive = active
+        init(framework: Bundle = Bundle(for: Controller.self)) {
+            settings.isReleasedWhenClosed = false
             windows = UpdateWindows(of: framework, peers: peers, isActive: { [unowned self] in isActive })
+            windows?.activate = { [unowned self] in activations += 1 }
             // Not under a window of whoever sits at this Mac.
             peers.frontWindow = { nil }
-            peers.add(settings, active: active)
+            peers.keyWindow = { nil }
+            peers.add(settings, active: true)
             for window in [panel, settings] { show(window) }
         }
 
@@ -54,9 +60,23 @@ import Testing
             NotificationCenter.default.post(name: name, object: nil)
         }
 
-        /// Ours on the screen, front to back.
-        var order: [NSWindow] {
-            (NSWindow.windowNumbers(options: []) ?? []).compactMap { number in shown.first { $0.isVisible && $0.windowNumber == number.intValue } }
+        /// Those of ours on the screen: their order from front to back is this one, and stays it.
+        func expect(_ what: Comment? = nil, at place: SourceLocation = #_sourceLocation, _ isSo: ([NSWindow]) -> Bool) {
+            let order = lastingOrder(of: shown, isSo)
+            #expect(isSo(order), "\(what.map { "\($0): " } ?? "")\(order.map { $0 === panel ? "panel" : $0 === settings ? "settings" : "update" })", sourceLocation: place)
+        }
+
+        /// The user goes on in another app; the panel stays, the last of ours in front.
+        func leave() {
+            isActive = false
+            tell(NSApplication.didResignActiveNotification)
+            panel.orderFrontRegardless()
+            expect { $0.first === panel }
+        }
+
+        func comeBack() {
+            isActive = true
+            tell(NSApplication.didBecomeActiveNotification)
         }
 
         func close() {
@@ -78,7 +98,7 @@ import Testing
             let next = Controller(window: FarWindow())
             rig.show(next.window!)
             #expect(next.window?.level == .floating, "\(step)")
-            #expect(rig.order.first === next.window, "\(step): \(rig.order)")
+            rig.expect("\(step)") { $0.first === next.window }
             last = next
         }
     }
@@ -86,23 +106,51 @@ import Testing
     /// The user went on in another app: the update's window does not float over it, and comes up again with Zembil, still
     /// in front of the settings window.
     @Test func itFollowsTheActivation() {
-        let rig = Rig(active: false)
+        let rig = Rig()
         defer { rig.close() }
         let update = Controller(window: FarWindow())
         rig.show(update.window!)
-        #expect(update.window?.level == .normal, "Zembil was not active when it came")
         for _ in 0 ..< 2 {
-            rig.isActive = true
-            rig.tell(NSApplication.didBecomeActiveNotification)
-            #expect(update.window?.level == .floating)
-            #expect(rig.settings.level == .floating)
-            #expect(rig.order == [update.window, rig.settings, rig.panel])
-            rig.isActive = false
-            rig.tell(NSApplication.didResignActiveNotification)
+            rig.leave()
             #expect(update.window?.level == .normal)
             #expect(rig.settings.level == .normal)
             #expect(rig.panel.level == .floating)
+            rig.expect { $0 == [rig.panel, update.window, rig.settings] }
+            rig.comeBack()
+            #expect(update.window?.level == .floating)
+            #expect(rig.settings.level == .floating)
+            rig.expect { $0.filter { $0 !== rig.panel } == [update.window, rig.settings] }
         }
+    }
+
+    /// "View Update" on the island while the user types in another app: Sparkle shows its window at once and Zembil becomes
+    /// active some turns later. The panel is open, and the window comes over it, as the next one does that came meanwhile.
+    @Test func oneThatComesBeforeTheActivationIsInFrontToo() {
+        let rig = Rig()
+        defer { rig.close() }
+        for step in ["checking", "found"] {
+            rig.leave()
+            let update = Controller(window: FarWindow())
+            rig.show(update.window!)
+            #expect(update.window?.level == .normal, "\(step): Zembil is not active yet")
+            rig.comeBack()
+            rig.expect("\(step)") { $0.first === update.window }
+            update.close()
+        }
+    }
+
+    /// Asked for once more while its window is open behind another app: Sparkle only shows it again.
+    @Test func theOpenOneComesInFrontWhenItIsAskedForAgain() {
+        let rig = Rig()
+        defer { rig.close() }
+        let update = Controller(window: FarWindow())
+        rig.show(update.window!)
+        rig.leave()
+        rig.windows?.comeForward()
+        #expect(rig.activations == 1)
+        rig.show(update.window!)
+        rig.comeBack()
+        rig.expect { $0.first === update.window }
     }
 
     /// Whatever ties a window to the framework will do: its controller, its delegate, its content or its own class. No
@@ -123,7 +171,7 @@ import Testing
             window.setFrameOrigin(CGPoint(x: -30000, y: -30000))
             rig.show(window)
             #expect(window.level == .floating, "\(name)")
-            #expect(rig.order.first === window, "\(name)")
+            rig.expect("\(name)") { $0.first === window }
         }
     }
 
@@ -150,7 +198,7 @@ import Testing
         let ours = Controller(window: FarWindow())
         rig.show(ours.window!)
         #expect(ours.window?.level == .normal)
-        #expect(rig.order == [rig.settings, rig.panel, ours.window])
+        rig.expect { $0 == [rig.settings, rig.panel, ours.window] }
     }
 
     /// The Sparkle we ship still runs its windows with controllers of its own, which is how they are told apart. If this

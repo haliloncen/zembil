@@ -13,6 +13,8 @@ final class UpdateWindows: NSObject {
     private let framework: Bundle
     private let peers: PanelPeers
     private let isActive: @MainActor () -> Bool
+    /// Makes Zembil the active app. Tests record it instead.
+    var activate: @MainActor () -> Void = { NSApp.activate() }
 
     init(of framework: Bundle = Bundle(for: SPUStandardUserDriver.self), peers: PanelPeers = .shared,
          isActive: @escaping @MainActor () -> Bool = { NSApp.isActive }) {
@@ -33,6 +35,17 @@ final class UpdateWindows: NSObject {
     @objc private func windowUpdated(_ note: Notification) {
         guard let window = note.object as? NSWindow, window.level == .normal, !peers.contains(window), isFrameworks(window) else { return }
         peers.add(window, active: isActive())
+    }
+
+    /// The user asks for a check. If one goes on already, Sparkle only shows its window again, behind another app perhaps: it
+    /// is to come in front as a new one does.
+    func comeForward() {
+        for window in NSApplication.shared.windows where window.isVisible && peers.contains(window) && isFrameworks(window) {
+            peers.add(window, active: isActive())
+        }
+        // Sparkle does it only when `NSApp.isActive` is false, and that is true while the quake panel has the keyboard over
+        // another app (docs/m0/panel.md): its window would come up without Zembil being the app in front.
+        activate()
     }
 
     @objc private func followActivation() { peers.follow(active: isActive()) }

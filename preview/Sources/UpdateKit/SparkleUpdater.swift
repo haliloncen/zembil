@@ -27,7 +27,9 @@ public final class SparkleUpdater: NSObject, Updater {
     private let bundle: Bundle
     private var updater: SPUUpdater?
     private var driver: SPUStandardUserDriver?
-    private var windows: UpdateWindows?
+    private(set) var windows: UpdateWindows?
+    /// Starts Sparkle's check with its window. Tests record it instead: Sparkle would take the focus from whoever sits at the Mac.
+    var startCheck: @MainActor (SPUUpdater) -> Void = { $0.checkForUpdates() }
     private var router = UpdateRouter()
     private var installHandler: (() -> Void)?
     /// The development channel's loopback server (nil on the release channel).
@@ -94,10 +96,8 @@ public final class SparkleUpdater: NSObject, Updater {
     public func checkForUpdates() {
         guard let updater, state.isEnabled else { return }
         log?("updates: check (asked)")
-        // Sparkle does it only when `NSApp.isActive` is false, and that is true while the quake panel has the keyboard over
-        // another app (docs/m0/panel.md): its window would come up without Zembil being the app in front.
-        NSApp.activate()
-        updater.checkForUpdates()
+        windows?.comeForward()
+        startCheck(updater)
     }
 
     public func checkInBackground() {
