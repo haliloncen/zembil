@@ -98,7 +98,8 @@ let package = Package(
         .target(name: "AgentPanelKit", dependencies: ["AgentKit", "LocaleKit"], resources: [.process("Resources")]),
         // In-app updates (docs/v2/updates.md): Sparkle behind a protocol, the channels, the development feed's loopback server,
         // the island's notice and Restart Now. Agent runs get an updater that never touches Sparkle or the network.
-        .target(name: "UpdateKit", dependencies: ["LocaleKit", .product(name: "Sparkle", package: "Sparkle")], resources: [.process("Resources")]),
+        // PanelKit for the place of Sparkle's windows beside the panel.
+        .target(name: "UpdateKit", dependencies: ["LocaleKit", "PanelKit", .product(name: "Sparkle", package: "Sparkle")], resources: [.process("Resources")]),
         // The first-launch tour: tasks done by real events, the guide (pure, tested) and the mascot's glass note.
         .target(name: "TourKit", dependencies: ["NotchKit", "LocaleKit"], resources: [.process("Resources")]),
 
@@ -229,7 +230,7 @@ let package = Package(
         // UpdateKit for its words only: the panel's update row is measured with them in every language.
         .testTarget(name: "ZembilMenuKitTests", dependencies: ["TestWaits", "ZembilMenuKit", "AccountKit", "AccountViewKit", "NotchKit", "ToolKit", "LocaleKit", "HotKeyKit",
                                                                "UpdateKit"]),
-        .testTarget(name: "UpdateKitTests", dependencies: ["TestWaits", "UpdateKit", "LocaleKit", "NotchKit", "AboutKit", .product(name: "Sparkle", package: "Sparkle")]),
+        .testTarget(name: "UpdateKitTests", dependencies: ["TestWaits", "UpdateKit", "LocaleKit", "NotchKit", "AboutKit", "PanelKit", .product(name: "Sparkle", package: "Sparkle")]),
         // The app's own glue (feat/v2-settings-window, phase 1): the settings window's doors, its activation and the keyboard's
         // way back, the panel's rules beside it. Fakes only: no AppController is launched, nothing is shown or activated.
         // SmartBench, ToolKit and the engine for ⌘V of a picture (docs/v2/paste.md): the app's answer, driven with a real program

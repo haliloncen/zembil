@@ -1,5 +1,6 @@
 import AppKit
 import LocaleKit
+@testable import PanelKit
 import SoundKit
 import Testing
 @testable import SettingsKit
@@ -536,9 +537,9 @@ import Testing
             [kCGWindowOwnerPID as String: 77, kCGWindowLayer as String: 0, kCGWindowNumber as String: 3],
             [kCGWindowOwnerPID as String: 77, kCGWindowLayer as String: 0, kCGWindowNumber as String: 4],
         ]
-        #expect(SettingsWindowController.topWindow(of: 77, in: list) == 3)
-        #expect(SettingsWindowController.topWindow(of: 42, in: list) == 2)
-        #expect(SettingsWindowController.topWindow(of: 9, in: list) == nil)
+        #expect(PanelPeers.topWindow(of: 77, in: list) == 3)
+        #expect(PanelPeers.topWindow(of: 42, in: list) == 2)
+        #expect(PanelPeers.topWindow(of: 9, in: list) == nil)
     }
 }
 

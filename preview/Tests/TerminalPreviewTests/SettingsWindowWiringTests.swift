@@ -280,6 +280,7 @@ import TestWaits
         rig.activator.grants = true
         rig.link.open(.gear)
         #expect(rig.controller.window.level == .floating, "with the quake panel while Zembil is active")
+        #expect(PanelPeers.shared.contains(rig.controller.window), "it changes level together with the updater's windows")
     }
 
     /// Closing hands the keyboard on, on the next turn: to the panel while it is out (typing goes on in its pane); with
