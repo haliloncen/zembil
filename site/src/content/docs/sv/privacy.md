@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Allt annat du ser i Zembil, som notchen, översikten och resten av förhandsvisn
 - **Listan över processer som körs**, för att visa vilka agentsessioner som körs nu och vad en fliks kommandon använder (CPU, minne).
 - **Filer och mappar som visas i terminalen**, när du pekar på dem: om de finns och vad de är för slag, och för listan för <kbd>⌘</kbd><kbd>Y</kbd> när de senast ändrades och högst deras första 8 kB, för att skilja text från andra filer. Resten av en fil läses bara när du öppnar den i [förhandsvisningskortet](/sv/docs/preview-card/), och för en webbsida eller Markdown-fil även det den använder: filer i sidans mapp eller bilderna som texten hänvisar till. Se [Smarta sökvägar och länkar](/sv/docs/smart-paths/).
 - **Med Claude-konton på**: Claude Codes inloggning i din nyckelring (eller i `~/.claude/.credentials.json`, om Claude Code sparar den där) och kontot som den är inloggad med i `~/.claude.json`, för att spara konton och, vid ett byte eller en ny inloggning, för att ändra dem.
+
+## Ditt urklipp
+
+Det du själv kopierar, genom att markera text eller med <kbd>⌘</kbd><kbd>C</kbd>, hamnar direkt i urklipp. Ett program i terminalen kan bara be om det, även ett på en annan dator via ssh, som vim, tmux och Claude Code gör: Zembil visar texten med frågan **Kopiera den här texten?**, och inget kopieras förrän du klickar på **Kopiera**. Inget program kan läsa ditt urklipp genom Zembil.
 
 ## Det här sparar Zembil
 

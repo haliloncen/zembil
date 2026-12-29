@@ -42,6 +42,10 @@ Wszystko inne, co widzisz w Zembilu, np. notch, panel agentów i reszta karty po
 - **Pliki i foldery widoczne w terminalu**, gdy je wskażesz: czy istnieją i jakiego są rodzaju, a na potrzeby listy <kbd>⌘</kbd><kbd>Y</kbd> także kiedy ostatnio się zmieniły i najwyżej ich pierwsze 8 KB, żeby odróżnić tekst od innych plików. Reszta pliku jest odczytywana tylko wtedy, gdy otworzysz go w [karcie podglądu](/docs/preview-card/), a przy stronie internetowej lub pliku Markdown także to, z czego korzysta: pliki w folderze strony albo obrazki, do których odwołuje się tekst. Zobacz [Inteligentne ścieżki i łącza](/docs/smart-paths/).
 - **Przy włączonych kontach Claude**: logowanie Claude Code w twoim pęku kluczy (albo w `~/.claude/.credentials.json`, jeśli Claude Code przechowuje je tam) oraz konto, na które jest zalogowany, w `~/.claude.json`, żeby zapisywać konta, a przy przełączeniu lub nowym logowaniu je zmieniać.
 
+## Twój schowek
+
+To, co kopiujesz samodzielnie, zaznaczając tekst lub przez <kbd>⌘</kbd><kbd>C</kbd>, trafia do schowka od razu. Program w terminalu może tylko o to poprosić, także program na innym komputerze przez ssh, jak robią to vim, tmux i Claude Code: Zembil pokazuje tekst z pytaniem **Skopiować ten tekst?** i nic nie zostaje skopiowane, dopóki nie klikniesz **Kopiuj**. Żaden program nie może odczytać twojego schowka przez Zembil.
+
 ## Co Zembil przechowuje
 
 | Co | Gdzie |

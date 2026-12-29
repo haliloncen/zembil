@@ -108,6 +108,8 @@ open class SmartTerminalView: AppTerminalView {
     let marks = MarkView()
     let chip = ChipView()
     let remoteChip = ChipView()
+    /// The question before a program in this pane copies.
+    let copyAsker = CopyAsker()
     let hintLine = HintLineView()
     let tip = ChipView()
 
@@ -280,6 +282,7 @@ open class SmartTerminalView: AppTerminalView {
         NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
         guard let window else {
             router?.dismissPopups(of: self)
+            copyAsker.cancel()
             stopHinting()
             return clearMark()
         }

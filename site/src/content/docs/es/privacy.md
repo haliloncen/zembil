@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Todo lo demás que ves en Zembil, como la muesca, el panel de agentes y el resto
 - **La lista de procesos en ejecución**, para mostrar qué sesiones de agentes se están ejecutando y qué consumen los comandos de una pestaña (CPU, memoria).
 - **Los archivos y carpetas que aparecen en la terminal**, cuando apuntas a ellos: si existen y de qué tipo son y, para la lista de <kbd>⌘</kbd><kbd>Y</kbd>, cuándo cambiaron por última vez y, como mucho, sus primeros 8 KB, para distinguir el texto de otros archivos. El resto de un archivo solo se lee cuando lo abres en la [tarjeta de vista previa](/es/docs/preview-card/) y, si es una página web o un archivo Markdown, también lo que usa: los archivos de la carpeta de la página o las imágenes que nombra el texto. Consulta [Rutas y enlaces inteligentes](/es/docs/smart-paths/).
 - **Con las cuentas de Claude activadas**: el inicio de sesión de Claude Code en tu llavero (o en `~/.claude/.credentials.json`, si Claude Code lo guarda ahí) y la cuenta con la que tiene la sesión iniciada en `~/.claude.json`, para guardar cuentas y, al cambiar de cuenta o iniciar sesión de nuevo, modificarlas.
+
+## Tu portapapeles
+
+Lo que copias tú, al seleccionar texto o con <kbd>⌘</kbd><kbd>C</kbd>, va enseguida al portapapeles. Un programa de la terminal solo puede pedirlo, también uno en otro ordenador por ssh, como hacen vim, tmux y Claude Code: Zembil te muestra el texto con la pregunta **¿Copiar este texto?** y no se copia nada hasta que haces clic en **Copiar**. Ningún programa puede leer tu portapapeles a través de Zembil.
 
 ## Qué guarda Zembil
 

@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Zembil'de gördüğünüz diğer her şey, örneğin çentik, pano ve önizleme 
 - **Çalışan süreçlerin listesini**, şu anda hangi ajan oturumlarının çalıştığını ve bir sekmenin komutlarının neyi kullandığını (CPU, bellek) göstermek için.
 - **Terminalde görünen dosya ve klasörleri**, imleci üzerlerine getirdiğinizde: var olup olmadıklarını ve ne tür olduklarını, <kbd>⌘</kbd><kbd>Y</kbd> listesi için de en son ne zaman değiştiklerini ve metin olup olmadıklarını anlamak için en çok ilk 8 KB'larını. Bir dosyanın geri kalanı yalnız onu [önizleme kartında](/tr/docs/preview-card/) açtığınızda okunur; web sayfasında ve Markdown dosyasında onun kullandıkları da okunur: sayfanın klasöründeki dosyalar ya da metinde adı geçen resimler. Bkz. [Akıllı yollar ve bağlantılar](/tr/docs/smart-paths/).
 - **Claude hesapları açıkken**: hesapları kaydetmek, bir geçişte ya da yeni bir girişte de değiştirmek için anahtar zincirinizdeki Claude Code girişini (ya da Claude Code onu orada tutuyorsa `~/.claude/.credentials.json` dosyasını) ve `~/.claude.json` içinde giriş yapılmış hesabı.
+
+## Panonuz
+
+Metni seçerek ya da <kbd>⌘</kbd><kbd>C</kbd> ile kendiniz kopyaladığınız şey hemen panoya gider. Terminaldeki bir program ise yalnız isteyebilir; vim, tmux ve Claude Code'un yaptığı gibi ssh ile bağlandığınız başka bir bilgisayardaki de: Zembil metni **Bu metin kopyalansın mı?** sorusuyla gösterir ve siz **Kopyala**'ya tıklayana kadar hiçbir şey kopyalanmaz. Hiçbir program panonuzu Zembil üzerinden okuyamaz.
 
 ## Zembil neyi saklar
 

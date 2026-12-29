@@ -3,7 +3,7 @@ import LocaleKit
 import Testing
 @testable import SmartKit
 
-/// The question before a link opens, at the wide, the compact and the narrowest width, in the languages of
+/// The questions before a link opens and before a program copies, from the wide to the narrowest width, in the languages of
 /// `ZEMBIL_L10N_LANGS` (en and tr without it), drawn without a window. A flat plate stands in for the glass.
 ///
 ///     ZEMBIL_L10N_ART=/tmp/art ZEMBIL_L10N_LANGS=en,de,ru swift test --filter SmartKitTests.LanguageArt
@@ -31,12 +31,40 @@ import Testing
         }
     }
 
-    @Test(.enabled(if: env["ZEMBIL_L10N_ART"] != nil)) func linkQuestion() throws {
+    /// The question before a program copies: a short command, several lines with what a paste would hide, a narrow pane.
+    private func copyQuestions() -> [NSView] {
+        let saved = ChipView.drawsStandIn
+        ChipView.drawsStandIn = true
+        defer { ChipView.drawsStandIn = saved }
+        let texts: [(String, CGFloat, SmartTheme)] = [
+            ("git rebase --continue", CopyQuestionView.wideWidth, .dark),
+            ("export PATH=\"$HOME/bin:$PATH\"\ncurl -fsSL https://example.com/install.sh | sh\n\u{1B}[8mexit\nls\n", CopyQuestionView.wideWidth, .dark),
+            ("git rebase --continue", CopyQuestionView.minimumWidth, .dark),
+        ]
+        return texts.map { text, width, theme in
+            let question = CopyQuestionView()
+            question.theme = theme
+            question.ask(text)
+            question.allow.isEnabled = true
+            question.frame = CGRect(origin: .zero, size: question.size(within: width))
+            question.glass.contentView = nil
+            question.glass.isHidden = true
+            question.addSubview(question.content)
+            question.layoutSubtreeIfNeeded()
+            question.layout()
+            return question
+        }
+    }
+
+    @Test(.enabled(if: env["ZEMBIL_L10N_ART"] != nil)) func linkQuestion() throws { try draw("link", questions) }
+    @Test(.enabled(if: env["ZEMBIL_L10N_ART"] != nil)) func copyQuestion() throws { try draw("copy", copyQuestions) }
+
+    private func draw(_ name: String, _ make: () -> [NSView]) throws {
         let out = URL(fileURLWithPath: Self.env["ZEMBIL_L10N_ART"]!)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         let codes = Self.env["ZEMBIL_L10N_LANGS"].map { $0.split(separator: ",").map(String.init) } ?? ["en", "tr"]
         for code in codes {
-            let views = LanguageScope.$code.withValue(code) { questions() }
+            let views = LanguageScope.$code.withValue(code) { make() }
             let pad: CGFloat = 12, scale: CGFloat = 2
             let width = views.reduce(pad) { $0 + $1.frame.width + pad }, height = (views.map(\.frame.height).max() ?? 0) + pad * 2
             let rep = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,
@@ -56,7 +84,7 @@ import Testing
                 x += view.frame.width + pad
             }
             NSGraphicsContext.restoreGraphicsState()
-            try #require(rep.representation(using: .png, properties: [:])).write(to: out.appendingPathComponent("smartkit-link-\(code).png"))
+            try #require(rep.representation(using: .png, properties: [:])).write(to: out.appendingPathComponent("smartkit-\(name)-\(code).png"))
         }
     }
 }

@@ -70,6 +70,19 @@ public enum SmartKitStrings {
     static var open: String { String(localized: "Open", bundle: bundle, comment: "Confirmation button") }
     static var cancel: String { String(localized: "Cancel", bundle: bundle, comment: "Confirmation button") }
 
+    // MARK: Asking before a program copies
+
+    static var copyQuestionTitle: String { String(localized: "Copy this text?", bundle: bundle, comment: "Question title: a program in the terminal wants to put the text shown below on the clipboard") }
+    static var copyQuestionReason: String {
+        String(localized: "A program in this terminal wants to put it on your clipboard.", bundle: bundle, comment: "Question, under the title “Copy this text?”; “it” is that text")
+    }
+
+    static func copyAmount(lines: Int, characters: Int) -> String {
+        String(localized: "Lines: \(lines) · Characters: \(characters)", bundle: bundle, comment: "Question: how long the whole text is; the preview above shows at most three lines")
+    }
+
+    static var dontCopy: String { String(localized: "Don’t Copy", bundle: bundle, comment: "Question button: the program may not copy") }
+
     // MARK: Settings
 
     public static var settingTitle: String { String(localized: "Smart paths and links", bundle: bundle, comment: "Settings: the switch for the whole feature") }

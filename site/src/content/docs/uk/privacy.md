@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Zembil ніколи не оновлює вхід, яким користуєть�
 - **Список запущених процесів** — щоб показати, які сеанси агентів працюють зараз і що споживають команди вкладки (ЦП, памʼять).
 - **Файли й папки, що зʼявляються в терміналі**, коли ви на них наводите курсор: чи існують вони, якого вони типу, а для списку <kbd>⌘</kbd><kbd>Y</kbd> — коли вони востаннє змінювалися, і щонайбільше перші 8 КБ, щоб відрізнити текст від інших файлів. Решта файлу читається лише тоді, коли ви відкриваєте його в [картці перегляду](/docs/preview-card/), а для вебсторінки чи файлу Markdown — ще й те, що він використовує: файли в папці сторінки або зображення, на які посилається текст. Див. [Розумні шляхи й посилання](/docs/smart-paths/).
 - **Коли ввімкнено облікові записи Claude**: вхід Claude Code у вашій звʼязці ключів (або в `~/.claude/.credentials.json`, якщо Claude Code зберігає його там) і обліковий запис, у який він увійшов, у `~/.claude.json` — щоб зберігати облікові записи й змінювати їх під час перемикання або нового входу.
+
+## Ваш буфер обміну
+
+Те, що ви копіюєте самі, виділяючи текст або за допомогою <kbd>⌘</kbd><kbd>C</kbd>, одразу потрапляє в буфер обміну. Програма в терміналі може лише попросити про це, навіть програма на іншому комп'ютері через ssh, як роблять vim, tmux і Claude Code: Zembil показує вам текст із запитанням **Скопіювати цей текст?**, і нічого не копіюється, доки ви не натиснете **Копіювати**. Жодна програма не може прочитати ваш буфер обміну через Zembil.
 
 ## Що Zembil зберігає
 

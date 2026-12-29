@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Tutto il resto che vedi in Zembil, come il notch, la dashboard e il resto dell�
 - **L’elenco dei processi in esecuzione**, per mostrare quali sessioni di agenti sono attive adesso e quante risorse usano i comandi di una scheda (CPU, memoria).
 - **File e cartelle che compaiono nel terminale**, quando ci punti sopra: se esistono e di che tipo sono, e per l’elenco di <kbd>⌘</kbd><kbd>Y</kbd> quando sono stati modificati l’ultima volta e al massimo i loro primi 8 KB, per distinguere il testo dagli altri file. Il resto di un file viene letto solo quando lo apri nell’[anteprima](/docs/preview-card/) e, con una pagina web o un file Markdown, viene letto anche ciò che usa: i file nella cartella della pagina, o le immagini indicate nel testo. Vedi [Percorsi e link intelligenti](/docs/smart-paths/).
 - **Con gli account Claude attivi**: l’accesso di Claude Code nel tuo portachiavi (o in `~/.claude/.credentials.json`, se Claude Code lo tiene lì) e l’account con cui ha effettuato l’accesso in `~/.claude.json`, per salvare gli account e, a un cambio o a un nuovo accesso, per modificarli.
+
+## I tuoi appunti
+
+Quello che copi tu, selezionando del testo o con <kbd>⌘</kbd><kbd>C</kbd>, va subito negli appunti. Un programma nel terminale può solo chiederlo, anche uno su un altro computer via ssh, come fanno vim, tmux e Claude Code: Zembil ti mostra il testo con la domanda **Copiare questo testo?** e non viene copiato nulla finché non fai clic su **Copia**. Nessun programma può leggere i tuoi appunti attraverso Zembil.
 
 ## Cosa conserva Zembil
 
