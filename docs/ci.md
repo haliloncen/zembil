@@ -25,7 +25,8 @@ tag v1.0.0 (on a commit of main) ──► release.yml
                           notarize + staple app, zip, DMG, notarize + staple DMG, Sparkle EdDSA signature, appcast,
                           cask) → verify-release.sh → brew audit --cask --strict → artifact zembil-1.0.0
                           → keys and keychain removed
-    publish     (ubuntu)  no approval, environment "release-publish" (v* tags only): public from here on
+    publish     (ubuntu)  public from here on; environment "release-publish" (v* tags only), no approval;
+                          before the setup of step 8 "release": approval 2
                           provenance attestation → GitHub release v1.0.0 (DMG, zip, appcast.xml, SHA256SUMS.txt, notes)
                           → gh workflow run pages.yml → Casks/zembil.rb committed to haliloncen/homebrew-tap
     check       (ubuntu)  https://zembil.halil.works/appcast.xml and the tap show 1.0.0
@@ -277,7 +278,7 @@ so that a self-hosted label can only ever reach the release build:
 
 Secrets live in environments only (none at repository level). Everything that signs is in **`release`**: a job sees it
 only when it references the environment and a reviewer has approved it (source 7). The tap's deploy key alone is in
-**`release-publish`**, which has no reviewer and admits only `v*` tags, and only the owner can make those (the tag
+**`release-publish`** (once it is set up; until then it is in `release` too), which has no reviewer and admits only `v*` tags, and only the owner can make those (the tag
 ruleset below): no branch and no pull request reaches it. `ci.yml` and `pages.yml` use no secrets.
 
 | Secret (environment `release`, the last one `release-publish`) | What | How to create |
@@ -298,6 +299,7 @@ ruleset below): no branch and no pull request reaches it. `ci.yml` and `pages.ym
 | `BUNDLE_ID` | `works.halil.zembil` | `release.yml` prepare and verify |
 | `HOMEBREW_TAP` | `haliloncen/tap` | `release.sh` (`TAP`, the cask's printed steps) |
 | `HOMEBREW_TAP_REPO` | `haliloncen/homebrew-tap` | `release.yml` publish and check |
+| `PUBLISH_ENVIRONMENT` | `release`: `publish` waits for a second approval | `release.yml` publish; `release-publish` lets it follow the approved build |
 | `DMG_LAYOUT` | `finder` | `release.sh`: `plain` skips Finder's window layout of the DMG |
 
 `GITHUB_TOKEN` gets per-job permissions (tables above); workflows start with `permissions: {}`.
@@ -389,7 +391,8 @@ Each step is done by the owner, by hand. Nothing below was done yet.
    - `release`: Required reviewers: `haliloncen`; leave **"Prevent self-review" off** (the owner pushes the tag and
      approves, alone). Deployment branches and tags → Selected → add the tag rule `v*`. The secrets of steps 4–6 go here.
    - `release-publish`: no reviewers. Deployment branches and tags → Selected → the tag rule `v*`, nothing else. Only the
-     tap's deploy key (step 7) goes here.
+     tap's deploy key (step 7) goes here. Then switch to it: `gh variable set PUBLISH_ENVIRONMENT --body release-publish
+     --repo haliloncen/zembil`; deleting the variable brings the second approval back.
    - `release-dry-run`: no reviewers, no secrets (a dry run creates it on first use if it does not exist).
 9. **Tag ruleset** (Settings → Rules → Rulesets → New tag ruleset): target `v*`; restrict creations, updates and
    deletions, with the owner on the bypass list; block force pushes. Only the owner can then start a real release.
@@ -409,11 +412,11 @@ Each step is done by the owner, by hand. Nothing below was done yet.
    `git tag -a v1.0.0 -m "Zembil 1.0.0" <commit> && git push origin v1.0.0`. For 1.0.0 that is `main` after the
    first fix from the dry run (Homebrew's tap trust in the cask check); its notes are already in
    `docs/release-notes/1.0.0.md`.
-4. Actions → Release: `prepare` runs; **approve `build`** (Review deployments → release). It is the only approval: when
-   the build passes its checks, the release goes out. About 20–40 minutes: the
+4. Actions → Release: `prepare` runs; **approve `build`** (Review deployments → release). With
+   `PUBLISH_ENVIRONMENT` set it is the only approval: when the build passes its checks, the release goes out. About 20–40 minutes: the
    release build, then Apple's notary service twice (app, DMG). The job's limit is 150 minutes: each notarization
    waits at most 40 (`NOTARY_TIMEOUT`), and a refusal or a timeout prints Apple's answer.
-5. `publish` runs by itself. The GitHub release appears, the Website workflow starts, the tap gets `zembil 1.0.0`; `check`
+5. `publish` runs by itself, or waits for a second approval without that variable. The GitHub release appears, the Website workflow starts, the tap gets `zembil 1.0.0`; `check`
    waits until the website serves the new appcast.
 6. Check by hand once: `brew update && brew install --cask haliloncen/tap/zembil` on a clean account, and (from the
    second release on) an older release-channel copy offering the new version (About → Check for Updates…).
@@ -425,7 +428,7 @@ the release before it):
 
 - **Before `publish` starts**: reject the `build` approval or cancel the run. Nothing is public. Fix, delete the tag
   (`git push --delete origin v1.1.0`, the owner's step) and tag again. To look at the signed files before anyone gets
-  them, do a dry run first (same build and checks), or add a reviewer to `release-publish` for that release.
+  them, do a dry run first (same build and checks), or delete `PUBLISH_ENVIRONMENT` for that release: `publish` then waits.
 - **After `publish`, to stop a bad release spreading**: mark it a pre-release (`gh release edit v1.1.0 --prerelease
   --repo haliloncen/zembil`), then run the Website workflow (`gh workflow run pages.yml --ref main --repo
   haliloncen/zembil`): the site serves the Latest release's appcast. A pre-release is never Latest; check with
