@@ -86,7 +86,8 @@ func terminalControllerWriteClipboardCallback(
         bridge.handleClipboardConfirmation(contents: text, kind: .osc52Write) { allowed in
             TerminalDebugLog.log(.input, allowed ? "clipboard write allowed" : "clipboard write denied")
             guard allowed else { return }
-            setPasteboardString(payloads, bridge: bridge)
+            // mac-terminal patch (a program copies): the text that was shown, and nothing that came with it.
+            setPasteboardString([TerminalClipboardContent(mime: "text/plain", data: Data(text.utf8))], bridge: bridge)
         }
     }
 }

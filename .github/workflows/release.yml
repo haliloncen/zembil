@@ -1,10 +1,10 @@
 # Releases Zembil (docs/ci.md, "Cutting a release"). Pushing the tag v<version> (on a commit of main):
 #   prepare  version, notes and checks, before anyone is asked anything;
-#   build    (1st approval, environment "release") the release build with the final bundle id, signed with Developer
+#   build    (the owner's approval, environment "release") the release build with the final bundle id, signed with Developer
 #            ID, notarized and stapled; the DMG, also notarized and stapled; the update archive signed for Sparkle;
 #            the appcast with this release on top of the published one; the cask; all checked by verify-release.sh;
-#   publish  (2nd approval, environment "release") the GitHub release with the DMG, the update archive, the appcast and
-#            the checksums; the website (pages.yml) serves the new appcast; the cask goes into the tap;
+#   publish  (environment "release-publish" when the variable PUBLISH_ENVIRONMENT says so: no second approval, it follows
+#            a build the owner approved; otherwise "release", which asks again) the GitHub release with the DMG, the update archive, the appcast and the checksums; the website (pages.yml) serves the new appcast; the cask goes into the tap;
 #   check    the website's appcast and the tap show the new version.
 # By hand (Actions → Release → Run workflow) it is a dry run by default: the same build and checks, signed ad hoc, the
 # update signed with a throwaway key, nothing sent to Apple, nothing published; the files are the run's artifact.
@@ -126,7 +126,7 @@ jobs:
     runs-on: ${{ vars.RELEASE_MACOS_RUNNER || 'xcode-27' }}
     # The release build on 3 CPUs plus Apple's notary service twice (NOTARY_TIMEOUT below, 40 minutes each at most).
     timeout-minutes: 150
-    # A real release waits here for the first approval; only then does the job get the signing secrets. A dry run uses an
+    # A real release waits here for the owner's approval; only then does the job get the signing secrets. A dry run uses an
     # environment without secrets or reviewers.
     environment: ${{ needs.prepare.outputs.dry-run == 'true' && 'release-dry-run' || 'release' }}
     permissions:
@@ -177,23 +177,20 @@ jobs:
           CERTIFICATE_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
         run: preview/scripts/ci/keychain.sh setup
 
-      - name: Keys (notary API key, Sparkle update key, tap deploy key)
+      - name: Keys (notary API key, Sparkle update key)
         if: env.DRY_RUN != 'true'
         env:
           NOTARY_KEY_P8: ${{ secrets.NOTARY_API_KEY_P8 }}
           NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
           NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER_ID }}
           SPARKLE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
-          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
         run: |
           umask 077
           mkdir -p "$RUNNER_TEMP/keys"
-          # All of them now, before the release build: a missing one would otherwise show only at notarization (or, for
-          # the tap's deploy key, after the GitHub release is already out). The notary key is a team key (its issuer id
-          # is needed with it).
-          if [ -z "$NOTARY_KEY_P8" ] || [ -z "$NOTARY_KEY_ID" ] || [ -z "$NOTARY_ISSUER" ] || [ -z "$SPARKLE_KEY" ] ||
-             [ -z "$TAP_KEY" ]; then
-            echo "::error title=Secrets::NOTARY_API_KEY_P8, NOTARY_API_KEY_ID, NOTARY_API_ISSUER_ID, SPARKLE_ED_PRIVATE_KEY and HOMEBREW_TAP_DEPLOY_KEY must be set in the release environment (docs/ci.md)."
+          # All of them now, before the release build: a missing one would otherwise show only at notarization. The notary
+          # key is a team key (its issuer id is needed with it).
+          if [ -z "$NOTARY_KEY_P8" ] || [ -z "$NOTARY_KEY_ID" ] || [ -z "$NOTARY_ISSUER" ] || [ -z "$SPARKLE_KEY" ]; then
+            echo "::error title=Secrets::NOTARY_API_KEY_P8, NOTARY_API_KEY_ID, NOTARY_API_ISSUER_ID and SPARKLE_ED_PRIVATE_KEY must be set in the release environment (docs/ci.md)."
             exit 1
           fi
           printf '%s\n' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
@@ -300,10 +297,10 @@ jobs:
     if: needs.prepare.outputs.dry-run != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # The second approval: everything below is public. Between the two, the build's artifact can be downloaded and
-    # looked at.
+    # Everything below is public. "release-publish" follows an approved build without asking again; it admits only v* tags
+    # and holds nothing but the tap's deploy key. Until the owner has set it up and switched to it, "release" asks.
     environment:
-      name: release
+      name: ${{ vars.PUBLISH_ENVIRONMENT || 'release' }}
       url: https://github.com/${{ github.repository }}/releases/tag/${{ needs.prepare.outputs.tag }}
     permissions:
       contents: write      # the GitHub release
@@ -315,6 +312,16 @@ jobs:
       TAG: ${{ needs.prepare.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
+      # Before anything is public: without the key the release would be out and the tap would stay behind.
+      - name: The tap's deploy key is there
+        env:
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          if [ -z "$TAP_KEY" ]; then
+            echo "::error title=Secrets::HOMEBREW_TAP_DEPLOY_KEY must be set in the environment of this job (docs/ci.md)."
+            exit 1
+          fi
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: zembil-${{ needs.prepare.outputs.version }}

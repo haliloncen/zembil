@@ -101,6 +101,12 @@ public final class SmartFeature {
         tab.onHoverLink = { [weak view] in view?.engineHoverLinkDidChange($0) }
         tab.onMouseShape = { [weak view] in view?.engineShapeDidChange($0) }
         tab.onOutput = { [weak view] in view?.outputDidArrive() }
+        // Also with smart paths switched off: the clipboard is asked about in every pane.
+        view.copyAsker.note = { [weak self] line in self?.router.onAction?(line) }
+        tab.onProgramCopy = { [weak tab, weak view] request in
+            guard let tab, let view else { return request.respond(allow: false) }
+            view.copyAsker.take(request, in: view, isOnScreen: tab.isSurfaceVisible)
+        }
         view.onMarkChange = { [weak tab] marked in tab?.wantsOutputNotice = marked }
         tab.openURL = { [weak self, weak view] url, _ in
             guard let self, self.settings.enabled else { return Self.todaysOpen(url) }

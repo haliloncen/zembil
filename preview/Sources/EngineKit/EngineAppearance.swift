@@ -152,6 +152,10 @@ public enum EngineAppearance {
             // Copy-on-select to the system pasteboard, like Tabby. ("true" would only fill
             // Ghostty's selection clipboard, which the wrapper ignores on macOS.)
             builder.withCustom("copy-on-select", "clipboard")
+            // The clipboard is the user's. A program may ask to put a text on it (EngineTab.onProgramCopy); without an
+            // answer nothing is copied. No program reads it. A selection, ⌘C and ⌘V are the user's own and never ask.
+            builder.withCustom("clipboard-write", "ask")
+            builder.withCustom("clipboard-read", "deny")
             builder.withCustom("macos-option-as-alt", "false")
             // Ghostty asks before an "unsafe" paste; the wrapper denies it silently when nobody shows the
             // question, so a multi-line paste into a program without bracketed paste would just vanish.

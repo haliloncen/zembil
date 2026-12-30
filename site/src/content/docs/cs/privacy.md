@@ -42,6 +42,10 @@ Vše ostatní, co v Zembilu vidíte, například výřez, přehled agentů nebo 
 - **Soubory a složky, které se objeví v terminálu**, když na ně ukážete: jestli existují a jakého jsou druhu, a pro seznam <kbd>⌘</kbd><kbd>Y</kbd> i kdy se naposledy změnily a nejvýš jejich prvních 8 KB, aby se poznal text od jiných souborů. Zbytek souboru se čte, jen když ho otevřete na [kartě náhledu](/docs/preview-card/), a u webové stránky nebo souboru Markdown i to, co používá: soubory ve složce stránky nebo obrázky, na které text odkazuje. Viz [Chytré cesty a odkazy](/docs/smart-paths/).
 - **Se zapnutými účty Claude**: přihlášení Claude Code ve vaší Klíčence (nebo v `~/.claude/.credentials.json`, pokud ho tam Claude Code uchovává) a účet, ke kterému je přihlášený, v `~/.claude.json`, aby mohl účty ukládat a při přepnutí nebo novém přihlášení je měnit.
 
+## Vaše schránka
+
+Co zkopírujete sami, výběrem textu nebo pomocí <kbd>⌘</kbd><kbd>C</kbd>, jde do schránky hned. Program v terminálu o to může jen požádat, a to i program na jiném počítači přes ssh, jak to dělají vim, tmux a Claude Code: Zembil vám text ukáže s otázkou **Zkopírovat tento text?** a nic se nezkopíruje, dokud nekliknete na **Kopírovat**. Žádný program nemůže přes Zembil číst vaši schránku.
+
 ## Co si Zembil ukládá
 
 | Co | Kde |

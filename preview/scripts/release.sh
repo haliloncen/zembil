@@ -262,7 +262,7 @@ print -P "%BZembil $version ($build) is ready in $out. Nothing was uploaded.%b"
 sums="$out/SHA256SUMS.txt"
 cat <<STEPS
 
-The usual way is GitHub: push the tag v$version and approve release.yml twice (docs/ci.md, "Cutting a release"); it
+The usual way is GitHub: push the tag v$version and approve the build in release.yml (docs/ci.md, "Cutting a release"); it
 builds, checks and publishes all of this itself. By hand, only when CI cannot, the owner's steps in this order (each
 needs the owner's go; the website takes /appcast.xml from the GitHub release marked Latest, so the release must carry
 appcast.xml and SHA256SUMS.txt, or every later website and release run stops):

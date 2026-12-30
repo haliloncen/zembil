@@ -42,6 +42,10 @@ Al het andere dat je in Zembil ziet, zoals de notch, het dashboard en de rest va
 - **Bestanden en mappen die in de terminal verschijnen**, als je ze aanwijst: of ze bestaan en wat voor soort het is, en voor de lijst van <kbd>⌘</kbd><kbd>Y</kbd> wanneer ze het laatst veranderd zijn en hoogstens hun eerste 8 KB, om tekst van andere bestanden te onderscheiden. De rest van een bestand wordt alleen gelezen als je het in de [voorvertoningskaart](/docs/preview-card/) opent, en bij een webpagina of Markdown-bestand ook wat het gebruikt: bestanden in de map van de pagina, of de afbeeldingen die de tekst noemt. Zie [Slimme paden en links](/docs/smart-paths/).
 - **Met Claude-accounts aan**: de login van Claude Code in je sleutelhanger (of in `~/.claude/.credentials.json`, als Claude Code hem daar bewaart) en het account waarmee het is ingelogd in `~/.claude.json`, om accounts te bewaren en ze bij een wissel of als je opnieuw inlogt te veranderen.
 
+## Je klembord
+
+Wat je zelf kopieert, door tekst te selecteren of met <kbd>⌘</kbd><kbd>C</kbd>, gaat meteen naar het klembord. Een programma in de terminal kan er alleen om vragen, ook een programma op een andere computer via ssh, zoals vim, tmux en Claude Code doen: Zembil toont je de tekst met de vraag **Deze tekst kopiëren?** en er wordt niets gekopieerd tot je op **Kopieer** klikt. Geen enkel programma kan via Zembil je klembord lezen.
+
 ## Wat Zembil bewaart
 
 | Wat | Waar |

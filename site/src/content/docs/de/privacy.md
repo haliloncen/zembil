@@ -42,6 +42,10 @@ Alles andere, was du in Zembil siehst, etwa die Notch, die Agentenübersicht und
 - **Dateien und Ordner, die im Terminal erscheinen**, wenn du auf sie zeigst: ob es sie gibt und welcher Art sie sind, und für die <kbd>⌘</kbd><kbd>Y</kbd>-Liste, wann sie zuletzt geändert wurden, und höchstens ihre ersten 8 KB, um Text von anderen Dateien zu unterscheiden. Den Rest einer Datei liest es nur, wenn du sie in der [Vorschaukarte](/docs/preview-card/) öffnest, und bei einer Webseite oder Markdown-Datei auch das, was sie verwendet: Dateien im Ordner der Seite oder die Bilder, die der Text nennt. Siehe [Intelligente Pfade und Links](/docs/smart-paths/).
 - **Mit eingeschalteten Claude-Accounts**: die Anmeldung von Claude Code in deinem Schlüsselbund (oder in `~/.claude/.credentials.json`, falls Claude Code sie dort aufbewahrt) und den Account, mit dem es angemeldet ist, in `~/.claude.json`, um Accounts zu sichern und sie bei einem Wechsel oder einer neuen Anmeldung zu ändern.
 
+## Deine Zwischenablage
+
+Was du selbst kopierst, durch Auswählen oder mit <kbd>⌘</kbd><kbd>C</kbd>, landet sofort in der Zwischenablage. Ein Programm im Terminal kann nur darum bitten, auch eines auf einem anderen Computer über ssh, wie es vim, tmux und Claude Code tun: Zembil zeigt dir den Text mit der Frage **Diesen Text kopieren?**, und nichts wird kopiert, bis du auf **Kopieren** klickst. Kein Programm kann deine Zwischenablage über Zembil lesen.
+
 ## Was Zembil speichert
 
 | Was | Wo |

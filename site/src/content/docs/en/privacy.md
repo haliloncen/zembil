@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Everything else you see in Zembil, such as the notch, the dashboard and the rest
 - **The list of running processes**, to show which agent sessions run now and what a tab's commands use (CPU, memory).
 - **Files and folders that appear in the terminal**, when you point at them: whether they exist and what kind they are, and for the <kbd>⌘</kbd><kbd>Y</kbd> list when they last changed and at most their first 8 KB, to tell text from other files. The rest of a file is read only when you open it in the [preview card](/docs/preview-card/), and with a web page or a Markdown file also what it uses: files in the page's folder, or the pictures the text names. See [Smart paths and links](/docs/smart-paths/).
 - **With Claude accounts on**: Claude Code's login in your keychain (or in `~/.claude/.credentials.json`, if Claude Code keeps it there) and the account it is signed in with in `~/.claude.json`, to save accounts and, at a switch or a new sign-in, to change them.
+
+## Your clipboard
+
+What you copy yourself, by selecting text or with <kbd>⌘</kbd><kbd>C</kbd>, goes to the clipboard at once. A program in the terminal can only ask, also one on another computer over ssh, as vim, tmux and Claude Code do: Zembil shows you the text with the question **Copy this text?**, and nothing is copied until you click **Copy**. No program can read your clipboard through Zembil.
 
 ## What Zembil keeps
 

@@ -105,6 +105,33 @@ presses a key while the user's own ⌘V or Paste is being handled (`userInputDep
 program's read is served from the engine's tick, so a program can never make Zembil press a key. The press is logged
 (`Log.session`, which way the paste went, never the pasteboard's contents).
 
+## Programs and the clipboard
+
+The clipboard is the user's (1.0.5). `EngineAppearance.overrides`: `clipboard-write = ask`, `clipboard-read = deny`.
+
+- **A program may ask to copy** (OSC 52 and the forms the engine treats like it), as vim, tmux and agents do over ssh,
+  where it is their only way to this Mac's clipboard. The engine hands the text to the host instead of copying it:
+  `EngineTab.onProgramCopy` → `CopyAsker` (SmartKit) → the question on the pane. Without a listener, or when the request is
+  dropped, the answer is no.
+- **No program reads it**, nor the kinds of things on it. The kitty clipboard protocol's writes are refused by the engine
+  under `ask`; programs fall back to OSC 52.
+- **The user's own copy and paste never ask**: a selection (`copy-on-select`), ⌘C, Copy, ⌘V, Paste.
+
+Refusing without a question (`clipboard-write = deny`) was the simpler way. It would have ended copying from another
+computer without a word, so the question was chosen. Its rules (`CopyQuestion.swift`):
+
+- Only for a pane on the screen, one question per pane; a hidden tab's program is refused.
+- It shows the whole text; what does not fit is scrolled to, and the question says so. Of a text over 20,000 characters it
+  lays out the beginning and says that. Controls and line breaks are shown as signs; characters that take no room, turn
+  the direction or look like a space without being one as their numbers (`⟨200B⟩`). An empty text is refused: it would
+  only wipe the clipboard.
+- What is copied is the text that was shown; other kinds in the same request are dropped (patch 12).
+- It takes no keys, they all go to the program, so nothing typed for the terminal can say yes. Copy takes clicks 0.7 s after
+  the question came up or its text changed. A newer text takes the question over.
+- A yes is for this text only. After a no, or 30 s without an answer, the pane's programs are refused without a question
+  for 10 s.
+- The log says that a copy was asked, allowed or refused, never the text.
+
 ## Files
 
 | File | What |
@@ -112,6 +139,7 @@ program's read is served from the engine's tick, so a program can never make Zem
 | `Sources/ToolKit/ImagePaste.swift` | `ImagePaste.pressesControlV(reader:)`: who gets Ctrl+V |
 | `Sources/ToolKit/ForegroundProbe.swift` | `ForegroundProbe.reader(terminal:)`: who reads the terminal (`reader(among:)`, the pure choice) |
 | `Sources/TerminalPreview/AppController+Paste.swift` | `AppController.keyForPasteWithoutText(_:terminal:)`, `wirePaste(_:)` (called from `makePane` for every pane) |
+| `Sources/SmartKit/CopyQuestion.swift` | `CopyPreview` (what is shown), `CopyQuestionView`, `CopyAsker` (when a pane asks); wired in `SmartFeature.attach` |
 | `Sources/GhosttyTerminalFixed/…` | Patch 10 (`PATCHES.md`): the host's answer, the pasteboard, the user-input guard, the press |
 
 ## Tests
@@ -139,6 +167,14 @@ program's read is served from the engine's tick, so a program can never make Zem
   installs the answer on the pane's own view: Ctrl+V for a picture with `claude` reading it, nil for text and for a shell.
   `makePane`'s source must call `Self.wirePaste(pane)` before it returns the pane (`makePane` itself writes zsh
   integration to the folder the running app uses, `ZshIntegration.defaultDirectory`, so it is not run in a test).
+
+- `Tests/SmartBenchTests/ProgramCopyTests.swift`: the app's configuration and wiring, a real program in a real terminal:
+  nothing is copied before the answer, a yes copies the shown text once, a newer text makes Copy wait again, no key
+  answers, a hidden pane, quiet after a no, no answer, wiping, saved text of a restored tab, no listener, another font and
+  theme, a pane too small for the question; no program reads the clipboard; the user's own copy and paste never ask.
+- `Tests/SmartKitTests/CopyQuestionTests.swift`: what is shown of a text, hidden characters by their numbers, a
+  long text scrolled and not cut; the question fits at three widths in 20 languages.
+- `Tests/GhosttyTerminalFixedTests/ConfirmedCopyTests.swift`: only the shown text is copied.
 
 No test touches the user's clipboard: every one gives the view its own named pasteboard (`AppTerminalView.pasteboard`) and
 releases it.

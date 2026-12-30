@@ -42,6 +42,10 @@ Todo o resto que você vê no Zembil, como o entalhe, o painel de agentes e o re
 - **Arquivos e pastas que aparecem no terminal**, quando você aponta para eles: se existem e de que tipo são e, para a lista do <kbd>⌘</kbd><kbd>Y</kbd>, quando mudaram pela última vez e no máximo os primeiros 8 KB deles, para distinguir texto de outros arquivos. O resto de um arquivo só é lido quando você o abre na [prévia](/docs/preview-card/) e, com uma página da web ou um arquivo Markdown, também o que ele usa: arquivos da pasta da página ou as imagens citadas no texto. Veja [Caminhos e links inteligentes](/docs/smart-paths/).
 - **Com as contas do Claude ativadas**: o login do Claude Code nas suas Chaves (ou em `~/.claude/.credentials.json`, se o Claude Code o guarda ali) e a conta com que ele está conectado em `~/.claude.json`, para salvar contas e, numa troca ou num novo login, para mudá-las.
 
+## Sua área de transferência
+
+O que você mesmo copia, selecionando texto ou com <kbd>⌘</kbd><kbd>C</kbd>, vai direto para a área de transferência. Um programa no terminal só pode pedir, mesmo um em outro computador via ssh, como fazem o vim, o tmux e o Claude Code: o Zembil mostra o texto com a pergunta **Copiar este texto?**, e nada é copiado até você clicar em **Copiar**. Nenhum programa pode ler sua área de transferência pelo Zembil.
+
 ## O que o Zembil guarda
 
 | O quê | Onde |

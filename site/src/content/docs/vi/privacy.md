@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Mọi thứ khác bạn thấy trong Zembil, như tai thỏ, bảng tác nhân v
 - **Danh sách tiến trình đang chạy**, để biết những phiên tác nhân nào đang chạy và các lệnh của một tab dùng bao nhiêu (CPU, bộ nhớ).
 - **Tệp và thư mục xuất hiện trong terminal**, khi bạn trỏ vào chúng: chúng có tồn tại không và thuộc loại gì, và cho danh sách <kbd>⌘</kbd><kbd>Y</kbd> thì cả thời điểm chúng thay đổi lần cuối và nhiều nhất là 8 KB đầu tiên, để phân biệt văn bản với các tệp khác. Phần còn lại của một tệp chỉ được đọc khi bạn mở nó trong [thẻ xem trước](/docs/preview-card/), và với trang web hoặc tệp Markdown thì cả những gì nó dùng: các tệp trong thư mục của trang, hoặc các hình ảnh mà văn bản nhắc đến. Xem [Đường dẫn và liên kết thông minh](/docs/smart-paths/).
 - **Khi bật Tài khoản Claude**: thông tin đăng nhập của Claude Code trong chuỗi khóa (hoặc trong `~/.claude/.credentials.json`, nếu Claude Code lưu ở đó) và tài khoản mà nó đăng nhập trong `~/.claude.json`, để lưu tài khoản và, khi chuyển hoặc khi có lần đăng nhập mới, để thay đổi chúng.
+
+## Bảng nhớ tạm của bạn
+
+Những gì bạn tự sao chép, bằng cách chọn văn bản hoặc bằng <kbd>⌘</kbd><kbd>C</kbd>, vào bảng nhớ tạm ngay. Một chương trình trong terminal chỉ có thể yêu cầu, kể cả chương trình trên máy khác qua ssh, như vim, tmux và Claude Code vẫn làm: Zembil cho bạn xem văn bản kèm câu hỏi **Sao chép văn bản này?**, và không có gì được sao chép cho đến khi bạn bấm **Sao chép**. Không chương trình nào đọc được bảng nhớ tạm của bạn qua Zembil.
 
 ## Zembil giữ gì
 

@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Tout le reste de ce que vous voyez dans Zembil, comme l’encoche, le tableau de
 - **La liste des processus en cours**, pour montrer quelles sessions d’agent tournent en ce moment et ce que consomment les commandes d’un onglet (CPU, mémoire).
 - **Les fichiers et dossiers qui apparaissent dans le terminal**, quand vous pointez dessus : s’ils existent et de quel type ils sont, et pour la liste <kbd>⌘</kbd><kbd>Y</kbd>, quand ils ont été modifiés pour la dernière fois et au plus leurs 8 premiers Ko, pour distinguer le texte des autres fichiers. Le reste d’un fichier n’est lu que quand vous l’ouvrez dans l’[aperçu](/docs/preview-card/), avec, pour une page web ou un fichier Markdown, ce qu’il utilise : les fichiers du dossier de la page, ou les images que le texte cite. Voir [Chemins et liens intelligents](/docs/smart-paths/).
 - **Avec les comptes Claude activés** : la connexion de Claude Code dans votre trousseau (ou dans `~/.claude/.credentials.json`, si Claude Code la garde là) et le compte avec lequel il est connecté dans `~/.claude.json`, pour enregistrer les comptes et, lors d’un changement ou d’une nouvelle connexion, les modifier.
+
+## Votre presse-papiers
+
+Ce que vous copiez vous-même, en sélectionnant du texte ou avec <kbd>⌘</kbd><kbd>C</kbd>, va tout de suite dans le presse-papiers. Un programme du terminal peut seulement le demander, même depuis un autre ordinateur par ssh, comme le font vim, tmux et Claude Code : Zembil vous montre le texte avec la question **Copier ce texte ?**, et rien n'est copié tant que vous n'avez pas cliqué sur **Copier**. Aucun programme ne peut lire votre presse-papiers à travers Zembil.
 
 ## Ce que Zembil conserve
 

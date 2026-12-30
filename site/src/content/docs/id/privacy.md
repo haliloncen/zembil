@@ -12,7 +12,8 @@ endpoint, sign-in); docs/v2/updates.md (appcast, Sparkle); docs/v2/zembilpanel.m
 (usage descriptions, no SUEnableSystemProfiling); preview/packaging/homebrew/zembil.rb (zap paths);
 preview/Sources/TerminalPreview/Log.swift; HotKeyKit/GlobalHotKey.swift; PtyKit/ZshIntegration.swift; docs/v2/tabs.md ("Restoring tabs");
 RestoreKit (SessionStore, SavedOutput, SessionKeeper); TerminalPreview/AppController+Restore.swift; AccountKit/Model/Account.swift
-(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures).
+(what accounts.json holds); SmartCardKit (FileKind: the first 8 KB; PageBody, MarkdownPage); GhosttyTerminalFixed TerminalFileStaging (dragged pictures);
+SmartKit/CopyQuestion.swift and docs/v2/paste.md, "Programs and the clipboard".
 Site: src/components/sections/Privacy.astro.
 -->
 
@@ -52,6 +53,10 @@ Semua hal lain yang kamu lihat di Zembil, seperti notch, dasbor, dan bagian lain
 - **Daftar proses yang berjalan**, untuk menunjukkan sesi agen mana yang sedang berjalan dan apa yang dipakai perintah sebuah tab (CPU, memori).
 - **File dan folder yang muncul di terminal**, saat kamu mengarahkan penunjuk ke sana: apakah ada dan jenisnya apa, serta, untuk daftar <kbd>⌘</kbd><kbd>Y</kbd>, kapan terakhir berubah dan paling banyak 8 KB pertamanya, untuk membedakan teks dari file lain. Sisa isi file hanya dibaca saat kamu membukanya di [kartu pratinjau](/id/docs/preview-card/), dan untuk halaman web atau file Markdown juga apa yang dipakainya: file di folder halaman itu, atau gambar yang disebut teksnya. Lihat [Jalur dan tautan pintar](/id/docs/smart-paths/).
 - **Dengan Akun Claude menyala**: login Claude Code di rantai kuncimu (atau di `~/.claude/.credentials.json`, jika Claude Code menyimpannya di sana) dan akun yang dipakainya untuk masuk di `~/.claude.json`, untuk menyimpan akun dan, saat beralih atau saat ada login baru, untuk mengubahnya.
+
+## Papan klipmu
+
+Yang kamu salin sendiri, dengan memilih teks atau dengan <kbd>⌘</kbd><kbd>C</kbd>, langsung masuk ke papan klip. Program di terminal hanya bisa meminta, termasuk program di komputer lain lewat ssh, seperti yang dilakukan vim, tmux, dan Claude Code: Zembil menampilkan teksnya dengan pertanyaan **Salin teks ini?**, dan tidak ada yang disalin sampai kamu mengeklik **Salin**. Tidak ada program yang bisa membaca papan klipmu lewat Zembil.
 
 ## Yang disimpan Zembil
 

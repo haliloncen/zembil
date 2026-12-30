@@ -93,6 +93,13 @@ public final class EngineTab {
         set { delegateProxy.openURL = newValue }
     }
 
+    /// A program in the tab wants to put a text on the clipboard. The answer goes to the request; without a listener, or when
+    /// the request is dropped, it is no.
+    public var onProgramCopy: ((TerminalClipboardConfirmationRequest) -> Void)? {
+        get { delegateProxy.onProgramCopy }
+        set { delegateProxy.onProgramCopy = newValue }
+    }
+
     /// Called on the main queue after output was handed to the surface, at most once per main-queue turn, and only
     /// while `wantsOutputNotice` is on. Costs nothing while off.
     public var onOutput: (() -> Void)?
@@ -309,7 +316,7 @@ final class EngineDelegateProxy: TerminalSurfaceTitleDelegate, TerminalSurfaceBe
     TerminalSurfacePwdDelegate, TerminalSurfaceProgressReportDelegate,
     TerminalSurfaceDesktopNotificationDelegate, TerminalSurfaceCommandFinishedDelegate,
     TerminalSurfaceCloseDelegate, TerminalSurfaceOpenURLHandlingDelegate, TerminalSurfaceHoverLinkDelegate,
-    TerminalSurfaceMouseShapeDelegate
+    TerminalSurfaceMouseShapeDelegate, TerminalSurfaceClipboardConfirmationDelegate
 {
     var forward: ((String) -> Void)?
     /// Set for a moment while the screen is written to a file (`takeScreen`): the engine's link to that file comes here.
@@ -317,6 +324,12 @@ final class EngineDelegateProxy: TerminalSurfaceTitleDelegate, TerminalSurfaceBe
     var onHoverLink: ((String?) -> Void)?
     var onMouseShape: ((TerminalMouseShape) -> Void)?
     var openURL: ((String, TerminalOpenURLKind) -> Bool)?
+    var onProgramCopy: ((TerminalClipboardConfirmationRequest) -> Void)?
+
+    func terminalDidRequestClipboardConfirmation(_ request: TerminalClipboardConfirmationRequest) {
+        guard request.kind == .osc52Write, let onProgramCopy else { return request.respond(allow: false) }
+        onProgramCopy(request)
+    }
 
     func terminalDidUpdateHoverLink(_ url: String?) { onHoverLink?(url) }
     func terminalDidChangeMouseShape(_ shape: TerminalMouseShape) { onMouseShape?(shape) }
