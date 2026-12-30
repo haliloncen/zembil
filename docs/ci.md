@@ -20,12 +20,12 @@ pull request / push to main ──► ci.yml
 
 tag v1.0.0 (on a commit of main) ──► release.yml
     prepare     (ubuntu)  version from the tag, notes, "is it on main", bundle id      ── fails before anyone is asked
-    build       (macOS)   ◆ approval 1, environment "release": signing secrets
+    build       (macOS)   ◆ the owner's approval, environment "release": signing secrets
                           swift package resolve (Sparkle's tools) → keychain.sh setup → release.sh (Developer ID,
                           notarize + staple app, zip, DMG, notarize + staple DMG, Sparkle EdDSA signature, appcast,
                           cask) → verify-release.sh → brew audit --cask --strict → artifact zembil-1.0.0
                           → keys and keychain removed
-    publish     (ubuntu)  ◆ approval 2, environment "release": public from here on
+    publish     (ubuntu)  no approval, environment "release-publish" (v* tags only): public from here on
                           provenance attestation → GitHub release v1.0.0 (DMG, zip, appcast.xml, SHA256SUMS.txt, notes)
                           → gh workflow run pages.yml → Casks/zembil.rb committed to haliloncen/homebrew-tap
     check       (ubuntu)  https://zembil.halil.works/appcast.xml and the tap show 1.0.0
@@ -238,8 +238,8 @@ marks **Latest** on every build (`GET repos/haliloncen/zembil/releases/latest`: 
 `github-actions[bot]` ("zembil 1.0.0") straight to its default branch.
 
 Why not a pull request: the cask is produced by `release.sh` from the template and checked by `verify-release.sh`
-(version, the DMG's sha256, the URL, Ruby syntax) after the owner has approved the job twice; a pull request would add a
-third click and a window in which the GitHub release is out but `brew install` still gives the old version. Both ways
+(version, the DMG's sha256, the URL, Ruby syntax) in a build the owner approved; a pull request would add a
+second click and a window in which the GitHub release is out but `brew install` still gives the old version. Both ways
 need the same write access to the tap, so a pull request buys no smaller permission. The tap is the owner's own
 and holds only casks. Switch to a pull request if the tap ever gets other maintainers or a `brew test-bot` workflow that
 should gate merges (replace the `git push` with `git push origin HEAD:zembil-$VERSION` and open the pull request with a
@@ -275,10 +275,12 @@ so that a self-hosted label can only ever reach the release build:
 
 ## Secrets and variables
 
-Secrets live in the **`release` environment** only (none at repository level): a job sees them only when it references
-the environment and a reviewer has approved it (source 7). `ci.yml` and `pages.yml` use no secrets.
+Secrets live in environments only (none at repository level). Everything that signs is in **`release`**: a job sees it
+only when it references the environment and a reviewer has approved it (source 7). The tap's deploy key alone is in
+**`release-publish`**, which has no reviewer and admits only `v*` tags, and only the owner can make those (the tag
+ruleset below): no branch and no pull request reaches it. `ci.yml` and `pages.yml` use no secrets.
 
-| Secret (environment `release`) | What | How to create |
+| Secret (environment `release`, the last one `release-publish`) | What | How to create |
 |---|---|---|
 | `DEVELOPER_ID_P12_BASE64` | The "Developer ID Application: …" certificate with its private key, exported as .p12, base64 | Setup step 4 |
 | `DEVELOPER_ID_P12_PASSWORD` | The password chosen at export | Setup step 4 |
@@ -286,7 +288,7 @@ the environment and a reviewer has approved it (source 7). `ci.yml` and `pages.y
 | `NOTARY_API_KEY_ID` | The key's ID (10 characters) | Setup step 5 |
 | `NOTARY_API_ISSUER_ID` | The issuer ID (UUID) of the team key (decision of 2026-12-19: a team key with Developer access); the release checks it with the other keys before it builds | Setup step 5 |
 | `SPARKLE_ED_PRIVATE_KEY` | The EdDSA update key (keychain account `zembil`), the one line `generate_keys -x` exports | Setup step 6 |
-| `HOMEBREW_TAP_DEPLOY_KEY` | The private half of an ed25519 SSH key whose public half is a deploy key on `haliloncen/homebrew-tap` with write access (that repository only, no expiry); the release checks it with the other keys before it builds | Setup step 7 |
+| `HOMEBREW_TAP_DEPLOY_KEY` | The private half of an ed25519 SSH key whose public half is a deploy key on `haliloncen/homebrew-tap` with write access (that repository only, no expiry; its title there is "zembil release-publish"). `publish` checks it before anything is public. To revoke it: delete that deploy key in the tap's settings | Setup step 7 |
 
 | Variable (repository) | Default when unset | Used by |
 |---|---|---|
@@ -372,20 +374,22 @@ Each step is done by the owner, by hand. Nothing below was done yet.
    ```
    Put the line into the password manager too, then `rm -P "$d/key"; rmdir "$d"`. Without this exact key no installed
    copy accepts an update (`release.sh` refuses any other key in a real release).
-7. **Tap and deploy key**: create `haliloncen/homebrew-tap` (public; a README and an empty `Casks/` are enough; `brew
+7. **Tap and deploy key** (after the environments of step 8): create `haliloncen/homebrew-tap` (public; a README and an empty `Casks/` are enough; `brew
    tap-new haliloncen/tap` makes one). Then make a key pair in a private temporary folder and hand it over:
    ```
    d=$(mktemp -d); chmod 700 "$d"
-   ssh-keygen -q -t ed25519 -N "" -C "zembil release workflow" -f "$d/tap"
-   gh repo deploy-key add "$d/tap.pub" --repo haliloncen/homebrew-tap --allow-write --title "zembil release workflow"
-   gh secret set HOMEBREW_TAP_DEPLOY_KEY --env release --repo haliloncen/zembil < "$d/tap"
+   ssh-keygen -q -t ed25519 -N "" -C "zembil release-publish" -f "$d/tap"
+   gh repo deploy-key add "$d/tap.pub" --repo haliloncen/homebrew-tap --allow-write --title "zembil release-publish"
+   gh secret set HOMEBREW_TAP_DEPLOY_KEY --env release-publish --repo haliloncen/zembil < "$d/tap"
    rm -P "$d/tap" "$d/tap.pub"; rmdir "$d"
    ```
    The key reaches only the tap and does not expire; to replace it, delete the deploy key and run the block again. If
    the tap's default branch gets a rule that requires pull requests, switch the publish step to a pull request (above).
 8. **Environments** (Settings → Environments):
    - `release`: Required reviewers: `haliloncen`; leave **"Prevent self-review" off** (the owner pushes the tag and
-     approves, alone). Deployment branches and tags → Selected → add the tag rule `v*`. The secrets of steps 4–7 go here.
+     approves, alone). Deployment branches and tags → Selected → add the tag rule `v*`. The secrets of steps 4–6 go here.
+   - `release-publish`: no reviewers. Deployment branches and tags → Selected → the tag rule `v*`, nothing else. Only the
+     tap's deploy key (step 7) goes here.
    - `release-dry-run`: no reviewers, no secrets (a dry run creates it on first use if it does not exist).
 9. **Tag ruleset** (Settings → Rules → Rulesets → New tag ruleset): target `v*`; restrict creations, updates and
    deletions, with the owner on the bypass list; block force pushes. Only the owner can then start a real release.
@@ -405,13 +409,13 @@ Each step is done by the owner, by hand. Nothing below was done yet.
    `git tag -a v1.0.0 -m "Zembil 1.0.0" <commit> && git push origin v1.0.0`. For 1.0.0 that is `main` after the
    first fix from the dry run (Homebrew's tap trust in the cask check); its notes are already in
    `docs/release-notes/1.0.0.md`.
-4. Actions → Release: `prepare` runs; **approve `build`** (Review deployments → release). About 20–40 minutes: the
+4. Actions → Release: `prepare` runs; **approve `build`** (Review deployments → release). It is the only approval: when
+   the build passes its checks, the release goes out. About 20–40 minutes: the
    release build, then Apple's notary service twice (app, DMG). The job's limit is 150 minutes: each notarization
    waits at most 40 (`NOTARY_TIMEOUT`), and a refusal or a timeout prints Apple's answer.
-5. Optional: download the artifact `zembil-1.0.0` and look (open the DMG, `spctl -a -vv`, the appcast item).
-6. **Approve `publish`.** The GitHub release appears, the Website workflow starts, the tap gets `zembil 1.0.0`; `check`
+5. `publish` runs by itself. The GitHub release appears, the Website workflow starts, the tap gets `zembil 1.0.0`; `check`
    waits until the website serves the new appcast.
-7. Check by hand once: `brew update && brew install --cask haliloncen/tap/zembil` on a clean account, and (from the
+6. Check by hand once: `brew update && brew install --cask haliloncen/tap/zembil` on a clean account, and (from the
    second release on) an older release-channel copy offering the new version (About → Check for Updates…).
 
 ## Rolling back
@@ -419,8 +423,9 @@ Each step is done by the owner, by hand. Nothing below was done yet.
 Sparkle never offers a lower build, and a published release is never edited. So (the example: 1.1.0 is bad, 1.0.0 was
 the release before it):
 
-- **Before approving `publish`**: reject the deployment. Nothing is public. Fix, delete the tag (`git push --delete
-  origin v1.1.0`, the owner's step) and tag again.
+- **Before `publish` starts**: reject the `build` approval or cancel the run. Nothing is public. Fix, delete the tag
+  (`git push --delete origin v1.1.0`, the owner's step) and tag again. To look at the signed files before anyone gets
+  them, do a dry run first (same build and checks), or add a reviewer to `release-publish` for that release.
 - **After `publish`, to stop a bad release spreading**: mark it a pre-release (`gh release edit v1.1.0 --prerelease
   --repo haliloncen/zembil`), then run the Website workflow (`gh workflow run pages.yml --ref main --repo
   haliloncen/zembil`): the site serves the Latest release's appcast. A pre-release is never Latest; check with
@@ -430,7 +435,7 @@ the release before it):
   push) so new installs get the previous version.
 - **Then fix forward**: release 1.1.1 (a higher build number comes by itself). Its appcast is built on the Latest
   release's, so 1.1.0 is no longer in it; copies already on 1.1.0 update to 1.1.1.
-- The very first release has nothing to roll back to: before `publish`, reject; after it, fix forward with 1.0.1.
+- The very first release has nothing to roll back to: before `publish`, cancel; after it, fix forward with 1.0.1.
 - Never delete a published release or its tag and never reuse a version: older appcast items and cask history point at
   those URLs.
 - If the Sparkle key leaks: Sparkle supports key rotation (a release signed with the old key that carries the new
