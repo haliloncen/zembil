@@ -53,6 +53,38 @@ import Testing
         #expect(question.scroll.documentVisibleRect.minY == 0)
     }
 
+    /// The panel need not have the keyboard when a program asks: the buttons' words are read all the same, in both themes.
+    /// Only the one that is still off is faint.
+    @Test(arguments: [true, false]) func theButtonsAreReadWithoutTheKeyboard(_ dark: Bool) throws {
+        let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 260), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let question = CopyQuestionView()
+        question.theme = dark ? .dark : .light
+        question.ask("ls")
+        question.frame = NSRect(origin: .zero, size: question.size(within: CopyQuestionView.wideWidth))
+        window.contentView = question
+        question.layoutSubtreeIfNeeded()
+        // How far the words stand out from the card's colour: 0 not at all, 1 black on white.
+        func strength(_ button: NSButton) throws -> CGFloat {
+            let image = try #require(button.bitmapImageRepForCachingDisplay(in: button.bounds))
+            button.cacheDisplay(in: button.bounds, to: image)
+            var most: CGFloat = 0
+            for x in 0 ..< image.pixelsWide {
+                for y in 0 ..< image.pixelsHigh {
+                    guard let color = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                    let ink = dark ? color.brightnessComponent : 1 - color.brightnessComponent
+                    most = max(most, ink * color.alphaComponent)
+                }
+            }
+            return most
+        }
+        #expect(try !window.isKeyWindow && strength(question.refuse) > 0.7)
+        #expect(try strength(question.allow) < 0.5)
+        question.allow.isEnabled = true
+        #expect(try strength(question.allow) > 0.7)
+    }
+
     @Test func aVeryLongTextSaysThatItsEndIsMissing() {
         let text = String(repeating: "0123456789\n", count: 5000), preview = CopyPreview(text)
         #expect(!preview.isWhole && preview.lineCount == 5000 && preview.characterCount == 55000)

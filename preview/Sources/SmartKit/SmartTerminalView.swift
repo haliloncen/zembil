@@ -74,7 +74,7 @@ open class SmartTerminalView: AppTerminalView {
     public var scope: () -> SmartScope = { SmartScope() }
     public weak var router: SmartRouter?
     public var theme = SmartTheme.dark {
-        didSet { marks.theme = theme; chip.theme = theme; remoteChip.theme = theme; hintLine.theme = theme; tip.theme = theme }
+        didSet { marks.theme = theme; chip.theme = theme; remoteChip.theme = theme; hintLine.theme = theme; tip.theme = theme; copyAsker.question?.theme = theme }
     }
 
     /// A mark appeared (true) or went (false): the tab reports output only while one is on screen.

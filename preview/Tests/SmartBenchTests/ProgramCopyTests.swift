@@ -100,6 +100,30 @@ struct ProgramCopyTests {
         #expect(pane.question?.text == "something else" && pane.copied == "the program's")
     }
 
+    /// In a pane, as it comes up: the text from its first line, and the pane's theme also when that changes meanwhile.
+    @Test func itStartsAtTheFirstLineAndFollowsTheTheme() async throws {
+        let pane = try await Pane()
+        defer { pane.close() }
+        // The first has a line that wraps: only then was the text laid out in another place than its beginning.
+        for text in ["one\nsudo systemctl restart nginx && curl https://example.com/health\nls\npwd\nuptime\nexit\n", (1 ... 9).map { "line \($0)" }.joined(separator: "\n"),
+                     String(repeating: "wide ", count: 90)] {
+            try await pane.prints("\u{1B}]52;c;\(Self.base64(text))\u{07}")
+            await until { pane.question?.text == text }
+            let question = try #require(pane.question as CopyQuestionView?)
+            pane.window.contentView?.layoutSubtreeIfNeeded()
+            #expect(question.scroll.contentSize.height > 40 && question.preview.frame.height > question.scroll.contentSize.height)
+            #expect(question.scroll.documentVisibleRect.minY == 0)
+            // Where the user reads on, a new layout does not pull it back.
+            question.preview.scroll(NSPoint(x: 0, y: 12))
+            question.needsLayout = true
+            pane.window.contentView?.layoutSubtreeIfNeeded()
+            #expect(question.scroll.documentVisibleRect.minY == 12)
+        }
+        let theme: SmartTheme = pane.view.theme.dark ? .light : .dark
+        pane.feature.theme = theme
+        #expect(pane.question?.theme.dark == theme.dark)
+    }
+
     /// The text changed under the pointer: a click meant for the first must not copy the second.
     @Test func aNewerTextTakesTheQuestionOverAndCopyWaitsAgain() async throws {
         let pane = try await Pane()

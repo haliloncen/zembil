@@ -124,6 +124,27 @@ final class CopyTextView: NSTextView {
     }
 }
 
+/// Drawn here, not by the system: that greys a glass button's title while the panel does not have the keyboard, and a
+/// program may ask just then. Only a button that is off may look so.
+@MainActor
+final class CopyButton: NSButton {
+    override var intrinsicContentSize: NSSize { NSSize(width: ceil(words.size().width) + 22, height: 28) }
+    private var words: NSAttributedString {
+        NSAttributedString(string: title, attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .medium), .foregroundColor: isEnabled ? NSColor.labelColor : .tertiaryLabelColor])
+    }
+
+    override func draw(_: NSRect) {
+        let ink = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor.white : .black
+        let plate = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 8, yRadius: 8)
+        ink.withAlphaComponent(!isEnabled ? 0.05 : isHighlighted ? 0.24 : 0.12).setFill()
+        plate.fill()
+        ink.withAlphaComponent(NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast ? 0.5 : 0.14).setStroke()
+        plate.stroke()
+        let size = words.size()
+        words.draw(at: NSPoint(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2))
+    }
+}
+
 /// The question: what would be copied, and two buttons. It takes no keys: every key stays the program's, so that no key
 /// typed for the terminal can say yes.
 @MainActor
@@ -135,8 +156,8 @@ final class CopyQuestionView: GlassCard {
     let scroll: NSScrollView
     let preview: CopyTextView
     let amount = NSTextField(labelWithString: "")
-    let refuse = NSButton(title: SmartKitStrings.dontCopy, target: nil, action: nil)
-    let allow = NSButton(title: SmartKitStrings.copy, target: nil, action: nil)
+    let refuse = CopyButton(title: SmartKitStrings.dontCopy, target: nil, action: nil)
+    let allow = CopyButton(title: SmartKitStrings.copy, target: nil, action: nil)
     /// How long the text is, and what is added when not all of it is in sight.
     private var words = (amount: "", hidden: "", isWhole: true)
     private let plate = CALayer()
@@ -163,8 +184,7 @@ final class CopyQuestionView: GlassCard {
         for button in [refuse, allow] {
             // Clicking a button must not take the terminal's focus: the program would get a focus-out report.
             button.refusesFirstResponder = true
-            button.bezelStyle = .glass
-            button.controlSize = .regular
+            button.isBordered = false
             button.keyEquivalent = ""
             button.target = self
         }
@@ -212,6 +232,9 @@ final class CopyQuestionView: GlassCard {
     @discardableResult
     private func arrange(width w: CGFloat, apply: Bool) -> CGFloat {
         let side: CGFloat = 14, inner = w - side * 2
+        // A text with a line that wraps moves when it gets its width: the line at the top stays the line at the top.
+        let read = scroll.contentView.bounds.origin
+        defer { preview.scroll(read) }
         var frames: [(NSView, CGFloat, NSRect)] = [] // view, top, frame with y = 0
         var top = side
         func add(_ field: NSTextField, gap: CGFloat) {
