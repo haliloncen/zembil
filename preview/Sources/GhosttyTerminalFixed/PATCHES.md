@@ -69,10 +69,14 @@ passes to `ghostty_app_new`; a host cannot replace it from outside the module.
     link that is taken and never opened) and the second as its fallback (feat/session-restore, docs/v2/tabs.md, "Restoring
     tabs"). Additive.
 
-Tests: `Tests/GhosttyTerminalFixedTests/WakeupNeverInlineTests.swift`; reading cells through `Tests/SmartBenchTests`; ⌘V of a
+12. **A program copies.** `Controller/TerminalController+Callbacks.swift`, write callback: after the host allowed a confirmed
+    write, only the text it was shown goes to the pasteboard, not the other kinds of the same request (docs/v2/paste.md,
+    "Programs and the clipboard").
+
+Tests: `Tests/GhosttyTerminalFixedTests/WakeupNeverInlineTests.swift`, `ConfirmedCopyTests.swift`; reading cells through `Tests/SmartBenchTests`; ⌘V of a
 picture in `Tests/SmartBenchTests/ImagePasteTests.swift`; the screen through `Tests/EngineKitTests`.
 
 ## Upgrading
 
 Copy the new tag's `Sources/GhosttyTerminal` over this folder (minus `Platform/UIKit`), re-apply
-the ten patches, bump both exact pins in `Package.swift`. Drop the copy once upstream fixes #128.
+the twelve patches, bump both exact pins in `Package.swift`. Drop the copy once upstream fixes #128.

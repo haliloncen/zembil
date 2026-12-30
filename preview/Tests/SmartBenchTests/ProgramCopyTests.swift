@@ -78,7 +78,7 @@ struct ProgramCopyTests {
         try await pane.prints(request)
         await until { pane.question != nil }
         let question = try #require(pane.question as CopyQuestionView?)
-        #expect(question.text == "the program's" && question.preview.stringValue == "the program's")
+        #expect(question.text == "the program's" && question.preview.string == "the program's")
         #expect(pane.copied == "the user's")
         question.refuse.performClick(nil)
         try await Task.sleep(for: .milliseconds(200))

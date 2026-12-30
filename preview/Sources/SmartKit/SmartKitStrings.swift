@@ -78,8 +78,11 @@ public enum SmartKitStrings {
     }
 
     static func copyAmount(lines: Int, characters: Int) -> String {
-        String(localized: "Lines: \(lines) · Characters: \(characters)", bundle: bundle, comment: "Question: how long the whole text is; the preview above shows at most three lines")
+        String(localized: "Lines: \(lines) · Characters: \(characters)", bundle: bundle, comment: "Question: how long the whole text is")
     }
+
+    static var scrollForAll: String { String(localized: "Scroll to see all of it.", bundle: bundle, comment: "Question, on a line of its own under how long the text is: the text does not fit, but can be scrolled") }
+    static var onlyTheBeginning: String { String(localized: "Only the beginning is shown.", bundle: bundle, comment: "Question, on a line of its own under how long the text is: the text is very long, its end is not shown") }
 
     static var dontCopy: String { String(localized: "Don’t Copy", bundle: bundle, comment: "Question button: the program may not copy") }
 

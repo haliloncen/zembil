@@ -3,46 +3,39 @@
 import AppKit
 import GhosttyTerminalFixed
 
-/// What the question shows of a text: its first lines, with everything that would not be seen made visible.
+/// What the question shows of a text: all of it, with everything that would not be seen made visible.
 struct CopyPreview: Equatable {
-    static let maxLines = 3
-    /// Of a longer line only so much from its start and its end; the label shortens what is left to the width.
-    static let maxHalf = 150
+    /// Of a longer text only the beginning is laid out, and the question says so.
+    static let most = 20_000
 
-    var lines: [String] = []
-    /// Of the whole text, also what the preview leaves out.
+    var text: String
+    var isWhole = true
+    /// Of the whole text.
     var lineCount = 0
     var characterCount: Int
 
-    init(_ text: String) {
-        characterCount = text.count
-        let all = text.unicodeScalars
-        var start = all.startIndex, at = start
+    init(_ original: String) {
+        characterCount = original.count
+        let all = original.unicodeScalars
+        var shown = String.UnicodeScalarView(), taken = 0, isOpen = false
+        var previous: Unicode.Scalar?, at = all.startIndex
         while at < all.endIndex {
-            let scalar = all[at], next = all.index(after: at)
-            guard Self.isBreak(scalar) else { at = next; continue }
-            // A line break is shown: pasted into a shell, it runs what stands before it.
-            let end = at
-            at = scalar == "\r" && next < all.endIndex && all[next] == "\n" ? all.index(after: next) : next
-            add(all[start ..< end], ends: true)
-            start = at
+            let scalar = all[at]
+            all.formIndex(after: &at)
+            let next = at < all.endIndex ? all[at] : nil
+            defer { previous = scalar }
+            // CR LF is one line break; it is counted and shown at its CR.
+            if scalar == "\n", previous == "\r" { continue }
+            let isBreak = Self.isBreak(scalar)
+            if !isOpen { lineCount += 1 }
+            isOpen = !isBreak
+            guard taken < Self.most else { isWhole = false; continue }
+            taken += 1
+            // A line break is shown too: pasted into a shell, it runs what stands before it.
+            shown.append(contentsOf: isBreak ? (next == nil || (scalar == "\r" && next == "\n" && all.index(after: at) == all.endIndex) ? "⏎" : "⏎\n").unicodeScalars
+                : Self.visible(scalar, after: previous, before: next))
         }
-        if start < all.endIndex { add(all[start...], ends: false) }
-    }
-
-    private mutating func add(_ line: Substring.UnicodeScalarView, ends: Bool) {
-        lineCount += 1
-        guard lines.count < Self.maxLines else { return }
-        var shown = String.UnicodeScalarView()
-        if line.index(line.startIndex, offsetBy: Self.maxHalf * 2, limitedBy: line.endIndex).map({ $0 < line.endIndex }) ?? false {
-            line.prefix(Self.maxHalf).forEach { shown.append(contentsOf: Self.visible($0)) }
-            shown.append("…")
-            line.suffix(Self.maxHalf).forEach { shown.append(contentsOf: Self.visible($0)) }
-        } else {
-            line.forEach { shown.append(contentsOf: Self.visible($0)) }
-        }
-        if ends { shown.append("⏎") }
-        lines.append(String(shown))
+        text = String(shown)
     }
 
     private static func isBreak(_ scalar: Unicode.Scalar) -> Bool {
@@ -52,22 +45,82 @@ struct CopyPreview: Equatable {
         }
     }
 
-    /// Controls as their pictures (␛), what only changes the direction or takes no room as its number; a tab as a space.
-    static func visible(_ scalar: Unicode.Scalar) -> String.UnicodeScalarView {
+    /// Controls as their pictures (␛, a tab ⇥); what takes no room, only changes the direction or looks like a space
+    /// without being one, as its number.
+    private static func visible(_ scalar: Unicode.Scalar, after previous: Unicode.Scalar?, before next: Unicode.Scalar?) -> String.UnicodeScalarView {
         switch scalar.value {
-        case 0x09: return " ".unicodeScalars
+        case 0x20: return String.UnicodeScalarView([scalar])
+        case 0x09: return "⇥".unicodeScalars
         case 0x00 ... 0x1F: return String.UnicodeScalarView([Unicode.Scalar(0x2400 + scalar.value)!])
         case 0x7F: return "\u{2421}".unicodeScalars
-        // Joins the parts of one emoji.
-        case 0x200D: return String.UnicodeScalarView([scalar])
+        // Inside an emoji: its style, and what joins its parts.
+        case 0xFE0F where isEmoji(previous): return String.UnicodeScalarView([scalar])
+        case 0x200D where (isEmoji(previous) || previous == "\u{FE0F}") && isEmoji(next): return String.UnicodeScalarView([scalar])
         default: break
         }
-        switch scalar.properties.generalCategory {
-        case .control, .format, .lineSeparator, .paragraphSeparator, .surrogate, .privateUse, .unassigned:
-            return "⟨\(String(scalar.value, radix: 16, uppercase: true))⟩".unicodeScalars
-        default:
-            return String.UnicodeScalarView([scalar])
+        let isHidden = switch scalar.properties.generalCategory {
+        case .control, .format, .spaceSeparator, .lineSeparator, .paragraphSeparator, .surrogate, .privateUse, .unassigned: true
+        // The empty braille pattern is drawn as nothing.
+        default: scalar.properties.isDefaultIgnorableCodePoint || scalar == "\u{2800}"
         }
+        return isHidden ? "⟨\(String(scalar.value, radix: 16, uppercase: true))⟩".unicodeScalars : String.UnicodeScalarView([scalar])
+    }
+
+    private static func isEmoji(_ scalar: Unicode.Scalar?) -> Bool {
+        scalar.map { !$0.isASCII && $0.properties.isEmoji } ?? false
+    }
+}
+
+/// The text in the question: it can be scrolled, but takes neither the keyboard nor a click.
+@MainActor
+final class CopyTextView: NSTextView {
+    static let face = NSFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
+    /// Half a line more than five: a longer text is seen to go on.
+    static let mostHeight = ceil(NSLayoutManager().defaultLineHeight(for: face) * 5.5)
+
+    static func make() -> (NSScrollView, CopyTextView) {
+        let storage = NSTextStorage(), layout = NSLayoutManager(), container = NSTextContainer(size: NSSize(width: 100, height: CGFloat.greatestFiniteMagnitude))
+        storage.addLayoutManager(layout)
+        layout.addTextContainer(container)
+        container.lineFragmentPadding = 0
+        container.widthTracksTextView = true
+        let view = CopyTextView(frame: NSRect(x: 0, y: 0, width: 100, height: 10), textContainer: container)
+        view.isEditable = false
+        view.isSelectable = false
+        view.drawsBackground = false
+        view.textContainerInset = .zero
+        view.isVerticallyResizable = true
+        view.isHorizontallyResizable = false
+        view.autoresizingMask = [.width]
+        view.minSize = .zero
+        view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.scrollerStyle = .overlay
+        scroll.documentView = view
+        return (scroll, view)
+    }
+
+    override var acceptsFirstResponder: Bool { false }
+    override func mouseDown(with _: NSEvent) {}
+    override func rightMouseDown(with _: NSEvent) {}
+    override func otherMouseDown(with _: NSEvent) {}
+
+    func show(_ text: String) {
+        // Broken wherever the line is full, so that nothing is cut; left to right, as a shell reads it.
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byCharWrapping
+        style.baseWritingDirection = .leftToRight
+        textStorage?.setAttributedString(NSAttributedString(string: text, attributes: [.font: Self.face, .foregroundColor: NSColor.labelColor, .paragraphStyle: style]))
+        scroll(.zero)
+    }
+
+    func height(at width: CGFloat) -> CGFloat {
+        guard let textContainer, let layoutManager else { return 0 }
+        if frame.width != width { setFrameSize(NSSize(width: width, height: frame.height)) }
+        layoutManager.ensureLayout(for: textContainer)
+        return ceil(layoutManager.usedRect(for: textContainer).height)
     }
 }
 
@@ -79,10 +132,13 @@ final class CopyQuestionView: GlassCard {
     var answered: (Bool) -> Void = { _ in }
     let title = NSTextField(labelWithString: SmartKitStrings.copyQuestionTitle)
     let reason = NSTextField(labelWithString: SmartKitStrings.copyQuestionReason)
-    let preview = NSTextField(labelWithString: "")
+    let scroll: NSScrollView
+    let preview: CopyTextView
     let amount = NSTextField(labelWithString: "")
     let refuse = NSButton(title: SmartKitStrings.dontCopy, target: nil, action: nil)
     let allow = NSButton(title: SmartKitStrings.copy, target: nil, action: nil)
+    /// How long the text is, and what is added when not all of it is in sight.
+    private var words = (amount: "", hidden: "", isWhole: true)
     private let plate = CALayer()
     private var arming: Timer?
     static let wideWidth: CGFloat = 340, minimumWidth: CGFloat = 176
@@ -90,17 +146,14 @@ final class CopyQuestionView: GlassCard {
     static let armingDelay: TimeInterval = 0.7
 
     init() {
+        (scroll, preview) = CopyTextView.make()
         super.init(radius: 16)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         reason.font = .systemFont(ofSize: 11.5)
         amount.font = .systemFont(ofSize: 11)
-        preview.font = .monospacedSystemFont(ofSize: 11.5, weight: .regular)
-        preview.textColor = .labelColor
-        preview.lineBreakMode = .byTruncatingMiddle
-        preview.maximumNumberOfLines = CopyPreview.maxLines
         for field in [title, reason, amount] {
             field.lineBreakMode = .byWordWrapping
-            field.maximumNumberOfLines = 4
+            field.maximumNumberOfLines = 6
             field.cell?.wraps = true
         }
         plate.cornerRadius = 7
@@ -117,7 +170,7 @@ final class CopyQuestionView: GlassCard {
         }
         refuse.action = #selector(no)
         allow.action = #selector(yes)
-        [title, reason, preview, amount, refuse, allow].forEach(content.addSubview)
+        [title, reason, scroll, amount, refuse, allow].forEach(content.addSubview)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel(SmartKitStrings.copyQuestionTitle)
@@ -128,13 +181,9 @@ final class CopyQuestionView: GlassCard {
     func ask(_ text: String) {
         self.text = text
         let shown = CopyPreview(text)
-        // One paragraph per line, each shortened by itself.
-        let style = NSMutableParagraphStyle()
-        style.lineBreakMode = .byTruncatingMiddle
-        style.baseWritingDirection = .leftToRight
-        preview.attributedStringValue = NSAttributedString(string: shown.lines.joined(separator: "\n"),
-                                                           attributes: [.font: preview.font!, .foregroundColor: NSColor.labelColor, .paragraphStyle: style])
-        amount.stringValue = SmartKitStrings.copyAmount(lines: shown.lineCount, characters: shown.characterCount)
+        preview.show(shown.text)
+        words = (SmartKitStrings.copyAmount(lines: shown.lineCount, characters: shown.characterCount),
+                 shown.isWhole ? SmartKitStrings.scrollForAll : SmartKitStrings.onlyTheBeginning, shown.isWhole)
         arming?.invalidate()
         allow.isEnabled = false
         arming = MainLoop.after(Self.armingDelay) { [weak self] in self?.allow.isEnabled = true }
@@ -165,16 +214,20 @@ final class CopyQuestionView: GlassCard {
         let side: CGFloat = 14, inner = w - side * 2
         var frames: [(NSView, CGFloat, NSRect)] = [] // view, top, frame with y = 0
         var top = side
-        func add(_ field: NSTextField, inset: CGFloat = 0, gap: CGFloat) {
-            let h = height(of: field, width: inner - inset * 2)
-            frames.append((field, top + inset, NSRect(x: side + inset, y: 0, width: inner - inset * 2, height: h)))
-            top += h + inset * 2 + gap
+        func add(_ field: NSTextField, gap: CGFloat) {
+            let h = height(of: field, width: inner)
+            frames.append((field, top, NSRect(x: side, y: 0, width: inner, height: h)))
+            top += h + gap
         }
         add(title, gap: 3)
         add(reason, gap: 9)
         let plateTop = top
-        add(preview, inset: 7, gap: 5)
-        let plateHeight = top - 5 - plateTop
+        let whole = preview.height(at: inner - 14), previewHeight = min(whole, CopyTextView.mostHeight)
+        frames.append((scroll, top + 6, NSRect(x: side + 7, y: 0, width: inner - 14, height: previewHeight)))
+        let plateHeight = previewHeight + 12
+        top += plateHeight + 5
+        // What is not in sight is said in words.
+        amount.stringValue = words.isWhole && whole <= previewHeight ? words.amount : words.amount + "\n" + words.hidden
         add(amount, gap: 11)
         let widths = [refuse, allow].map { ceil($0.intrinsicContentSize.width) + 10 }
         let each = max(96, widths.max() ?? 96)
@@ -215,6 +268,7 @@ final class CopyQuestionView: GlassCard {
     override func rightMouseUp(with _: NSEvent) {}
     override func otherMouseDown(with _: NSEvent) {}
     override func otherMouseUp(with _: NSEvent) {}
+    override func scrollWheel(with _: NSEvent) {}
 
     @objc private func yes() { if allow.isEnabled { finish(true) } }
     @objc private func no() { finish(false) }
