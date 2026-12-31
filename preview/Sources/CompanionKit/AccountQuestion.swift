@@ -51,7 +51,8 @@ public struct AccountAnswer: Codable, Equatable, Sendable {
     public var `protocol` = AccountQuestion.version
     public var result: Result
     public var request: String?
-    /// The account Claude Code uses now; missing when it is signed out or signed in as an account that is not saved.
+    /// The account Claude Code uses now; missing when it is signed out, signed in as an account that is not saved, or cannot
+    /// be read just now.
     public var active: String?
     /// A switch or a sign-in runs now.
     public var busy: Bool?

@@ -8,7 +8,7 @@ import TestWaits
 /// a developer's signature adds (the certificate, the team) no test can sign for; its requirement is only read here.
 @Suite("Asked by another app: real programs", .serialized)
 struct CompanionProgramTests {
-    static let isZembil = "identifier \"test.zembil\"", isCompanion = "identifier \"test.companion\" and info[\(ProgramSignature.mark)] exists"
+    static let isZembil = "identifier \"test.zembil\"", isCompanion = "identifier \"test.companion\" and \(ProgramSignature.marked)"
 
     final class Folder {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("zembil-companion-\(UUID().uuidString)", isDirectory: true)
@@ -17,7 +17,7 @@ struct CompanionProgramTests {
         deinit { try? FileManager.default.removeItem(at: url) }
 
         /// A copy of the demo as an app with a signature of its own.
-        func program(_ identifier: String, mark: Bool = true, hardened: Bool = true, debuggable: Bool = false, markedLater: Bool = false) throws -> URL {
+        func program(_ identifier: String, mark: Bool = true, hardened: Bool = true, debuggable: Bool = false, loadsOthers: Bool = false, markedLater: Bool = false) throws -> URL {
             let app = url.appendingPathComponent("\(identifier)-\(UUID().uuidString.prefix(6)).app"), contents = app.appendingPathComponent("Contents")
             let program = contents.appendingPathComponent("MacOS/demo"), list = contents.appendingPathComponent("Info.plist")
             try FileManager.default.createDirectory(at: program.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -29,7 +29,8 @@ struct CompanionProgramTests {
             }
             try write(info, to: list)
             let rights = url.appendingPathComponent("rights.plist")
-            try write(debuggable ? ["com.apple.security.get-task-allow": true] : [:], to: rights)
+            try write((debuggable ? ["com.apple.security.get-task-allow": true] : [:])
+                .merging(loadsOthers ? ["com.apple.security.cs.disable-library-validation": true] : [:]) { a, _ in a }, to: rights)
             let (code, words) = try run(URL(fileURLWithPath: "/usr/bin/codesign"), ["--force", "--sign", "-", "--entitlements", rights.path]
                 + (hardened ? ["--options", "runtime"] : []) + [app.path])
             try #require(code == 0, "\(words)")
@@ -120,14 +121,33 @@ struct CompanionProgramTests {
         let zembil = try Running(folder.program("test.zembil", mark: false), folder, trusts: Self.isCompanion)
         let home = try #require(zembil.accounts["home"]), work = try #require(zembil.accounts["work"])
         let strangers = try [folder.program("test.stranger"), folder.program("test.companion", mark: false),
-                             folder.program("test.companion", hardened: false), folder.program("test.companion", debuggable: true),
-                             folder.program("test.companion", mark: false, markedLater: true)]
+                             folder.program("test.companion", hardened: false), folder.program("test.companion", debuggable: true), folder.program("test.companion", loadsOthers: true)]
         for stranger in strangers {
             #expect(try Self.run(stranger, ["switch", folder.name, Self.isZembil, home]).1 == "refused")
         }
         let companion = try folder.program("test.companion")
         #expect(try Self.run(companion, ["state", folder.name, Self.isZembil]).1.contains(work))
         #expect(!zembil.end().contains { $0.contains("switch") })
+    }
+
+    /// The mark put into the Info.plist after signing: the app itself knows that it was changed, and one that asks all the
+    /// same is not answered.
+    @Test func aMarkPutInLaterDoesNotCount() throws {
+        let folder = try Folder()
+        let zembil = try Running(folder.program("test.zembil", mark: false), folder, trusts: Self.isCompanion)
+        let changed = try folder.program("test.companion", mark: false, markedLater: true)
+        #expect(try Self.run(changed, ["state", folder.name, Self.isZembil]).1 == "replaced")
+        let asker = Process(), input = Pipe()
+        asker.executableURL = changed
+        asker.arguments = ["late", folder.name, "stay"]
+        asker.standardInput = input
+        try asker.run()
+        // One after the other: its question was judged when Zembil has said so.
+        #expect(zembil.line() == "companion: an unknown program was not answered")
+        try input.fileHandleForWriting.close()
+        asker.waitUntilExit()
+        #expect(asker.terminationStatus == 0)
+        #expect(zembil.end() == [])
     }
 
     /// A stranger asks for a switch and becomes the genuine companion before Zembil looks: Zembil stands still meanwhile.
@@ -153,6 +173,20 @@ struct CompanionProgramTests {
         #expect(String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).contains(#""result":"state""#))
         stranger.waitUntilExit()
         #expect(zembil.end() == ["companion: an unknown program was not answered", "companion: state → state"])
+    }
+
+    /// Updated on disk while it runs: a companion could not check its answers any more, so nothing is switched unseen.
+    @Test func aZembilReplacedOnDiskSwitchesNothing() throws {
+        let folder = try Folder()
+        let program = try folder.program("test.zembil", mark: false), companion = try folder.program("test.companion")
+        let zembil = try Running(program, folder, trusts: Self.isCompanion)
+        let home = try #require(zembil.accounts["home"])
+        func ask(_ words: String...) throws -> String { try Self.run(companion, [words[0], folder.name, Self.isZembil] + words.dropFirst()).1 }
+        #expect(try ask("state").contains(#""result":"state""#))
+        try FileManager.default.removeItem(at: program.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent())
+        #expect(try ask("switch", home) == "noAnswer")
+        #expect(try ask("switch", home) == "notRunning")
+        #expect(zembil.end() == ["companion: state → state", "companion: Zembil was replaced on disk, closed until it is started again"])
     }
 
     @Test func anImpostorUnderZembilsNameIsNotBelieved() throws {

@@ -97,6 +97,15 @@ struct LocalPortTests {
         for _ in 0 ..< 10 { _ = ask(Data("a".utf8)); _ = ask(Data()) }
         let before = names()
         for _ in 0 ..< 500 { _ = ask(Data("a".utf8)); _ = ask(Data()) }
+        // Questions nobody takes: the queue is full after a few.
+        var full = mach_port_t(0), mine = mach_port_t(0), late = 0
+        mach_port_allocate(mach_task_self_, MACH_PORT_RIGHT_RECEIVE, &full)
+        mach_port_insert_right(mach_task_self_, full, full, mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND))
+        mach_port_allocate(mach_task_self_, MACH_PORT_RIGHT_RECEIVE, &mine)
+        for _ in 0 ..< 500 where LocalMessage.send(Data("a".utf8), to: full, remote: MACH_MSG_TYPE_COPY_SEND, answerTo: mine, timeout: 1) == MACH_SEND_TIMED_OUT { late += 1 }
+        mach_port_mod_refs(mach_task_self_, mine, MACH_PORT_RIGHT_RECEIVE, -1)
+        mach_port_destruct(mach_task_self_, full, 0, 0)
+        #expect(late > 400)
         #expect(names() < before + 100)
     }
 

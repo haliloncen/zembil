@@ -10,6 +10,7 @@ final class MadeUpAccounts: AccountSwitching {
     var standing = AccountStanding(active: AccountID("work"))
     var ends: HandSwitch = .switched
     var asked: [String] = []
+    var looks = 0, canRead = true
     /// While set, a switch waits for `letGo()`.
     var holds = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
@@ -19,6 +20,11 @@ final class MadeUpAccounts: AccountSwitching {
         if holds { await withCheckedContinuation { waiting.append($0) } }
         if ends == .switched { standing.active = id }
         return ends
+    }
+
+    func look() async -> Bool {
+        looks += 1
+        return canRead
     }
 
     func letGo() {
@@ -59,7 +65,8 @@ struct AccountDeskTests {
         // The person went back by hand; the old press asked about again does not undo that.
         accounts.standing.active = AccountID("work")
         clock.now += 300
-        #expect(await desk.answer(press(ago: 300)).result == .switched)
+        // The account in the answer is the one in use now.
+        #expect(await desk.answer(press(ago: 300)) == AccountAnswer(.switched, request: "r1", active: "work"))
         #expect(accounts.asked == ["home"])
         // A new press is a new switch.
         #expect(await desk.answer(press(request: "r2")).result == .switched)
@@ -123,5 +130,20 @@ struct AccountDeskTests {
         #expect(await state() == AccountAnswer(.state, active: "work", busy: true, canSwitch: false, why: .busy))
         accounts.standing = AccountStanding(active: nil, swapToolRunning: true)
         #expect(await state() == AccountAnswer(.state, busy: false, canSwitch: false, why: .otherTool))
+    }
+
+    @Test func theStateLooksFirstButNotAllTheTime() async {
+        let desk = desk
+        func state() async -> AccountAnswer { await desk.answer(AccountQuestion(ask: .state)) }
+        for _ in 0 ..< 20 { #expect(await state().active == "work") }
+        #expect(accounts.looks == 1)
+        clock.now += AccountDesk.lookLasts
+        accounts.canRead = false
+        #expect(await state() == AccountAnswer(.state, busy: false, canSwitch: true))
+        #expect(await state().active == nil)
+        #expect(accounts.looks == 2)
+        clock.now += AccountDesk.lookLasts
+        accounts.canRead = true
+        #expect(await state().active == "work")
     }
 }

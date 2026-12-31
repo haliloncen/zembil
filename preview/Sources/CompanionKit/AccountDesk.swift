@@ -5,6 +5,8 @@ import Foundation
 @MainActor
 public protocol AccountSwitching: AnyObject {
     var standing: AccountStanding { get }
+    /// Reads who is signed in now; false when that cannot be read.
+    func look() async -> Bool
     func switchAsked(to id: AccountID) async -> HandSwitch
 }
 
@@ -24,7 +26,7 @@ public struct AccountStanding: Equatable, Sendable {
 
 extension AccountService: AccountSwitching {
     public var standing: AccountStanding {
-        AccountStanding(active: activeID, isOn: settings.enabled, isBusy: activity != .idle, swapToolRunning: swapToolRunning)
+        AccountStanding(active: accountInUse, isOn: settings.enabled, isBusy: activity != .idle, swapToolRunning: swapToolRunning)
     }
 
     /// The switch by hand itself: the same locks, proof, way back, history and words.
@@ -60,7 +62,7 @@ public final class AccountDesk {
     public func answer(_ question: AccountQuestion) async -> AccountAnswer {
         guard question.protocol == AccountQuestion.version else { return AccountAnswer(.badRequest, request: question.request, reason: "protocol") }
         switch question.ask {
-        case .state: return state()
+        case .state: return await state()
         case .switch:
             guard let request = question.request, (1 ... 64).contains(request.utf8.count), let account = question.account, (1 ... 64).contains(account.utf8.count),
                   let pressedAt = question.pressedAt, pressedAt.isFinite else { return AccountAnswer(.badRequest, request: question.request, reason: "fields") }
@@ -68,10 +70,20 @@ public final class AccountDesk {
         }
     }
 
-    private func state() -> AccountAnswer {
+    /// A look starts the keychain tool: not more often than this, however often a companion asks.
+    static let lookLasts: TimeInterval = 3
+    private var lastLook: (at: Date, read: Bool)?
+
+    private func state() async -> AccountAnswer {
+        let now = clock()
+        var read = true
+        if let last = lastLook, abs(now.timeIntervalSince(last.at)) < Self.lookLasts { read = last.read } else {
+            read = await accounts.look()
+            lastLook = (now, read)
+        }
         let s = accounts.standing
         let why: AccountAnswer.Why? = !s.isOn ? .off : s.swapToolRunning ? .otherTool : s.isBusy ? .busy : nil
-        return AccountAnswer(.state, active: s.active?.raw, busy: s.isBusy, canSwitch: why == nil, why: why)
+        return AccountAnswer(.state, active: read ? s.active?.raw : nil, busy: s.isBusy, canSwitch: why == nil, why: why)
     }
 
     private func answer(request: String, account: String, pressedAt: Date) async -> AccountAnswer {
@@ -80,7 +92,10 @@ public final class AccountDesk {
         // Before the press's age: the second question about a slow switch may come late.
         if let known = asked[request] {
             guard known.account == account else { return AccountAnswer(.badRequest, request: request, reason: "request") }
-            return await known.switching.value
+            // What became of it is the first one's; the account in use is today's: the person may have gone on since.
+            var answer = await known.switching.value
+            answer.active = accounts.standing.active?.raw
+            return answer
         }
         guard abs(now.timeIntervalSince(pressedAt)) <= Self.pressLasts else { return AccountAnswer(.expired, request: request, active: accounts.standing.active?.raw) }
         guard asked.count < Self.most else { return AccountAnswer(.busy, request: request, active: accounts.standing.active?.raw) }

@@ -232,8 +232,10 @@ public final class AccountService {
         }
     }
 
-    private func readLive() async {
-        guard let live = try? await engine.liveState(saved: state.accounts) else { return }
+    /// False when it could not be read: what was known stays.
+    @discardableResult
+    private func readLive() async -> Bool {
+        guard let live = try? await engine.liveState(saved: state.accounts) else { return false }
         let was = liveLogin()
         defer {
             // A change Zembil did not make: Claude Code's `/login`, a sign-out, another tool such as claude-swap. Not at
@@ -264,6 +266,7 @@ public final class AccountService {
             unsavedLogin = nil
         }
         noteLiveLogin(live)
+        return true
     }
 
     /// What the live login says of the active account: when it ends, whether it is over (its card asks for a sign-in), or good
@@ -633,13 +636,22 @@ public final class AccountService {
     /// switched mid-turn without a cut; waiting let the turn run into the limit). Claude Code's locks are still taken.
     public func requestSwitch(to id: AccountID) async { _ = await switchByHand(to: id) }
 
+    /// Reads now whether claude-swap runs and who Claude Code is signed in as, for another app that asks: between two passes
+    /// Zembil only remembers. False when the login could not be read. While a switch or a sign-in runs nothing is read.
+    @discardableResult
+    public func look() async -> Bool {
+        guard state.settings.enabled, activity == .idle else { return true }
+        updateSwapTool()
+        return await readLive()
+    }
+
+    /// The account Claude Code really uses: nil also when it is signed out and only its config still names the account.
+    public var accountInUse: AccountID? { isSignedOut ? nil : activeID }
+
     /// The same switch, with what became of it. `looksFirst`: the person asked from another app, which shows what it last
-    /// read; who Claude Code is signed in as is read once more, so that `already` is true and not a memory.
+    /// read; Zembil looks once more, so that `already` is true and not a memory.
     public func switchByHand(to id: AccountID, looksFirst: Bool = false) async -> HandSwitch {
-        if looksFirst, state.settings.enabled, activity == .idle {
-            updateSwapTool()
-            await readLive()
-        }
+        let read = looksFirst ? await look() : true
         noteEndedLogins()
         guard state.settings.enabled else { return .off }
         guard !swapToolRunning else { return .swapTool }
@@ -647,7 +659,7 @@ public final class AccountService {
         guard let target = state.account(id) else { return .noAccount }
         // The active account's card asks for the sign-in too; there is nothing to switch to.
         guard !target.needsSignIn else { return .needsSignIn }
-        guard id != activeID else { return .already }
+        guard id != activeID else { return !read ? .failed(.keychain) : isSignedOut ? .needsSignIn : .already }
         let attempt = await perform(id, trigger: .manual)
         save()
         return switch attempt {

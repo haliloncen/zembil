@@ -30,7 +30,7 @@ public final class CompanionDoor {
             port = nil
             return
         }
-        guard port == nil, let trusts else { return }
+        guard port == nil, !replaced, let trusts else { return }
         port = listen(trusts)
         guard port == nil else { return }
         // A Zembil that is just ending (an update restarts it) may still have the name.
@@ -44,12 +44,31 @@ public final class CompanionDoor {
 
     private var waiting: Task<Void, Never>?
     private var saidTaken = false
+    private var replaced = false
+
+    /// This Zembil was replaced on disk while it runs: a companion could no longer believe its answers, so it switches
+    /// nothing either. Closed until Zembil is started again.
+    private func closeForGood() {
+        guard !replaced else { return }
+        replaced = true
+        setOpen(false)
+        trace("Zembil was replaced on disk, closed until it is started again") // l10n-scan: ignore
+    }
+
     var retry: Duration = .seconds(5)
 
     private func listen(_ trusts: ProgramSignature) -> LocalPort? {
         LocalPort(name: name) { [weak self] words, sender, answer in
             guard trusts.holds(for: sender) else {
                 Task { @MainActor in self?.refused() }
+                return
+            }
+            guard ProgramSignature.isWhole() else {
+                // The answer goes unsaid after the name is given up, so that the companion hears "not running" next.
+                Task { @MainActor in
+                    self?.closeForGood()
+                    withExtendedLifetime(answer) {}
+                }
                 return
             }
             // l10n-scan: off (for the program that asks)

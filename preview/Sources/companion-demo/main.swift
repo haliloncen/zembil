@@ -9,7 +9,7 @@ import Foundation
 //   companion-demo zembil <name> <requirement>   a Zembil with the accounts "work" (in use) and "home"; ends with its input
 //   companion-demo state  <name> <requirement>
 //   companion-demo switch <name> <requirement> <account> [request] [seconds since the press]
-//   companion-demo late   <name> <program> [argument …]    asks, then becomes another program at once
+//   companion-demo late   <name> <program> [argument …]    asks, then becomes another program at once ("stay": stays until its input ends)
 // l10n-scan: off
 
 func say(_ line: String) { FileHandle.standardOutput.write(Data((line + "\n").utf8)) }
@@ -24,8 +24,7 @@ func config(_ name: String) -> Data {
 }
 
 @MainActor
-func zembil(name: String, trusts: ProgramSignature) async throws -> (AccountService, CompanionDoor) {
-    let root = FileManager.default.temporaryDirectory.appendingPathComponent("companion-demo-\(UUID().uuidString)", isDirectory: true)
+func zembil(name: String, trusts: ProgramSignature, root: URL) async throws -> (AccountService, CompanionDoor) {
     try FileManager.default.createDirectory(at: root.appendingPathComponent(".claude"), withIntermediateDirectories: true)
     let home = ClaudeHome(home: root, userName: "demo"), keychain = MemoryKeychain(), transport = FakeTransport()
     transport.answer { request in
@@ -60,6 +59,7 @@ let (command, name) = (arguments[0], arguments[1])
 if command == "late" {
     let question = AccountQuestion(ask: .switch, request: UUID().uuidString, account: "any", pressedAt: Date().timeIntervalSince1970)
     guard ZembilAccounts(name: name).sendOnly(question) else { say("not sent"); exit(3) }
+    if arguments[2] == "stay" { while readLine() != nil {}; exit(0) }
     var argv = arguments.dropFirst(2).map { strdup($0) as UnsafeMutablePointer<CChar>? } + [nil]
     execv(arguments[2], &argv)
     exit(4)
@@ -68,7 +68,9 @@ if command == "late" {
 guard let trusts = ProgramSignature(arguments[2]) else { say("not a requirement"); exit(64) }
 switch command {
 case "zembil":
-    let kept = try await zembil(name: name, trusts: trusts)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent("companion-demo-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let kept = try await zembil(name: name, trusts: trusts, root: root)
     while await Task.detached(operation: { readLine() }).value != nil {}
     withExtendedLifetime(kept) {}
 case "state", "switch":

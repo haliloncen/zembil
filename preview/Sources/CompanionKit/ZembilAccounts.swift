@@ -12,6 +12,8 @@ public struct ZembilAccounts: Sendable {
         case notRunning
         /// Zembil runs but does not answer this program: its signature or the mark is missing.
         case refused
+        /// This program was replaced on disk since it started, so nobody can check it: it has to be started again.
+        case replaced
         /// Somebody else answered under Zembil's name; the answer was thrown away.
         case notZembil
         /// No answer in time. The switch may still happen: ask again with the same request.
@@ -64,6 +66,7 @@ public struct ZembilAccounts: Sendable {
     /// Sends `words` and waits for the answer; blocks.
     func exchange(_ words: Data, wait: TimeInterval) -> Result<Data, Problem> {
         guard let trusts else { return .failure(.refused) }
+        guard ProgramSignature.isWhole() else { return .failure(.replaced) }
         var service = mach_port_t(0), mine = mach_port_t(0)
         guard bootstrap_look_up(LocalMessage.session, name, &service) == KERN_SUCCESS else { return .failure(.notRunning) }
         defer { LocalMessage.drop(service) }

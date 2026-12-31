@@ -36,9 +36,19 @@ public struct ProgramSignature: @unchecked Sendable {
         ownTeam().flatMap { ProgramSignature(zembilRule(team: $0)) }
     }
 
-    static func companionRule(team: String) -> String { "\(released(by: team)) and info[\(mark)] exists" }
+    static func companionRule(team: String) -> String { "\(released(by: team)) and \(marked)" }
+    /// The mark, and no leave to load code of others.
+    static let marked = "info[\(mark)] exists and !entitlement[\"com.apple.security.cs.disable-library-validation\"] exists"
+        + " and !entitlement[\"com.apple.security.cs.allow-dyld-environment-variables\"] exists"
     static func zembilRule(team: String) -> String { "\(released(by: team)) and identifier \"works.halil.zembil\"" }
     // l10n-scan: on
+
+    /// This program can still be checked by others: its files are the ones it was started from. Not so when the app was
+    /// replaced on disk meanwhile (`brew upgrade`, a copy by hand).
+    static func isWhole() -> Bool {
+        var code: SecCode?
+        return SecCodeCopySelf([], &code) == errSecSuccess && code.map { SecCodeCheckValidity($0, [], nil) } == errSecSuccess
+    }
 
     static func ownTeam() -> String? {
         var code: SecCode?, still: SecStaticCode?, info: CFDictionary?
@@ -50,7 +60,8 @@ public struct ProgramSignature: @unchecked Sendable {
     }
 
     /// The process that sent the message still runs the same program, that program satisfies the requirement, and nobody else's
-    /// code can be put into it: it runs with the hardened runtime, is not being debugged and may not be.
+    /// code can be put into it: it runs with the hardened runtime, is not being debugged and may not be. That last part is
+    /// the system's word: with System Integrity Protection turned off, macOS lets the user's programs load code into any other.
     func holds(for sender: Sender) -> Bool {
         var code: SecCode?, info: CFDictionary?
         guard SecCodeCopyGuestWithAttributes(nil, [kSecGuestAttributeAudit: sender.data] as CFDictionary, [], &code) == errSecSuccess, let code,

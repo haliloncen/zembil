@@ -67,6 +67,32 @@ struct SwitchByHandTests {
         #expect(await c.s.switchByHand(to: c.home, looksFirst: true) == .off)
     }
 
+    /// Zembil remembers work; the person is home by now and the keychain does not answer.
+    @Test func whatCannotBeReadIsNotCalledAlready() async throws {
+        let c = try await scene()
+        defer { c.f.remove() }
+        try c.f.signIn("home", login: Fixture.login("home", expiresIn: 8 * 3600, from: c.clock.now))
+        c.f.claudeKeychain.failReads(.timedOut)
+        #expect(await c.s.look() == false)
+        #expect(await c.s.switchByHand(to: c.work, looksFirst: true) == .failed(.keychain))
+        c.f.claudeKeychain.failReads(nil)
+        #expect(await c.s.switchByHand(to: c.work, looksFirst: true) == .switched)
+    }
+
+    /// Only the config still names work: Claude Code has no login.
+    @Test func signedOutIsNotAlready() async throws {
+        let c = try await scene()
+        defer { c.f.remove() }
+        #expect(c.s.accountInUse == c.work)
+        try c.f.claudeKeychain.delete(service: ClaudeHome.keychainService, account: "tester")
+        #expect(await c.s.look())
+        #expect(c.s.activeID == c.work)
+        #expect(c.s.accountInUse == nil)
+        #expect(await c.s.switchByHand(to: c.work, looksFirst: true) == .needsSignIn)
+        #expect(await c.s.switchByHand(to: c.home, looksFirst: true) == .switched)
+        #expect(c.s.accountInUse == c.home)
+    }
+
     @Test func anotherToolIsSaid() async throws {
         let c = try await scene()
         defer { c.f.remove() }

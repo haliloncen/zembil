@@ -44,8 +44,12 @@ enum LocalMessage {
             words.withUnsafeBytes { UnsafeMutableRawBufferPointer(rebasing: buffer[wordsAt...]).copyMemory(from: $0) }
             let message = buffer.baseAddress!.assumingMemoryBound(to: mach_msg_header_t.self)
             let code = mach_msg(message, MACH_SEND_MSG | MACH_SEND_TIMEOUT, mach_msg_size_t(size), 0, 0, timeout, 0)
-            // Not taken in time: the kernel hands the message and its rights back.
-            if code == MACH_SEND_TIMED_OUT { mach_msg_destroy(message) }
+            // Not taken in time: the kernel hands the message and its rights back; `mach_msg_destroy` leaves the one to answer.
+            if code == MACH_SEND_TIMED_OUT {
+                let answer = message.pointee.msgh_local_port
+                mach_msg_destroy(message)
+                if answer != answerTo { drop(answer) }
+            }
             return code
         }
     }
