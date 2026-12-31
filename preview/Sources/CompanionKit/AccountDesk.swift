@@ -36,7 +36,7 @@ extension AccountService: AccountSwitching {
 /// Answers a companion app's questions. One press of the person is one switch, however often it is asked about.
 @MainActor
 public final class AccountDesk {
-    /// A press older than this switches nothing: a Mac that slept does not act on a tap of last night when it wakes.
+    /// A press older than this switches nothing: a Mac that slept does not act on last night's press when it wakes.
     public static let pressLasts: TimeInterval = 120
     /// The same request is known this long.
     public static let remembers: TimeInterval = 600
