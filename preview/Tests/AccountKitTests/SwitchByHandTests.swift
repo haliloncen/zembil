@@ -41,6 +41,10 @@ struct SwitchByHandTests {
         #expect(c.s.activeID == c.work)
         #expect(await c.s.switchByHand(to: c.home, looksFirst: true) == .already)
         #expect(c.s.activeID == c.home)
+        // And back to work there: Zembil remembers home, but home is not in use, so asking for it is a switch.
+        try c.f.signIn("work", login: Fixture.login("work", expiresIn: 8 * 3600, from: c.clock.now))
+        #expect(await c.s.switchByHand(to: c.home, looksFirst: true) == .switched)
+        #expect(try c.f.liveIdentity()?.email == "home@example.com")
     }
 
     @Test func refusalsHaveTheirOwnAnswerAndChangeNothing() async throws {

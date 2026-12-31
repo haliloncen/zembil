@@ -52,13 +52,15 @@ public final class CompanionDoor {
                 Task { @MainActor in self?.refused() }
                 return
             }
+            // l10n-scan: off (for the program that asks)
             let question = try? JSONDecoder().decode(AccountQuestion.self, from: words)
             Task { @MainActor in
                 guard let self else { return }
-                let reply = if let question { await self.desk.answer(question) } else { AccountAnswer(.badRequest, reason: "words") } // l10n-scan: ignore
+                let reply = if let question { await self.desk.answer(question) } else { AccountAnswer(.badRequest, reason: "words") }
                 self.trace("\(question?.ask.rawValue ?? "?") → \(reply.result.rawValue)" + (reply.reason.map { " (\($0))" } ?? ""))
                 if let words = try? JSONEncoder().encode(reply) { answer(words) }
             }
+            // l10n-scan: on
         }
     }
 
