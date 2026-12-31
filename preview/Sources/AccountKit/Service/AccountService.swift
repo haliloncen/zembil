@@ -631,15 +631,36 @@ public final class AccountService {
 
     /// The user asked for this account: switched at once, Claude turns running or not (owner, 2026-12-19: claude-swap
     /// switched mid-turn without a cut; waiting let the turn run into the limit). Claude Code's locks are still taken.
-    public func requestSwitch(to id: AccountID) async {
+    public func requestSwitch(to id: AccountID) async { _ = await switchByHand(to: id) }
+
+    /// The same switch, with what became of it. `looksFirst`: the person asked from another app, which shows what it last
+    /// read; who Claude Code is signed in as is read once more, so that `already` is true and not a memory.
+    public func switchByHand(to id: AccountID, looksFirst: Bool = false) async -> HandSwitch {
+        if looksFirst, state.settings.enabled, activity == .idle {
+            updateSwapTool()
+            await readLive()
+        }
         noteEndedLogins()
-        guard canSwitch, id != activeID, let target = state.account(id), !target.needsSignIn, activity == .idle else { return }
-        await perform(id, trigger: .manual)
+        guard state.settings.enabled else { return .off }
+        guard !swapToolRunning else { return .swapTool }
+        guard activity == .idle else { return .busy }
+        guard let target = state.account(id) else { return .noAccount }
+        // The active account's card asks for the sign-in too; there is nothing to switch to.
+        guard !target.needsSignIn else { return .needsSignIn }
+        guard id != activeID else { return .already }
+        let attempt = await perform(id, trigger: .manual)
         save()
+        return switch attempt {
+        case let .switched(moved): moved ? .switched : .already
+        case let .failed(error, _): HandSwitch(error)
+        // Turned off or taken over between the look and the switch.
+        case .stopped: !state.settings.enabled ? .off : swapToolRunning ? .swapTool : .busy
+        }
     }
 
     private enum Attempt {
-        case switched
+        /// `moved`: false when Claude Code turned out to use the account already.
+        case switched(moved: Bool)
         /// Turned off, stopped or taken over in the middle: nothing is counted or written.
         case stopped
         /// `news`: the history did not say this of this account yet.
@@ -684,7 +705,7 @@ public final class AccountService {
         switch result {
         case let .success(outcome):
             succeeded(outcome, trigger: trigger, revives: revives, ends: ends, before: before, at: now)
-            attempt = .switched
+            attempt = .switched(moved: !outcome.alreadyActive)
         // A `/logout` or `/login` meanwhile: the next pass sees who Claude Code is signed in as and decides anew. Not at
         // once: a config that still names the account would bring the same decision again and again.
         case .failure(.switchFailed(.liveChanged)):

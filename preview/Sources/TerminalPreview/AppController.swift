@@ -3,6 +3,7 @@ import AccountKit
 import AccountViewKit
 import AgentPanelKit
 import AppKit
+import CompanionKit
 import EngineKit
 import HotKeyKit
 import LoginItemKit
@@ -59,6 +60,9 @@ final class AppController: NSObject, NSApplicationDelegate {
     var agents: AgentDashboardController?
     /// Claude accounts (AppController+Accounts). Agent runs keep their state in memory and never turn the feature on.
     lazy var accounts = AccountsLink(service: AccountService(environment: .live(persist: !agentRun, version: Self.shortVersion)), mayRun: !agentRun)
+    /// Another app of the same developer asks for a switch here (docs/v2/accounts.md, "Asked by another app"); open while the
+    /// accounts run, so never in an agent run.
+    lazy var companionDoor = CompanionDoor(accounts: accounts.service)
     /// The tab where a second account signs in, while it does.
     var signInPane: PaneID?
     /// The island's word about the accounts goes away by itself.

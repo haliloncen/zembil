@@ -112,6 +112,9 @@ let package = Package(
 
         // Claude Code accounts: keychain vault, switch transaction, usage, auto-switch policy. No windows, tested.
         .target(name: "AccountKit"),
+        // Another app of the same developer asks for a switch on this Mac (docs/v2/accounts.md, "Asked by another app"): local Mach
+        // messages, the sender's signature, one press one switch. No windows, no words, no network, tested.
+        .target(name: "CompanionKit", dependencies: ["AccountKit"]),
         // The accounts' cards, menu and island line. English source strings with a Turkish catalog.
         .target(name: "AccountViewKit", dependencies: ["AccountKit", "LocaleKit"], resources: [.process("Resources")]),
         // Zembil's own menu bar item and the glass panel that hangs from it (feat/v2-zembil-panel): the state, the toggle,
@@ -137,7 +140,7 @@ let package = Package(
             name: "TerminalPreview",
             dependencies: ["EngineKit", "PtyKit", "SideChannel", "PanelKit", "NotchKit", "SessionKit", "HotKeyKit", "SplitKit", "SettingsKit", "ResourceKit", "AboutKit", "LocaleKit",
                            "ToolKit", "ToolMarks", "AgentKit", "AgentPanelKit", "TourKit", "AccountKit", "AccountViewKit",
-                           "SmartKit", "SmartCardKit", "LoginItemKit", "ZembilMenuKit", "UpdateKit", "SoundKit", "RestoreKit", "IdentityKit"],
+                           "SmartKit", "SmartCardKit", "LoginItemKit", "ZembilMenuKit", "UpdateKit", "SoundKit", "RestoreKit", "IdentityKit", "CompanionKit"],
             // The menus, the quit alert and the notices of the app's own glue (TerminalPreviewStrings).
             resources: [.process("Resources")],
             // Sparkle.framework is embedded in Zembil.app/Contents/Frameworks (scripts/bundle.sh); in .build it lies beside the binary.
@@ -188,6 +191,8 @@ let package = Package(
         .executableTarget(name: "smart-demo", dependencies: ["SmartCardKit", "SmartKit", "PanelKit"], exclude: ["Info.plist"],
                           linkerSettings: [.unsafeFlags(["-Xlinker", "-sectcreate", "-Xlinker", "__TEXT", "-Xlinker", "__info_plist",
                                                          "-Xlinker", Context.packageDirectory + "/Sources/smart-demo/Info.plist"])]),
+        // Both sides of CompanionKit as programs of their own: a Zembil with made-up accounts, a companion app, and impostors.
+        .executableTarget(name: "companion-demo", dependencies: ["CompanionKit", "AccountKit"]),
         // Measuring helper for the scripts: who owns the window at a point. Not part of the app.
         .executableTarget(name: "preview-probe"),
 
@@ -220,6 +225,8 @@ let package = Package(
         // The settings' move with throwaway preference domains only, and the login item's carry-over after it.
         .testTarget(name: "IdentityKitTests", dependencies: ["TestWaits", "IdentityKit", "LoginItemKit"]),
         .testTarget(name: "AccountKitTests", dependencies: ["TestWaits", "AccountKit"]),
+        // companion-demo: the tests sign copies of it and let them talk to each other.
+        .testTarget(name: "CompanionKitTests", dependencies: ["TestWaits", "CompanionKit", "AccountKit", "companion-demo"]),
         .testTarget(name: "AccountViewKitTests", dependencies: ["TestWaits", "AccountViewKit", "AccountKit"]),
         .testTarget(name: "SmartKitTests", dependencies: ["TestWaits", "SmartKit", "LocaleKit"]),
         .testTarget(name: "SmartBenchTests", dependencies: ["TestWaits", "SmartBench", "SmartKit", "GhosttyTerminalFixed", "EngineKit"], resources: [.copy("Baseline")]),
