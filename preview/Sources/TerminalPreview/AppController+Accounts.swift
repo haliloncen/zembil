@@ -1,6 +1,7 @@
 import AccountKit
 import AccountViewKit
 import AppKit
+import CompanionKit
 import NotchKit
 import SessionKit
 import SettingsKit
@@ -40,6 +41,8 @@ extension AppController {
         link.apply(switchOn: settings.model.claudeAccounts)
         // The rules live in the settings; the service takes them once it runs (it writes nothing while off).
         link.setRules(settings.model.accountRules)
+        companionDoor.onTrace = { Log.life("accounts: \($0)") }
+        companionDoor.setOpen(link.isRunning)
         Log.life("accounts: \(link.isRunning ? "on" : "off")" + (agentRun ? " (agent run: in memory, never on)" : ""))
     }
 
@@ -67,6 +70,7 @@ extension AppController {
     func claudeAccountsChanged() {
         accounts.apply(switchOn: settings.model.claudeAccounts)
         accounts.setRules(settings.model.accountRules)
+        companionDoor.setOpen(accounts.isRunning)
         if agentRun, settings.model.claudeAccounts { Log.life("accounts: the switch is on, the feature stays off in an agent run") }
         // Off: its last word on the island goes with it, or it would stay a line of Zembil's panel and of the classic menu
         // (opening the settings window's Claude accounts) until its time ran out (pack8). Zembil's panel drops its accounts row at once.
